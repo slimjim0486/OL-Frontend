@@ -3,6 +3,7 @@ import { useLessonContext } from '../context/LessonContext';
 import { extractText, validateFile, getFileTypeCategory } from '../utils/fileProcessors';
 import { getYouTubeTranscript, getVideoMetadata, getYouTubeThumbnail } from '../utils/youtubeUtils';
 import { analyzeContent, processWithGemini } from '../services/geminiService';
+import { api } from '../services/api';
 
 /**
  * Hook for processing uploaded content (files and YouTube videos)
@@ -48,9 +49,90 @@ export function useLessonProcessor() {
                 updateProgress(overallProgress);
             });
 
-            const { text: extractedText, metadata: extractionMetadata } = extractResult;
+            let { text: extractedText, metadata: extractionMetadata } = extractResult;
 
-            // Check if we got any text
+            // Handle PPT files - they need server-side processing
+            if (extractionMetadata.requiresServerProcessing && extractionMetadata.sourceType === 'ppt') {
+                updateProgress(20);
+                setProcessingStage('analyzing');
+
+                // Convert file to base64 and send to backend
+                const base64 = await fileToBase64(file);
+                updateProgress(30);
+
+                // Call the backend PPT analysis endpoint
+                const pptResponse = await api.post('/lessons/analyze-ppt', {
+                    pptBase64: base64,
+                    filename: file.name,
+                    mimeType: file.type,
+                    subject,
+                    gradeLevel,
+                    title,
+                });
+
+                updateProgress(70);
+
+                if (!pptResponse.data?.success) {
+                    throw new Error(pptResponse.data?.error || 'Failed to analyze PowerPoint file');
+                }
+
+                const pptAnalysis = pptResponse.data.data;
+                extractedText = pptAnalysis.extractedText || '';
+                extractionMetadata = {
+                    ...extractionMetadata,
+                    slideCount: pptAnalysis.slideCount,
+                    suggestedTitle: pptAnalysis.suggestedTitle,
+                };
+
+                // Use the backend analysis results directly
+                setProcessingStage('generating');
+                updateProgress(85);
+
+                const studyGuide = await processWithGemini(extractedText, 'study_guide');
+                updateProgress(95);
+
+                setProcessingStage('complete');
+                updateProgress(100);
+
+                const lesson = addLesson({
+                    id: pptAnalysis.lessonId || undefined,
+                    title: title || pptAnalysis.suggestedTitle || 'PowerPoint Lesson',
+                    subject: subject || pptAnalysis.detectedSubject,
+                    gradeLevel: gradeLevel || pptAnalysis.detectedGradeLevel,
+                    sourceType: 'ppt',
+                    source: {
+                        type: 'ppt',
+                        originalName: file.name,
+                        fileSize: file.size,
+                        mimeType: file.type,
+                        slideCount: pptAnalysis.slideCount,
+                    },
+                    rawText: extractedText,
+                    formattedContent: pptAnalysis.formattedContent || null,
+                    content: {
+                        rawText: extractedText,
+                        formattedContent: pptAnalysis.formattedContent || null,
+                        summary: pptAnalysis.summary,
+                        keyPoints: pptAnalysis.keyTopics || [],
+                        chapters: pptAnalysis.chapters || [],
+                        vocabulary: pptAnalysis.vocabulary || [],
+                        studyGuide: studyGuide,
+                        estimatedReadTime: Math.ceil(extractedText.length / 1000) || 5,
+                    },
+                    summary: pptAnalysis.summary,
+                    chapters: pptAnalysis.chapters || [],
+                    keyConceptsForChat: pptAnalysis.keyTopics || [],
+                    vocabulary: pptAnalysis.vocabulary || [],
+                    suggestedQuestions: pptAnalysis.suggestedQuestions || [],
+                    relatedTopics: pptAnalysis.relatedTopics || [],
+                    extractionMetadata,
+                });
+
+                await delay(500);
+                return lesson;
+            }
+
+            // Check if we got any text (for non-PPT files)
             if (!extractedText || extractedText.trim().length < 10) {
                 throw new Error('Could not extract enough text from this file. Try a different file.');
             }
@@ -371,9 +453,28 @@ export function useLessonProcessor() {
     };
 }
 
-// Helper function
+// Helper functions
 function delay(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+/**
+ * Convert file to base64 string (without data URL prefix)
+ * @param {File} file - File to convert
+ * @returns {Promise<string>} Base64 string
+ */
+function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            // Remove the data URL prefix (e.g., "data:application/pdf;base64,")
+            const result = reader.result;
+            const base64Data = result.split(',')[1];
+            resolve(base64Data);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
 }
 
 export default useLessonProcessor;

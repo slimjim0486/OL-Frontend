@@ -1,6 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 
+// Legacy export - use Ollie.jsx instead
+// This file is kept for backwards compatibility
 const Jeffrey = ({ isTyping = false, size = 'default' }) => {
   // Size variants
   const sizeClasses = {
@@ -28,8 +30,8 @@ const Jeffrey = ({ isTyping = false, size = 'default' }) => {
         transition={bounceTransition}
       >
         <img
-          src="/assets/images/jeffrey-avatar.png"
-          alt="Jeffrey"
+          src="/assets/images/ollie-avatar.png"
+          alt="Ollie"
           className="w-full h-full object-cover rounded-full border-4 border-black shadow-lg"
         />
       </motion.div>
@@ -64,4 +66,6 @@ const Jeffrey = ({ isTyping = false, size = 'default' }) => {
   );
 };
 
+// Re-export as Ollie for backwards compatibility
+export { Jeffrey as Ollie };
 export default Jeffrey;

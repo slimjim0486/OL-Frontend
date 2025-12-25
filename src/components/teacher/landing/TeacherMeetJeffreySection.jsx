@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Clock, Target, Zap, GraduationCap, BookOpen, ClipboardCheck, Layers, Sparkles } from 'lucide-react';
-import Jeffrey from '../../Avatar/Jeffrey';
+import Ollie from '../../Avatar/Ollie';
 
+// LEGACY: Use TeacherMeetOllieSection instead
 const TeacherMeetJeffreySection = () => {
   const [typedText, setTypedText] = useState('');
   const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
@@ -95,26 +96,26 @@ const TeacherMeetJeffreySection = () => {
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black font-display mb-4">
             <span className="text-teacher-ink">Meet </span>
-            <span className="text-teacher-gold">Jeffrey</span>
+            <span className="text-teacher-gold">Ollie</span>
             <span className="text-teacher-ink">, Your</span>
             <br className="hidden sm:block" />
             <span className="text-teacher-chalk"> Co-Teacher</span>
           </h2>
 
           <p className="text-base md:text-lg lg:text-xl text-teacher-inkLight max-w-2xl mx-auto">
-            Jeffrey handles the heavy lifting of content creation, so you can focus on what you love—teaching.
+            Ollie handles the heavy lifting of content creation, so you can focus on what you love—teaching.
           </p>
         </motion.div>
 
         <div className="grid md:grid-cols-2 gap-8 md:gap-12 lg:gap-20 items-center">
-          {/* Left - Jeffrey & Features */}
+          {/* Left - Ollie & Features */}
           <motion.div
             initial={{ opacity: 0, x: -40 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
           >
-            {/* Jeffrey Image with Speech Bubble */}
+            {/* Ollie Image with Speech Bubble */}
             <div className="relative mb-8 md:mb-10">
               <motion.div
                 animate={{ y: [-5, 5, -5] }}
@@ -122,7 +123,7 @@ const TeacherMeetJeffreySection = () => {
               >
                 <div className="bg-teacher-gold p-3 md:p-4 rounded-[1.5rem] md:rounded-[2rem] border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] md:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] max-w-[280px] md:max-w-sm mx-auto lg:mx-0">
                   <div className="bg-white rounded-[1rem] md:rounded-[1.5rem] border-4 border-black p-6 md:p-8 flex items-center justify-center">
-                    <Jeffrey size="xlarge" isTyping={isTyping} />
+                    <Ollie size="xlarge" isTyping={isTyping} />
                   </div>
                 </div>
               </motion.div>
@@ -185,13 +186,13 @@ const TeacherMeetJeffreySection = () => {
                 <div className="bg-teacher-paper px-4 md:px-6 py-3 md:py-4 border-b-4 border-black flex items-center gap-2 md:gap-3">
                   <div className="w-8 h-8 md:w-10 md:h-10 rounded-full overflow-hidden border-2 md:border-3 border-black flex-shrink-0">
                     <img
-                      src="/assets/images/jeffrey-avatar.png"
-                      alt="Jeffrey"
+                      src="/assets/images/ollie-avatar.png"
+                      alt="Ollie"
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-teacher-ink text-sm md:text-base truncate">Create with Jeffrey</p>
+                    <p className="font-bold text-teacher-ink text-sm md:text-base truncate">Create with Ollie</p>
                     <p className="text-[10px] md:text-xs text-teacher-inkLight">What would you like to create?</p>
                   </div>
                 </div>

@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { MessageCircle, Brain, Shield, Clock, Heart, Sparkles } from 'lucide-react';
 import ChatInterface from '../Chat/ChatInterface';
 
+// Legacy component - use MeetOllieSection instead
 const MeetJeffreySection = () => {
   const features = [
     {
@@ -50,7 +51,7 @@ const MeetJeffreySection = () => {
             Your Child's Learning Companion
           </span>
           <h2 className="text-4xl md:text-6xl font-black font-comic mb-4">
-            Meet <span className="text-nanobanana-yellow">Jeffrey!</span>
+            Meet <span className="text-nanobanana-yellow">Ollie!</span>
           </h2>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto font-medium">
             A friendly AI tutor who makes learning feel like an adventure
@@ -58,13 +59,13 @@ const MeetJeffreySection = () => {
         </motion.div>
 
         <div className="grid lg:grid-cols-2 gap-12 items-center">
-          {/* Left - Jeffrey Image and Features */}
+          {/* Left - Ollie Image and Features */}
           <motion.div
             initial={{ opacity: 0, x: -50 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
           >
-            {/* Jeffrey Image */}
+            {/* Ollie Image */}
             <div className="relative mb-8">
               <motion.div
                 animate={{ y: [-5, 5, -5] }}
@@ -72,8 +73,8 @@ const MeetJeffreySection = () => {
               >
                 <div className="bg-nanobanana-yellow p-4 rounded-[2rem] border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] max-w-md mx-auto">
                   <img
-                    src="/assets/images/landing/meet-jeffrey.png"
-                    alt="Jeffrey the AI Tutor"
+                    src="/assets/images/landing/meet-ollie.png"
+                    alt="Ollie the AI Tutor"
                     className="w-full rounded-xl border-4 border-black"
                   />
                 </div>
@@ -88,7 +89,7 @@ const MeetJeffreySection = () => {
                 className="absolute -top-4 -right-4 bg-white px-4 py-2 rounded-2xl border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
               >
                 <p className="font-comic font-bold text-sm">
-                  Hi! I'm Jeffrey! <span className="text-nanobanana-yellow">Ready to learn?</span>
+                  Hi! I'm Ollie! <span className="text-nanobanana-yellow">Ready to learn?</span>
                 </p>
               </motion.div>
             </div>

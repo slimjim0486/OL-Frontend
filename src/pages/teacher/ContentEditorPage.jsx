@@ -443,12 +443,58 @@ export default function ContentEditorPage() {
           const height = 700;
           const left = window.screenX + (window.outerWidth - width) / 2;
           const top = window.screenY + (window.outerHeight - height) / 2;
+
+          // Set up listener for OAuth callback BEFORE opening popup
+          const handleOAuthCallback = async (event) => {
+            if (event.origin !== window.location.origin) return;
+            if (event.data?.type !== 'google-drive-callback') return;
+
+            window.removeEventListener('message', handleOAuthCallback);
+
+            if (event.data.error) {
+              setError('Google Drive authorization was denied.');
+              setExporting(false);
+              setExportType(null);
+              return;
+            }
+
+            if (event.data.code) {
+              try {
+                // Exchange the code for tokens
+                const callbackResponse = await teacherAPI.connectGoogleDrive(event.data.code);
+                if (callbackResponse.success) {
+                  // Now save to Drive
+                  const saveResponse = await teacherAPI.saveToGoogleDrive(id, {
+                    includeAnswers: true,
+                    includeTeacherNotes: true,
+                  });
+                  if (saveResponse.success) {
+                    if (saveResponse.data?.webViewLink) {
+                      window.open(saveResponse.data.webViewLink, '_blank');
+                    }
+                    setSuccessMessage('Saved to Google Drive successfully!');
+                    setTimeout(() => setSuccessMessage(null), 3000);
+                  }
+                }
+              } catch (callbackErr) {
+                setError(callbackErr.message || 'Failed to complete Google Drive connection');
+              } finally {
+                setExporting(false);
+                setExportType(null);
+              }
+            }
+          };
+
+          window.addEventListener('message', handleOAuthCallback);
+
           window.open(
             authResponse.data.authUrl,
             'google-drive-auth',
             `width=${width},height=${height},left=${left},top=${top}`
           );
-          setError('Please complete Google Drive authorization in the popup window, then try again.');
+
+          // Don't set error, just wait for callback
+          return;
         }
         return;
       }

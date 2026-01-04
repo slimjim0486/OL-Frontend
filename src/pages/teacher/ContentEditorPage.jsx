@@ -23,6 +23,7 @@ const colors = {
   sageLight: '#A8D4AB',
   sageDark: '#5A8E5E',
   coral: '#E07B6B',
+  coralLight: '#F09B8F',
   plum: '#7B5EA7',
   plumLight: '#9D85C4',
   plumDark: '#5C4680',
@@ -148,6 +149,38 @@ const CheckCircleIcon = () => (
   </svg>
 );
 
+const DownloadIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <polyline points="7,10 12,15 17,10" />
+    <line x1="12" y1="15" x2="12" y2="3" />
+  </svg>
+);
+
+const PDFIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+    <polyline points="14,2 14,8 20,8" />
+    <line x1="16" y1="13" x2="8" y2="13" />
+    <line x1="16" y1="17" x2="8" y2="17" />
+  </svg>
+);
+
+const PowerPointIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <rect x="3" y="3" width="18" height="14" rx="2" />
+    <path d="M3 8h18" />
+    <path d="M8 21h8" />
+    <path d="M12 17v4" />
+  </svg>
+);
+
+const GoogleDriveIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M12 2L4.5 14h7l-1 8 8.5-12h-7l1-8z" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+
 const contentTypeConfig = {
   LESSON: {
     icon: LessonIcon,
@@ -241,6 +274,10 @@ export default function ContentEditorPage() {
   // Expandable sections
   const [expandedSections, setExpandedSections] = useState({});
 
+  // Export state
+  const [exporting, setExporting] = useState(false);
+  const [exportType, setExportType] = useState(null);
+
   useEffect(() => {
     fetchContent();
   }, [id]);
@@ -331,6 +368,107 @@ export default function ContentEditorPage() {
       setError(err.message || 'Failed to delete content');
       setDeleting(false);
       setShowDeleteModal(false);
+    }
+  };
+
+  // Export handlers
+  const handleExportPDF = async () => {
+    setExporting(true);
+    setExportType('pdf');
+    try {
+      const { blob, filename } = await teacherAPI.exportContentPDF(id, {
+        includeAnswers: true,
+        includeTeacherNotes: true,
+        paperSize: 'letter',
+        colorScheme: 'color',
+      });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      setSuccessMessage('PDF downloaded successfully!');
+      setTimeout(() => setSuccessMessage(null), 3000);
+    } catch (err) {
+      setError(err.message || 'Failed to export PDF');
+    } finally {
+      setExporting(false);
+      setExportType(null);
+    }
+  };
+
+  const handleExportPPTX = async () => {
+    setExporting(true);
+    setExportType('pptx');
+    try {
+      const { blob, filename } = await teacherAPI.exportContentPPTX(id, {
+        theme: 'professional',
+        slideStyle: 'focused',
+        includeAnswers: true,
+        includeTeacherNotes: true,
+        includeInfographic: true,
+      });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      setSuccessMessage('PowerPoint downloaded successfully!');
+      setTimeout(() => setSuccessMessage(null), 3000);
+    } catch (err) {
+      setError(err.message || 'Failed to export PowerPoint');
+    } finally {
+      setExporting(false);
+      setExportType(null);
+    }
+  };
+
+  const handleSaveToDrive = async () => {
+    setExporting(true);
+    setExportType('drive');
+    try {
+      // First check if connected
+      const statusResponse = await teacherAPI.getGoogleDriveStatus();
+      if (!statusResponse.data?.connected) {
+        // Need to connect first - open OAuth flow
+        const authResponse = await teacherAPI.getGoogleDriveAuthUrl();
+        if (authResponse.data?.authUrl) {
+          const width = 600;
+          const height = 700;
+          const left = window.screenX + (window.outerWidth - width) / 2;
+          const top = window.screenY + (window.outerHeight - height) / 2;
+          window.open(
+            authResponse.data.authUrl,
+            'google-drive-auth',
+            `width=${width},height=${height},left=${left},top=${top}`
+          );
+          setError('Please complete Google Drive authorization in the popup window, then try again.');
+        }
+        return;
+      }
+
+      const response = await teacherAPI.saveToGoogleDrive(id, {
+        includeAnswers: true,
+        includeTeacherNotes: true,
+      });
+      if (response.success) {
+        if (response.data?.webViewLink) {
+          window.open(response.data.webViewLink, '_blank');
+        }
+        setSuccessMessage('Saved to Google Drive successfully!');
+        setTimeout(() => setSuccessMessage(null), 3000);
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to save to Google Drive');
+    } finally {
+      setExporting(false);
+      setExportType(null);
     }
   };
 
@@ -1216,81 +1354,83 @@ export default function ContentEditorPage() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.4, delay: 0.3 }}
         >
-          {/* Generate Actions */}
+          {/* Export Options */}
           <div style={styles.actionCard}>
             <div style={styles.actionCardHeader}>
               <div style={styles.actionCardIconWrapper}>
-                <SparklesIcon />
+                <DownloadIcon />
               </div>
               <div>
-                <h3 style={styles.actionCardTitle}>Generate Content</h3>
+                <h3 style={styles.actionCardTitle}>Export Options</h3>
                 <p style={styles.actionCardDescription}>
-                  Use AI to create materials
+                  Download or share your content
                 </p>
               </div>
             </div>
             <div style={styles.generateButtons}>
               <button
-                onClick={() => { setGenerateType('quiz'); setShowGenerateModal(true); }}
+                onClick={handleExportPDF}
                 style={styles.generateButton}
-                disabled={generating}
+                disabled={exporting}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = 'translateY(-2px)';
-                  e.currentTarget.style.borderColor = colors.plum;
+                  e.currentTarget.style.borderColor = colors.coral;
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.transform = 'translateY(0)';
                   e.currentTarget.style.borderColor = `${colors.ink}15`;
                 }}
               >
-                <span style={{...styles.generateIcon, background: `linear-gradient(135deg, ${colors.plum}, ${colors.plumLight})`}}>
-                  <QuizIcon />
+                <span style={{...styles.generateIcon, background: `linear-gradient(135deg, ${colors.coral}, ${colors.coralLight})`}}>
+                  {exporting && exportType === 'pdf' ? <SpinnerIcon /> : <PDFIcon />}
                 </span>
                 <span style={styles.generateText}>
-                  <span style={styles.generateLabel}>Generate Quiz</span>
-                  <span style={styles.generateHint}>Create questions</span>
+                  <span style={styles.generateLabel}>Download PDF</span>
+                  <span style={styles.generateHint}>Print-ready document</span>
                 </span>
               </button>
+              {content?.contentType === 'LESSON' && (
+                <button
+                  onClick={handleExportPPTX}
+                  style={styles.generateButton}
+                  disabled={exporting}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = 'translateY(-2px)';
+                    e.currentTarget.style.borderColor = colors.terracotta;
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.borderColor = `${colors.ink}15`;
+                  }}
+                >
+                  <span style={{...styles.generateIcon, background: `linear-gradient(135deg, ${colors.terracotta}, ${colors.terracottaLight})`}}>
+                    {exporting && exportType === 'pptx' ? <SpinnerIcon /> : <PowerPointIcon />}
+                  </span>
+                  <span style={styles.generateText}>
+                    <span style={styles.generateLabel}>Download PowerPoint</span>
+                    <span style={styles.generateHint}>Presentation slides</span>
+                  </span>
+                </button>
+              )}
               <button
-                onClick={() => { setGenerateType('flashcards'); setShowGenerateModal(true); }}
+                onClick={handleSaveToDrive}
                 style={styles.generateButton}
-                disabled={generating}
+                disabled={exporting}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = 'translateY(-2px)';
-                  e.currentTarget.style.borderColor = colors.terracotta;
+                  e.currentTarget.style.borderColor = colors.sage;
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.transform = 'translateY(0)';
                   e.currentTarget.style.borderColor = `${colors.ink}15`;
                 }}
               >
-                <span style={{...styles.generateIcon, background: `linear-gradient(135deg, ${colors.terracotta}, ${colors.terracottaLight})`}}>
-                  <FlashcardIcon />
+                <span style={{...styles.generateIcon, background: `linear-gradient(135deg, ${colors.sage}, ${colors.sageLight})`}}>
+                  {exporting && exportType === 'drive' ? <SpinnerIcon /> : <GoogleDriveIcon />}
                 </span>
                 <span style={styles.generateText}>
-                  <span style={styles.generateLabel}>Generate Flashcards</span>
-                  <span style={styles.generateHint}>Study cards</span>
-                </span>
-              </button>
-              <button
-                onClick={() => { setGenerateType('study-guide'); setShowGenerateModal(true); }}
-                style={styles.generateButton}
-                disabled={generating}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-2px)';
-                  e.currentTarget.style.borderColor = colors.gold;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.borderColor = `${colors.ink}15`;
-                }}
-              >
-                <span style={{...styles.generateIcon, background: `linear-gradient(135deg, ${colors.gold}, ${colors.goldLight})`}}>
-                  <StudyGuideIcon />
-                </span>
-                <span style={styles.generateText}>
-                  <span style={styles.generateLabel}>Generate Study Guide</span>
-                  <span style={styles.generateHint}>Summary & review</span>
+                  <span style={styles.generateLabel}>Save to Google Drive</span>
+                  <span style={styles.generateHint}>Cloud storage</span>
                 </span>
               </button>
             </div>

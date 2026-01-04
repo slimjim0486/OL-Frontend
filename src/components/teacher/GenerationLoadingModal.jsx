@@ -107,6 +107,9 @@ const GenerationLoadingModal = ({
 }) => {
   const [messageIndex, setMessageIndex] = useState(0);
   const [tipIndex, setTipIndex] = useState(0);
+  const [startTime, setStartTime] = useState(null);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [simulatedProgress, setSimulatedProgress] = useState(0);
 
   // Calculate time estimate based on content type and options (capped at 3 minutes)
   const timeEstimate = useMemo(() => {
@@ -120,6 +123,89 @@ const GenerationLoadingModal = ({
 
     return { min: minMinutes, max: Math.min(maxMinutes, 3) };
   }, [contentType, includeQuiz, includeFlashcards, includeInfographic]);
+
+  // Total estimated seconds (use midpoint of estimate)
+  const totalEstimatedSeconds = useMemo(() => {
+    return ((timeEstimate.min + timeEstimate.max) / 2) * 60;
+  }, [timeEstimate]);
+
+  // Track elapsed time when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      setStartTime(Date.now());
+      setElapsedSeconds(0);
+      setSimulatedProgress(0);
+    } else {
+      setStartTime(null);
+      setElapsedSeconds(0);
+      setSimulatedProgress(0);
+    }
+  }, [isOpen]);
+
+  // Update elapsed time every second
+  useEffect(() => {
+    if (!isOpen || !startTime) return;
+    const interval = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      setElapsedSeconds(elapsed);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [isOpen, startTime]);
+
+  // Calculate simulated progress based on elapsed time
+  // Uses an easing curve that slows down as it approaches 95%
+  useEffect(() => {
+    if (!isOpen || currentStep === 'completed' || currentStep === 'failed') return;
+
+    // Calculate progress based on elapsed time with diminishing returns
+    // This creates a smooth curve that approaches but never quite reaches 95%
+    const progressRatio = elapsedSeconds / totalEstimatedSeconds;
+
+    // Use a logarithmic curve that slows down as it approaches completion
+    // This ensures progress feels natural - fast at first, then slowing
+    let targetProgress;
+    if (progressRatio <= 0) {
+      targetProgress = 5; // Start at 5%
+    } else if (progressRatio < 1) {
+      // Logarithmic ease-out: fast start, slow finish
+      // Maps 0-1 to 5%-85%
+      targetProgress = 5 + (80 * (1 - Math.pow(1 - progressRatio, 2)));
+    } else {
+      // After estimated time, very slowly approach 95%
+      const overtime = progressRatio - 1;
+      targetProgress = 85 + Math.min(10, overtime * 5);
+    }
+
+    // Only update if simulated is higher (backend might send real updates)
+    setSimulatedProgress(Math.min(95, Math.max(targetProgress, simulatedProgress)));
+  }, [elapsedSeconds, totalEstimatedSeconds, isOpen, currentStep, simulatedProgress]);
+
+  // Use the maximum of actual progress and simulated progress
+  // But if completed, always show 100%
+  const displayProgress = useMemo(() => {
+    if (currentStep === 'completed') return 100;
+    if (currentStep === 'failed') return progress;
+    return Math.max(progress, simulatedProgress);
+  }, [progress, simulatedProgress, currentStep]);
+
+  // Calculate estimated time remaining
+  const timeRemaining = useMemo(() => {
+    if (currentStep === 'completed' || currentStep === 'failed') return null;
+
+    const remaining = Math.max(0, totalEstimatedSeconds - elapsedSeconds);
+
+    if (remaining <= 0) {
+      return 'Almost done...';
+    }
+
+    const minutes = Math.floor(remaining / 60);
+    const seconds = remaining % 60;
+
+    if (minutes > 0) {
+      return `~${minutes}m ${seconds}s remaining`;
+    }
+    return `~${seconds}s remaining`;
+  }, [elapsedSeconds, totalEstimatedSeconds, currentStep]);
 
   // Build active steps list
   const activeSteps = useMemo(() => {
@@ -151,14 +237,14 @@ const GenerationLoadingModal = ({
   const currentTip = TEACHING_TIPS[tipIndex];
   const TipIcon = currentTip.icon;
 
-  // Determine Ollie's "mood" based on step
+  // Determine Ollie's "mood" based on step and progress
   const ollieState = useMemo(() => {
     if (currentStep === 'completed') return 'celebrating';
     if (currentStep === 'failed') return 'worried';
-    if (progress < 20) return 'thinking';
-    if (progress < 60) return 'working';
+    if (displayProgress < 20) return 'thinking';
+    if (displayProgress < 60) return 'working';
     return 'excited';
-  }, [currentStep, progress]);
+  }, [currentStep, displayProgress]);
 
   return (
     <AnimatePresence>
@@ -215,7 +301,7 @@ const GenerationLoadingModal = ({
 
             {/* Content */}
             <div className="p-6 sm:p-8">
-              {/* Time estimate banner */}
+              {/* Time estimate banner with countdown */}
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -224,7 +310,7 @@ const GenerationLoadingModal = ({
               >
                 <Clock className="w-4 h-4 text-teacher-gold" />
                 <span className="text-sm font-medium text-teacher-ink">
-                  Usually takes {timeEstimate.min}-{timeEstimate.max} minute{timeEstimate.max > 1 ? 's' : ''}
+                  {timeRemaining || `Usually takes ${timeEstimate.min}-${timeEstimate.max} minute${timeEstimate.max > 1 ? 's' : ''}`}
                 </span>
               </motion.div>
 
@@ -348,8 +434,8 @@ const GenerationLoadingModal = ({
                     <motion.div
                       className="h-full bg-gradient-to-r from-teacher-chalk via-teacher-gold to-teacher-sage rounded-full relative overflow-hidden"
                       initial={{ width: 0 }}
-                      animate={{ width: `${progress}%` }}
-                      transition={{ duration: 0.5, ease: "easeOut" }}
+                      animate={{ width: `${displayProgress}%` }}
+                      transition={{ duration: 0.8, ease: "easeOut" }}
                     >
                       {/* Shimmer effect */}
                       <motion.div
@@ -363,11 +449,11 @@ const GenerationLoadingModal = ({
                   {/* Percentage */}
                   <motion.div
                     className="absolute right-0 -top-6 text-sm font-bold text-teacher-chalk"
-                    key={progress}
-                    initial={{ scale: 1.2 }}
+                    key={Math.round(displayProgress)}
+                    initial={{ scale: 1.1 }}
                     animate={{ scale: 1 }}
                   >
-                    {progress}%
+                    {Math.round(displayProgress)}%
                   </motion.div>
                 </div>
               </div>

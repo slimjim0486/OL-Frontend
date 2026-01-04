@@ -257,6 +257,7 @@ export default function ContentEditorPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const [successMessage, setSuccessMessage] = useState(null);
+  const [driveLink, setDriveLink] = useState(null);
 
   // Edit mode
   const [isEditing, setIsEditing] = useState(false);
@@ -470,10 +471,9 @@ export default function ContentEditorPage() {
                   });
                   if (saveResponse.success) {
                     if (saveResponse.data?.webViewLink) {
-                      window.open(saveResponse.data.webViewLink, '_blank');
+                      setDriveLink(saveResponse.data.webViewLink);
                     }
                     setSuccessMessage('Saved to Google Drive successfully!');
-                    setTimeout(() => setSuccessMessage(null), 3000);
                   }
                 }
               } catch (callbackErr) {
@@ -505,10 +505,9 @@ export default function ContentEditorPage() {
       });
       if (response.success) {
         if (response.data?.webViewLink) {
-          window.open(response.data.webViewLink, '_blank');
+          setDriveLink(response.data.webViewLink);
         }
         setSuccessMessage('Saved to Google Drive successfully!');
-        setTimeout(() => setSuccessMessage(null), 3000);
       }
     } catch (err) {
       setError(err.message || 'Failed to save to Google Drive');
@@ -749,6 +748,51 @@ export default function ContentEditorPage() {
           >
             <CheckCircleIcon />
             <span>{successMessage}</span>
+            {driveLink && (
+              <a
+                href={driveLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  setTimeout(() => {
+                    setSuccessMessage(null);
+                    setDriveLink(null);
+                  }, 500);
+                }}
+                style={{
+                  marginLeft: '12px',
+                  padding: '6px 12px',
+                  background: 'white',
+                  color: colors.sage,
+                  borderRadius: '6px',
+                  textDecoration: 'none',
+                  fontWeight: 600,
+                  fontSize: '0.85rem',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}
+              >
+                Open in Drive →
+              </a>
+            )}
+            <button
+              onClick={() => {
+                setSuccessMessage(null);
+                setDriveLink(null);
+              }}
+              style={{
+                marginLeft: driveLink ? '8px' : '12px',
+                background: 'transparent',
+                border: 'none',
+                color: 'white',
+                cursor: 'pointer',
+                padding: '4px',
+                opacity: 0.8,
+              }}
+            >
+              ✕
+            </button>
           </motion.div>
         )}
         {error && (

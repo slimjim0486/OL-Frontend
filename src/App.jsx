@@ -59,6 +59,7 @@ import {
   SubPlanDetailPage,
   IEPGoalsPage,
   IEPGoalDetailPage,
+  GoogleDriveCallbackPage,
 } from './pages/teacher';
 
 // Admin Pages
@@ -411,6 +412,12 @@ const router = createBrowserRouter([
                         <TeacherHelpPage />
                     </ProtectedTeacherRoute>
                 ),
+            },
+
+            // Google Drive OAuth callback (public - handles redirect)
+            {
+                path: 'google-drive/callback',
+                element: <GoogleDriveCallbackPage />,
             },
 
             // 404 Page for unmatched teacher routes

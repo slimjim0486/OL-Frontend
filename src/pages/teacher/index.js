@@ -20,3 +20,4 @@ export { default as SubPlansPage } from './SubPlansPage';
 export { default as SubPlanDetailPage } from './SubPlanDetailPage';
 export { default as IEPGoalsPage } from './IEPGoalsPage';
 export { default as IEPGoalDetailPage } from './IEPGoalDetailPage';
+export { default as GoogleDriveCallbackPage } from './GoogleDriveCallbackPage';

@@ -23,6 +23,7 @@ import {
   File,
   X,
   AlertCircle,
+  FileEdit,
 } from 'lucide-react';
 import GenerationLoadingModal from '../../components/teacher/GenerationLoadingModal';
 
@@ -184,11 +185,16 @@ const CreateContentPage = () => {
   });
 
   // PDF Upload state
-  const [inputMode, setInputMode] = useState('chat'); // 'chat' or 'pdf'
+  const [inputMode, setInputMode] = useState('chat'); // 'chat', 'pdf', or 'paste'
   const [selectedFile, setSelectedFile] = useState(null);
   const [uploadingPDF, setUploadingPDF] = useState(false);
   const [pdfAnalysis, setPdfAnalysis] = useState(null);
   const fileInputRef = useRef(null);
+
+  // Paste Content state
+  const [pastedContent, setPastedContent] = useState('');
+  const [analyzingContent, setAnalyzingContent] = useState(false);
+  const [contentAnalysis, setContentAnalysis] = useState(null);
 
   // Auto-scroll chat
   useEffect(() => {
@@ -237,13 +243,6 @@ const CreateContentPage = () => {
       addMessage('ollie',
         `Got it! I've noted that down. Feel free to adjust the options below or add more details. When you're ready, click "Generate Lesson" to create your content!`
       );
-    }
-  };
-
-  const handleKeyPress = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSendMessage();
     }
   };
 
@@ -348,6 +347,60 @@ const CreateContentPage = () => {
     } finally {
       setUploadingPDF(false);
     }
+  };
+
+  // Handle pasted content analysis
+  const handleAnalyzeContent = async () => {
+    if (!pastedContent.trim()) return;
+
+    setAnalyzingContent(true);
+    setError(null);
+
+    try {
+      const result = await teacherAPI.analyzeContent(pastedContent, {
+        detectSubject: true,
+        detectGradeLevel: true,
+        extractKeyTerms: true,
+      });
+
+      if (result.success) {
+        setContentAnalysis(result.data);
+
+        // Pre-fill lesson details from content analysis
+        setLessonDetails(prev => ({
+          ...prev,
+          topic: result.data.summary?.substring(0, 200) || prev.topic,
+          subject: result.data.subject || prev.subject,
+          gradeLevel: result.data.gradeLevel || prev.gradeLevel,
+          additionalNotes: pastedContent.substring(0, 5000),
+        }));
+
+        // Show the options panel
+        setShowOptions(true);
+        setConversationStage('gathering');
+
+        // Add a message to the chat
+        const keyTermsList = result.data.keyTerms?.slice(0, 5).map(t => t.term).join(', ') || 'N/A';
+        addMessage('ollie',
+          `I've analyzed your content!\n\n` +
+          `**Subject:** ${result.data.subject || 'Not detected'}\n` +
+          `**Grade Level:** ${result.data.gradeLevel || 'Not detected'}\n` +
+          `**Key Terms:** ${keyTermsList}\n` +
+          `**Summary:** ${result.data.summary?.substring(0, 150)}...\n\n` +
+          `I've pre-filled the lesson details. Review the options below and click "Generate Lesson" when ready!`
+        );
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to analyze content');
+    } finally {
+      setAnalyzingContent(false);
+    }
+  };
+
+  // Clear pasted content
+  const handleClearContent = () => {
+    setPastedContent('');
+    setContentAnalysis(null);
   };
 
   const handleGenerateLesson = async () => {
@@ -572,13 +625,13 @@ const CreateContentPage = () => {
             <p className="text-xs font-medium text-teacher-inkLight uppercase tracking-wider mb-3 text-center sm:text-left">
               How would you like to start?
             </p>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
               {/* Describe Topic Option */}
               <motion.button
                 onClick={() => setInputMode('chat')}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className={`relative flex flex-col items-center sm:items-start p-4 rounded-xl border-2 transition-all duration-200 text-left group ${
+                className={`relative flex flex-col items-center p-3 sm:p-4 rounded-xl border-2 transition-all duration-200 text-center group ${
                   inputMode === 'chat'
                     ? 'border-teacher-chalk bg-teacher-chalk/5 shadow-md'
                     : 'border-teacher-ink/10 bg-white hover:border-teacher-chalk/40 hover:bg-teacher-chalk/5'
@@ -594,21 +647,21 @@ const CreateContentPage = () => {
                   />
                 )}
 
-                <div className={`relative w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center mb-2 transition-colors ${
+                <div className={`relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center mb-1.5 sm:mb-2 transition-colors ${
                   inputMode === 'chat'
                     ? 'bg-teacher-chalk text-white'
                     : 'bg-teacher-ink/5 text-teacher-inkLight group-hover:bg-teacher-chalk/20 group-hover:text-teacher-chalk'
                 }`}>
-                  <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6" />
+                  <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
 
-                <span className={`font-semibold text-sm sm:text-base transition-colors ${
+                <span className={`font-semibold text-xs sm:text-sm transition-colors ${
                   inputMode === 'chat' ? 'text-teacher-chalk' : 'text-teacher-ink'
                 }`}>
-                  Describe Topic
+                  Describe
                 </span>
 
-                <span className="text-xs text-teacher-inkLight mt-0.5 hidden sm:block">
+                <span className="text-[10px] sm:text-xs text-teacher-inkLight mt-0.5 hidden sm:block">
                   Tell Ollie what to create
                 </span>
               </motion.button>
@@ -618,21 +671,12 @@ const CreateContentPage = () => {
                 onClick={() => setInputMode('pdf')}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className={`relative flex flex-col items-center sm:items-start p-4 rounded-xl border-2 transition-all duration-200 text-left group overflow-hidden ${
+                className={`relative flex flex-col items-center p-3 sm:p-4 rounded-xl border-2 transition-all duration-200 text-center group overflow-hidden ${
                   inputMode === 'pdf'
                     ? 'border-teacher-gold bg-teacher-gold/5 shadow-md'
                     : 'border-teacher-ink/10 bg-white hover:border-teacher-gold/40 hover:bg-teacher-gold/5'
                 }`}
               >
-                {/* Attention-grabbing shimmer for upload option when not selected */}
-                {inputMode !== 'pdf' && (
-                  <motion.div
-                    className="absolute inset-0 bg-gradient-to-r from-transparent via-teacher-gold/10 to-transparent -skew-x-12"
-                    animate={{ x: ['-100%', '200%'] }}
-                    transition={{ duration: 3, repeat: Infinity, repeatDelay: 2 }}
-                  />
-                )}
-
                 {/* Selected indicator */}
                 {inputMode === 'pdf' && (
                   <motion.div
@@ -643,22 +687,62 @@ const CreateContentPage = () => {
                   />
                 )}
 
-                <div className={`relative w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center mb-2 transition-colors ${
+                <div className={`relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center mb-1.5 sm:mb-2 transition-colors ${
                   inputMode === 'pdf'
                     ? 'bg-teacher-gold text-white'
                     : 'bg-teacher-ink/5 text-teacher-inkLight group-hover:bg-teacher-gold/20 group-hover:text-teacher-gold'
                 }`}>
-                  <Upload className="w-5 h-5 sm:w-6 sm:h-6" />
+                  <Upload className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
 
-                <span className={`font-semibold text-sm sm:text-base transition-colors ${
+                <span className={`font-semibold text-xs sm:text-sm transition-colors ${
                   inputMode === 'pdf' ? 'text-teacher-gold' : 'text-teacher-ink'
                 }`}>
-                  Upload File
+                  Upload
                 </span>
 
-                <span className="text-xs text-teacher-inkLight mt-0.5 hidden sm:block">
+                <span className="text-[10px] sm:text-xs text-teacher-inkLight mt-0.5 hidden sm:block">
                   PDF or PowerPoint
+                </span>
+              </motion.button>
+
+              {/* Paste Content Option */}
+              <motion.button
+                onClick={() => setInputMode('paste')}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className={`relative flex flex-col items-center p-3 sm:p-4 rounded-xl border-2 transition-all duration-200 text-center group overflow-hidden ${
+                  inputMode === 'paste'
+                    ? 'border-teacher-sage bg-teacher-sage/5 shadow-md'
+                    : 'border-teacher-ink/10 bg-white hover:border-teacher-sage/40 hover:bg-teacher-sage/5'
+                }`}
+              >
+                {/* Selected indicator */}
+                {inputMode === 'paste' && (
+                  <motion.div
+                    layoutId="activeTab"
+                    className="absolute inset-0 rounded-xl bg-gradient-to-br from-teacher-sage/10 to-transparent"
+                    initial={false}
+                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                  />
+                )}
+
+                <div className={`relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center mb-1.5 sm:mb-2 transition-colors ${
+                  inputMode === 'paste'
+                    ? 'bg-teacher-sage text-white'
+                    : 'bg-teacher-ink/5 text-teacher-inkLight group-hover:bg-teacher-sage/20 group-hover:text-teacher-sage'
+                }`}>
+                  <FileEdit className="w-4 h-4 sm:w-5 sm:h-5" />
+                </div>
+
+                <span className={`font-semibold text-xs sm:text-sm transition-colors ${
+                  inputMode === 'paste' ? 'text-teacher-sage' : 'text-teacher-ink'
+                }`}>
+                  Paste
+                </span>
+
+                <span className="text-[10px] sm:text-xs text-teacher-inkLight mt-0.5 hidden sm:block">
+                  Paste text content
                 </span>
               </motion.button>
             </div>
@@ -1006,9 +1090,9 @@ const CreateContentPage = () => {
             )}
           </AnimatePresence>
 
-          {/* Chat Input or PDF Upload */}
+          {/* Chat Input, PDF Upload, or Paste Content */}
           <div className="border-t border-teacher-ink/5 p-3 sm:p-4 bg-white">
-            {inputMode === 'chat' ? (
+            {inputMode === 'chat' && (
               <>
                 {/* Suggested prompts (only show initially) */}
                 {conversationStage === 'initial' && (
@@ -1034,7 +1118,7 @@ const CreateContentPage = () => {
                     type="text"
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
-                    onKeyPress={handleKeyPress}
+                    onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
                     placeholder={conversationStage === 'initial'
                       ? "Describe the lesson you want to create..."
                       : "Add more details or requirements..."
@@ -1051,7 +1135,9 @@ const CreateContentPage = () => {
                   </button>
                 </div>
               </>
-            ) : (
+            )}
+
+            {inputMode === 'pdf' && (
               /* PDF Upload Section */
               <div className="space-y-3">
                 {!selectedFile ? (
@@ -1060,7 +1146,7 @@ const CreateContentPage = () => {
                     onDrop={handleDrop}
                     onDragOver={handleDragOver}
                     onClick={() => fileInputRef.current?.click()}
-                    className="border-2 border-dashed border-teacher-ink/20 rounded-xl p-6 text-center cursor-pointer hover:border-teacher-chalk hover:bg-teacher-chalk/5 transition-all"
+                    className="border-2 border-dashed border-teacher-ink/20 rounded-xl p-6 text-center cursor-pointer hover:border-teacher-gold hover:bg-teacher-gold/5 transition-all"
                   >
                     <input
                       ref={fileInputRef}
@@ -1069,8 +1155,8 @@ const CreateContentPage = () => {
                       onChange={handleFileSelect}
                       className="hidden"
                     />
-                    <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-teacher-chalk/10 flex items-center justify-center">
-                      <Upload className="w-6 h-6 text-teacher-chalk" />
+                    <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-teacher-gold/10 flex items-center justify-center">
+                      <Upload className="w-6 h-6 text-teacher-gold" />
                     </div>
                     <p className="text-sm font-medium text-teacher-ink mb-1">
                       Drop your PDF or PPT here or click to browse
@@ -1107,7 +1193,7 @@ const CreateContentPage = () => {
                   <button
                     onClick={handleAnalyzeDocument}
                     disabled={uploadingPDF}
-                    className="w-full py-3 px-4 bg-gradient-to-r from-teacher-chalk to-teacher-chalkLight text-white font-semibold rounded-xl hover:shadow-teacher disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all"
+                    className="w-full py-3 px-4 bg-gradient-to-r from-teacher-gold to-teacher-goldLight text-white font-semibold rounded-xl hover:shadow-teacher disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all"
                   >
                     {uploadingPDF ? (
                       <>
@@ -1127,7 +1213,7 @@ const CreateContentPage = () => {
                 {pdfAnalysis && (
                   <div className="flex items-center gap-2 p-3 bg-teacher-sage/10 rounded-xl text-teacher-sage text-sm">
                     <Check className="w-4 h-4 flex-shrink-0" />
-                    <span>PDF analyzed! Review the options above and generate your lesson.</span>
+                    <span>Document analyzed! Review the options above and generate your lesson.</span>
                   </div>
                 )}
 
@@ -1136,6 +1222,95 @@ const CreateContentPage = () => {
                   <p className="text-xs text-center text-teacher-inkLight">
                     Upload your existing lesson materials, worksheets, or textbook pages and I'll create a beautifully formatted lesson with quizzes and flashcards!
                   </p>
+                )}
+              </div>
+            )}
+
+            {inputMode === 'paste' && (
+              /* Paste Content Section */
+              <div className="space-y-3">
+                {!contentAnalysis ? (
+                  <>
+                    {/* Textarea for pasting content */}
+                    <div className="relative">
+                      <textarea
+                        value={pastedContent}
+                        onChange={(e) => setPastedContent(e.target.value)}
+                        placeholder="Paste your text content here...&#10;&#10;Examples:&#10;• Textbook chapters or excerpts&#10;• Article text&#10;• Curriculum standards&#10;• Lesson notes&#10;• Any educational content you want to turn into a lesson"
+                        className="w-full h-40 px-4 py-3 border border-teacher-ink/10 rounded-xl text-sm focus:outline-none focus:border-teacher-sage focus:ring-2 focus:ring-teacher-sage/10 resize-none transition-all"
+                        disabled={analyzingContent}
+                      />
+                      {pastedContent && (
+                        <button
+                          onClick={handleClearContent}
+                          className="absolute top-2 right-2 p-1.5 text-teacher-inkLight hover:text-teacher-coral hover:bg-teacher-coral/10 rounded-lg transition-colors"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Character count */}
+                    <div className="flex justify-between items-center text-xs text-teacher-inkLight">
+                      <span>
+                        {pastedContent.length > 0 ? `${pastedContent.length.toLocaleString()} characters` : 'Paste up to 50,000 characters'}
+                      </span>
+                      {pastedContent.length > 50000 && (
+                        <span className="text-teacher-coral">Content too long (max 50,000)</span>
+                      )}
+                    </div>
+
+                    {/* Analyze Button */}
+                    <button
+                      onClick={handleAnalyzeContent}
+                      disabled={!pastedContent.trim() || pastedContent.length > 50000 || analyzingContent}
+                      className="w-full py-3 px-4 bg-gradient-to-r from-teacher-sage to-teacher-sageLight text-white font-semibold rounded-xl hover:shadow-teacher disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all"
+                    >
+                      {analyzingContent ? (
+                        <>
+                          <Loader2 className="w-5 h-5 animate-spin" />
+                          Analyzing content...
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="w-5 h-5" />
+                          Analyze Content
+                        </>
+                      )}
+                    </button>
+
+                    {/* Info text */}
+                    <p className="text-xs text-center text-teacher-inkLight">
+                      Paste any educational text and Ollie will analyze it to create a structured lesson, quiz, and flashcards!
+                    </p>
+                  </>
+                ) : (
+                  /* Content Analysis Complete */
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2 p-3 bg-teacher-sage/10 rounded-xl text-teacher-sage text-sm">
+                      <Check className="w-4 h-4 flex-shrink-0" />
+                      <span>Content analyzed! Review the options above and generate your lesson.</span>
+                    </div>
+
+                    {/* Show content preview */}
+                    <div className="p-3 bg-teacher-paper rounded-xl">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-medium text-teacher-inkLight uppercase tracking-wide">Content Preview</span>
+                        <button
+                          onClick={handleClearContent}
+                          className="text-xs text-teacher-chalk hover:underline"
+                        >
+                          Clear & Start Over
+                        </button>
+                      </div>
+                      <p className="text-sm text-teacher-ink line-clamp-3">
+                        {pastedContent.substring(0, 200)}...
+                      </p>
+                      <p className="text-xs text-teacher-inkLight mt-1">
+                        {pastedContent.length.toLocaleString()} characters
+                      </p>
+                    </div>
+                  </div>
                 )}
               </div>
             )}

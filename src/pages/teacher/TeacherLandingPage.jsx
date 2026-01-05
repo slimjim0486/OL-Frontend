@@ -7,7 +7,7 @@ import {
   TeacherFeaturesSection,
   TeacherToolkitSection,
   TeacherPricingSection,
-  TeacherTestimonialsSection,
+  TeacherAudioUpdatesSection,
   TeacherFAQSection,
   TeacherFinalCTASection,
   TeacherExitIntentPopup,
@@ -56,8 +56,8 @@ const TeacherLandingPage = () => {
       {/* Teacher Toolkit - Audio Updates, Sub Plans, IEP Goals */}
       <TeacherToolkitSection />
 
-      {/* Testimonials Section - social proof is important */}
-      <TeacherTestimonialsSection />
+      {/* Audio Updates Feature Section */}
+      <TeacherAudioUpdatesSection />
 
       {/* Pricing Section */}
       <TeacherPricingSection />

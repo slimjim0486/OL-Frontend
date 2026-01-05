@@ -4,9 +4,8 @@ import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import {
   TeacherLandingNav,
   TeacherHeroSection,
-  TeacherMeetOllieSection,
   TeacherFeaturesSection,
-  TeacherHowItWorksSection,
+  TeacherToolkitSection,
   TeacherPricingSection,
   TeacherTestimonialsSection,
   TeacherFAQSection,
@@ -48,25 +47,22 @@ const TeacherLandingPage = () => {
       {/* Navigation */}
       <TeacherLandingNav />
 
-      {/* Hero Section */}
+      {/* Hero Section - simplified */}
       <TeacherHeroSection />
 
-      {/* Meet Ollie Section */}
-      <TeacherMeetOllieSection />
-
-      {/* Features Section */}
+      {/* Features Section - now includes interactive demo */}
       <TeacherFeaturesSection />
 
-      {/* How It Works Section */}
-      <TeacherHowItWorksSection />
+      {/* Teacher Toolkit - Audio Updates, Sub Plans, IEP Goals */}
+      <TeacherToolkitSection />
+
+      {/* Testimonials Section - social proof is important */}
+      <TeacherTestimonialsSection />
 
       {/* Pricing Section */}
       <TeacherPricingSection />
 
-      {/* Testimonials Section */}
-      <TeacherTestimonialsSection />
-
-      {/* FAQ Section */}
+      {/* FAQ Section - trimmed to 3 questions */}
       <TeacherFAQSection />
 
       {/* Final CTA Section */}

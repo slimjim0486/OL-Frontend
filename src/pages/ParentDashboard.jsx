@@ -1,10 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import {
+  Plus,
+  BookOpen,
+  CheckCircle,
+  Flame,
+  TrendingUp,
+  Shield,
+  BarChart3,
+  Settings,
+  MessageCircle,
+  ChevronRight,
+  Sparkles,
+  Star,
+  Zap
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { parentDashboardAPI } from '../services/api/parentDashboardAPI';
 import { subscriptionAPI } from '../services/api/subscriptionAPI';
 import UsageWarningBanner from '../components/Parent/UsageWarningBanner';
-import './ParentDashboard.css';
 
 // Avatar mapping - matches CreateProfileStep
 const AVATARS = {
@@ -26,13 +41,15 @@ function getAvatarEmoji(avatarId) {
   return '🧒'; // Default fallback
 }
 
-const ParentDashboard = () => {
-  // Debug: Log when component mounts/unmounts
-  useEffect(() => {
-    console.log('[ParentDashboard] MOUNTED');
-    return () => console.log('[ParentDashboard] UNMOUNTED');
-  }, []);
+// Stat card colors matching brand
+const statConfig = [
+  { icon: BookOpen, label: 'Total Lessons', color: 'nanobanana-blue', bgColor: 'bg-blue-50' },
+  { icon: CheckCircle, label: 'Completed Today', color: 'nanobanana-green', bgColor: 'bg-green-50' },
+  { icon: Flame, label: 'Day Streak', color: 'nanobanana-yellow', bgColor: 'bg-yellow-50' },
+  { icon: TrendingUp, label: 'Weekly Goal', color: 'nanobanana-blue', bgColor: 'bg-purple-50', suffix: '%' },
+];
 
+const ParentDashboard = () => {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -56,10 +73,9 @@ const ParentDashboard = () => {
         setIsLoading(true);
         setError(null);
 
-        // Fetch dashboard data and subscription/usage in parallel
         const [dashboardRes, subscriptionRes] = await Promise.all([
           parentDashboardAPI.getDashboard(),
-          subscriptionAPI.getSubscription().catch(() => null), // Don't fail if subscription fetch fails
+          subscriptionAPI.getSubscription().catch(() => null),
         ]);
 
         if (dashboardRes.success) {
@@ -68,7 +84,6 @@ const ParentDashboard = () => {
           setError('Failed to load dashboard data');
         }
 
-        // Set usage data if available
         if (subscriptionRes?.success && subscriptionRes.data?.usage) {
           setUsageData(subscriptionRes.data.usage);
         }
@@ -86,10 +101,14 @@ const ParentDashboard = () => {
   // Loading state
   if (isLoading) {
     return (
-      <div className="parent-dashboard">
-        <div className="dashboard-loading">
-          <div className="loading-spinner"></div>
-          <p>Loading dashboard...</p>
+      <div className="max-w-6xl mx-auto px-4 py-8">
+        <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
+            className="w-12 h-12 border-4 border-gray-200 border-t-nanobanana-blue rounded-full"
+          />
+          <p className="text-gray-600 font-medium">Loading your dashboard...</p>
         </div>
       </div>
     );
@@ -98,11 +117,19 @@ const ParentDashboard = () => {
   // Error state
   if (error) {
     return (
-      <div className="parent-dashboard">
-        <div className="dashboard-error">
-          <p>Unable to load dashboard data</p>
-          <p className="error-message">{error}</p>
-          <button onClick={() => window.location.reload()}>Try Again</button>
+      <div className="max-w-6xl mx-auto px-4 py-8">
+        <div className="flex flex-col items-center justify-center min-h-[400px] gap-4 text-center">
+          <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
+            <span className="text-3xl">😕</span>
+          </div>
+          <p className="text-gray-900 font-bold text-lg">Unable to load dashboard</p>
+          <p className="text-red-600 text-sm">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-2 px-6 py-3 bg-nanobanana-blue text-white font-bold rounded-xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-2px] active:translate-y-[1px] active:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] transition-all"
+          >
+            Try Again
+          </button>
         </div>
       </div>
     );
@@ -118,28 +145,52 @@ const ParentDashboard = () => {
 
   const childrenData = dashboardData?.children || [];
   const recentActivity = dashboardData?.recentActivity || [];
-
-  // Check if there are no children yet
   const hasChildren = childrenData.length > 0;
 
+  const statValues = [
+    stats.totalLessons,
+    stats.completedToday,
+    stats.streakDays,
+    stats.weeklyProgress,
+  ];
+
   return (
-    <div className="parent-dashboard">
-      {/* Welcome section */}
-      <section className="dashboard-welcome">
-        <div className="welcome-content">
-          <h1>Welcome back{currentUser?.firstName ? `, ${currentUser.firstName}` : ''}!</h1>
-          <p>
+    <div className="max-w-6xl mx-auto px-4 py-6 md:py-8">
+      {/* Welcome Section */}
+      <motion.section
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8"
+      >
+        <div>
+          <h1 className="text-2xl md:text-3xl font-black font-comic text-gray-900">
+            Welcome back{currentUser?.firstName ? `, ${currentUser.firstName}` : ''}!
+            <motion.span
+              animate={{ rotate: [0, 14, -8, 14, 0] }}
+              transition={{ duration: 0.5, delay: 0.5 }}
+              className="inline-block ml-2"
+            >
+              👋
+            </motion.span>
+          </h1>
+          <p className="text-gray-600 mt-1">
             {hasChildren
               ? "Here's how your children are doing this week."
               : 'Get started by adding your first child profile.'}
           </p>
         </div>
-        <button className="add-child-btn" onClick={() => navigate('/parent/children')}>
-          <span>+</span> Add Child
-        </button>
-      </section>
+        <motion.button
+          whileHover={{ scale: 1.02, y: -2 }}
+          whileTap={{ scale: 0.98 }}
+          onClick={() => navigate('/parent/children')}
+          className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-nanobanana-blue text-white font-bold rounded-xl border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all"
+        >
+          <Plus className="w-5 h-5" />
+          Add Child
+        </motion.button>
+      </motion.section>
 
-      {/* Usage warning banner - shows when approaching or at limit */}
+      {/* Usage warning banner */}
       {!bannerDismissed && usageData && (
         <UsageWarningBanner
           usage={usageData}
@@ -147,156 +198,233 @@ const ParentDashboard = () => {
         />
       )}
 
-      {/* Stats overview */}
-      <section className="dashboard-stats">
-        <div className="stat-card">
-          <div className="stat-icon">📚</div>
-          <div className="stat-info">
-            <span className="stat-value">{stats.totalLessons}</span>
-            <span className="stat-label">Total Lessons</span>
-          </div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-icon">✅</div>
-          <div className="stat-info">
-            <span className="stat-value">{stats.completedToday}</span>
-            <span className="stat-label">Completed Today</span>
-          </div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-icon">🔥</div>
-          <div className="stat-info">
-            <span className="stat-value">{stats.streakDays}</span>
-            <span className="stat-label">Day Streak</span>
-          </div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-icon">📈</div>
-          <div className="stat-info">
-            <span className="stat-value">{stats.weeklyProgress}%</span>
-            <span className="stat-label">Weekly Goal</span>
-          </div>
-        </div>
-      </section>
+      {/* Stats Grid */}
+      <motion.section
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+        className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-8"
+      >
+        {statConfig.map((stat, index) => (
+          <motion.div
+            key={stat.label}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 + index * 0.05 }}
+            whileHover={{ y: -4 }}
+            className="bg-white p-4 md:p-5 rounded-2xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] transition-all"
+          >
+            <div className="flex items-center gap-3">
+              <div className={`w-12 h-12 ${stat.bgColor} rounded-xl border-2 border-black flex items-center justify-center`}>
+                <stat.icon className={`w-6 h-6 text-${stat.color}`} />
+              </div>
+              <div>
+                <p className="text-2xl font-black text-gray-900">
+                  {statValues[index]}{stat.suffix || ''}
+                </p>
+                <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                  {stat.label}
+                </p>
+              </div>
+            </div>
+          </motion.div>
+        ))}
+      </motion.section>
 
-      {/* Children overview */}
-      <section className="dashboard-children">
-        <div className="section-header">
-          <h2>Your Children</h2>
-          <button className="view-all-btn" onClick={() => navigate('/parent/children')}>
+      {/* Children Section */}
+      <motion.section
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        className="mb-8"
+      >
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-black font-comic text-gray-900 flex items-center gap-2">
+            <Sparkles className="w-5 h-5 text-nanobanana-yellow" />
+            Your Children
+          </h2>
+          <button
+            onClick={() => navigate('/parent/children')}
+            className="text-sm font-bold text-nanobanana-blue hover:text-blue-700 flex items-center gap-1 transition-colors"
+          >
             View All
+            <ChevronRight className="w-4 h-4" />
           </button>
         </div>
+
         {hasChildren ? (
-          <div className="children-grid">
-            {childrenData.map((child) => (
-              <div key={child.id} className="child-card-new">
-                <div className="child-card-top">
-                  <div className="child-avatar-large">
-                    {getAvatarEmoji(child.avatarUrl)}
-                  </div>
-                  <div className="child-details">
-                    <h3 className="child-name">{child.displayName}</h3>
-                    <span className="child-age-text">{child.age} years old</span>
-                  </div>
-                  <span className={`activity-badge ${child.wasActiveToday ? 'active-today' : ''}`}>
-                    {child.lastActive}
-                  </span>
-                </div>
-
-                <div className="child-stats-row">
-                  <div className="stat-item">
-                    <span className="stat-icon-small">📚</span>
-                    <div className="stat-content">
-                      <span className="stat-number">{child.lessonsCompleted}</span>
-                      <span className="stat-text">Lessons</span>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {childrenData.map((child, index) => (
+              <motion.div
+                key={child.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.25 + index * 0.1 }}
+                whileHover={{ y: -6 }}
+                className="bg-white rounded-2xl border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transition-all overflow-hidden"
+              >
+                {/* Card header with gradient */}
+                <div className="bg-gradient-to-r from-nanobanana-yellow/30 to-nanobanana-blue/20 p-4 border-b-3 border-black">
+                  <div className="flex items-center gap-3">
+                    <div className="w-16 h-16 bg-white rounded-full border-3 border-black flex items-center justify-center text-3xl shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                      {getAvatarEmoji(child.avatarUrl)}
                     </div>
-                  </div>
-                  <div className="stat-item">
-                    <span className="stat-icon-small">🔥</span>
-                    <div className="stat-content">
-                      <span className="stat-number">{child.currentStreak}</span>
-                      <span className="stat-text">Day Streak</span>
+                    <div className="flex-1">
+                      <h3 className="font-bold text-lg text-gray-900">{child.displayName}</h3>
+                      <p className="text-sm text-gray-600">{child.age} years old</p>
                     </div>
-                  </div>
-                  <div className="stat-item">
-                    <span className="stat-icon-small">⭐</span>
-                    <div className="stat-content">
-                      <span className="stat-number">{child.level}</span>
-                      <span className="stat-text">Level</span>
-                    </div>
+                    <span className={`text-xs font-bold px-3 py-1.5 rounded-full border-2 border-black ${
+                      child.wasActiveToday
+                        ? 'bg-nanobanana-green text-white'
+                        : 'bg-gray-100 text-gray-600'
+                    }`}>
+                      {child.lastActive}
+                    </span>
                   </div>
                 </div>
 
-                <button
-                  className="view-details-btn-new"
-                  onClick={() => navigate(`/parent/children/${child.id}`)}
-                >
-                  View Details
-                </button>
-              </div>
+                {/* Stats row */}
+                <div className="p-4">
+                  <div className="flex justify-between gap-2 mb-4">
+                    <div className="flex-1 bg-blue-50 rounded-xl p-3 text-center border-2 border-blue-200">
+                      <p className="text-xl font-black text-nanobanana-blue">{child.lessonsCompleted}</p>
+                      <p className="text-xs font-medium text-gray-600">Lessons</p>
+                    </div>
+                    <div className="flex-1 bg-orange-50 rounded-xl p-3 text-center border-2 border-orange-200">
+                      <p className="text-xl font-black text-orange-500">{child.currentStreak}</p>
+                      <p className="text-xs font-medium text-gray-600">Streak</p>
+                    </div>
+                    <div className="flex-1 bg-yellow-50 rounded-xl p-3 text-center border-2 border-yellow-200">
+                      <p className="text-xl font-black text-nanobanana-yellow">{child.level}</p>
+                      <p className="text-xs font-medium text-gray-600">Level</p>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => navigate(`/parent/children/${child.id}`)}
+                    className="w-full py-3 bg-nanobanana-yellow text-black font-bold rounded-xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-2px] active:translate-y-[1px] active:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] transition-all flex items-center justify-center gap-2"
+                  >
+                    View Details
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </motion.div>
             ))}
           </div>
         ) : (
-          <div className="empty-state">
-            <p>No children added yet.</p>
-            <button className="add-child-btn-inline" onClick={() => navigate('/parent/children')}>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-gradient-to-br from-nanobanana-yellow/20 to-nanobanana-blue/10 rounded-2xl border-3 border-black p-8 text-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+          >
+            <div className="w-20 h-20 bg-white rounded-full border-3 border-black flex items-center justify-center text-4xl mx-auto mb-4 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+              🎒
+            </div>
+            <p className="text-gray-700 font-medium mb-4">No children added yet.</p>
+            <button
+              onClick={() => navigate('/parent/children')}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-nanobanana-blue text-white font-bold rounded-xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-2px] transition-all"
+            >
+              <Plus className="w-5 h-5" />
               Add Your First Child
             </button>
-          </div>
+          </motion.div>
         )}
-      </section>
+      </motion.section>
 
-      {/* Recent activity */}
-      <section className="dashboard-activity">
-        <div className="section-header">
-          <h2>Recent Activity</h2>
-          <button className="view-all-btn" onClick={() => navigate('/parent/reports')}>
+      {/* Recent Activity Section */}
+      <motion.section
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.3 }}
+        className="mb-8"
+      >
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-black font-comic text-gray-900 flex items-center gap-2">
+            <Zap className="w-5 h-5 text-nanobanana-green" />
+            Recent Activity
+          </h2>
+          <button
+            onClick={() => navigate('/parent/reports')}
+            className="text-sm font-bold text-nanobanana-blue hover:text-blue-700 flex items-center gap-1 transition-colors"
+          >
             View Reports
+            <ChevronRight className="w-4 h-4" />
           </button>
         </div>
+
         {recentActivity.length > 0 ? (
-          <div className="activity-list">
-            {recentActivity.map((activity) => (
-              <div key={activity.id} className="activity-item">
-                <div className="activity-icon">{activity.icon}</div>
-                <div className="activity-content">
-                  <span className="activity-child">{activity.child}</span>
-                  <span className="activity-action">{activity.action}</span>
+          <div className="bg-white rounded-2xl border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
+            {recentActivity.map((activity, index) => (
+              <motion.div
+                key={activity.id}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.35 + index * 0.05 }}
+                className={`flex items-center gap-4 p-4 ${
+                  index !== recentActivity.length - 1 ? 'border-b-2 border-gray-100' : ''
+                } hover:bg-gray-50 transition-colors`}
+              >
+                <div className="w-12 h-12 bg-gradient-to-br from-nanobanana-yellow/30 to-nanobanana-blue/20 rounded-xl border-2 border-black flex items-center justify-center text-xl">
+                  {activity.icon}
                 </div>
-                <span className="activity-time">{activity.time}</span>
-              </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-bold text-gray-900 text-sm">{activity.child}</p>
+                  <p className="text-gray-600 text-sm truncate">{activity.action}</p>
+                </div>
+                <span className="text-xs font-medium text-gray-400 whitespace-nowrap">
+                  {activity.time}
+                </span>
+              </motion.div>
             ))}
           </div>
         ) : (
-          <div className="empty-state">
-            <p>No recent activity yet. Start learning to see activity here!</p>
+          <div className="bg-white rounded-2xl border-3 border-black p-8 text-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-3xl mx-auto mb-3">
+              📝
+            </div>
+            <p className="text-gray-600">No recent activity yet. Start learning to see activity here!</p>
           </div>
         )}
-      </section>
+      </motion.section>
 
-      {/* Quick actions */}
-      <section className="dashboard-actions">
-        <h2>Quick Actions</h2>
-        <div className="actions-grid">
-          <button className="action-card" onClick={() => navigate('/parent/safety')}>
-            <span className="action-icon">🛡️</span>
-            <span className="action-label">Safety Settings</span>
-          </button>
-          <button className="action-card" onClick={() => navigate('/parent/reports')}>
-            <span className="action-icon">📊</span>
-            <span className="action-label">Progress Reports</span>
-          </button>
-          <button className="action-card" onClick={() => navigate('/parent/settings')}>
-            <span className="action-icon">⚙️</span>
-            <span className="action-label">Account Settings</span>
-          </button>
-          <button className="action-card" onClick={() => navigate('/parent/support')}>
-            <span className="action-icon">💬</span>
-            <span className="action-label">Get Support</span>
-          </button>
+      {/* Quick Actions Grid */}
+      <motion.section
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.4 }}
+      >
+        <h2 className="text-xl font-black font-comic text-gray-900 mb-4 flex items-center gap-2">
+          <Star className="w-5 h-5 text-purple-500" />
+          Quick Actions
+        </h2>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+          {[
+            { icon: Shield, label: 'Safety Settings', path: '/parent/safety', color: 'bg-green-50', borderColor: 'border-green-200', iconColor: 'text-nanobanana-green' },
+            { icon: BarChart3, label: 'Progress Reports', path: '/parent/reports', color: 'bg-blue-50', borderColor: 'border-blue-200', iconColor: 'text-nanobanana-blue' },
+            { icon: Settings, label: 'Account Settings', path: '/parent/settings', color: 'bg-purple-50', borderColor: 'border-purple-200', iconColor: 'text-purple-500' },
+            { icon: MessageCircle, label: 'Get Support', path: '/parent/support', color: 'bg-yellow-50', borderColor: 'border-yellow-200', iconColor: 'text-nanobanana-yellow' },
+          ].map((action, index) => (
+            <motion.button
+              key={action.label}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.45 + index * 0.05 }}
+              whileHover={{ y: -4, scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => navigate(action.path)}
+              className={`${action.color} p-5 rounded-2xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] transition-all flex flex-col items-center gap-3`}
+            >
+              <div className={`w-12 h-12 bg-white rounded-xl ${action.borderColor} border-2 flex items-center justify-center`}>
+                <action.icon className={`w-6 h-6 ${action.iconColor}`} />
+              </div>
+              <span className="text-sm font-bold text-gray-800 text-center">
+                {action.label}
+              </span>
+            </motion.button>
+          ))}
         </div>
-      </section>
+      </motion.section>
     </div>
   );
 };

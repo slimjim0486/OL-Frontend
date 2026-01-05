@@ -1,128 +1,108 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Layers, ClipboardCheck, BookOpen, Image, Sparkles } from 'lucide-react';
+import { Layers, ClipboardCheck, BookOpen, Image } from 'lucide-react';
 
 const LearningToolsSection = () => {
   const tools = [
     {
       icon: Layers,
-      title: 'Smart Flashcards',
-      description: 'AI automatically creates flashcards from any lesson. Study smarter, not harder!',
+      title: 'Flashcards',
+      description: 'Auto-generated study decks from any lesson',
       color: '#4169E1',
-      shadowColor: 'rgba(65,105,225,1)',
-      image: '/assets/images/landing/tool-flashcards.png',
     },
     {
       icon: ClipboardCheck,
-      title: 'Interactive Quizzes',
-      description: 'Test knowledge with adaptive quizzes that adjust to your child\'s level.',
+      title: 'Quizzes',
+      description: 'Adaptive tests that match your child\'s level',
       color: '#32CD32',
-      shadowColor: 'rgba(50,205,50,1)',
-      image: '/assets/images/landing/tool-quizzes.png',
     },
     {
       icon: BookOpen,
       title: 'Study Guides',
-      description: 'Get organized summaries with key points highlighted for easy review.',
+      description: 'Key points organized for easy review',
       color: '#FFD700',
-      shadowColor: 'rgba(255,215,0,1)',
-      image: '/assets/images/landing/tool-study-guides.png',
     },
     {
       icon: Image,
-      title: 'Visual Infographics',
-      description: 'Complex topics become clear with AI-generated visual explanations.',
+      title: 'Infographics',
+      description: 'Visual explanations kids actually understand',
       color: '#FF69B4',
-      shadowColor: 'rgba(255,105,180,1)',
-      image: '/assets/images/landing/tool-infographics.png',
     },
   ];
 
   return (
-    <section id="features" className="py-20 bg-white relative overflow-hidden">
+    <section id="features" className="py-16 lg:py-20 bg-gradient-to-b from-white to-blue-50/50 relative overflow-hidden">
       {/* Background decoration */}
-      <div className="absolute top-20 left-0 w-72 h-72 bg-nanobanana-blue/5 rounded-full blur-3xl" />
-      <div className="absolute bottom-20 right-0 w-96 h-96 bg-nanobanana-green/5 rounded-full blur-3xl" />
+      <div className="absolute top-20 left-0 w-48 h-48 bg-nanobanana-blue/5 rounded-full blur-3xl" />
+      <div className="absolute bottom-20 right-0 w-56 h-56 bg-nanobanana-green/5 rounded-full blur-3xl" />
 
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
-        {/* Section header */}
+      <div className="max-w-5xl mx-auto px-6 md:px-8 relative z-10">
+        {/* Section header - simplified */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="text-center mb-12"
         >
-          <span className="inline-flex items-center gap-2 bg-nanobanana-green/10 text-nanobanana-green px-4 py-2 rounded-full font-bold text-sm mb-4">
-            <Sparkles className="w-4 h-4" />
-            Powerful Learning Tools
-          </span>
-          <h2 className="text-4xl md:text-5xl font-black font-comic mb-4">
-            Magic <span className="text-nanobanana-green">Learning</span> Tools
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-black font-comic mb-3">
+            <span className="text-gray-900">Four tools. </span>
+            <span className="text-nanobanana-green">Instant results.</span>
           </h2>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto font-medium">
-            Everything your child needs to master any subject, all in one place
+          <p className="text-base md:text-lg text-gray-600 max-w-xl mx-auto">
+            Upload any lesson and Ollie creates everything your child needs to learn.
           </p>
         </motion.div>
 
-        {/* Tools grid */}
-        <div className="grid md:grid-cols-2 gap-8">
+        {/* Compact 2x2 grid */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {tools.map((tool, index) => (
             <motion.div
               key={tool.title}
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.1 }}
-              whileHover={{ y: -6 }}
-              className="group"
+              whileHover={{ y: -6, scale: 1.02 }}
+              className="bg-white p-5 rounded-2xl border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transition-all cursor-pointer"
             >
               <div
-                className="bg-white p-6 rounded-3xl border-4 border-black transition-shadow duration-300"
-                style={{
-                  boxShadow: `8px 8px 0px 0px ${tool.shadowColor}`,
-                }}
+                className="w-12 h-12 rounded-xl border-3 border-black flex items-center justify-center mb-4 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
+                style={{ backgroundColor: tool.color }}
               >
-                <div className="flex flex-col lg:flex-row gap-6">
-                  {/* Image */}
-                  <div className="lg:w-2/5 flex-shrink-0">
-                    <div
-                      className="rounded-2xl border-4 border-black overflow-hidden"
-                      style={{ backgroundColor: `${tool.color}10` }}
-                    >
-                      <img
-                        src={tool.image}
-                        alt={tool.title}
-                        className="w-full aspect-square object-cover"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Content */}
-                  <div className="flex-1 flex flex-col justify-center">
-                    <div
-                      className="w-14 h-14 rounded-2xl border-4 border-black flex items-center justify-center mb-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
-                      style={{ backgroundColor: tool.color }}
-                    >
-                      <tool.icon className={`w-7 h-7 ${tool.color === '#FFD700' ? 'text-black' : 'text-white'}`} />
-                    </div>
-                    <h3 className="text-2xl font-bold font-comic mb-2">{tool.title}</h3>
-                    <p className="text-gray-600 font-medium">{tool.description}</p>
-
-                    {/* Feature tags */}
-                    <div className="flex flex-wrap gap-2 mt-4">
-                      <span className="text-xs font-bold px-3 py-1 rounded-full border-2 border-black bg-gray-50">
-                        AI-Powered
-                      </span>
-                      <span className="text-xs font-bold px-3 py-1 rounded-full border-2 border-black bg-gray-50">
-                        Instant
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                <tool.icon className={`w-6 h-6 ${tool.color === '#FFD700' ? 'text-black' : 'text-white'}`} />
               </div>
+              <h3 className="font-bold font-comic text-lg mb-1">{tool.title}</h3>
+              <p className="text-gray-600 text-sm leading-relaxed">{tool.description}</p>
             </motion.div>
           ))}
         </div>
+
+        {/* Simple stats row */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          className="mt-10 flex flex-wrap items-center justify-center gap-8"
+        >
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 rounded-full bg-nanobanana-green animate-pulse" />
+            <span className="text-sm text-gray-600">
+              <span className="font-bold text-gray-900">AI-powered</span> — instant generation
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 rounded-full bg-nanobanana-blue animate-pulse" />
+            <span className="text-sm text-gray-600">
+              <span className="font-bold text-gray-900">Grade-appropriate</span> — K-8
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 rounded-full bg-nanobanana-yellow animate-pulse" />
+            <span className="text-sm text-gray-600">
+              <span className="font-bold text-gray-900">Any subject</span> — any curriculum
+            </span>
+          </div>
+        </motion.div>
       </div>
     </section>
   );

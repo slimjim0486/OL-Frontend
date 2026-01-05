@@ -4,17 +4,12 @@ import { motion } from 'framer-motion';
 
 import {
   HeroSection,
-  SocialProofBar,
   MeetOllieSection,
-  HowItWorksSection,
   LearningToolsSection,
   ParentDashboardSection,
-  SafetyTrustSection,
-  SubjectCoverageSection,
   TestimonialsSection,
   PricingSection,
   FinalCTASection,
-  TeacherCTASection,
   LandingFooter,
   ExitIntentPopup,
 } from '../components/Landing';
@@ -38,7 +33,7 @@ const HomePage = () => {
 
   return (
     <div className="min-h-screen bg-white font-sans text-gray-900">
-      {/* iPad-Optimized Floating Navigation */}
+      {/* Floating Navigation */}
       <motion.nav
         initial={{ y: -20, opacity: 0, x: '-50%' }}
         animate={{ y: 0, opacity: 1, x: '-50%' }}
@@ -57,7 +52,7 @@ const HomePage = () => {
             }
           `}
         >
-          {/* Logo - Compact for iPad */}
+          {/* Logo */}
           <Link to="/" className="flex items-center">
             <img
               src="/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png"
@@ -92,49 +87,34 @@ const HomePage = () => {
         </div>
       </motion.nav>
 
-      {/* Main Content */}
+      {/* Main Content - Simplified flow */}
       <main>
-        {/* Hero Section */}
+        {/* 1. Hero Section - simplified */}
         <HeroSection />
 
-        {/* Social Proof Stats */}
-        <SocialProofBar />
-
-        {/* Meet Ollie - AI Tutor */}
+        {/* 2. Meet Ollie - Interactive AI demo (engaging, keep it) */}
         <MeetOllieSection />
 
-        {/* How It Works */}
-        <HowItWorksSection />
-
-        {/* Learning Tools */}
+        {/* 3. Learning Tools - compact grid */}
         <LearningToolsSection />
 
-        {/* Parent Dashboard */}
+        {/* 4. Parent Features - merged with safety */}
         <ParentDashboardSection />
 
-        {/* Safety & Trust */}
-        <SafetyTrustSection />
-
-        {/* Subject Coverage */}
-        <SubjectCoverageSection />
-
-        {/* Testimonials */}
+        {/* 5. Testimonials - social proof */}
         <TestimonialsSection />
 
-        {/* Pricing */}
+        {/* 6. Pricing - simplified */}
         <PricingSection />
 
-        {/* Final CTA */}
+        {/* 7. Final CTA */}
         <FinalCTASection />
-
-        {/* Teacher Portal CTA */}
-        <TeacherCTASection />
       </main>
 
       {/* Footer */}
       <LandingFooter />
 
-      {/* Exit Intent Popup - Curriculum Guide Lead Capture */}
+      {/* Exit Intent Popup */}
       <ExitIntentPopup />
     </div>
   );

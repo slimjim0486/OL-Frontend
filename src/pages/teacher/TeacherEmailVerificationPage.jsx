@@ -1,24 +1,31 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
 
 const TeacherEmailVerificationPage = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const { verifyEmail, isAuthenticated, needsEmailVerification, isReady } = useTeacherAuth();
+  const { teacher, verifyEmail, isAuthenticated, needsEmailVerification, isReady } = useTeacherAuth();
 
-  const [email, setEmail] = useState(location.state?.email || '');
-  const [code, setCode] = useState('');
+  const [code, setCode] = useState(['', '', '', '', '', '']);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendSuccess, setResendSuccess] = useState(false);
+  const inputRefs = useRef([]);
 
-  // Redirect if already verified
+  // Get email from authenticated teacher
+  const email = teacher?.email || '';
+
+  // Redirect if already verified or not authenticated
   useEffect(() => {
-    if (isReady && isAuthenticated && !needsEmailVerification) {
-      navigate('/teacher/dashboard', { replace: true });
+    if (isReady) {
+      if (!isAuthenticated) {
+        navigate('/teacher/login', { replace: true });
+      } else if (!needsEmailVerification) {
+        navigate('/teacher/dashboard', { replace: true });
+      }
     }
   }, [isAuthenticated, needsEmailVerification, isReady, navigate]);
 
@@ -30,29 +37,81 @@ const TeacherEmailVerificationPage = () => {
     }
   }, [resendCooldown]);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  // Handle individual digit input
+  const handleDigitChange = (index, value) => {
+    // Only allow digits
+    const digit = value.replace(/\D/g, '').slice(-1);
+
+    const newCode = [...code];
+    newCode[index] = digit;
+    setCode(newCode);
     setError('');
 
-    if (!email) {
-      setError('Please enter your email address');
-      return;
+    // Auto-focus next input
+    if (digit && index < 5) {
+      inputRefs.current[index + 1]?.focus();
     }
 
-    if (code.length !== 6) {
-      setError('Please enter the 6-digit verification code');
+    // Auto-submit when all digits entered
+    if (digit && index === 5) {
+      const fullCode = newCode.join('');
+      if (fullCode.length === 6) {
+        handleVerify(fullCode);
+      }
+    }
+  };
+
+  // Handle backspace
+  const handleKeyDown = (index, e) => {
+    if (e.key === 'Backspace' && !code[index] && index > 0) {
+      inputRefs.current[index - 1]?.focus();
+    }
+  };
+
+  // Handle paste
+  const handlePaste = (e) => {
+    e.preventDefault();
+    const pastedData = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+    if (pastedData) {
+      const newCode = pastedData.split('').concat(Array(6).fill('')).slice(0, 6);
+      setCode(newCode);
+
+      // Focus last filled input or submit
+      const lastIndex = Math.min(pastedData.length - 1, 5);
+      inputRefs.current[lastIndex]?.focus();
+
+      if (pastedData.length === 6) {
+        handleVerify(pastedData);
+      }
+    }
+  };
+
+  const handleVerify = async (verificationCode) => {
+    if (!email) {
+      setError('Unable to verify. Please try logging in again.');
       return;
     }
 
     setIsLoading(true);
+    setError('');
 
     try {
-      await verifyEmail(email, code);
+      await verifyEmail(email, verificationCode);
       navigate('/teacher/dashboard', { replace: true });
     } catch (err) {
       setError(err.message || 'Invalid or expired code. Please try again.');
+      setCode(['', '', '', '', '', '']);
+      inputRefs.current[0]?.focus();
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const fullCode = code.join('');
+    if (fullCode.length === 6) {
+      handleVerify(fullCode);
     }
   };
 
@@ -62,10 +121,20 @@ const TeacherEmailVerificationPage = () => {
     try {
       await teacherAPI.resendVerificationEmail(email);
       setResendCooldown(60);
+      setResendSuccess(true);
       setError('');
+      setTimeout(() => setResendSuccess(false), 3000);
     } catch (err) {
       setError(err.message || 'Failed to resend code. Please try again.');
     }
+  };
+
+  // Mask email for display
+  const maskEmail = (email) => {
+    if (!email) return '';
+    const [local, domain] = email.split('@');
+    if (local.length <= 2) return email;
+    return `${local.slice(0, 2)}${'•'.repeat(Math.min(local.length - 2, 5))}@${domain}`;
   };
 
   return (
@@ -92,13 +161,24 @@ const TeacherEmailVerificationPage = () => {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
               </div>
-              <h1 className="text-2xl font-bold text-gray-900 mb-2">Verify Your Email</h1>
+              <h1 className="text-2xl font-bold text-gray-900 mb-2">Check Your Email</h1>
               <p className="text-gray-600">
-                {email
-                  ? `Enter the 6-digit code sent to ${email}`
-                  : 'Enter your email and verification code'}
+                We sent a 6-digit code to
+              </p>
+              <p className="font-medium text-gray-900 mt-1">
+                {maskEmail(email)}
               </p>
             </div>
+
+            {/* Success Message */}
+            {resendSuccess && (
+              <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm flex items-center gap-2">
+                <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+                New code sent! Check your inbox.
+              </div>
+            )}
 
             {/* Error Message */}
             {error && (
@@ -107,38 +187,36 @@ const TeacherEmailVerificationPage = () => {
               </div>
             )}
 
-            {/* Form */}
+            {/* OTP Input */}
             <form onSubmit={handleSubmit} noValidate>
-              {!location.state?.email && (
-                <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
-                  <input
-                    type="email"
-                    className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
-                    placeholder="teacher@school.edu"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </div>
-              )}
-
               <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Verification Code</label>
-                <input
-                  type="text"
-                  className="w-full px-4 py-4 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none text-center text-3xl tracking-[0.5em] font-mono"
-                  placeholder="000000"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  maxLength={6}
-                  autoFocus
-                />
+                <label className="block text-sm font-medium text-gray-700 mb-3 text-center">
+                  Enter verification code
+                </label>
+                <div className="flex justify-center gap-2 sm:gap-3">
+                  {code.map((digit, index) => (
+                    <input
+                      key={index}
+                      ref={(el) => (inputRefs.current[index] = el)}
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      className="w-11 h-14 sm:w-12 sm:h-16 text-center text-2xl font-bold rounded-xl border-2 border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none transition-all"
+                      value={digit}
+                      onChange={(e) => handleDigitChange(index, e.target.value)}
+                      onKeyDown={(e) => handleKeyDown(index, e)}
+                      onPaste={index === 0 ? handlePaste : undefined}
+                      autoFocus={index === 0}
+                      disabled={isLoading}
+                    />
+                  ))}
+                </div>
               </div>
 
               <button
                 type="submit"
-                disabled={isLoading || code.length !== 6}
-                className="w-full bg-indigo-600 text-white font-semibold py-3 rounded-lg hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={isLoading || code.join('').length !== 6}
+                className="w-full bg-indigo-600 text-white font-semibold py-3.5 rounded-xl hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoading ? (
                   <span className="flex items-center justify-center gap-2">
@@ -163,20 +241,30 @@ const TeacherEmailVerificationPage = () => {
                 ) : (
                   <button
                     onClick={handleResend}
-                    disabled={!email}
-                    className="text-indigo-600 font-medium hover:underline disabled:opacity-50"
+                    className="text-indigo-600 font-medium hover:underline"
                   >
                     Resend code
                   </button>
                 )}
               </p>
             </div>
+
+            {/* Help text */}
+            <div className="mt-6 pt-6 border-t border-gray-100">
+              <p className="text-xs text-gray-500 text-center">
+                Also check your spam folder. The email will come from Orbit Learn.
+              </p>
+            </div>
           </div>
 
           {/* Footer */}
           <div className="text-center mt-6 text-sm text-gray-500">
+            <Link to="/teacher/dashboard" className="text-indigo-600 hover:underline">
+              Skip for now
+            </Link>
+            <span className="mx-2">•</span>
             <Link to="/teacher/login" className="text-indigo-600 hover:underline">
-              Back to login
+              Use different account
             </Link>
           </div>
         </motion.div>

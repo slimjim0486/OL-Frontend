@@ -207,7 +207,7 @@ const TeacherDashboardPage = () => {
         >
           <div className="flex items-start justify-between mb-4">
             <div>
-              <p className="text-sm font-medium text-teacher-inkLight">AI Credits</p>
+              <p className="text-base font-medium text-teacher-inkLight">AI Credits</p>
               <p className="text-3xl font-display font-bold text-teacher-ink mt-1">
                 {creditsUsed}
                 <span className="text-lg text-teacher-inkLight font-normal"> / {creditsTotal}</span>
@@ -225,7 +225,7 @@ const TeacherDashboardPage = () => {
               style={{ width: `${usagePercent}%` }}
             />
           </div>
-          <p className="text-xs text-teacher-inkLight">
+          <p className="text-sm text-teacher-inkLight">
             {quotaResetDate
               ? `Resets ${new Date(quotaResetDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
               : 'Monthly quota'}
@@ -242,7 +242,7 @@ const TeacherDashboardPage = () => {
             <div className="teacher-stat-card chalk group cursor-pointer h-full">
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <p className="text-sm font-medium text-teacher-inkLight">Total Content</p>
+                  <p className="text-base font-medium text-teacher-inkLight">Total Content</p>
                   <p className="text-3xl font-display font-bold text-teacher-ink mt-1">
                     {loadingStats ? '...' : totalContent}
                   </p>
@@ -251,7 +251,7 @@ const TeacherDashboardPage = () => {
                   <FileText className="w-5 h-5 text-teacher-chalk" />
                 </div>
               </div>
-              <div className="flex items-center gap-4 text-xs text-teacher-inkLight">
+              <div className="flex items-center gap-4 text-sm text-teacher-inkLight">
                 <span>{contentStats?.byType?.LESSON || 0} lessons</span>
                 <span>{contentStats?.byType?.QUIZ || 0} quizzes</span>
                 <span>{contentStats?.byType?.FLASHCARD_DECK || 0} decks</span>
@@ -373,11 +373,11 @@ const TeacherDashboardPage = () => {
                 />
               </div>
               <div>
-                <h4 className="font-semibold text-teacher-ink text-sm mb-1 flex items-center gap-2">
+                <h4 className="font-semibold text-teacher-ink text-base mb-1 flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-teacher-gold" />
                   Ollie's Tip
                 </h4>
-                <p className="text-xs text-teacher-inkLight leading-relaxed">
+                <p className="text-sm text-teacher-inkLight leading-relaxed">
                   Try the new <Link to="/teacher/audio-updates" className="text-teacher-chalk hover:underline font-medium">Audio Updates</Link> feature!
                   Create podcast-style summaries of your lessons to share with parents.
                 </p>

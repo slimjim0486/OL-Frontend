@@ -1,0 +1,35 @@
+# Orbit Learn Robots.txt
+# https://orbitlearn.app
+
+User-agent: *
+Allow: /
+
+# Disallow admin and private areas
+Disallow: /admin/
+Disallow: /api/
+Disallow: /dashboard/
+Disallow: /settings/
+Disallow: /account/
+
+# Disallow authentication pages (no SEO value)
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+
+# Disallow teacher dashboard (authenticated only)
+Disallow: /teacher/dashboard
+Disallow: /teacher/content
+Disallow: /teacher/grading
+Disallow: /teacher/settings
+
+# Allow teacher landing page for SEO
+Allow: /teacher$
+Allow: /teacher/
+
+# Sitemap location
+Sitemap: https://orbitlearn.app/sitemap.xml
+
+# Crawl-delay for polite crawling
+Crawl-delay: 1

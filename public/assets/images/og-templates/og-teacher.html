@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1200, height=630">
+  <title>OG Image - Teacher Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 1200px;
+      height: 630px;
+      font-family: 'Nunito', sans-serif;
+      overflow: hidden;
+    }
+
+    .container {
+      width: 1200px;
+      height: 630px;
+      background: linear-gradient(135deg, #FDF8F3 0%, #F5EDE4 50%, #EDE5DB 100%);
+      position: relative;
+      display: flex;
+      padding: 50px 60px;
+    }
+
+    /* Decorative elements */
+    .blob-1 {
+      position: absolute;
+      width: 350px;
+      height: 350px;
+      background: rgba(45, 90, 74, 0.08);
+      border-radius: 50% 60% 70% 40% / 60% 40% 60% 50%;
+      top: -80px;
+      right: -30px;
+    }
+
+    .blob-2 {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      background: rgba(183, 110, 121, 0.1);
+      border-radius: 60% 40% 50% 70% / 40% 70% 30% 60%;
+      bottom: -60px;
+      left: -30px;
+    }
+
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      z-index: 10;
+      max-width: 680px;
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .logo {
+      width: 70px;
+      height: 70px;
+      object-fit: contain;
+    }
+
+    .brand-name {
+      font-size: 32px;
+      font-weight: 800;
+      color: #2D5A4A;
+    }
+
+    .badge {
+      background: #2D5A4A;
+      color: white;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 20px;
+      margin-left: 12px;
+    }
+
+    h1 {
+      font-size: 52px;
+      font-weight: 900;
+      color: #1a1a2e;
+      line-height: 1.15;
+      margin-bottom: 20px;
+    }
+
+    h1 span {
+      color: #2D5A4A;
+    }
+
+    .tagline {
+      font-size: 24px;
+      color: #555;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 28px;
+    }
+
+    .features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .feature {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #2D5A4A;
+      background: rgba(45, 90, 74, 0.12);
+      padding: 10px 16px;
+      border-radius: 25px;
+    }
+
+    .icon-section {
+      position: absolute;
+      right: 50px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      z-index: 5;
+    }
+
+    .tool-card {
+      background: white;
+      border-radius: 20px;
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+      border: 2px solid rgba(45, 90, 74, 0.15);
+      min-width: 320px;
+    }
+
+    .tool-icon {
+      font-size: 36px;
+    }
+
+    .tool-text {
+      font-size: 18px;
+      font-weight: 800;
+      color: #333;
+    }
+
+    .tool-sub {
+      font-size: 14px;
+      color: #666;
+      font-weight: 600;
+    }
+
+    .time-badge {
+      position: absolute;
+      top: 40px;
+      right: 60px;
+      background: #B76E79;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 18px;
+      font-weight: 800;
+      box-shadow: 0 4px 15px rgba(183, 110, 121, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="blob-1"></div>
+    <div class="blob-2"></div>
+
+    <div class="time-badge">Save 10+ Hours/Week</div>
+
+    <div class="content">
+      <div class="logo-row">
+        <img src="/Users/saleemjadallah/Desktop/Orbit Learn/frontend/public/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png" alt="Orbit Learn" class="logo">
+        <span class="brand-name">Orbit Learn</span>
+        <span class="badge">FOR TEACHERS</span>
+      </div>
+
+      <h1><span>AI Lesson Plan</span> Generator for Teachers</h1>
+
+      <p class="tagline">Create lessons, quizzes, flashcards & IEP goals in seconds with AI</p>
+
+      <div class="features">
+        <div class="feature">📝 Lesson Plans</div>
+        <div class="feature">📊 Quiz Generator</div>
+        <div class="feature">🎯 IEP Goals</div>
+        <div class="feature">📋 Sub Plans</div>
+        <div class="feature">🎙️ Audio Updates</div>
+      </div>
+    </div>
+
+    <div class="icon-section">
+      <div class="tool-card">
+        <span class="tool-icon">⚡</span>
+        <div>
+          <div class="tool-text">Generate in Seconds</div>
+          <div class="tool-sub">Standards-aligned content</div>
+        </div>
+      </div>
+      <div class="tool-card">
+        <span class="tool-icon">🎓</span>
+        <div>
+          <div class="tool-text">10,000+ Teachers</div>
+          <div class="tool-sub">Trust Orbit Learn</div>
+        </div>
+      </div>
+      <div class="tool-card">
+        <span class="tool-icon">💰</span>
+        <div>
+          <div class="tool-text">Free Plan Available</div>
+          <div class="tool-sub">100 credits/month</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": [
+    "/sitemap.xml",
+    "/robots.txt",
+    "/assets/*",
+    "/images/*",
+    "/*.png",
+    "/*.ico",
+    "/*.svg",
+    "/*.jpg",
+    "/*.jpeg",
+    "/*.webp"
+  ]
+}

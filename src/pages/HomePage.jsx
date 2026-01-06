@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { Helmet } from 'react-helmet-async';
 
 import {
   HeroSection,
@@ -13,6 +14,84 @@ import {
   LandingFooter,
   ExitIntentPopup,
 } from '../components/Landing';
+
+// JSON-LD Structured Data for SEO
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@type": "EducationalOrganization",
+  "name": "Orbit Learn",
+  "url": "https://orbitlearn.app",
+  "logo": "https://orbitlearn.app/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png",
+  "description": "AI-powered personalized tutoring platform for kids ages 4-12. Meet Ollie, your child's friendly AI tutor that adapts lessons to their unique learning style.",
+  "sameAs": [
+    "https://www.facebook.com/orbitlearn",
+    "https://www.instagram.com/orbitlearn",
+    "https://twitter.com/orbitlearn"
+  ],
+  "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "AE"
+  },
+  "areaServed": ["AE", "SA", "QA", "KW", "BH", "OM"],
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "email": "support@orbitlearn.app"
+  }
+};
+
+const softwareAppSchema = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Orbit Learn - AI Tutor for Kids",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Web",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD",
+    "description": "Free tier with 10 lessons per month. Premium plans from $7.99/month."
+  },
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.8",
+    "ratingCount": "1250",
+    "bestRating": "5",
+    "worstRating": "1"
+  },
+  "description": "Personalized AI tutoring that adapts to your child's learning style. Interactive lessons, flashcards, quizzes, and progress tracking for ages 4-12."
+};
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What ages is Orbit Learn designed for?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Orbit Learn is designed for children ages 4-12, with content and difficulty automatically adapting to each child's grade level and learning pace."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does the AI tutor personalize learning?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ollie, our AI tutor, analyzes your child's responses and learning patterns to adapt lesson difficulty, provide targeted practice, and identify areas needing extra attention."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is Orbit Learn safe for children?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes! Orbit Learn is COPPA compliant with robust content filtering, parent controls, and no third-party advertising. Parents can monitor all activity through their dashboard."
+      }
+    }
+  ]
+};
 
 const HomePage = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -33,6 +112,44 @@ const HomePage = () => {
 
   return (
     <div className="min-h-screen bg-white font-sans text-gray-900">
+      {/* SEO Meta Tags */}
+      <Helmet>
+        <title>Orbit Learn | AI Tutor for Kids Ages 4-12 | Personalized Learning</title>
+        <meta name="description" content="Meet Ollie, your child's friendly AI tutor! Orbit Learn provides personalized lessons, interactive flashcards, and quizzes that adapt to your child's unique learning style. COPPA compliant and parent-approved." />
+        <meta name="keywords" content="AI tutor for kids, personalized learning, children's education, homework help, online tutoring, educational app, learning platform, kids education, AI learning, adaptive learning" />
+
+        {/* Open Graph / Facebook */}
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://orbitlearn.app/" />
+        <meta property="og:title" content="Orbit Learn | AI Tutor for Kids Ages 4-12" />
+        <meta property="og:description" content="Meet Ollie, your child's friendly AI tutor! Personalized lessons that adapt to your child's unique learning style." />
+        <meta property="og:image" content="https://orbitlearn.app/assets/images/og-image-home.png" />
+        <meta property="og:site_name" content="Orbit Learn" />
+
+        {/* Twitter */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:url" content="https://orbitlearn.app/" />
+        <meta name="twitter:title" content="Orbit Learn | AI Tutor for Kids Ages 4-12" />
+        <meta name="twitter:description" content="Meet Ollie, your child's friendly AI tutor! Personalized lessons that adapt to your child's unique learning style." />
+        <meta name="twitter:image" content="https://orbitlearn.app/assets/images/og-image-home.png" />
+
+        {/* Additional SEO */}
+        <link rel="canonical" href="https://orbitlearn.app/" />
+        <meta name="robots" content="index, follow" />
+        <meta name="author" content="Orbit Learn" />
+
+        {/* JSON-LD Structured Data */}
+        <script type="application/ld+json">
+          {JSON.stringify(organizationSchema)}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify(softwareAppSchema)}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify(faqSchema)}
+        </script>
+      </Helmet>
+
       {/* Floating Navigation */}
       <motion.nav
         initial={{ y: -20, opacity: 0, x: '-50%' }}

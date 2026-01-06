@@ -82,6 +82,584 @@ const TIME_PERIODS = [
   { value: 'full_day', label: 'Full Day' },
 ];
 
+// ============================================================================
+// CREATE SUB PLAN MODAL - Redesigned Compact Wizard
+// ============================================================================
+const CreateSubPlanModal = ({
+  formData,
+  setFormData,
+  generating,
+  loadingLessons,
+  availableLessons,
+  uploadedFile,
+  fileProcessing,
+  extractedContent,
+  fileError,
+  isDragActive,
+  getRootProps,
+  getInputProps,
+  quota,
+  onClose,
+  onToggleLessonSelection,
+  onGeneratePlan,
+  onClearUploadedFile,
+  GRADE_LEVELS,
+  TIME_PERIODS,
+}) => {
+  // Wizard step state
+  const [currentStep, setCurrentStep] = useState(0);
+  const [contentMode, setContentMode] = useState('lessons'); // 'lessons' or 'upload'
+  const [expandedSection, setExpandedSection] = useState(null);
+
+  const steps = [
+    { id: 0, label: 'Basics', icon: Calendar },
+    { id: 1, label: 'Content', icon: BookOpen },
+    { id: 2, label: 'Details', icon: Users },
+  ];
+
+  const canProceedToStep1 = formData.title.trim().length > 0 && formData.date;
+  const hasContent = contentMode === 'lessons'
+    ? formData.lessonIds.length > 0
+    : (uploadedFile && extractedContent);
+  const canGenerate = formData.title.trim().length > 0 && formData.date;
+
+  const handleNextStep = () => {
+    if (currentStep < 2) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const handlePrevStep = () => {
+    if (currentStep > 0) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const formatFileSize = (bytes) => {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 20 }}
+        className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl flex flex-col"
+        style={{ maxHeight: 'min(85vh, 680px)' }}
+      >
+        {/* ===== FIXED HEADER ===== */}
+        <div className="flex-shrink-0 bg-gradient-to-r from-teacher-chalk via-teacher-sage to-teacher-chalk p-4 sm:p-5 rounded-t-2xl">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                <ClipboardList className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h2 className="font-semibold text-white text-lg">Create Sub Plan</h2>
+                <p className="text-white/70 text-sm hidden sm:block">
+                  Generate a comprehensive substitute teacher plan
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={onClose}
+              className="p-2 text-white/70 hover:text-white hover:bg-white/10 rounded-xl transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Step Indicator */}
+          <div className="flex items-center justify-between bg-white/10 backdrop-blur-sm rounded-xl p-1">
+            {steps.map((step, index) => {
+              const StepIcon = step.icon;
+              const isActive = currentStep === step.id;
+              const isCompleted = currentStep > step.id;
+              const isDisabled = step.id === 1 && !canProceedToStep1;
+
+              return (
+                <button
+                  key={step.id}
+                  onClick={() => !isDisabled && step.id <= currentStep && setCurrentStep(step.id)}
+                  disabled={isDisabled || step.id > currentStep}
+                  className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg transition-all text-sm font-medium ${
+                    isActive
+                      ? 'bg-white text-teacher-chalk shadow-sm'
+                      : isCompleted
+                      ? 'text-white/90 hover:bg-white/10'
+                      : 'text-white/50'
+                  } ${isDisabled ? 'cursor-not-allowed' : ''}`}
+                >
+                  <StepIcon className="w-4 h-4" />
+                  <span className="hidden sm:inline">{step.label}</span>
+                  <span className="sm:hidden">{index + 1}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ===== SCROLLABLE CONTENT ===== */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+          <AnimatePresence mode="wait">
+            {/* STEP 0: Basics */}
+            {currentStep === 0 && (
+              <motion.div
+                key="step-0"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="space-y-5"
+              >
+                {/* Title & Date */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-semibold text-teacher-ink mb-2">
+                      Plan Title <span className="text-teacher-coral">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.title}
+                      onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+                      placeholder="e.g., Emergency Sub Plan"
+                      className="w-full px-4 py-3 rounded-xl border-2 border-teacher-ink/10 focus:border-teacher-chalk focus:ring-0 transition-all text-teacher-ink placeholder:text-teacher-inkLight/50 bg-teacher-paper/50"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-teacher-ink mb-2">
+                      Date <span className="text-teacher-coral">*</span>
+                    </label>
+                    <input
+                      type="date"
+                      value={formData.date}
+                      onChange={(e) => setFormData(prev => ({ ...prev, date: e.target.value }))}
+                      className="w-full px-4 py-3 rounded-xl border-2 border-teacher-ink/10 focus:border-teacher-chalk focus:ring-0 transition-all text-teacher-ink bg-teacher-paper/50"
+                    />
+                  </div>
+                </div>
+
+                {/* Grade, Subject, Time Period - Compact Pills/Selects */}
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-sm font-semibold text-teacher-ink mb-2">Grade</label>
+                    <select
+                      value={formData.gradeLevel}
+                      onChange={(e) => setFormData(prev => ({ ...prev, gradeLevel: e.target.value }))}
+                      className="w-full px-3 py-2.5 rounded-xl border-2 border-teacher-ink/10 focus:border-teacher-chalk focus:ring-0 transition-all text-teacher-ink bg-white text-sm"
+                    >
+                      <option value="">Select</option>
+                      {GRADE_LEVELS.map(g => (
+                        <option key={g.value} value={g.value}>{g.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-teacher-ink mb-2">Subject</label>
+                    <input
+                      type="text"
+                      value={formData.subject}
+                      onChange={(e) => setFormData(prev => ({ ...prev, subject: e.target.value }))}
+                      placeholder="e.g., Math"
+                      className="w-full px-3 py-2.5 rounded-xl border-2 border-teacher-ink/10 focus:border-teacher-chalk focus:ring-0 transition-all text-teacher-ink placeholder:text-teacher-inkLight/50 bg-teacher-paper/50 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-teacher-ink mb-2">Period</label>
+                    <select
+                      value={formData.timePeriod}
+                      onChange={(e) => setFormData(prev => ({ ...prev, timePeriod: e.target.value }))}
+                      className="w-full px-3 py-2.5 rounded-xl border-2 border-teacher-ink/10 focus:border-teacher-chalk focus:ring-0 transition-all text-teacher-ink bg-white text-sm"
+                    >
+                      {TIME_PERIODS.map(t => (
+                        <option key={t.value} value={t.value}>{t.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {/* STEP 1: Content Selection */}
+            {currentStep === 1 && (
+              <motion.div
+                key="step-1"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="space-y-4"
+              >
+                {/* Content Mode Toggle */}
+                <div className="flex bg-teacher-paper/50 rounded-xl p-1">
+                  <button
+                    onClick={() => setContentMode('lessons')}
+                    className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 ${
+                      contentMode === 'lessons'
+                        ? 'bg-white text-teacher-ink shadow-sm'
+                        : 'text-teacher-inkLight hover:text-teacher-ink'
+                    }`}
+                  >
+                    <BookOpen className="w-4 h-4" />
+                    Select Lessons
+                  </button>
+                  <button
+                    onClick={() => setContentMode('upload')}
+                    className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 ${
+                      contentMode === 'upload'
+                        ? 'bg-white text-teacher-ink shadow-sm'
+                        : 'text-teacher-inkLight hover:text-teacher-ink'
+                    }`}
+                  >
+                    <Upload className="w-4 h-4" />
+                    Upload File
+                  </button>
+                </div>
+
+                <p className="text-xs text-teacher-inkLight text-center">
+                  Optional: Add content to generate more detailed activities
+                </p>
+
+                {/* Lessons Mode */}
+                {contentMode === 'lessons' && (
+                  <div>
+                    {loadingLessons ? (
+                      <div className="flex items-center justify-center gap-2 text-teacher-inkLight py-12">
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <span>Loading lessons...</span>
+                      </div>
+                    ) : availableLessons.length === 0 ? (
+                      <div className="text-center py-10 bg-teacher-paper/50 rounded-xl">
+                        <BookOpen className="w-10 h-10 mx-auto text-teacher-inkLight/40 mb-3" />
+                        <p className="text-teacher-inkLight font-medium">No lessons available</p>
+                        <p className="text-sm text-teacher-inkLight/70 mt-1">Create lessons first or upload content</p>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="border border-teacher-ink/10 rounded-xl overflow-hidden" style={{ maxHeight: '280px', overflowY: 'auto' }}>
+                          {availableLessons.slice(0, 15).map((lesson, index) => (
+                            <button
+                              key={lesson.id}
+                              onClick={() => onToggleLessonSelection(lesson.id)}
+                              className={`w-full p-3.5 text-left flex items-center gap-3 transition-colors ${
+                                formData.lessonIds.includes(lesson.id)
+                                  ? 'bg-teacher-chalk/10'
+                                  : 'hover:bg-teacher-paper/50'
+                              } ${index !== 0 ? 'border-t border-teacher-ink/5' : ''}`}
+                            >
+                              <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-all ${
+                                formData.lessonIds.includes(lesson.id)
+                                  ? 'bg-teacher-chalk border-teacher-chalk text-white'
+                                  : 'border-teacher-ink/20'
+                              }`}>
+                                {formData.lessonIds.includes(lesson.id) && <Check className="w-3 h-3" />}
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="font-medium text-teacher-ink text-sm truncate">{lesson.title}</p>
+                                {lesson.subject && (
+                                  <p className="text-xs text-teacher-chalk">{lesson.subject}</p>
+                                )}
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                        {formData.lessonIds.length > 0 && (
+                          <div className="flex items-center justify-between mt-3 px-1">
+                            <p className="text-sm text-teacher-sage flex items-center gap-1.5 font-medium">
+                              <CheckCircle2 className="w-4 h-4" />
+                              {formData.lessonIds.length} lesson{formData.lessonIds.length > 1 ? 's' : ''} selected
+                            </p>
+                            <button
+                              onClick={() => setFormData(prev => ({ ...prev, lessonIds: [] }))}
+                              className="text-xs text-teacher-coral hover:underline"
+                            >
+                              Clear all
+                            </button>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
+
+                {/* Upload Mode */}
+                {contentMode === 'upload' && (
+                  <div>
+                    {!uploadedFile ? (
+                      <div
+                        {...getRootProps()}
+                        className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all ${
+                          isDragActive
+                            ? 'border-teacher-chalk bg-teacher-chalk/5 scale-[1.02]'
+                            : fileError
+                            ? 'border-teacher-coral bg-teacher-coral/5'
+                            : 'border-teacher-ink/20 hover:border-teacher-chalk hover:bg-teacher-chalk/5'
+                        }`}
+                      >
+                        <input {...getInputProps()} />
+                        {fileProcessing ? (
+                          <div className="flex flex-col items-center gap-3">
+                            <div className="w-12 h-12 rounded-full bg-teacher-chalk/10 flex items-center justify-center">
+                              <Loader2 className="w-6 h-6 text-teacher-chalk animate-spin" />
+                            </div>
+                            <p className="text-teacher-inkLight">Processing file...</p>
+                          </div>
+                        ) : (
+                          <div className="flex flex-col items-center gap-3">
+                            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-teacher-chalk/20 to-teacher-sage/20 flex items-center justify-center">
+                              <Upload className="w-7 h-7 text-teacher-chalk" />
+                            </div>
+                            <div>
+                              <p className="font-medium text-teacher-ink">
+                                {isDragActive ? 'Drop your file here' : 'Drag & drop or click to upload'}
+                              </p>
+                              <p className="text-sm text-teacher-inkLight mt-1">
+                                PDF, PowerPoint, or Images up to 10MB
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                        {fileError && (
+                          <p className="text-sm text-teacher-coral mt-3">{fileError}</p>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="border border-teacher-ink/10 rounded-xl p-4 bg-teacher-paper/30">
+                        <div className="flex items-start gap-3">
+                          <div className="w-10 h-10 rounded-lg bg-teacher-sage/10 flex items-center justify-center flex-shrink-0">
+                            {extractedContent?.sourceType === 'pdf' && <File className="w-5 h-5 text-teacher-chalk" />}
+                            {extractedContent?.sourceType === 'ppt' && <File className="w-5 h-5 text-teacher-sage" />}
+                            {extractedContent?.sourceType === 'image' && <Image className="w-5 h-5 text-teacher-gold" />}
+                            {!extractedContent?.sourceType && <File className="w-5 h-5 text-teacher-inkLight" />}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium text-teacher-ink truncate">{uploadedFile.name}</p>
+                            <p className="text-sm text-teacher-inkLight">
+                              {formatFileSize(uploadedFile.size)}
+                              {extractedContent && (
+                                <span className="text-teacher-sage ml-2">• Ready</span>
+                              )}
+                            </p>
+                          </div>
+                          <button
+                            onClick={onClearUploadedFile}
+                            className="p-2 hover:bg-teacher-coral/10 rounded-lg transition-colors text-teacher-coral"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </motion.div>
+            )}
+
+            {/* STEP 2: Additional Details */}
+            {currentStep === 2 && (
+              <motion.div
+                key="step-2"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="space-y-4"
+              >
+                {/* Classroom Notes */}
+                <div>
+                  <label className="block text-sm font-semibold text-teacher-ink mb-2">
+                    Classroom Notes
+                  </label>
+                  <textarea
+                    value={formData.classroomNotes}
+                    onChange={(e) => setFormData(prev => ({ ...prev, classroomNotes: e.target.value }))}
+                    placeholder="Seating arrangement, routines, attention signals, bathroom policy..."
+                    rows={3}
+                    className="w-full px-4 py-3 rounded-xl border-2 border-teacher-ink/10 focus:border-teacher-chalk focus:ring-0 transition-all text-teacher-ink placeholder:text-teacher-inkLight/50 resize-none bg-teacher-paper/50 text-sm"
+                  />
+                </div>
+
+                {/* Emergency & Helpers - Collapsible */}
+                <div className="border border-teacher-ink/10 rounded-xl overflow-hidden">
+                  <button
+                    onClick={() => setExpandedSection(expandedSection === 'emergency' ? null : 'emergency')}
+                    className="w-full flex items-center justify-between p-3 hover:bg-teacher-paper/50 transition-colors"
+                  >
+                    <span className="text-sm font-medium text-teacher-ink flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 text-teacher-coral" />
+                      Emergency Procedures
+                      <span className="text-teacher-inkLight font-normal">(optional)</span>
+                    </span>
+                    <ChevronDown className={`w-4 h-4 text-teacher-inkLight transition-transform ${expandedSection === 'emergency' ? 'rotate-180' : ''}`} />
+                  </button>
+                  <AnimatePresence>
+                    {expandedSection === 'emergency' && (
+                      <motion.div
+                        initial={{ height: 0 }}
+                        animate={{ height: 'auto' }}
+                        exit={{ height: 0 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="p-3 pt-0">
+                          <textarea
+                            value={formData.emergencyProcedures}
+                            onChange={(e) => setFormData(prev => ({ ...prev, emergencyProcedures: e.target.value }))}
+                            placeholder="Fire drill routes, lockdown procedures..."
+                            rows={2}
+                            className="w-full px-3 py-2.5 rounded-lg border border-teacher-ink/10 focus:border-teacher-chalk focus:ring-0 transition-all text-sm text-teacher-ink placeholder:text-teacher-inkLight/50 resize-none bg-teacher-paper/30"
+                          />
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                <div className="border border-teacher-ink/10 rounded-xl overflow-hidden">
+                  <button
+                    onClick={() => setExpandedSection(expandedSection === 'helpers' ? null : 'helpers')}
+                    className="w-full flex items-center justify-between p-3 hover:bg-teacher-paper/50 transition-colors"
+                  >
+                    <span className="text-sm font-medium text-teacher-ink flex items-center gap-2">
+                      <Users className="w-4 h-4 text-teacher-sage" />
+                      Helpful Students
+                      <span className="text-teacher-inkLight font-normal">(optional)</span>
+                    </span>
+                    <ChevronDown className={`w-4 h-4 text-teacher-inkLight transition-transform ${expandedSection === 'helpers' ? 'rotate-180' : ''}`} />
+                  </button>
+                  <AnimatePresence>
+                    {expandedSection === 'helpers' && (
+                      <motion.div
+                        initial={{ height: 0 }}
+                        animate={{ height: 'auto' }}
+                        exit={{ height: 0 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="p-3 pt-0">
+                          <textarea
+                            value={formData.helpfulStudents}
+                            onChange={(e) => setFormData(prev => ({ ...prev, helpfulStudents: e.target.value }))}
+                            placeholder="Names of reliable students who can help..."
+                            rows={2}
+                            className="w-full px-3 py-2.5 rounded-lg border border-teacher-ink/10 focus:border-teacher-chalk focus:ring-0 transition-all text-sm text-teacher-ink placeholder:text-teacher-inkLight/50 resize-none bg-teacher-paper/30"
+                          />
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* Summary Card */}
+                <div className="bg-gradient-to-br from-teacher-paper to-teacher-chalk/5 rounded-xl p-4 border border-teacher-chalk/20">
+                  <h3 className="font-semibold text-teacher-ink mb-3 flex items-center gap-2">
+                    <CheckCircle2 className="w-5 h-5 text-teacher-sage" />
+                    Ready to Generate
+                  </h3>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-teacher-inkLight">Title:</span>
+                      <span className="font-medium text-teacher-ink">{formData.title}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-teacher-inkLight">Date:</span>
+                      <span className="font-medium text-teacher-ink">{formData.date}</span>
+                    </div>
+                    {formData.gradeLevel && (
+                      <div className="flex justify-between">
+                        <span className="text-teacher-inkLight">Grade:</span>
+                        <span className="font-medium text-teacher-ink">
+                          {GRADE_LEVELS.find(g => g.value === formData.gradeLevel)?.label || formData.gradeLevel}
+                        </span>
+                      </div>
+                    )}
+                    {hasContent && (
+                      <div className="flex justify-between">
+                        <span className="text-teacher-inkLight">Content:</span>
+                        <span className="font-medium text-teacher-ink">
+                          {contentMode === 'lessons'
+                            ? `${formData.lessonIds.length} lesson${formData.lessonIds.length > 1 ? 's' : ''}`
+                            : uploadedFile?.name}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Credit Info */}
+                <div className="flex items-center gap-3 p-3 bg-teacher-chalk/10 rounded-xl">
+                  <Zap className="w-5 h-5 text-teacher-chalk flex-shrink-0" />
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-teacher-ink">~40 credits to generate</p>
+                    <p className="text-xs text-teacher-inkLight">
+                      {quota?.credits?.total - quota?.credits?.used || 0} credits available
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* ===== FIXED FOOTER ===== */}
+        <div className="flex-shrink-0 border-t border-teacher-ink/10 p-4 bg-teacher-cream/50 rounded-b-2xl">
+          <div className="flex items-center justify-between gap-3">
+            {currentStep === 0 ? (
+              <button
+                onClick={onClose}
+                className="px-5 py-2.5 text-teacher-inkLight hover:text-teacher-ink transition-colors text-sm font-medium"
+              >
+                Cancel
+              </button>
+            ) : (
+              <button
+                onClick={handlePrevStep}
+                className="px-5 py-2.5 text-teacher-inkLight hover:text-teacher-ink transition-colors text-sm font-medium flex items-center gap-1"
+              >
+                <ChevronDown className="w-4 h-4 rotate-90" />
+                Back
+              </button>
+            )}
+
+            {currentStep < 2 ? (
+              <button
+                onClick={handleNextStep}
+                disabled={currentStep === 0 && !canProceedToStep1}
+                className="flex-1 sm:flex-none px-6 py-2.5 bg-gradient-to-r from-teacher-chalk to-teacher-sage text-white rounded-xl text-sm font-semibold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              >
+                Continue
+                <ChevronDown className="w-4 h-4 -rotate-90" />
+              </button>
+            ) : (
+              <button
+                onClick={onGeneratePlan}
+                disabled={generating || !canGenerate}
+                className="flex-1 sm:flex-none px-6 py-2.5 bg-gradient-to-r from-teacher-chalk to-teacher-sage text-white rounded-xl text-sm font-semibold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              >
+                {generating ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Generating...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-4 h-4" />
+                    Generate Plan
+                  </>
+                )}
+              </button>
+            )}
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+};
+
 const SubPlansPage = () => {
   const { teacher, quota, refreshQuota } = useTeacherAuth();
   const navigate = useNavigate();
@@ -1075,320 +1653,30 @@ const SubPlansPage = () => {
           </div>
         )}
 
-        {/* Create Modal */}
+        {/* Create Modal - Redesigned Compact Wizard */}
         <AnimatePresence>
           {showCreateModal && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] flex items-start justify-center p-4 overflow-y-auto"
-              onClick={(e) => e.target === e.currentTarget && handleCloseModal()}
-            >
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: 20 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                className="w-full max-w-2xl bg-teacher-cream rounded-2xl shadow-2xl flex flex-col mt-16 mb-4 max-h-[calc(100vh-6rem)]"
-              >
-                {/* Modal Header */}
-                <div className="bg-teacher-cream border-b border-teacher-ink/5 px-6 py-4 flex items-center justify-between rounded-t-2xl flex-shrink-0">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teacher-chalk to-teacher-sage flex items-center justify-center text-white">
-                      <ClipboardList className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h2 className="font-semibold text-teacher-ink">Create Substitute Plan</h2>
-                      <p className="text-sm text-teacher-inkLight">
-                        Fill in the details for your sub plan
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={handleCloseModal}
-                    className="p-2 text-teacher-inkLight hover:text-teacher-ink hover:bg-teacher-paper rounded-xl transition-colors"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                <div className="p-5 space-y-4 overflow-y-auto flex-1">
-                  {/* Basic Info */}
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-teacher-ink mb-1.5 font-sans">
-                        Plan Title *
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.title}
-                        onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                        placeholder="e.g., Emergency Sub Plan - March 15"
-                        className="w-full px-3 py-2.5 rounded-xl border border-teacher-ink/10 focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all text-teacher-ink placeholder:text-teacher-inkLight/50"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-teacher-ink mb-1.5 font-sans">
-                        Date *
-                      </label>
-                      <input
-                        type="date"
-                        value={formData.date}
-                        onChange={(e) => setFormData(prev => ({ ...prev, date: e.target.value }))}
-                        className="w-full px-3 py-2.5 rounded-xl border border-teacher-ink/10 focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all text-teacher-ink"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-teacher-ink mb-1.5 font-sans">
-                        Grade Level
-                      </label>
-                      <select
-                        value={formData.gradeLevel}
-                        onChange={(e) => setFormData(prev => ({ ...prev, gradeLevel: e.target.value }))}
-                        className="w-full px-3 py-2.5 rounded-xl border border-teacher-ink/10 focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all text-teacher-ink bg-white"
-                      >
-                        <option value="">Select grade</option>
-                        {GRADE_LEVELS.map(g => (
-                          <option key={g.value} value={g.value}>{g.label}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-teacher-ink mb-1.5 font-sans">
-                        Subject
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.subject}
-                        onChange={(e) => setFormData(prev => ({ ...prev, subject: e.target.value }))}
-                        placeholder="e.g., Math, Science"
-                        className="w-full px-3 py-2.5 rounded-xl border border-teacher-ink/10 focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all text-teacher-ink placeholder:text-teacher-inkLight/50"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-teacher-ink mb-1.5 font-sans">
-                        Time Period
-                      </label>
-                      <select
-                        value={formData.timePeriod}
-                        onChange={(e) => setFormData(prev => ({ ...prev, timePeriod: e.target.value }))}
-                        className="w-full px-3 py-2.5 rounded-xl border border-teacher-ink/10 focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all text-teacher-ink bg-white"
-                      >
-                        {TIME_PERIODS.map(t => (
-                          <option key={t.value} value={t.value}>{t.label}</option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* File Upload Section */}
-                  <div>
-                    <label className="block text-sm font-medium text-teacher-ink mb-1.5 font-sans">
-                      Upload Lesson Material (Optional)
-                    </label>
-                    <p className="text-xs text-teacher-inkLight mb-2">
-                      Upload a PDF, PowerPoint, or image of your lesson for better activity generation
-                    </p>
-
-                    {uploadedFile && extractedContent ? (
-                      <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="p-4 bg-teacher-sage/10 border-2 border-teacher-sage rounded-xl"
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 bg-teacher-sage/20 rounded-xl flex items-center justify-center text-teacher-sage">
-                            {uploadedFile.type.startsWith('image/') ? (
-                              <Image className="w-6 h-6" />
-                            ) : (
-                              <FileText className="w-6 h-6" />
-                            )}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="font-medium text-teacher-ink truncate text-sm">
-                              {uploadedFile.name}
-                            </p>
-                            <p className="text-xs text-teacher-sage">
-                              {formatFileSize(uploadedFile.size)} • {extractedContent.text.length.toLocaleString()} characters extracted
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <CheckCircle2 className="w-5 h-5 text-teacher-sage" />
-                            <button
-                              type="button"
-                              onClick={clearUploadedFile}
-                              className="p-1.5 hover:bg-teacher-sage/20 rounded-lg transition-colors"
-                            >
-                              <X className="w-4 h-4 text-teacher-ink" />
-                            </button>
-                          </div>
-                        </div>
-                      </motion.div>
-                    ) : fileProcessing ? (
-                      <div className="p-6 border-2 border-dashed border-teacher-chalk/50 rounded-xl bg-teacher-chalk/5">
-                        <div className="flex flex-col items-center">
-                          <Loader2 className="w-8 h-8 animate-spin text-teacher-chalk mb-2" />
-                          <p className="text-sm text-teacher-inkLight">Processing file...</p>
-                        </div>
-                      </div>
-                    ) : (
-                      <div
-                        {...getRootProps()}
-                        className={`p-6 border-2 border-dashed rounded-xl cursor-pointer transition-all ${
-                          isDragActive
-                            ? 'border-teacher-chalk bg-teacher-chalk/10'
-                            : 'border-teacher-ink/20 hover:border-teacher-chalk/50 hover:bg-teacher-paper'
-                        }`}
-                      >
-                        <input {...getInputProps()} />
-                        <div className="flex flex-col items-center text-center">
-                          <div className="w-12 h-12 bg-teacher-chalk/10 rounded-xl flex items-center justify-center mb-3">
-                            <Upload className="w-6 h-6 text-teacher-chalk" />
-                          </div>
-                          <p className="text-sm font-medium text-teacher-ink mb-1">
-                            {isDragActive ? 'Drop your file here' : 'Drag & drop or click to upload'}
-                          </p>
-                          <p className="text-xs text-teacher-inkLight">
-                            PDF, PowerPoint, or Images up to 10MB
-                          </p>
-                        </div>
-                      </div>
-                    )}
-
-                    {fileError && (
-                      <p className="mt-2 text-sm text-teacher-coral flex items-center gap-1">
-                        <AlertCircle className="w-4 h-4" />
-                        {fileError}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Lesson Selection */}
-                  <div>
-                    <label className="block text-sm font-medium text-teacher-ink mb-1.5 font-sans">
-                      Or Select Existing Lessons (Optional)
-                    </label>
-                    {loadingLessons ? (
-                      <div className="flex items-center gap-2 text-teacher-inkLight py-6 justify-center">
-                        <Loader2 className="w-5 h-5 animate-spin" />
-                        <span>Loading lessons...</span>
-                      </div>
-                    ) : availableLessons.length === 0 ? (
-                      <div className="text-center py-6 bg-teacher-paper rounded-xl">
-                        <BookOpen className="w-8 h-8 mx-auto text-teacher-inkLight/50 mb-2" />
-                        <p className="text-sm text-teacher-inkLight">No lessons available</p>
-                      </div>
-                    ) : (
-                      <div className="max-h-36 overflow-y-auto border border-teacher-ink/10 rounded-xl divide-y divide-teacher-ink/5">
-                        {availableLessons.slice(0, 10).map((lesson) => (
-                          <button
-                            key={lesson.id}
-                            onClick={() => toggleLessonSelection(lesson.id)}
-                            className={`w-full p-3 text-left flex items-center gap-3 transition-colors ${
-                              formData.lessonIds.includes(lesson.id)
-                                ? 'bg-teacher-chalk/5'
-                                : 'hover:bg-teacher-paper'
-                            }`}
-                          >
-                            <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-colors ${
-                              formData.lessonIds.includes(lesson.id)
-                                ? 'bg-teacher-chalk border-teacher-chalk text-white'
-                                : 'border-teacher-ink/20'
-                            }`}>
-                              {formData.lessonIds.includes(lesson.id) && <Check className="w-3 h-3" />}
-                            </div>
-                            <span className="text-sm text-teacher-ink truncate">{lesson.title}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Additional Information */}
-                  <div>
-                    <label className="block text-sm font-medium text-teacher-ink mb-1.5 font-sans">
-                      Classroom Notes
-                    </label>
-                    <textarea
-                      value={formData.classroomNotes}
-                      onChange={(e) => setFormData(prev => ({ ...prev, classroomNotes: e.target.value }))}
-                      placeholder="Seating arrangement, routines, attention signals, bathroom policy..."
-                      rows={2}
-                      className="w-full px-3 py-2.5 rounded-xl border border-teacher-ink/10 focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all text-teacher-ink placeholder:text-teacher-inkLight/50 resize-none"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-teacher-ink mb-1.5 font-sans">
-                        Emergency Procedures
-                      </label>
-                      <textarea
-                        value={formData.emergencyProcedures}
-                        onChange={(e) => setFormData(prev => ({ ...prev, emergencyProcedures: e.target.value }))}
-                        placeholder="Fire drill routes, lockdown procedures..."
-                        rows={2}
-                        className="w-full px-3 py-2.5 rounded-xl border border-teacher-ink/10 focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all text-teacher-ink placeholder:text-teacher-inkLight/50 resize-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-teacher-ink mb-1.5 font-sans">
-                        Helpful Students
-                      </label>
-                      <textarea
-                        value={formData.helpfulStudents}
-                        onChange={(e) => setFormData(prev => ({ ...prev, helpfulStudents: e.target.value }))}
-                        placeholder="Names of reliable students who can help..."
-                        rows={2}
-                        className="w-full px-3 py-2.5 rounded-xl border border-teacher-ink/10 focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all text-teacher-ink placeholder:text-teacher-inkLight/50 resize-none"
-                      />
-                    </div>
-                  </div>
-
-                </div>
-
-                {/* Fixed Footer */}
-                <div className="border-t border-teacher-ink/10 p-4 bg-teacher-cream rounded-b-2xl flex-shrink-0">
-                  {/* Credit Notice */}
-                  <div className="p-3 bg-teacher-chalk/10 rounded-xl flex items-center gap-3 mb-3">
-                    <Zap className="w-4 h-4 text-teacher-chalk flex-shrink-0" />
-                    <div className="flex-1">
-                      <p className="text-xs font-medium text-teacher-ink">~40 credits • {quota?.credits?.total - quota?.credits?.used || 0} remaining</p>
-                    </div>
-                  </div>
-
-                  {/* Action Buttons */}
-                  <div className="flex items-center gap-3">
-                    <button
-                      onClick={handleCloseModal}
-                      className="px-4 py-2 text-sm text-teacher-inkLight hover:text-teacher-ink transition-colors"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      onClick={handleGeneratePlan}
-                      disabled={generating || !formData.title || !formData.date}
-                      className="flex-1 py-2.5 px-4 bg-teacher-chalk text-white text-sm font-medium rounded-xl hover:bg-teacher-chalkLight transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      {generating ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          Generating...
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles className="w-4 h-4" />
-                          Generate Sub Plan
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </motion.div>
-            </motion.div>
+            <CreateSubPlanModal
+              formData={formData}
+              setFormData={setFormData}
+              generating={generating}
+              loadingLessons={loadingLessons}
+              availableLessons={availableLessons}
+              uploadedFile={uploadedFile}
+              fileProcessing={fileProcessing}
+              extractedContent={extractedContent}
+              fileError={fileError}
+              isDragActive={isDragActive}
+              getRootProps={getRootProps}
+              getInputProps={getInputProps}
+              quota={quota}
+              onClose={handleCloseModal}
+              onToggleLessonSelection={toggleLessonSelection}
+              onGeneratePlan={handleGeneratePlan}
+              onClearUploadedFile={clearUploadedFile}
+              GRADE_LEVELS={GRADE_LEVELS}
+              TIME_PERIODS={TIME_PERIODS}
+            />
           )}
         </AnimatePresence>
 

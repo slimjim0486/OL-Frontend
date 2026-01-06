@@ -15,9 +15,6 @@ import {
   Copy,
   AlertCircle,
   ChevronDown,
-  ChevronUp,
-  FileText,
-  Download,
   Zap,
   Sparkles,
   Eye,
@@ -27,8 +24,6 @@ import {
   ClipboardCheck,
   Settings,
   Clock,
-  TrendingUp,
-  Users,
   BookOpen,
   MessageSquare,
   Accessibility,
@@ -114,6 +109,528 @@ const ACCOMMODATION_ICONS = {
   response: MessageSquare,
   setting: Settings,
   timing: Clock,
+};
+
+// ============================================================================
+// CREATE IEP GOALS MODAL - Redesigned Compact Wizard
+// ============================================================================
+const CreateIEPGoalsModal = ({
+  formData,
+  setFormData,
+  generating,
+  generatedData,
+  selectedGoals,
+  selectedAccommodations,
+  actionLoading,
+  loadingReferenceData,
+  disabilityCategories,
+  subjectAreas,
+  quota,
+  onClose,
+  onGenerateGoals,
+  onRegenerate,
+  onToggleGoalSelection,
+  onToggleAccommodationSelection,
+  onSaveSelections,
+  onCopyGoal,
+  GRADE_LEVELS,
+  ACCOMMODATION_ICONS,
+}) => {
+  // Wizard step state (0 = Profile, 1 = Details, 2 = Results)
+  const [currentStep, setCurrentStep] = useState(0);
+  const [expandedSection, setExpandedSection] = useState(null);
+
+  // Reset to results step when data is generated
+  React.useEffect(() => {
+    if (generatedData) {
+      setCurrentStep(2);
+    }
+  }, [generatedData]);
+
+  const steps = [
+    { id: 0, label: 'Profile', icon: GraduationCap },
+    { id: 1, label: 'Details', icon: Brain },
+    { id: 2, label: 'Goals', icon: Target },
+  ];
+
+  const canProceedToStep1 = formData.gradeLevel && formData.disabilityCategory && formData.subjectArea;
+  const canGenerate = canProceedToStep1 && formData.presentLevels.trim().length > 0;
+
+  const handleNextStep = () => {
+    if (currentStep < 2) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const handlePrevStep = () => {
+    if (currentStep > 0) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 20 }}
+        className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl flex flex-col"
+        style={{ maxHeight: 'min(90vh, 720px)' }}
+      >
+        {/* ===== FIXED HEADER ===== */}
+        <div className="flex-shrink-0 bg-gradient-to-r from-teacher-plum via-teacher-gold to-teacher-plum p-4 sm:p-5 rounded-t-2xl">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                <Target className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h2 className="font-semibold text-white text-lg">
+                  {generatedData ? 'Review IEP Goals' : 'Generate IEP Goals'}
+                </h2>
+                <p className="text-white/70 text-sm hidden sm:block">
+                  {generatedData ? 'Select goals and accommodations to save' : 'Create SMART goals for your student'}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={onClose}
+              className="p-2 text-white/70 hover:text-white hover:bg-white/10 rounded-xl transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Step Indicator */}
+          <div className="flex items-center justify-between bg-white/10 backdrop-blur-sm rounded-xl p-1">
+            {steps.map((step, index) => {
+              const StepIcon = step.icon;
+              const isActive = currentStep === step.id;
+              const isCompleted = currentStep > step.id;
+              const isDisabled = (step.id === 1 && !canProceedToStep1) || (step.id === 2 && !generatedData);
+
+              return (
+                <button
+                  key={step.id}
+                  onClick={() => {
+                    if (!isDisabled && step.id <= currentStep) {
+                      setCurrentStep(step.id);
+                    }
+                  }}
+                  disabled={isDisabled || step.id > currentStep}
+                  className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg transition-all text-sm font-medium ${
+                    isActive
+                      ? 'bg-white text-teacher-plum shadow-sm'
+                      : isCompleted
+                      ? 'text-white/90 hover:bg-white/10'
+                      : 'text-white/50'
+                  } ${isDisabled ? 'cursor-not-allowed' : ''}`}
+                >
+                  <StepIcon className="w-4 h-4" />
+                  <span className="hidden sm:inline">{step.label}</span>
+                  <span className="sm:hidden">{index + 1}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ===== SCROLLABLE CONTENT ===== */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+          <AnimatePresence mode="wait">
+            {/* STEP 0: Student Profile */}
+            {currentStep === 0 && !generatedData && (
+              <motion.div
+                key="step-0"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="space-y-5"
+              >
+                {/* Grade Level */}
+                <div>
+                  <label className="block text-sm font-semibold text-teacher-ink mb-2">
+                    Grade Level <span className="text-teacher-coral">*</span>
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {GRADE_LEVELS.slice(0, 7).map((grade) => (
+                      <button
+                        key={grade.value}
+                        onClick={() => setFormData(prev => ({ ...prev, gradeLevel: grade.value }))}
+                        className={`px-3 py-2 rounded-xl border-2 transition-all text-sm font-medium ${
+                          formData.gradeLevel === grade.value
+                            ? 'border-teacher-plum bg-teacher-plum/10 text-teacher-ink'
+                            : 'border-teacher-ink/10 text-teacher-inkLight hover:border-teacher-ink/20'
+                        }`}
+                      >
+                        {grade.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {GRADE_LEVELS.slice(7).map((grade) => (
+                      <button
+                        key={grade.value}
+                        onClick={() => setFormData(prev => ({ ...prev, gradeLevel: grade.value }))}
+                        className={`px-3 py-2 rounded-xl border-2 transition-all text-sm font-medium ${
+                          formData.gradeLevel === grade.value
+                            ? 'border-teacher-plum bg-teacher-plum/10 text-teacher-ink'
+                            : 'border-teacher-ink/10 text-teacher-inkLight hover:border-teacher-ink/20'
+                        }`}
+                      >
+                        {grade.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Disability Category */}
+                <div>
+                  <label className="block text-sm font-semibold text-teacher-ink mb-2">
+                    Disability Category <span className="text-teacher-coral">*</span>
+                  </label>
+                  <select
+                    value={formData.disabilityCategory}
+                    onChange={(e) => setFormData(prev => ({ ...prev, disabilityCategory: e.target.value }))}
+                    disabled={loadingReferenceData}
+                    className="w-full px-4 py-3 rounded-xl border-2 border-teacher-ink/10 focus:border-teacher-plum focus:ring-0 transition-all text-teacher-ink bg-white disabled:opacity-50"
+                  >
+                    <option value="">Select category</option>
+                    {disabilityCategories.map(c => (
+                      <option key={c.value} value={c.value}>{c.label}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Subject Area */}
+                <div>
+                  <label className="block text-sm font-semibold text-teacher-ink mb-2">
+                    Subject Area <span className="text-teacher-coral">*</span>
+                  </label>
+                  <select
+                    value={formData.subjectArea}
+                    onChange={(e) => setFormData(prev => ({ ...prev, subjectArea: e.target.value }))}
+                    disabled={loadingReferenceData}
+                    className="w-full px-4 py-3 rounded-xl border-2 border-teacher-ink/10 focus:border-teacher-plum focus:ring-0 transition-all text-teacher-ink bg-white disabled:opacity-50"
+                  >
+                    <option value="">Select area</option>
+                    {subjectAreas.map(a => (
+                      <option key={a.value} value={a.value}>{a.label}</option>
+                    ))}
+                  </select>
+                </div>
+              </motion.div>
+            )}
+
+            {/* STEP 1: Student Details */}
+            {currentStep === 1 && !generatedData && (
+              <motion.div
+                key="step-1"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="space-y-5"
+              >
+                {/* Student Name */}
+                <div>
+                  <label className="block text-sm font-semibold text-teacher-ink mb-2">
+                    Student Name <span className="text-teacher-inkLight font-normal">(optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.studentName}
+                    onChange={(e) => setFormData(prev => ({ ...prev, studentName: e.target.value }))}
+                    placeholder="For your reference only"
+                    className="w-full px-4 py-3 rounded-xl border-2 border-teacher-ink/10 focus:border-teacher-plum focus:ring-0 transition-all text-teacher-ink placeholder:text-teacher-inkLight/50 bg-teacher-paper/50"
+                  />
+                </div>
+
+                {/* Present Levels */}
+                <div>
+                  <label className="block text-sm font-semibold text-teacher-ink mb-2">
+                    Present Levels of Performance <span className="text-teacher-coral">*</span>
+                  </label>
+                  <textarea
+                    value={formData.presentLevels}
+                    onChange={(e) => setFormData(prev => ({ ...prev, presentLevels: e.target.value }))}
+                    placeholder="Describe the student's current abilities, strengths, and areas of need. Include specific performance data when available..."
+                    rows={4}
+                    className="w-full px-4 py-3 rounded-xl border-2 border-teacher-ink/10 focus:border-teacher-plum focus:ring-0 transition-all text-teacher-ink placeholder:text-teacher-inkLight/50 resize-none bg-teacher-paper/50"
+                  />
+                  <p className="text-xs text-teacher-inkLight mt-1.5">
+                    More detail = more specific and useful goals
+                  </p>
+                </div>
+
+                {/* Additional Context - Collapsible */}
+                <div className="border border-teacher-ink/10 rounded-xl overflow-hidden">
+                  <button
+                    onClick={() => setExpandedSection(expandedSection === 'context' ? null : 'context')}
+                    className="w-full flex items-center justify-between p-3 hover:bg-teacher-paper/50 transition-colors"
+                  >
+                    <span className="text-sm font-medium text-teacher-ink flex items-center gap-2">
+                      <ClipboardCheck className="w-4 h-4 text-teacher-gold" />
+                      Additional Context
+                      <span className="text-teacher-inkLight font-normal">(optional)</span>
+                    </span>
+                    <ChevronDown className={`w-4 h-4 text-teacher-inkLight transition-transform ${expandedSection === 'context' ? 'rotate-180' : ''}`} />
+                  </button>
+                  <AnimatePresence>
+                    {expandedSection === 'context' && (
+                      <motion.div
+                        initial={{ height: 0 }}
+                        animate={{ height: 'auto' }}
+                        exit={{ height: 0 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="p-3 pt-0">
+                          <textarea
+                            value={formData.additionalContext}
+                            onChange={(e) => setFormData(prev => ({ ...prev, additionalContext: e.target.value }))}
+                            placeholder="Classroom environment, specific goal areas to focus on..."
+                            rows={2}
+                            className="w-full px-3 py-2.5 rounded-lg border border-teacher-ink/10 focus:border-teacher-plum focus:ring-0 transition-all text-sm text-teacher-ink placeholder:text-teacher-inkLight/50 resize-none bg-teacher-paper/30"
+                          />
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* Credit Info */}
+                <div className="flex items-center gap-3 p-3 bg-teacher-plum/10 rounded-xl">
+                  <Zap className="w-5 h-5 text-teacher-plum flex-shrink-0" />
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-teacher-ink">~50 credits to generate</p>
+                    <p className="text-xs text-teacher-inkLight">
+                      {quota?.credits?.total - quota?.credits?.used || 0} credits available
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {/* STEP 2: Generated Results */}
+            {(currentStep === 2 || generatedData) && generatedData && (
+              <motion.div
+                key="step-2"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="space-y-5"
+              >
+                {/* Regenerate Header */}
+                <div className="flex items-center justify-between">
+                  <p className="text-sm text-teacher-inkLight">
+                    {generatedData.studentIdentifier ? `Goals for ${generatedData.studentIdentifier}` : 'Generated IEP Goals'}
+                  </p>
+                  <button
+                    onClick={onRegenerate}
+                    disabled={generating}
+                    className="text-sm text-teacher-plum hover:text-teacher-plumLight flex items-center gap-1.5 transition-colors disabled:opacity-50 px-2 py-1 rounded-lg hover:bg-teacher-plum/10"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${generating ? 'animate-spin' : ''}`} />
+                    Regenerate
+                  </button>
+                </div>
+
+                {/* Goals Section */}
+                <div>
+                  <h3 className="text-base font-semibold text-teacher-ink mb-3 flex items-center gap-2">
+                    <Target className="w-4 h-4 text-teacher-plum" />
+                    SMART Goals ({Array.isArray(generatedData.generatedGoals) ? generatedData.generatedGoals.length : 0})
+                  </h3>
+                  {(!generatedData.generatedGoals || generatedData.generatedGoals.length === 0) ? (
+                    <div className="p-4 bg-teacher-coral/10 text-teacher-coral rounded-xl text-sm">
+                      No goals were generated. Please try regenerating.
+                    </div>
+                  ) : (
+                    <div className="space-y-2" style={{ maxHeight: '200px', overflowY: 'auto' }}>
+                      {generatedData.generatedGoals.map((goal) => (
+                        <div
+                          key={goal.id}
+                          onClick={() => onToggleGoalSelection(goal)}
+                          className={`p-3 rounded-xl border-2 transition-all cursor-pointer ${
+                            selectedGoals.find(g => g.id === goal.id)
+                              ? 'border-teacher-plum bg-teacher-plum/5'
+                              : 'border-teacher-ink/10 hover:border-teacher-ink/20'
+                          }`}
+                        >
+                          <div className="flex items-start gap-3">
+                            <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors ${
+                              selectedGoals.find(g => g.id === goal.id)
+                                ? 'bg-teacher-plum border-teacher-plum text-white'
+                                : 'border-teacher-ink/20'
+                            }`}>
+                              {selectedGoals.find(g => g.id === goal.id) && <Check className="w-3 h-3" />}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm text-teacher-ink font-medium line-clamp-2">
+                                {goal.goalStatement}
+                              </p>
+                              <div className="flex gap-2 mt-2 text-xs">
+                                <span className="px-2 py-0.5 bg-teacher-paper rounded text-teacher-inkLight">
+                                  {goal.baseline}
+                                </span>
+                                <span className="px-2 py-0.5 bg-teacher-sage/20 rounded text-teacher-sage">
+                                  {goal.target}
+                                </span>
+                              </div>
+                            </div>
+                            <button
+                              onClick={(e) => { e.stopPropagation(); onCopyGoal(goal.goalStatement); }}
+                              className="p-1.5 text-teacher-inkLight hover:text-teacher-ink hover:bg-teacher-paper rounded-lg transition-colors"
+                              title="Copy goal"
+                            >
+                              <Copy className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Accommodations Section */}
+                {generatedData.accommodations && generatedData.accommodations.length > 0 && (
+                  <div>
+                    <h3 className="text-base font-semibold text-teacher-ink mb-3 flex items-center gap-2">
+                      <Settings className="w-4 h-4 text-teacher-gold" />
+                      Suggested Accommodations
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" style={{ maxHeight: '180px', overflowY: 'auto' }}>
+                      {generatedData.accommodations.map((catObj, catIdx) => {
+                        const IconComponent = ACCOMMODATION_ICONS[catObj.category] || Settings;
+                        return (
+                          <div key={catObj.category || catIdx} className="p-3 bg-teacher-paper/50 rounded-xl">
+                            <h4 className="font-medium text-teacher-ink mb-2 flex items-center gap-2 text-sm capitalize">
+                              <IconComponent className="w-4 h-4 text-teacher-gold" />
+                              {catObj.title || catObj.category}
+                            </h4>
+                            <div className="space-y-1.5">
+                              {(catObj.accommodations || []).slice(0, 3).map((item, idx) => (
+                                <button
+                                  key={idx}
+                                  onClick={() => onToggleAccommodationSelection({ category: catObj.category, ...item })}
+                                  className={`w-full text-left p-2 rounded-lg text-xs transition-all ${
+                                    selectedAccommodations.find(a => a.category === catObj.category && a.accommodation === item.accommodation)
+                                      ? 'bg-teacher-gold/20 text-teacher-ink'
+                                      : 'bg-white text-teacher-inkLight hover:bg-teacher-ink/5'
+                                  }`}
+                                >
+                                  {item.accommodation}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Selection Count */}
+                <div className="flex items-center gap-3 p-3 bg-teacher-sage/10 rounded-xl">
+                  <CheckCircle2 className="w-5 h-5 text-teacher-sage flex-shrink-0" />
+                  <p className="text-sm text-teacher-ink">
+                    <span className="font-medium">{selectedGoals.length}</span> goals and{' '}
+                    <span className="font-medium">{selectedAccommodations.length}</span> accommodations selected
+                  </p>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* ===== FIXED FOOTER ===== */}
+        <div className="flex-shrink-0 border-t border-teacher-ink/10 p-4 bg-teacher-cream/50 rounded-b-2xl">
+          <div className="flex items-center justify-between gap-3">
+            {!generatedData ? (
+              <>
+                {currentStep === 0 ? (
+                  <button
+                    onClick={onClose}
+                    className="px-5 py-2.5 text-teacher-inkLight hover:text-teacher-ink transition-colors text-sm font-medium"
+                  >
+                    Cancel
+                  </button>
+                ) : (
+                  <button
+                    onClick={handlePrevStep}
+                    className="px-5 py-2.5 text-teacher-inkLight hover:text-teacher-ink transition-colors text-sm font-medium flex items-center gap-1"
+                  >
+                    <ChevronDown className="w-4 h-4 rotate-90" />
+                    Back
+                  </button>
+                )}
+
+                {currentStep < 1 ? (
+                  <button
+                    onClick={handleNextStep}
+                    disabled={!canProceedToStep1}
+                    className="flex-1 sm:flex-none px-6 py-2.5 bg-gradient-to-r from-teacher-plum to-teacher-gold text-white rounded-xl text-sm font-semibold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  >
+                    Continue
+                    <ChevronDown className="w-4 h-4 -rotate-90" />
+                  </button>
+                ) : (
+                  <button
+                    onClick={onGenerateGoals}
+                    disabled={generating || !canGenerate}
+                    className="flex-1 sm:flex-none px-6 py-2.5 bg-gradient-to-r from-teacher-plum to-teacher-gold text-white rounded-xl text-sm font-semibold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  >
+                    {generating ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Generating...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-4 h-4" />
+                        Generate Goals
+                      </>
+                    )}
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <button
+                  onClick={onClose}
+                  className="px-5 py-2.5 text-teacher-inkLight hover:text-teacher-ink transition-colors text-sm font-medium"
+                >
+                  Close
+                </button>
+                <button
+                  onClick={onSaveSelections}
+                  disabled={actionLoading.save || (selectedGoals.length === 0 && selectedAccommodations.length === 0)}
+                  className="flex-1 sm:flex-none px-6 py-2.5 bg-gradient-to-r from-teacher-sage to-teacher-gold text-white rounded-xl text-sm font-semibold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                >
+                  {actionLoading.save ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="w-4 h-4" />
+                      Save Selections
+                    </>
+                  )}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
 };
 
 const IEPGoalsPage = () => {
@@ -603,384 +1120,31 @@ const IEPGoalsPage = () => {
           </div>
         )}
 
-        {/* Create Modal */}
+        {/* Create Modal - Redesigned Compact Wizard */}
         <AnimatePresence>
           {showCreateModal && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-              onClick={(e) => e.target === e.currentTarget && handleCloseModal()}
-            >
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: 20 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                className="w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-teacher-cream rounded-2xl shadow-2xl"
-              >
-                {/* Modal Header */}
-                <div className="sticky top-0 bg-teacher-cream border-b border-teacher-ink/5 px-6 py-4 flex items-center justify-between z-10">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teacher-plum to-teacher-gold flex items-center justify-center text-white">
-                      <Target className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h2 className="font-semibold text-teacher-ink">
-                        {generatedData ? 'Review Generated Goals' : 'Generate IEP Goals'}
-                      </h2>
-                      <p className="text-sm text-teacher-inkLight">
-                        {generatedData ? 'Select goals and accommodations to save' : 'Enter student information to generate SMART goals'}
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={handleCloseModal}
-                    className="p-2 text-teacher-inkLight hover:text-teacher-ink hover:bg-teacher-paper rounded-xl transition-colors"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                <div className="p-6">
-                  {!generatedData ? (
-                    /* Form Section */
-                    <div className="space-y-6">
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div>
-                          <label className="block text-sm font-medium text-teacher-ink mb-2">
-                            Grade Level *
-                          </label>
-                          <select
-                            value={formData.gradeLevel}
-                            onChange={(e) => setFormData(prev => ({ ...prev, gradeLevel: e.target.value }))}
-                            className="w-full px-4 py-3 rounded-xl border border-teacher-ink/10 focus:border-teacher-plum focus:ring-2 focus:ring-teacher-plum/10 transition-all text-teacher-ink bg-white"
-                          >
-                            <option value="">Select grade</option>
-                            {GRADE_LEVELS.map(g => (
-                              <option key={g.value} value={g.value}>{g.label}</option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div>
-                          <label className="block text-sm font-medium text-teacher-ink mb-2">
-                            Disability Category *
-                          </label>
-                          <select
-                            value={formData.disabilityCategory}
-                            onChange={(e) => setFormData(prev => ({ ...prev, disabilityCategory: e.target.value }))}
-                            disabled={loadingReferenceData}
-                            className="w-full px-4 py-3 rounded-xl border border-teacher-ink/10 focus:border-teacher-plum focus:ring-2 focus:ring-teacher-plum/10 transition-all text-teacher-ink bg-white disabled:opacity-50"
-                          >
-                            <option value="">Select category</option>
-                            {disabilityCategories.map(c => (
-                              <option key={c.value} value={c.value}>{c.label}</option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div>
-                          <label className="block text-sm font-medium text-teacher-ink mb-2">
-                            Subject Area *
-                          </label>
-                          <select
-                            value={formData.subjectArea}
-                            onChange={(e) => setFormData(prev => ({ ...prev, subjectArea: e.target.value }))}
-                            disabled={loadingReferenceData}
-                            className="w-full px-4 py-3 rounded-xl border border-teacher-ink/10 focus:border-teacher-plum focus:ring-2 focus:ring-teacher-plum/10 transition-all text-teacher-ink bg-white disabled:opacity-50"
-                          >
-                            <option value="">Select area</option>
-                            {subjectAreas.map(a => (
-                              <option key={a.value} value={a.value}>{a.label}</option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-teacher-ink mb-2">
-                          Student Name (Optional)
-                        </label>
-                        <input
-                          type="text"
-                          value={formData.studentName}
-                          onChange={(e) => setFormData(prev => ({ ...prev, studentName: e.target.value }))}
-                          placeholder="For your reference only"
-                          className="w-full px-4 py-3 rounded-xl border border-teacher-ink/10 focus:border-teacher-plum focus:ring-2 focus:ring-teacher-plum/10 transition-all text-teacher-ink placeholder:text-teacher-inkLight/50"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-teacher-ink mb-2">
-                          Present Levels of Performance *
-                        </label>
-                        <textarea
-                          value={formData.presentLevels}
-                          onChange={(e) => setFormData(prev => ({ ...prev, presentLevels: e.target.value }))}
-                          placeholder="Describe the student's current abilities, strengths, and areas of need. Include specific performance data when available (e.g., 'reads at 2nd grade level', 'correctly solves 60% of single-digit addition problems')..."
-                          rows={5}
-                          className="w-full px-4 py-3 rounded-xl border border-teacher-ink/10 focus:border-teacher-plum focus:ring-2 focus:ring-teacher-plum/10 transition-all text-teacher-ink placeholder:text-teacher-inkLight/50 resize-none"
-                        />
-                        <p className="text-xs text-teacher-inkLight mt-1.5">
-                          The more detail you provide, the more specific and useful the goals will be
-                        </p>
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-teacher-ink mb-2">
-                          Additional Context (Optional)
-                        </label>
-                        <textarea
-                          value={formData.additionalContext}
-                          onChange={(e) => setFormData(prev => ({ ...prev, additionalContext: e.target.value }))}
-                          placeholder="Any other relevant information about the student, classroom environment, or specific goal areas you want to focus on..."
-                          rows={3}
-                          className="w-full px-4 py-3 rounded-xl border border-teacher-ink/10 focus:border-teacher-plum focus:ring-2 focus:ring-teacher-plum/10 transition-all text-teacher-ink placeholder:text-teacher-inkLight/50 resize-none"
-                        />
-                      </div>
-
-                      {/* Credit Notice */}
-                      <div className="p-4 bg-teacher-plum/10 rounded-xl flex items-center gap-3">
-                        <Zap className="w-5 h-5 text-teacher-plum flex-shrink-0" />
-                        <div className="flex-1">
-                          <p className="text-sm font-medium text-teacher-ink">IEP goal generation uses ~50 credits</p>
-                          <p className="text-xs text-teacher-inkLight">
-                            You have {quota?.credits?.total - quota?.credits?.used || 0} credits remaining
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Action Buttons */}
-                      <div className="flex items-center gap-4 pt-4 border-t border-teacher-ink/10">
-                        <button
-                          onClick={handleCloseModal}
-                          className="px-6 py-3 text-teacher-inkLight hover:text-teacher-ink transition-colors"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          onClick={handleGenerateGoals}
-                          disabled={generating || !formData.gradeLevel || !formData.disabilityCategory || !formData.subjectArea || !formData.presentLevels}
-                          className="flex-1 teacher-btn-primary flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          {generating ? (
-                            <>
-                              <Loader2 className="w-5 h-5 animate-spin" />
-                              Generating Goals...
-                            </>
-                          ) : (
-                            <>
-                              <Sparkles className="w-5 h-5" />
-                              Generate IEP Goals
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    /* Generated Results Section */
-                    <div className="space-y-6">
-                      {/* Debug info - remove after fixing */}
-                      {process.env.NODE_ENV === 'development' && (
-                        <div className="p-3 bg-gray-100 rounded-lg text-xs font-mono overflow-auto max-h-40">
-                          <p><strong>Session ID:</strong> {generatedData.id || 'missing'}</p>
-                          <p><strong>Has generatedGoals:</strong> {generatedData.generatedGoals ? 'yes' : 'no'}</p>
-                          <p><strong>Goals type:</strong> {typeof generatedData.generatedGoals}</p>
-                          <p><strong>Goals is array:</strong> {Array.isArray(generatedData.generatedGoals) ? 'yes' : 'no'}</p>
-                          <p><strong>Goals count:</strong> {Array.isArray(generatedData.generatedGoals) ? generatedData.generatedGoals.length : 'N/A'}</p>
-                        </div>
-                      )}
-
-                      {/* Regenerate Button */}
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm text-teacher-inkLight">
-                          {generatedData.studentIdentifier ? `Goals for ${generatedData.studentIdentifier}` : 'Generated IEP Goals'}
-                        </p>
-                        <button
-                          onClick={handleRegenerate}
-                          disabled={generating}
-                          className="text-sm text-teacher-plum hover:text-teacher-plumLight flex items-center gap-1.5 transition-colors disabled:opacity-50"
-                        >
-                          <RefreshCw className={`w-4 h-4 ${generating ? 'animate-spin' : ''}`} />
-                          Regenerate
-                        </button>
-                      </div>
-
-                      {/* Goals */}
-                      <div>
-                        <h3 className="text-lg font-semibold text-teacher-ink mb-4 flex items-center gap-2">
-                          <Target className="w-5 h-5 text-teacher-plum" />
-                          SMART Goals ({Array.isArray(generatedData.generatedGoals) ? generatedData.generatedGoals.length : 0})
-                        </h3>
-                        {(!generatedData.generatedGoals || generatedData.generatedGoals.length === 0) && (
-                          <div className="p-4 bg-teacher-coral/10 text-teacher-coral rounded-xl mb-3">
-                            No goals were generated. Please try regenerating.
-                          </div>
-                        )}
-                        <div className="space-y-3">
-                          {Array.isArray(generatedData.generatedGoals) && generatedData.generatedGoals.map((goal) => (
-                            <div
-                              key={goal.id}
-                              className={`p-4 rounded-xl border-2 transition-all cursor-pointer ${
-                                selectedGoals.find(g => g.id === goal.id)
-                                  ? 'border-teacher-plum bg-teacher-plum/5'
-                                  : 'border-teacher-ink/10 hover:border-teacher-ink/20'
-                              }`}
-                              onClick={() => toggleGoalSelection(goal)}
-                            >
-                              <div className="flex items-start gap-3">
-                                <div className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors ${
-                                  selectedGoals.find(g => g.id === goal.id)
-                                    ? 'bg-teacher-plum border-teacher-plum text-white'
-                                    : 'border-teacher-ink/20'
-                                }`}>
-                                  {selectedGoals.find(g => g.id === goal.id) && <Check className="w-4 h-4" />}
-                                </div>
-                                <div className="flex-1">
-                                  <p className="text-sm text-teacher-ink font-medium mb-2">
-                                    {goal.goalStatement}
-                                  </p>
-                                  <div className="grid grid-cols-2 gap-2 text-xs">
-                                    <div className="p-2 bg-teacher-paper rounded-lg">
-                                      <span className="text-teacher-inkLight">Baseline:</span>{' '}
-                                      <span className="text-teacher-ink">{goal.baseline}</span>
-                                    </div>
-                                    <div className="p-2 bg-teacher-paper rounded-lg">
-                                      <span className="text-teacher-inkLight">Target:</span>{' '}
-                                      <span className="text-teacher-ink">{goal.target}</span>
-                                    </div>
-                                    <div className="p-2 bg-teacher-paper rounded-lg">
-                                      <span className="text-teacher-inkLight">Measurement:</span>{' '}
-                                      <span className="text-teacher-ink">{goal.measurementMethod}</span>
-                                    </div>
-                                    <div className="p-2 bg-teacher-paper rounded-lg">
-                                      <span className="text-teacher-inkLight">Timeline:</span>{' '}
-                                      <span className="text-teacher-ink">{goal.timeframe || goal.targetDate}</span>
-                                    </div>
-                                  </div>
-                                </div>
-                                <button
-                                  onClick={(e) => { e.stopPropagation(); handleCopyGoal(goal.goalStatement); }}
-                                  className="p-2 text-teacher-inkLight hover:text-teacher-ink hover:bg-teacher-paper rounded-lg transition-colors"
-                                  title="Copy goal"
-                                >
-                                  <Copy className="w-4 h-4" />
-                                </button>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Accommodations */}
-                      {generatedData.accommodations && (
-                        <div>
-                          <h3 className="text-lg font-semibold text-teacher-ink mb-4 flex items-center gap-2">
-                            <Settings className="w-5 h-5 text-teacher-gold" />
-                            Suggested Accommodations
-                          </h3>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {(Array.isArray(generatedData.accommodations) ? generatedData.accommodations : []).map((catObj, catIdx) => {
-                              const IconComponent = ACCOMMODATION_ICONS[catObj.category] || Settings;
-                              return (
-                                <div key={catObj.category || catIdx} className="p-4 bg-teacher-paper rounded-xl">
-                                  <h4 className="font-medium text-teacher-ink mb-3 flex items-center gap-2 capitalize">
-                                    <IconComponent className="w-4 h-4 text-teacher-gold" />
-                                    {catObj.title || catObj.category}
-                                  </h4>
-                                  <div className="space-y-2">
-                                    {(Array.isArray(catObj.accommodations) ? catObj.accommodations : []).map((item, idx) => (
-                                      <button
-                                        key={idx}
-                                        onClick={() => toggleAccommodationSelection({ category: catObj.category, ...item })}
-                                        className={`w-full text-left p-2 rounded-lg text-sm transition-all ${
-                                          selectedAccommodations.find(a => a.category === catObj.category && a.accommodation === item.accommodation)
-                                            ? 'bg-teacher-gold/20 text-teacher-ink'
-                                            : 'bg-white text-teacher-inkLight hover:bg-teacher-ink/5'
-                                        }`}
-                                      >
-                                        <span className="font-medium">{item.accommodation}</span>
-                                        {(item.rationale || item.description) && (
-                                          <span className="block text-xs mt-0.5 opacity-70">
-                                            {item.rationale || item.description}
-                                          </span>
-                                        )}
-                                      </button>
-                                    ))}
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Progress Monitoring */}
-                      {generatedData.progressMonitoring && (
-                        <div>
-                          <h3 className="text-lg font-semibold text-teacher-ink mb-4 flex items-center gap-2">
-                            <TrendingUp className="w-5 h-5 text-teacher-sage" />
-                            Progress Monitoring Plan
-                          </h3>
-                          <div className="space-y-3">
-                            {(Array.isArray(generatedData.progressMonitoring) ? generatedData.progressMonitoring : [generatedData.progressMonitoring]).map((plan, idx) => (
-                              <div key={idx} className="p-4 bg-teacher-sage/5 rounded-xl border border-teacher-sage/20">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                                  <div>
-                                    <span className="text-teacher-inkLight">Tool:</span>{' '}
-                                    <span className="text-teacher-ink font-medium">{plan.tool || 'N/A'}</span>
-                                  </div>
-                                  <div>
-                                    <span className="text-teacher-inkLight">Frequency:</span>{' '}
-                                    <span className="text-teacher-ink font-medium">{plan.frequency || 'N/A'}</span>
-                                  </div>
-                                  <div>
-                                    <span className="text-teacher-inkLight">Data Collection:</span>{' '}
-                                    <span className="text-teacher-ink font-medium">{plan.dataCollection || 'N/A'}</span>
-                                  </div>
-                                  <div>
-                                    <span className="text-teacher-inkLight">Decision Rules:</span>{' '}
-                                    <span className="text-teacher-ink font-medium">{plan.decisionRules || 'N/A'}</span>
-                                  </div>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Action Buttons */}
-                      <div className="flex items-center gap-4 pt-4 border-t border-teacher-ink/10">
-                        <button
-                          onClick={handleCloseModal}
-                          className="px-6 py-3 text-teacher-inkLight hover:text-teacher-ink transition-colors"
-                        >
-                          Close
-                        </button>
-                        <button
-                          onClick={handleSaveSelections}
-                          disabled={actionLoading.save || (selectedGoals.length === 0 && selectedAccommodations.length === 0)}
-                          className="flex-1 teacher-btn-primary flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          {actionLoading.save ? (
-                            <>
-                              <Loader2 className="w-5 h-5 animate-spin" />
-                              Saving...
-                            </>
-                          ) : (
-                            <>
-                              <CheckCircle2 className="w-5 h-5" />
-                              Save Selections ({selectedGoals.length} goals, {selectedAccommodations.length} accommodations)
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </motion.div>
-            </motion.div>
+            <CreateIEPGoalsModal
+              formData={formData}
+              setFormData={setFormData}
+              generating={generating}
+              generatedData={generatedData}
+              selectedGoals={selectedGoals}
+              selectedAccommodations={selectedAccommodations}
+              actionLoading={actionLoading}
+              loadingReferenceData={loadingReferenceData}
+              disabilityCategories={disabilityCategories}
+              subjectAreas={subjectAreas}
+              quota={quota}
+              onClose={handleCloseModal}
+              onGenerateGoals={handleGenerateGoals}
+              onRegenerate={handleRegenerate}
+              onToggleGoalSelection={toggleGoalSelection}
+              onToggleAccommodationSelection={toggleAccommodationSelection}
+              onSaveSelections={handleSaveSelections}
+              onCopyGoal={handleCopyGoal}
+              GRADE_LEVELS={GRADE_LEVELS}
+              ACCOMMODATION_ICONS={ACCOMMODATION_ICONS}
+            />
           )}
         </AnimatePresence>
 

@@ -102,12 +102,22 @@ const BlogPage = () => {
 
               <Link to={`/blog/${featuredPost.slug}`} className="block group">
                 <div className="grid md:grid-cols-2 gap-8 items-center">
-                  {/* Featured Image Placeholder */}
-                  <div className="bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100 rounded-2xl aspect-video flex items-center justify-center overflow-hidden">
-                    <div className="text-center p-8">
-                      <Shield className="w-20 h-20 text-blue-600 mx-auto mb-4" />
-                      <span className="text-blue-600 font-medium">{featuredPost.category}</span>
-                    </div>
+                  {/* Featured Image */}
+                  <div className="rounded-2xl aspect-video overflow-hidden bg-gray-100">
+                    {featuredPost.featuredImage ? (
+                      <img
+                        src={featuredPost.featuredImage}
+                        alt={featuredPost.featuredImageAlt || featuredPost.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className="bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100 w-full h-full flex items-center justify-center">
+                        <div className="text-center p-8">
+                          <Shield className="w-20 h-20 text-blue-600 mx-auto mb-4" />
+                          <span className="text-blue-600 font-medium">{featuredPost.category}</span>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Content */}
@@ -179,9 +189,19 @@ const BlogPage = () => {
                       to={`/blog/${post.slug}`}
                       className="block bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow group h-full"
                     >
-                      {/* Image Placeholder */}
-                      <div className="bg-gradient-to-br from-blue-50 to-purple-50 aspect-video flex items-center justify-center">
-                        <CategoryIcon className="w-12 h-12 text-blue-400" />
+                      {/* Post Image */}
+                      <div className="aspect-video overflow-hidden bg-gray-100">
+                        {post.featuredImage ? (
+                          <img
+                            src={post.featuredImage}
+                            alt={post.featuredImageAlt || post.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                        ) : (
+                          <div className="bg-gradient-to-br from-blue-50 to-purple-50 w-full h-full flex items-center justify-center">
+                            <CategoryIcon className="w-12 h-12 text-blue-400" />
+                          </div>
+                        )}
                       </div>
 
                       <div className="p-5">

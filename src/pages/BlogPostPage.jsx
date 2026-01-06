@@ -296,11 +296,21 @@ const BlogPostPage = () => {
       {/* Featured Image */}
       <section className="bg-white pb-8">
         <div className="max-w-4xl mx-auto px-6">
-          <div className="bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100 rounded-2xl aspect-video flex items-center justify-center overflow-hidden">
-            <div className="text-center p-8">
-              <Shield className="w-24 h-24 text-blue-600 mx-auto mb-4" />
-              <span className="text-blue-600 font-medium text-lg">{post.category}</span>
-            </div>
+          <div className="rounded-2xl aspect-video overflow-hidden bg-gray-100">
+            {post.featuredImage ? (
+              <img
+                src={post.featuredImage}
+                alt={post.featuredImageAlt || post.title}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100 w-full h-full flex items-center justify-center">
+                <div className="text-center p-8">
+                  <Shield className="w-24 h-24 text-blue-600 mx-auto mb-4" />
+                  <span className="text-blue-600 font-medium text-lg">{post.category}</span>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -371,8 +381,18 @@ const BlogPostPage = () => {
                     to={`/blog/${relatedPost.slug}`}
                     className="block bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow group"
                   >
-                    <div className="bg-gradient-to-br from-blue-50 to-purple-50 aspect-video flex items-center justify-center">
-                      <RelatedIcon className="w-10 h-10 text-blue-400" />
+                    <div className="aspect-video overflow-hidden bg-gray-100">
+                      {relatedPost.featuredImage ? (
+                        <img
+                          src={relatedPost.featuredImage}
+                          alt={relatedPost.featuredImageAlt || relatedPost.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="bg-gradient-to-br from-blue-50 to-purple-50 w-full h-full flex items-center justify-center">
+                          <RelatedIcon className="w-10 h-10 text-blue-400" />
+                        </div>
+                      )}
                     </div>
                     <div className="p-4">
                       <span className="text-xs text-gray-500">{relatedPost.category}</span>

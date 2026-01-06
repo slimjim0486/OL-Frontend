@@ -227,11 +227,17 @@ const LandingFooter = () => {
           {/* Brand column */}
           <div className="col-span-2">
             <Link to="/" className="flex items-center mb-4">
-              <img
-                src="/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png"
-                alt="Orbit Learn"
-                className="h-14 w-auto"
-              />
+              <picture>
+                <source srcSet="/assets/images/optimized/logo-160.webp" type="image/webp" />
+                <img
+                  src="/assets/images/optimized/logo-160.png"
+                  alt="Orbit Learn"
+                  className="h-14 w-auto"
+                  width="160"
+                  height="160"
+                  loading="lazy"
+                />
+              </picture>
             </Link>
             <p className="text-gray-400 mb-6 max-w-xs">
               Making learning fun and accessible for every K-8 student with the power of AI.

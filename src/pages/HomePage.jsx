@@ -171,11 +171,18 @@ const HomePage = () => {
         >
           {/* Logo */}
           <Link to="/" className="flex items-center">
-            <img
-              src="/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png"
-              alt="Orbit Learn"
-              className="h-16 md:h-20 w-auto"
-            />
+            <picture>
+              <source srcSet="/assets/images/optimized/logo-160.webp" type="image/webp" />
+              <img
+                src="/assets/images/optimized/logo-160.png"
+                alt="Orbit Learn"
+                className="h-16 md:h-20 w-auto"
+                width="160"
+                height="160"
+                loading="eager"
+                fetchpriority="high"
+              />
+            </picture>
           </Link>
 
           {/* Right side - Minimal CTAs */}

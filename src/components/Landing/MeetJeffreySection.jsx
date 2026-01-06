@@ -72,11 +72,21 @@ const MeetJeffreySection = () => {
                 transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
               >
                 <div className="bg-nanobanana-yellow p-4 rounded-[2rem] border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] max-w-md mx-auto">
-                  <img
-                    src="/assets/images/landing/meet-ollie.png"
-                    alt="Ollie the AI Tutor"
-                    className="w-full rounded-xl border-4 border-black"
-                  />
+                  <picture>
+                    <source
+                      srcSet="/assets/images/optimized/meet-ollie-450.webp 1x, /assets/images/optimized/meet-ollie-900.webp 2x"
+                      type="image/webp"
+                    />
+                    <img
+                      src="/assets/images/optimized/meet-ollie-450.png"
+                      srcSet="/assets/images/optimized/meet-ollie-450.png 1x, /assets/images/optimized/meet-ollie-900.png 2x"
+                      alt="Ollie the AI Tutor"
+                      className="w-full rounded-xl border-4 border-black"
+                      width="450"
+                      height="450"
+                      loading="lazy"
+                    />
+                  </picture>
                 </div>
               </motion.div>
 

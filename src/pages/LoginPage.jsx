@@ -154,7 +154,16 @@ const LoginPage = () => {
       {/* Header */}
       <header className="p-6">
         <Link to="/" className="flex items-center w-fit">
-          <img src="/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png" alt="Orbit Learn" className="h-16 md:h-20 w-auto rounded-xl" />
+          <picture>
+            <source srcSet="/assets/images/optimized/logo-160.webp" type="image/webp" />
+            <img
+              src="/assets/images/optimized/logo-160.png"
+              alt="Orbit Learn"
+              className="h-16 md:h-20 w-auto rounded-xl"
+              width="160"
+              height="160"
+            />
+          </picture>
         </Link>
       </header>
 
@@ -168,11 +177,17 @@ const LoginPage = () => {
           <div className="bg-white rounded-3xl border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] p-8">
             {/* Ollie Avatar */}
             <div className="flex justify-center -mt-16 mb-4">
-              <img
-                src="/assets/images/ollie-avatar.png"
-                alt="Ollie"
-                className="w-24 h-24 rounded-full border-4 border-white shadow-lg object-cover"
-              />
+              <picture>
+                <source srcSet="/assets/images/optimized/ollie-avatar-100.webp 1x, /assets/images/optimized/ollie-avatar-200.webp 2x" type="image/webp" />
+                <img
+                  src="/assets/images/optimized/ollie-avatar-100.png"
+                  srcSet="/assets/images/optimized/ollie-avatar-100.png 1x, /assets/images/optimized/ollie-avatar-200.png 2x"
+                  alt="Ollie"
+                  className="w-24 h-24 rounded-full border-4 border-white shadow-lg object-cover"
+                  width="100"
+                  height="100"
+                />
+              </picture>
             </div>
 
             {/* Title */}

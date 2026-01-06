@@ -30,9 +30,11 @@ const Jeffrey = ({ isTyping = false, size = 'default' }) => {
         transition={bounceTransition}
       >
         <img
-          src="/assets/images/ollie-avatar.png"
+          src="/assets/images/optimized/ollie-avatar-200.webp"
           alt="Ollie"
           className="w-full h-full object-cover rounded-full border-4 border-black shadow-lg"
+          width="200"
+          height="200"
         />
       </motion.div>
 

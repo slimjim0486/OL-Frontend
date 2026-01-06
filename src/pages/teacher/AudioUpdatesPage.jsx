@@ -220,6 +220,693 @@ const LANGUAGES = [
   { value: 'fr', label: 'French', flag: '🇫🇷' },
 ];
 
+// ============================================================================
+// CREATE AUDIO UPDATE MODAL - Redesigned Compact Wizard
+// ============================================================================
+const CreateAudioUpdateModal = ({
+  editingUpdate,
+  formData,
+  setFormData,
+  generatedScript,
+  setGeneratedScript,
+  editingScript,
+  setEditingScript,
+  generating,
+  generatingAudio,
+  loadingVoices,
+  loadingLessons,
+  voiceOptions,
+  availableLessons,
+  uploadedFile,
+  fileProcessing,
+  extractedContent,
+  fileError,
+  isDragActive,
+  getRootProps,
+  getInputProps,
+  quota,
+  actionLoading,
+  onClose,
+  onToggleLessonSelection,
+  onGenerateScript,
+  onRegenerateScript,
+  onSaveScript,
+  onGenerateAudio,
+  onClearUploadedFile,
+  formatDate,
+  LANGUAGES,
+}) => {
+  // Wizard step state
+  const [currentStep, setCurrentStep] = useState(generatedScript ? 2 : 0);
+  const [contentMode, setContentMode] = useState('lessons'); // 'lessons' or 'upload'
+  const [expandedSection, setExpandedSection] = useState(null);
+
+  // Reset step when generatedScript changes
+  useEffect(() => {
+    if (generatedScript) {
+      setCurrentStep(2);
+    }
+  }, [generatedScript]);
+
+  const steps = [
+    { id: 0, label: 'Settings', icon: Globe },
+    { id: 1, label: 'Content', icon: BookOpen },
+    { id: 2, label: 'Generate', icon: Sparkles },
+  ];
+
+  const canProceedToStep1 = formData.title.trim().length > 0;
+  const canProceedToStep2 = contentMode === 'lessons'
+    ? formData.lessonIds.length > 0
+    : (uploadedFile && extractedContent);
+  const canGenerate = canProceedToStep1 && canProceedToStep2;
+
+  const handleNextStep = () => {
+    if (currentStep < 2) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const handlePrevStep = () => {
+    if (currentStep > 0) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const formatFileSize = (bytes) => {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 20 }}
+        className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl flex flex-col"
+        style={{ maxHeight: 'min(85vh, 680px)' }}
+      >
+        {/* ===== FIXED HEADER ===== */}
+        <div className="flex-shrink-0 bg-gradient-to-r from-teacher-terracotta via-teacher-gold to-teacher-terracotta p-4 sm:p-5 rounded-t-2xl">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                <Mic className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h2 className="font-semibold text-white text-lg">
+                  {editingUpdate ? 'Edit Audio Update' : 'New Audio Update'}
+                </h2>
+                <p className="text-white/70 text-sm hidden sm:block">
+                  Create a podcast-style update for parents
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={onClose}
+              className="p-2 text-white/70 hover:text-white hover:bg-white/10 rounded-xl transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Step Indicator */}
+          {!generatedScript && (
+            <div className="flex items-center justify-between bg-white/10 backdrop-blur-sm rounded-xl p-1">
+              {steps.map((step, index) => {
+                const StepIcon = step.icon;
+                const isActive = currentStep === step.id;
+                const isCompleted = currentStep > step.id;
+                const isDisabled = step.id === 1 && !canProceedToStep1;
+
+                return (
+                  <button
+                    key={step.id}
+                    onClick={() => !isDisabled && step.id <= currentStep && setCurrentStep(step.id)}
+                    disabled={isDisabled || step.id > currentStep}
+                    className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg transition-all text-sm font-medium ${
+                      isActive
+                        ? 'bg-white text-teacher-terracotta shadow-sm'
+                        : isCompleted
+                        ? 'text-white/90 hover:bg-white/10'
+                        : 'text-white/50'
+                    } ${isDisabled ? 'cursor-not-allowed' : ''}`}
+                  >
+                    <StepIcon className="w-4 h-4" />
+                    <span className="hidden sm:inline">{step.label}</span>
+                    <span className="sm:hidden">{index + 1}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* ===== SCROLLABLE CONTENT ===== */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+          <AnimatePresence mode="wait">
+            {/* STEP 0: Settings */}
+            {currentStep === 0 && !generatedScript && (
+              <motion.div
+                key="step-0"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="space-y-5"
+              >
+                {/* Title Input */}
+                <div>
+                  <label className="block text-sm font-semibold text-teacher-ink mb-2">
+                    Update Title <span className="text-teacher-coral">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.title}
+                    onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+                    placeholder="e.g., Week 12 Learning Update"
+                    className="w-full px-4 py-3 rounded-xl border-2 border-teacher-ink/10 focus:border-teacher-gold focus:ring-0 transition-all text-teacher-ink placeholder:text-teacher-inkLight/50 bg-teacher-paper/50"
+                  />
+                </div>
+
+                {/* Language Selection - Compact Pills */}
+                <div>
+                  <label className="block text-sm font-semibold text-teacher-ink mb-2">
+                    Language
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {LANGUAGES.map((lang) => (
+                      <button
+                        key={lang.value}
+                        onClick={() => setFormData(prev => ({ ...prev, language: lang.value, voiceId: '' }))}
+                        className={`px-4 py-2.5 rounded-xl border-2 transition-all flex items-center gap-2 ${
+                          formData.language === lang.value
+                            ? 'border-teacher-gold bg-teacher-gold/10 text-teacher-ink shadow-sm'
+                            : 'border-teacher-ink/10 text-teacher-inkLight hover:border-teacher-ink/20 hover:bg-teacher-paper/50'
+                        }`}
+                      >
+                        <span className="text-base">{lang.flag}</span>
+                        <span className="text-sm font-medium">{lang.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Voice Selection - Horizontal Scroll */}
+                <div>
+                  <label className="block text-sm font-semibold text-teacher-ink mb-2">
+                    Voice Style
+                  </label>
+                  {loadingVoices ? (
+                    <div className="flex items-center gap-2 text-teacher-inkLight py-3">
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span className="text-sm">Loading voices...</span>
+                    </div>
+                  ) : voiceOptions.length === 0 ? (
+                    <div className="text-sm text-teacher-inkLight py-2">
+                      Select a language to see available voices
+                    </div>
+                  ) : (
+                    <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1">
+                      {voiceOptions.map((voice) => (
+                        <button
+                          key={voice.id}
+                          onClick={() => setFormData(prev => ({ ...prev, voiceId: voice.id }))}
+                          className={`flex-shrink-0 p-3 rounded-xl border-2 transition-all text-left min-w-[140px] ${
+                            formData.voiceId === voice.id
+                              ? 'border-teacher-gold bg-teacher-gold/10 shadow-sm'
+                              : 'border-teacher-ink/10 hover:border-teacher-ink/20 hover:bg-teacher-paper/50'
+                          }`}
+                        >
+                          <p className="font-medium text-teacher-ink text-sm">{voice.name}</p>
+                          <p className="text-xs text-teacher-inkLight mt-0.5 line-clamp-1">{voice.description}</p>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Additional Notes - Collapsible */}
+                <div className="border border-teacher-ink/10 rounded-xl overflow-hidden">
+                  <button
+                    onClick={() => setExpandedSection(expandedSection === 'notes' ? null : 'notes')}
+                    className="w-full flex items-center justify-between p-3 hover:bg-teacher-paper/50 transition-colors"
+                  >
+                    <span className="text-sm font-medium text-teacher-ink flex items-center gap-2">
+                      <Edit3 className="w-4 h-4 text-teacher-inkLight" />
+                      Additional Notes
+                      <span className="text-teacher-inkLight font-normal">(optional)</span>
+                    </span>
+                    <ChevronDown className={`w-4 h-4 text-teacher-inkLight transition-transform ${expandedSection === 'notes' ? 'rotate-180' : ''}`} />
+                  </button>
+                  <AnimatePresence>
+                    {expandedSection === 'notes' && (
+                      <motion.div
+                        initial={{ height: 0 }}
+                        animate={{ height: 'auto' }}
+                        exit={{ height: 0 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="p-3 pt-0">
+                          <textarea
+                            value={formData.customNotes}
+                            onChange={(e) => setFormData(prev => ({ ...prev, customNotes: e.target.value }))}
+                            placeholder="Add announcements, upcoming events, or notes for parents..."
+                            rows={3}
+                            className="w-full px-3 py-2.5 rounded-lg border border-teacher-ink/10 focus:border-teacher-gold focus:ring-0 transition-all text-sm text-teacher-ink placeholder:text-teacher-inkLight/50 resize-none bg-teacher-paper/30"
+                          />
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </motion.div>
+            )}
+
+            {/* STEP 1: Content Selection */}
+            {currentStep === 1 && !generatedScript && (
+              <motion.div
+                key="step-1"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="space-y-4"
+              >
+                {/* Content Mode Toggle */}
+                <div className="flex bg-teacher-paper/50 rounded-xl p-1">
+                  <button
+                    onClick={() => setContentMode('lessons')}
+                    className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 ${
+                      contentMode === 'lessons'
+                        ? 'bg-white text-teacher-ink shadow-sm'
+                        : 'text-teacher-inkLight hover:text-teacher-ink'
+                    }`}
+                  >
+                    <BookOpen className="w-4 h-4" />
+                    Select Lessons
+                  </button>
+                  <button
+                    onClick={() => setContentMode('upload')}
+                    className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 ${
+                      contentMode === 'upload'
+                        ? 'bg-white text-teacher-ink shadow-sm'
+                        : 'text-teacher-inkLight hover:text-teacher-ink'
+                    }`}
+                  >
+                    <Upload className="w-4 h-4" />
+                    Upload File
+                  </button>
+                </div>
+
+                {/* Lessons Mode */}
+                {contentMode === 'lessons' && (
+                  <div>
+                    {loadingLessons ? (
+                      <div className="flex items-center justify-center gap-2 text-teacher-inkLight py-12">
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <span>Loading lessons...</span>
+                      </div>
+                    ) : availableLessons.length === 0 ? (
+                      <div className="text-center py-10 bg-teacher-paper/50 rounded-xl">
+                        <BookOpen className="w-10 h-10 mx-auto text-teacher-inkLight/40 mb-3" />
+                        <p className="text-teacher-inkLight font-medium">No lessons available</p>
+                        <p className="text-sm text-teacher-inkLight/70 mt-1">Create lessons first or upload content</p>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="border border-teacher-ink/10 rounded-xl overflow-hidden" style={{ maxHeight: '280px', overflowY: 'auto' }}>
+                          {availableLessons.map((lesson, index) => (
+                            <button
+                              key={lesson.id}
+                              onClick={() => onToggleLessonSelection(lesson.id)}
+                              className={`w-full p-3.5 text-left flex items-center gap-3 transition-colors ${
+                                formData.lessonIds.includes(lesson.id)
+                                  ? 'bg-teacher-gold/10'
+                                  : 'hover:bg-teacher-paper/50'
+                              } ${index !== 0 ? 'border-t border-teacher-ink/5' : ''}`}
+                            >
+                              <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-all ${
+                                formData.lessonIds.includes(lesson.id)
+                                  ? 'bg-teacher-gold border-teacher-gold text-white'
+                                  : 'border-teacher-ink/20'
+                              }`}>
+                                {formData.lessonIds.includes(lesson.id) && <Check className="w-3 h-3" />}
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="font-medium text-teacher-ink text-sm truncate">{lesson.title}</p>
+                                <p className="text-xs text-teacher-inkLight">
+                                  {lesson.subject && <span className="text-teacher-chalk">{lesson.subject}</span>}
+                                  {lesson.subject && ' • '}
+                                  {formatDate(lesson.createdAt)}
+                                </p>
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                        {formData.lessonIds.length > 0 && (
+                          <div className="flex items-center justify-between mt-3 px-1">
+                            <p className="text-sm text-teacher-sage flex items-center gap-1.5 font-medium">
+                              <CheckCircle2 className="w-4 h-4" />
+                              {formData.lessonIds.length} lesson{formData.lessonIds.length > 1 ? 's' : ''} selected
+                            </p>
+                            <button
+                              onClick={() => setFormData(prev => ({ ...prev, lessonIds: [] }))}
+                              className="text-xs text-teacher-coral hover:underline"
+                            >
+                              Clear all
+                            </button>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
+
+                {/* Upload Mode */}
+                {contentMode === 'upload' && (
+                  <div>
+                    {!uploadedFile ? (
+                      <div
+                        {...getRootProps()}
+                        className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all ${
+                          isDragActive
+                            ? 'border-teacher-gold bg-teacher-gold/5 scale-[1.02]'
+                            : fileError
+                            ? 'border-teacher-coral bg-teacher-coral/5'
+                            : 'border-teacher-ink/20 hover:border-teacher-gold hover:bg-teacher-gold/5'
+                        }`}
+                      >
+                        <input {...getInputProps()} />
+                        {fileProcessing ? (
+                          <div className="flex flex-col items-center gap-3">
+                            <div className="w-12 h-12 rounded-full bg-teacher-gold/10 flex items-center justify-center">
+                              <Loader2 className="w-6 h-6 text-teacher-gold animate-spin" />
+                            </div>
+                            <p className="text-teacher-inkLight">Processing file...</p>
+                          </div>
+                        ) : (
+                          <div className="flex flex-col items-center gap-3">
+                            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-teacher-gold/20 to-teacher-terracotta/20 flex items-center justify-center">
+                              <Upload className="w-7 h-7 text-teacher-gold" />
+                            </div>
+                            <div>
+                              <p className="font-medium text-teacher-ink">
+                                {isDragActive ? 'Drop your file here' : 'Drag & drop or click to upload'}
+                              </p>
+                              <p className="text-sm text-teacher-inkLight mt-1">
+                                PDF, PowerPoint, Images, or Text files
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                        {fileError && (
+                          <p className="text-sm text-teacher-coral mt-3">{fileError}</p>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="border border-teacher-ink/10 rounded-xl p-4 bg-teacher-paper/30">
+                        <div className="flex items-start gap-3">
+                          <div className="w-10 h-10 rounded-lg bg-teacher-gold/10 flex items-center justify-center flex-shrink-0">
+                            {extractedContent?.sourceType === 'pdf' && <File className="w-5 h-5 text-teacher-gold" />}
+                            {extractedContent?.sourceType === 'ppt' && <File className="w-5 h-5 text-teacher-terracotta" />}
+                            {extractedContent?.sourceType === 'image' && <Image className="w-5 h-5 text-teacher-chalk" />}
+                            {extractedContent?.sourceType === 'text' && <File className="w-5 h-5 text-teacher-sage" />}
+                            {!extractedContent?.sourceType && <File className="w-5 h-5 text-teacher-inkLight" />}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium text-teacher-ink truncate">{uploadedFile.name}</p>
+                            <p className="text-sm text-teacher-inkLight">
+                              {formatFileSize(uploadedFile.size)}
+                              {extractedContent && (
+                                <span className="text-teacher-sage ml-2">• Ready</span>
+                              )}
+                            </p>
+                          </div>
+                          <button
+                            onClick={onClearUploadedFile}
+                            className="p-2 hover:bg-teacher-coral/10 rounded-lg transition-colors text-teacher-coral"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        </div>
+                        {extractedContent?.text && (
+                          <div className="mt-3 p-3 bg-white rounded-lg border border-teacher-ink/5" style={{ maxHeight: '120px', overflowY: 'auto' }}>
+                            <p className="text-sm text-teacher-inkLight whitespace-pre-wrap">
+                              {extractedContent.text.substring(0, 400)}
+                              {extractedContent.text.length > 400 && '...'}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </motion.div>
+            )}
+
+            {/* STEP 2: Review & Generate (or Script Preview) */}
+            {(currentStep === 2 || generatedScript) && (
+              <motion.div
+                key="step-2"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="space-y-4"
+              >
+                {!generatedScript ? (
+                  /* Summary before generating */
+                  <div className="space-y-4">
+                    {/* Summary Card */}
+                    <div className="bg-gradient-to-br from-teacher-paper to-teacher-gold/5 rounded-xl p-4 border border-teacher-gold/20">
+                      <h3 className="font-semibold text-teacher-ink mb-3 flex items-center gap-2">
+                        <CheckCircle2 className="w-5 h-5 text-teacher-sage" />
+                        Ready to Generate
+                      </h3>
+                      <div className="space-y-2 text-sm">
+                        <div className="flex justify-between">
+                          <span className="text-teacher-inkLight">Title:</span>
+                          <span className="font-medium text-teacher-ink">{formData.title}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-teacher-inkLight">Language:</span>
+                          <span className="font-medium text-teacher-ink">
+                            {LANGUAGES.find(l => l.value === formData.language)?.label}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-teacher-inkLight">Content:</span>
+                          <span className="font-medium text-teacher-ink">
+                            {contentMode === 'lessons'
+                              ? `${formData.lessonIds.length} lesson${formData.lessonIds.length > 1 ? 's' : ''}`
+                              : uploadedFile?.name}
+                          </span>
+                        </div>
+                        {formData.customNotes && (
+                          <div className="flex justify-between">
+                            <span className="text-teacher-inkLight">Notes:</span>
+                            <span className="font-medium text-teacher-ink truncate max-w-[200px]">
+                              {formData.customNotes.substring(0, 30)}...
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Credit Info */}
+                    <div className="flex items-center gap-3 p-3 bg-teacher-gold/10 rounded-xl">
+                      <Zap className="w-5 h-5 text-teacher-gold flex-shrink-0" />
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-teacher-ink">~75 credits for script + audio</p>
+                        <p className="text-xs text-teacher-inkLight">
+                          {quota?.credits?.total - quota?.credits?.used || 0} credits available
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  /* Script Preview/Edit */
+                  <div className="space-y-4">
+                    {/* Script Header */}
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-semibold text-teacher-ink flex items-center gap-2">
+                        <CheckCircle2 className="w-5 h-5 text-teacher-sage" />
+                        Script Generated
+                      </h3>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={onRegenerateScript}
+                          disabled={generating}
+                          className="text-sm text-teacher-chalk hover:text-teacher-chalkLight flex items-center gap-1.5 transition-colors disabled:opacity-50 px-2 py-1 rounded-lg hover:bg-teacher-chalk/10"
+                        >
+                          <RefreshCw className={`w-3.5 h-3.5 ${generating ? 'animate-spin' : ''}`} />
+                          Regenerate
+                        </button>
+                        <button
+                          onClick={() => setEditingScript(!editingScript)}
+                          className="text-sm text-teacher-gold hover:text-teacher-goldLight flex items-center gap-1.5 transition-colors px-2 py-1 rounded-lg hover:bg-teacher-gold/10"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                          {editingScript ? 'Preview' : 'Edit'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Script Content */}
+                    {editingScript ? (
+                      <div className="space-y-3">
+                        <textarea
+                          value={generatedScript}
+                          onChange={(e) => setGeneratedScript(e.target.value)}
+                          className="w-full px-4 py-3 rounded-xl border border-teacher-ink/10 focus:border-teacher-gold focus:ring-0 transition-all text-teacher-ink font-mono text-sm resize-none bg-teacher-paper/30"
+                          style={{ height: '200px' }}
+                        />
+                        <button
+                          onClick={onSaveScript}
+                          disabled={actionLoading.saveScript}
+                          className="px-4 py-2 bg-teacher-sage text-white rounded-lg text-sm font-medium hover:bg-teacher-sageLight transition-colors flex items-center gap-2 disabled:opacity-50"
+                        >
+                          {actionLoading.saveScript ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <Check className="w-4 h-4" />
+                          )}
+                          Save Changes
+                        </button>
+                      </div>
+                    ) : (
+                      <div
+                        className="p-4 bg-teacher-paper/50 rounded-xl border border-teacher-ink/5"
+                        style={{ maxHeight: '200px', overflowY: 'auto' }}
+                      >
+                        <p className="text-teacher-ink whitespace-pre-wrap text-sm leading-relaxed">
+                          {generatedScript}
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Audio Preview */}
+                    {editingUpdate?.audioUrl && (
+                      <div className="border-t border-teacher-ink/10 pt-4">
+                        <label className="block text-sm font-medium text-teacher-ink mb-2">
+                          Audio Preview
+                        </label>
+                        <AudioPlayer audioUrl={editingUpdate.audioUrl} duration={editingUpdate.duration} />
+                      </div>
+                    )}
+
+                    {/* Credit Info */}
+                    <div className="flex items-center gap-3 p-3 bg-teacher-gold/10 rounded-xl">
+                      <Zap className="w-5 h-5 text-teacher-gold flex-shrink-0" />
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-teacher-ink">Audio generation uses ~50 credits</p>
+                        <p className="text-xs text-teacher-inkLight">
+                          {quota?.credits?.total - quota?.credits?.used || 0} credits remaining
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* ===== FIXED FOOTER ===== */}
+        <div className="flex-shrink-0 border-t border-teacher-ink/10 p-4 bg-teacher-cream/50 rounded-b-2xl">
+          <div className="flex items-center justify-between gap-3">
+            {!generatedScript ? (
+              <>
+                {currentStep === 0 ? (
+                  <button
+                    onClick={onClose}
+                    className="px-5 py-2.5 text-teacher-inkLight hover:text-teacher-ink transition-colors text-sm font-medium"
+                  >
+                    Cancel
+                  </button>
+                ) : (
+                  <button
+                    onClick={handlePrevStep}
+                    className="px-5 py-2.5 text-teacher-inkLight hover:text-teacher-ink transition-colors text-sm font-medium flex items-center gap-1"
+                  >
+                    <ChevronDown className="w-4 h-4 rotate-90" />
+                    Back
+                  </button>
+                )}
+
+                {currentStep < 2 ? (
+                  <button
+                    onClick={handleNextStep}
+                    disabled={currentStep === 0 ? !canProceedToStep1 : !canProceedToStep2}
+                    className="flex-1 sm:flex-none px-6 py-2.5 bg-gradient-to-r from-teacher-gold to-teacher-terracotta text-white rounded-xl text-sm font-semibold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  >
+                    Continue
+                    <ChevronDown className="w-4 h-4 -rotate-90" />
+                  </button>
+                ) : (
+                  <button
+                    onClick={onGenerateScript}
+                    disabled={generating || !canGenerate}
+                    className="flex-1 sm:flex-none px-6 py-2.5 bg-gradient-to-r from-teacher-gold to-teacher-terracotta text-white rounded-xl text-sm font-semibold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  >
+                    {generating ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Generating...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-4 h-4" />
+                        Generate Script
+                      </>
+                    )}
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <button
+                  onClick={onClose}
+                  className="px-5 py-2.5 text-teacher-inkLight hover:text-teacher-ink transition-colors text-sm font-medium"
+                >
+                  Close
+                </button>
+                <button
+                  onClick={onGenerateAudio}
+                  disabled={generatingAudio || !generatedScript}
+                  className="flex-1 sm:flex-none px-6 py-2.5 bg-gradient-to-r from-teacher-chalk to-teacher-chalkLight text-white rounded-xl text-sm font-semibold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                >
+                  {generatingAudio ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Generating Audio...
+                    </>
+                  ) : editingUpdate?.audioUrl ? (
+                    <>
+                      <RefreshCw className="w-4 h-4" />
+                      Regenerate Audio
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 className="w-4 h-4" />
+                      Generate Audio
+                    </>
+                  )}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+};
+
 const AudioUpdatesPage = () => {
   const { teacher, quota, refreshQuota } = useTeacherAuth();
 
@@ -938,414 +1625,42 @@ const AudioUpdatesPage = () => {
           </div>
         )}
 
-        {/* Create/Edit Modal */}
+        {/* Create/Edit Modal - Redesigned Compact Wizard */}
         <AnimatePresence>
           {showCreateModal && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-              onClick={(e) => e.target === e.currentTarget && handleCloseModal()}
-            >
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: 20 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                className="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-teacher-cream rounded-2xl shadow-2xl"
-              >
-                {/* Modal Header */}
-                <div className="sticky top-0 bg-teacher-cream border-b border-teacher-ink/5 px-6 py-4 flex items-center justify-between z-10">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teacher-terracotta to-teacher-gold flex items-center justify-center text-white">
-                      <Mic className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h2 className="font-semibold text-teacher-ink">
-                        {editingUpdate ? 'Edit Audio Update' : 'Create Audio Update'}
-                      </h2>
-                      <p className="text-sm text-teacher-inkLight">
-                        {generatedScript ? 'Review and generate audio' : 'Select lessons to include'}
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={handleCloseModal}
-                    className="p-2 text-teacher-inkLight hover:text-teacher-ink hover:bg-teacher-paper rounded-xl transition-colors"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                <div className="p-6">
-                  {!generatedScript ? (
-                    /* Form Section */
-                    <div className="space-y-6">
-                      {/* Title */}
-                      <div>
-                        <label className="block text-sm font-medium text-teacher-ink mb-2">
-                          Update Title
-                        </label>
-                        <input
-                          type="text"
-                          value={formData.title}
-                          onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                          placeholder="e.g., Week 12 Learning Update"
-                          className="w-full px-4 py-3 rounded-xl border border-teacher-ink/10 focus:border-teacher-gold focus:ring-2 focus:ring-teacher-gold/10 transition-all text-teacher-ink placeholder:text-teacher-inkLight/50"
-                        />
-                      </div>
-
-                      {/* Language Selection */}
-                      <div>
-                        <label className="block text-sm font-medium text-teacher-ink mb-2">
-                          Language
-                        </label>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                          {LANGUAGES.map((lang) => (
-                            <button
-                              key={lang.value}
-                              onClick={() => setFormData(prev => ({ ...prev, language: lang.value, voiceId: '' }))}
-                              className={`p-3 rounded-xl border-2 transition-all flex items-center gap-2 ${
-                                formData.language === lang.value
-                                  ? 'border-teacher-gold bg-teacher-gold/5 text-teacher-ink'
-                                  : 'border-teacher-ink/10 text-teacher-inkLight hover:border-teacher-ink/20'
-                              }`}
-                            >
-                              <span className="text-lg">{lang.flag}</span>
-                              <span className="text-sm font-medium">{lang.label}</span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Voice Selection */}
-                      <div>
-                        <label className="block text-sm font-medium text-teacher-ink mb-2">
-                          Voice Style
-                        </label>
-                        {loadingVoices ? (
-                          <div className="flex items-center gap-2 text-teacher-inkLight py-3">
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                            <span className="text-sm">Loading voices...</span>
-                          </div>
-                        ) : (
-                          <div className="grid grid-cols-2 gap-2">
-                            {voiceOptions.map((voice) => (
-                              <button
-                                key={voice.id}
-                                onClick={() => setFormData(prev => ({ ...prev, voiceId: voice.id }))}
-                                className={`p-3 rounded-xl border-2 transition-all text-left ${
-                                  formData.voiceId === voice.id
-                                    ? 'border-teacher-gold bg-teacher-gold/5'
-                                    : 'border-teacher-ink/10 hover:border-teacher-ink/20'
-                                }`}
-                              >
-                                <p className="font-medium text-teacher-ink">{voice.name}</p>
-                                <p className="text-xs text-teacher-inkLight">{voice.description}</p>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Lesson Selection */}
-                      <div>
-                        <label className="block text-sm font-medium text-teacher-ink mb-2">
-                          Select Lessons to Include
-                        </label>
-                        {loadingLessons ? (
-                          <div className="flex items-center gap-2 text-teacher-inkLight py-8 justify-center">
-                            <Loader2 className="w-5 h-5 animate-spin" />
-                            <span>Loading lessons...</span>
-                          </div>
-                        ) : availableLessons.length === 0 ? (
-                          <div className="text-center py-8 bg-teacher-paper rounded-xl">
-                            <BookOpen className="w-10 h-10 mx-auto text-teacher-inkLight/50 mb-3" />
-                            <p className="text-teacher-inkLight">No lessons available</p>
-                            <p className="text-sm text-teacher-inkLight/70">Create some lessons first to include in your audio update</p>
-                          </div>
-                        ) : (
-                          <div className="max-h-64 overflow-y-auto border border-teacher-ink/10 rounded-xl divide-y divide-teacher-ink/5">
-                            {availableLessons.map((lesson) => (
-                              <button
-                                key={lesson.id}
-                                onClick={() => toggleLessonSelection(lesson.id)}
-                                className={`w-full p-4 text-left flex items-center gap-3 transition-colors ${
-                                  formData.lessonIds.includes(lesson.id)
-                                    ? 'bg-teacher-gold/5'
-                                    : 'hover:bg-teacher-paper'
-                                }`}
-                              >
-                                <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-colors ${
-                                  formData.lessonIds.includes(lesson.id)
-                                    ? 'bg-teacher-gold border-teacher-gold text-white'
-                                    : 'border-teacher-ink/20'
-                                }`}>
-                                  {formData.lessonIds.includes(lesson.id) && <Check className="w-3 h-3" />}
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                  <p className="font-medium text-teacher-ink truncate">{lesson.title}</p>
-                                  <p className="text-xs text-teacher-inkLight">
-                                    {lesson.subject && `${lesson.subject} • `}
-                                    {formatDate(lesson.createdAt)}
-                                  </p>
-                                </div>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                        {formData.lessonIds.length > 0 && (
-                          <p className="text-sm text-teacher-sage mt-2 flex items-center gap-1.5">
-                            <CheckCircle2 className="w-4 h-4" />
-                            {formData.lessonIds.length} lesson{formData.lessonIds.length > 1 ? 's' : ''} selected
-                          </p>
-                        )}
-                      </div>
-
-                      {/* OR Divider */}
-                      <div className="relative py-2">
-                        <div className="absolute inset-0 flex items-center">
-                          <div className="w-full border-t border-teacher-ink/10"></div>
-                        </div>
-                        <div className="relative flex justify-center">
-                          <span className="px-3 bg-white text-sm text-teacher-inkLight font-medium">OR</span>
-                        </div>
-                      </div>
-
-                      {/* File Upload */}
-                      <div>
-                        <label className="block text-sm font-medium text-teacher-ink mb-2">
-                          Upload Content (PDF, PPT, Image, or Text)
-                        </label>
-
-                        {!uploadedFile ? (
-                          <div
-                            {...getRootProps()}
-                            className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${
-                              isDragActive
-                                ? 'border-teacher-gold bg-teacher-gold/5'
-                                : fileError
-                                ? 'border-teacher-coral bg-teacher-coral/5'
-                                : 'border-teacher-ink/20 hover:border-teacher-gold hover:bg-teacher-gold/5'
-                            }`}
-                          >
-                            <input {...getInputProps()} />
-                            {fileProcessing ? (
-                              <div className="flex flex-col items-center gap-2">
-                                <Loader2 className="w-8 h-8 text-teacher-gold animate-spin" />
-                                <p className="text-teacher-inkLight">Processing file...</p>
-                              </div>
-                            ) : (
-                              <div className="flex flex-col items-center gap-2">
-                                <div className="w-12 h-12 rounded-full bg-teacher-gold/10 flex items-center justify-center">
-                                  <Upload className="w-6 h-6 text-teacher-gold" />
-                                </div>
-                                <p className="font-medium text-teacher-ink">
-                                  {isDragActive ? 'Drop the file here' : 'Drag & drop or click to upload'}
-                                </p>
-                                <p className="text-sm text-teacher-inkLight">
-                                  PDF, PowerPoint, Images, or Text files
-                                </p>
-                              </div>
-                            )}
-                            {fileError && (
-                              <p className="text-sm text-teacher-coral mt-2">{fileError}</p>
-                            )}
-                          </div>
-                        ) : (
-                          <div className="border border-teacher-ink/10 rounded-xl p-4">
-                            <div className="flex items-start gap-3">
-                              <div className="w-10 h-10 rounded-lg bg-teacher-gold/10 flex items-center justify-center flex-shrink-0">
-                                {extractedContent?.sourceType === 'pdf' && <File className="w-5 h-5 text-teacher-gold" />}
-                                {extractedContent?.sourceType === 'ppt' && <File className="w-5 h-5 text-teacher-terracotta" />}
-                                {extractedContent?.sourceType === 'image' && <Image className="w-5 h-5 text-teacher-chalk" />}
-                                {extractedContent?.sourceType === 'text' && <File className="w-5 h-5 text-teacher-sage" />}
-                                {!extractedContent?.sourceType && <File className="w-5 h-5 text-teacher-inkLight" />}
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <p className="font-medium text-teacher-ink truncate">{uploadedFile.name}</p>
-                                <p className="text-sm text-teacher-inkLight">
-                                  {formatFileSize(uploadedFile.size)}
-                                  {extractedContent && (
-                                    <span className="text-teacher-sage ml-2">• Content extracted</span>
-                                  )}
-                                </p>
-                              </div>
-                              <button
-                                onClick={clearUploadedFile}
-                                className="p-2 hover:bg-teacher-coral/10 rounded-lg transition-colors text-teacher-coral"
-                              >
-                                <X className="w-4 h-4" />
-                              </button>
-                            </div>
-                            {extractedContent?.text && (
-                              <div className="mt-3 p-3 bg-teacher-paper rounded-lg max-h-32 overflow-y-auto">
-                                <p className="text-sm text-teacher-inkLight whitespace-pre-wrap line-clamp-4">
-                                  {extractedContent.text.substring(0, 500)}
-                                  {extractedContent.text.length > 500 && '...'}
-                                </p>
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Additional Notes */}
-                      <div>
-                        <label className="block text-sm font-medium text-teacher-ink mb-2">
-                          Additional Notes (Optional)
-                        </label>
-                        <textarea
-                          value={formData.customNotes}
-                          onChange={(e) => setFormData(prev => ({ ...prev, customNotes: e.target.value }))}
-                          placeholder="Add any special announcements, upcoming events, or notes for parents..."
-                          rows={3}
-                          className="w-full px-4 py-3 rounded-xl border border-teacher-ink/10 focus:border-teacher-gold focus:ring-2 focus:ring-teacher-gold/10 transition-all text-teacher-ink placeholder:text-teacher-inkLight/50 resize-none"
-                        />
-                      </div>
-
-                      {/* Generate Button */}
-                      <div className="flex items-center gap-4 pt-4 border-t border-teacher-ink/10">
-                        <button
-                          onClick={handleCloseModal}
-                          className="px-6 py-3 text-teacher-inkLight hover:text-teacher-ink transition-colors"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          onClick={handleGenerateScript}
-                          disabled={generating || !formData.title || formData.lessonIds.length === 0}
-                          className="flex-1 teacher-btn-primary flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          {generating ? (
-                            <>
-                              <Loader2 className="w-5 h-5 animate-spin" />
-                              Generating Script...
-                            </>
-                          ) : (
-                            <>
-                              <Sparkles className="w-5 h-5" />
-                              Generate Script
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    /* Script Preview Section */
-                    <div className="space-y-6">
-                      {/* Script Display */}
-                      <div>
-                        <div className="flex items-center justify-between mb-3">
-                          <label className="text-sm font-medium text-teacher-ink">
-                            Generated Script
-                          </label>
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={handleRegenerateScript}
-                              disabled={generating}
-                              className="text-sm text-teacher-chalk hover:text-teacher-chalkLight flex items-center gap-1.5 transition-colors disabled:opacity-50"
-                            >
-                              <RefreshCw className={`w-4 h-4 ${generating ? 'animate-spin' : ''}`} />
-                              Regenerate
-                            </button>
-                            <button
-                              onClick={() => setEditingScript(!editingScript)}
-                              className="text-sm text-teacher-gold hover:text-teacher-goldLight flex items-center gap-1.5 transition-colors"
-                            >
-                              <Edit3 className="w-4 h-4" />
-                              {editingScript ? 'Preview' : 'Edit'}
-                            </button>
-                          </div>
-                        </div>
-
-                        {editingScript ? (
-                          <div className="space-y-3">
-                            <textarea
-                              value={generatedScript}
-                              onChange={(e) => setGeneratedScript(e.target.value)}
-                              rows={12}
-                              className="w-full px-4 py-3 rounded-xl border border-teacher-ink/10 focus:border-teacher-gold focus:ring-2 focus:ring-teacher-gold/10 transition-all text-teacher-ink font-mono text-sm resize-none"
-                            />
-                            <button
-                              onClick={handleSaveScript}
-                              disabled={actionLoading.saveScript}
-                              className="px-4 py-2 bg-teacher-sage text-white rounded-lg text-sm font-medium hover:bg-teacher-sageLight transition-colors flex items-center gap-2 disabled:opacity-50"
-                            >
-                              {actionLoading.saveScript ? (
-                                <Loader2 className="w-4 h-4 animate-spin" />
-                              ) : (
-                                <Check className="w-4 h-4" />
-                              )}
-                              Save Changes
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="p-4 bg-teacher-paper rounded-xl border border-teacher-ink/5 max-h-80 overflow-y-auto">
-                            <p className="text-teacher-ink whitespace-pre-wrap text-sm leading-relaxed">
-                              {generatedScript}
-                            </p>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Audio Preview */}
-                      {editingUpdate?.audioUrl && (
-                        <div>
-                          <label className="block text-sm font-medium text-teacher-ink mb-3">
-                            Audio Preview
-                          </label>
-                          <AudioPlayer audioUrl={editingUpdate.audioUrl} duration={editingUpdate.duration} />
-                        </div>
-                      )}
-
-                      {/* Credit Notice */}
-                      <div className="p-4 bg-teacher-gold/10 rounded-xl flex items-center gap-3">
-                        <Zap className="w-5 h-5 text-teacher-gold flex-shrink-0" />
-                        <div className="flex-1">
-                          <p className="text-sm font-medium text-teacher-ink">Audio generation uses ~75 credits</p>
-                          <p className="text-xs text-teacher-inkLight">
-                            You have {quota?.credits?.total - quota?.credits?.used || 0} credits remaining
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Action Buttons */}
-                      <div className="flex items-center gap-4 pt-4 border-t border-teacher-ink/10">
-                        <button
-                          onClick={handleCloseModal}
-                          className="px-6 py-3 text-teacher-inkLight hover:text-teacher-ink transition-colors"
-                        >
-                          Close
-                        </button>
-                        <button
-                          onClick={handleGenerateAudio}
-                          disabled={generatingAudio || !generatedScript}
-                          className="flex-1 teacher-btn-gold flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          {generatingAudio ? (
-                            <>
-                              <Loader2 className="w-5 h-5 animate-spin" />
-                              Generating Audio...
-                            </>
-                          ) : editingUpdate?.audioUrl ? (
-                            <>
-                              <RefreshCw className="w-5 h-5" />
-                              Regenerate Audio
-                            </>
-                          ) : (
-                            <>
-                              <Volume2 className="w-5 h-5" />
-                              Generate Audio
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </motion.div>
-            </motion.div>
+            <CreateAudioUpdateModal
+              editingUpdate={editingUpdate}
+              formData={formData}
+              setFormData={setFormData}
+              generatedScript={generatedScript}
+              setGeneratedScript={setGeneratedScript}
+              editingScript={editingScript}
+              setEditingScript={setEditingScript}
+              generating={generating}
+              generatingAudio={generatingAudio}
+              loadingVoices={loadingVoices}
+              loadingLessons={loadingLessons}
+              voiceOptions={voiceOptions}
+              availableLessons={availableLessons}
+              uploadedFile={uploadedFile}
+              fileProcessing={fileProcessing}
+              extractedContent={extractedContent}
+              fileError={fileError}
+              isDragActive={isDragActive}
+              getRootProps={getRootProps}
+              getInputProps={getInputProps}
+              quota={quota}
+              actionLoading={actionLoading}
+              onClose={handleCloseModal}
+              onToggleLessonSelection={toggleLessonSelection}
+              onGenerateScript={handleGenerateScript}
+              onRegenerateScript={handleRegenerateScript}
+              onSaveScript={handleSaveScript}
+              onGenerateAudio={handleGenerateAudio}
+              onClearUploadedFile={clearUploadedFile}
+              formatDate={formatDate}
+              LANGUAGES={LANGUAGES}
+            />
           )}
 
           {/* Share Modal */}

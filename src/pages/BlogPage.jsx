@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { Helmet } from 'react-helmet-async';
 import {
   ArrowLeft,
   ArrowRight,
@@ -30,7 +31,26 @@ const BlogPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* SEO Meta Tags - would use react-helmet in production */}
+      {/* SEO Meta Tags */}
+      <Helmet>
+        <title>Orbit Learn Blog | AI Learning Tips, Child Safety & Educational Insights</title>
+        <meta name="description" content="Explore insights on AI-powered learning, child online safety, parenting tips, and educational technology. Expert advice for families using Orbit Learn." />
+        <meta name="keywords" content="AI learning blog, child education tips, online safety for kids, parenting advice, educational technology, homeschool resources, learning tips" />
+
+        {/* Open Graph */}
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://orbitlearn.app/blog" />
+        <meta property="og:title" content="Orbit Learn Blog | AI Learning & Child Safety Insights" />
+        <meta property="og:description" content="Expert insights on AI-powered learning, child safety, and educational technology for families." />
+        <meta property="og:image" content="https://orbitlearn.app/assets/images/og-image-home.png" />
+
+        {/* Twitter */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Orbit Learn Blog | AI Learning & Child Safety Insights" />
+        <meta name="twitter:description" content="Expert insights on AI-powered learning, child safety, and educational technology for families." />
+
+        <link rel="canonical" href="https://orbitlearn.app/blog" />
+      </Helmet>
 
       {/* Header */}
       <header className="bg-white border-b border-gray-200">

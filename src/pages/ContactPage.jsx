@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, Mail, Send, CheckCircle, AlertCircle, MessageSquare, Clock } from 'lucide-react';
 
 const CATEGORIES = [
@@ -91,6 +92,27 @@ const ContactPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* SEO Meta Tags */}
+      <Helmet>
+        <title>Contact Orbit Learn | Support & Customer Service</title>
+        <meta name="description" content="Get in touch with Orbit Learn. Contact us for support, feedback, partnership inquiries, or general questions. We typically respond within 24-48 hours." />
+        <meta name="keywords" content="contact Orbit Learn, customer support, help, feedback, partnership, press inquiries" />
+
+        {/* Open Graph */}
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://orbitlearn.app/contact" />
+        <meta property="og:title" content="Contact Orbit Learn | Get in Touch" />
+        <meta property="og:description" content="Have questions about Orbit Learn? Contact our support team - we respond within 24-48 hours." />
+        <meta property="og:image" content="https://orbitlearn.app/assets/images/og-image-home.png" />
+
+        {/* Twitter */}
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="Contact Orbit Learn | Get in Touch" />
+        <meta name="twitter:description" content="Have questions about Orbit Learn? Contact our support team." />
+
+        <link rel="canonical" href="https://orbitlearn.app/contact" />
+      </Helmet>
+
       {/* Header */}
       <header className="bg-white border-b border-gray-200">
         <div className="max-w-4xl mx-auto px-6 py-4">

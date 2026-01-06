@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, Sparkles, Heart, Shield, Rocket, BookOpen, Users } from 'lucide-react';
 
 const AboutPage = () => {
@@ -37,6 +38,27 @@ const AboutPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* SEO Meta Tags */}
+      <Helmet>
+        <title>About Orbit Learn | AI-Powered Personalized Learning for Kids</title>
+        <meta name="description" content="Learn about Orbit Learn's mission to make education personalized and engaging for every child. AI-powered learning platform built by parents, for parents. COPPA compliant." />
+        <meta name="keywords" content="about Orbit Learn, AI education company, kids learning platform, personalized education, child-first design, COPPA compliant" />
+
+        {/* Open Graph */}
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://orbitlearn.app/about" />
+        <meta property="og:title" content="About Orbit Learn | AI-Powered Learning for Kids" />
+        <meta property="og:description" content="Our mission is to make education personalized and engaging for every child ages 4-12." />
+        <meta property="og:image" content="https://orbitlearn.app/assets/images/og-image-home.png" />
+
+        {/* Twitter */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="About Orbit Learn | AI-Powered Learning for Kids" />
+        <meta name="twitter:description" content="Our mission is to make education personalized and engaging for every child ages 4-12." />
+
+        <link rel="canonical" href="https://orbitlearn.app/about" />
+      </Helmet>
+
       {/* Header */}
       <header className="bg-white border-b border-gray-200">
         <div className="max-w-6xl mx-auto px-6 py-4">

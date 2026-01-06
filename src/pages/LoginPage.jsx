@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { Helmet } from 'react-helmet-async';
 import { useAuth } from '../context/AuthContext';
 import ForgotPasswordModal from '../components/Onboarding/ForgotPasswordModal';
 import GoogleSignInButton from '../components/Onboarding/GoogleSignInButton';
@@ -142,6 +143,14 @@ const LoginPage = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-teal-50 flex flex-col">
+      {/* SEO Meta Tags */}
+      <Helmet>
+        <title>Sign In | Orbit Learn - AI Tutor for Kids</title>
+        <meta name="description" content="Sign in to your Orbit Learn account. Access personalized AI-powered lessons, flashcards, and quizzes for your child." />
+        <meta name="robots" content="noindex, nofollow" />
+        <link rel="canonical" href="https://orbitlearn.app/login" />
+      </Helmet>
+
       {/* Header */}
       <header className="p-6">
         <Link to="/" className="flex items-center w-fit">

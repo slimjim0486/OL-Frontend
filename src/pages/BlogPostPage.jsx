@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { Helmet } from 'react-helmet-async';
 import {
   ArrowLeft,
   ArrowRight,
@@ -34,26 +35,13 @@ const BlogPostPage = () => {
     }
   }, [post, navigate]);
 
-  // Update document title for SEO
-  useEffect(() => {
-    if (post) {
-      document.title = post.metaTitle;
-      // Update meta description
-      const metaDescription = document.querySelector('meta[name="description"]');
-      if (metaDescription) {
-        metaDescription.setAttribute('content', post.metaDescription);
-      }
-    }
-    return () => {
-      document.title = 'Orbit Learn';
-    };
-  }, [post]);
+  // Note: SEO meta tags are now handled via react-helmet-async in the JSX below
 
   if (!post) {
     return null;
   }
 
-  const shareUrl = `https://orbitlearn.com/blog/${post.slug}`;
+  const shareUrl = `https://orbitlearn.app/blog/${post.slug}`;
 
   const handleCopyLink = async () => {
     try {
@@ -178,13 +166,34 @@ const BlogPostPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* JSON-LD Schema for SEO */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(post.schema)
-        }}
-      />
+      {/* SEO Meta Tags */}
+      <Helmet>
+        <title>{post.metaTitle}</title>
+        <meta name="description" content={post.metaDescription} />
+        <meta name="keywords" content={post.tags.join(', ')} />
+
+        {/* Open Graph */}
+        <meta property="og:type" content="article" />
+        <meta property="og:url" content={shareUrl} />
+        <meta property="og:title" content={post.metaTitle} />
+        <meta property="og:description" content={post.metaDescription} />
+        <meta property="og:image" content={post.featuredImage || 'https://orbitlearn.app/assets/images/og-image-home.png'} />
+        <meta property="article:published_time" content={post.publishedAt} />
+        <meta property="article:author" content={post.author} />
+
+        {/* Twitter */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={post.metaTitle} />
+        <meta name="twitter:description" content={post.metaDescription} />
+        <meta name="twitter:image" content={post.featuredImage || 'https://orbitlearn.app/assets/images/og-image-home.png'} />
+
+        <link rel="canonical" href={shareUrl} />
+
+        {/* JSON-LD Schema */}
+        <script type="application/ld+json">
+          {JSON.stringify(post.schema)}
+        </script>
+      </Helmet>
 
       {/* Header */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-50">

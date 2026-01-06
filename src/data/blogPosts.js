@@ -1,5 +1,8 @@
 // Blog posts data with SEO metadata
+import { teacherBlogPost } from './teacherBlogPost';
+
 export const blogPosts = [
+  teacherBlogPost,
   {
     id: 4,
     slug: 'motivate-reluctant-learner-child',

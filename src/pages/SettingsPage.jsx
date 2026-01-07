@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { settingsAPI } from '../services/api/settingsAPI';
+import { shareAPI } from '../services/api/shareAPI';
 import { useAuth } from '../context/AuthContext';
 import ResetKBQModal from '../components/Parent/ResetKBQModal';
 import './SettingsPage.css';
@@ -60,6 +61,17 @@ const SettingsPage = () => {
   const [successMessage, setSuccessMessage] = useState('');
   const [formErrors, setFormErrors] = useState({});
   const [showKBQModal, setShowKBQModal] = useState(false);
+
+  // Sharing states
+  const [sharingPrefs, setSharingPrefs] = useState({
+    enableSharing: true,
+    childSettings: {},
+    children: [],
+  });
+  const [referralCode, setReferralCode] = useState(null);
+  const [referralStats, setReferralStats] = useState(null);
+  const [isLoadingSharing, setIsLoadingSharing] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(false);
 
   // Auth context for updating user data
   let updateUser = null;
@@ -262,6 +274,119 @@ const SettingsPage = () => {
     });
   };
 
+  // Fetch sharing preferences when tab changes to sharing
+  useEffect(() => {
+    if (activeTab === 'sharing') {
+      fetchSharingData();
+    }
+  }, [activeTab]);
+
+  // Fetch sharing preferences and referral data
+  const fetchSharingData = async () => {
+    setIsLoadingSharing(true);
+    try {
+      const [prefsResponse, codeResponse, statsResponse] = await Promise.all([
+        settingsAPI.getSharingPreferences(),
+        shareAPI.getReferralCode().catch(() => null),
+        shareAPI.getReferralStats().catch(() => null),
+      ]);
+
+      if (prefsResponse.success) {
+        setSharingPrefs(prefsResponse.data);
+      }
+
+      if (codeResponse?.data) {
+        setReferralCode(codeResponse.data);
+      }
+
+      if (statsResponse?.data) {
+        setReferralStats(statsResponse.data);
+      }
+    } catch (err) {
+      console.error('Error fetching sharing data:', err);
+    } finally {
+      setIsLoadingSharing(false);
+    }
+  };
+
+  // Toggle global sharing
+  const handleToggleSharing = async () => {
+    try {
+      setIsSaving(true);
+      const newValue = !sharingPrefs.enableSharing;
+      const response = await settingsAPI.updateSharingPreferences({
+        enableSharing: newValue,
+      });
+
+      if (response.success) {
+        setSharingPrefs(prev => ({ ...prev, enableSharing: newValue }));
+        setSuccessMessage('Sharing preference updated');
+      }
+    } catch (err) {
+      setFormErrors({ sharing: err.message || 'Failed to update preference' });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  // Toggle per-child sharing setting
+  const handleToggleChildSetting = async (childId, settingKey) => {
+    try {
+      setIsSaving(true);
+      const currentSettings = sharingPrefs.childSettings[childId] || {};
+      const newValue = !currentSettings[settingKey];
+
+      const response = await settingsAPI.updateChildSharingSettings(childId, {
+        [settingKey]: newValue,
+      });
+
+      if (response.success) {
+        setSharingPrefs(prev => ({
+          ...prev,
+          childSettings: {
+            ...prev.childSettings,
+            [childId]: {
+              ...prev.childSettings[childId],
+              [settingKey]: newValue,
+            },
+          },
+        }));
+        setSuccessMessage('Child sharing settings updated');
+      }
+    } catch (err) {
+      setFormErrors({ sharing: err.message || 'Failed to update preference' });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  // Copy referral code
+  const handleCopyReferralCode = async () => {
+    if (!referralCode?.code) return;
+
+    try {
+      await navigator.clipboard.writeText(referralCode.code);
+      setCopiedCode(true);
+      setTimeout(() => setCopiedCode(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
+  };
+
+  // Copy referral link
+  const handleCopyReferralLink = async () => {
+    if (!referralCode?.code) return;
+
+    try {
+      const link = `https://orbitlearn.com/signup?ref=${referralCode.code}`;
+      await navigator.clipboard.writeText(link);
+      setCopiedCode(true);
+      setTimeout(() => setCopiedCode(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
+  };
+
   // Loading state
   if (isLoading) {
     return (
@@ -316,6 +441,12 @@ const SettingsPage = () => {
           onClick={() => setActiveTab('security')}
         >
           Security
+        </button>
+        <button
+          className={`tab-btn ${activeTab === 'sharing' ? 'active' : ''}`}
+          onClick={() => setActiveTab('sharing')}
+        >
+          Sharing
         </button>
         <button
           className={`tab-btn ${activeTab === 'notifications' ? 'active' : ''}`}
@@ -612,6 +743,209 @@ const SettingsPage = () => {
                 </button>
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Sharing Tab */}
+        {activeTab === 'sharing' && (
+          <div className="settings-section">
+            {/* Loading State */}
+            {isLoadingSharing ? (
+              <div className="section-card">
+                <div className="loading-spinner" style={{ margin: '2rem auto' }}></div>
+                <p style={{ textAlign: 'center', color: '#666' }}>Loading sharing settings...</p>
+              </div>
+            ) : (
+              <>
+                {/* Referral Code */}
+                <div className="section-card">
+                  <h2>Your Referral Code</h2>
+                  <p className="section-desc">Share this code with friends to earn rewards</p>
+
+                  {referralCode ? (
+                    <div className="referral-code-display">
+                      <div className="code-box">
+                        <span className="code-text">{referralCode.code}</span>
+                        <button
+                          className="btn-copy"
+                          onClick={handleCopyReferralCode}
+                        >
+                          {copiedCode ? '✓ Copied!' : 'Copy'}
+                        </button>
+                      </div>
+
+                      <div className="referral-link-box">
+                        <span className="link-label">Referral Link:</span>
+                        <div className="link-row">
+                          <span className="link-text">orbitlearn.com/signup?ref={referralCode.code}</span>
+                          <button
+                            className="btn-copy-small"
+                            onClick={handleCopyReferralLink}
+                          >
+                            Copy Link
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="referral-reward-info">
+                        <div className="reward-item">
+                          <span className="reward-icon">🎁</span>
+                          <div>
+                            <strong>You get:</strong> 1 month free
+                          </div>
+                        </div>
+                        <div className="reward-item">
+                          <span className="reward-icon">💝</span>
+                          <div>
+                            <strong>Friend gets:</strong> 30% off first month
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="no-code-message">
+                      Your referral code will be generated automatically.
+                    </p>
+                  )}
+
+                  {/* Referral Stats */}
+                  {referralStats && (
+                    <div className="referral-stats">
+                      <div className="stat-item">
+                        <span className="stat-value">{referralStats.totalReferrals || 0}</span>
+                        <span className="stat-label">Total Referrals</span>
+                      </div>
+                      <div className="stat-item">
+                        <span className="stat-value">{referralStats.successfulReferrals || 0}</span>
+                        <span className="stat-label">Successful</span>
+                      </div>
+                      <div className="stat-item">
+                        <span className="stat-value">{referralStats.pendingRewards || 0}</span>
+                        <span className="stat-label">Pending Rewards</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Global Sharing Toggle */}
+                <div className="section-card">
+                  <h2>Sharing Preferences</h2>
+                  <p className="section-desc">Control how achievements are shared</p>
+
+                  {formErrors.sharing && (
+                    <div className="form-error-banner">{formErrors.sharing}</div>
+                  )}
+
+                  <div className="notification-list">
+                    <div className="notification-item">
+                      <div className="notification-info">
+                        <span className="notification-title">Enable Sharing</span>
+                        <span className="notification-desc">
+                          Allow sharing of your children's achievements
+                        </span>
+                      </div>
+                      <label className="toggle">
+                        <input
+                          type="checkbox"
+                          checked={sharingPrefs.enableSharing}
+                          onChange={handleToggleSharing}
+                          disabled={isSaving}
+                        />
+                        <span className="toggle-slider"></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Per-Child Settings */}
+                {sharingPrefs.children && sharingPrefs.children.length > 0 && (
+                  <div className="section-card">
+                    <h2>Child Sharing Settings</h2>
+                    <p className="section-desc">Control what information is included when sharing each child's achievements</p>
+
+                    {sharingPrefs.children.map(child => (
+                      <div key={child.id} className="child-sharing-card">
+                        <div className="child-header">
+                          {child.avatarUrl ? (
+                            <img src={child.avatarUrl} alt="" className="child-avatar" />
+                          ) : (
+                            <div className="child-avatar-placeholder">
+                              {child.displayName?.charAt(0) || '?'}
+                            </div>
+                          )}
+                          <span className="child-name">{child.displayName}</span>
+                        </div>
+
+                        <div className="notification-list child-settings">
+                          <div className="notification-item">
+                            <div className="notification-info">
+                              <span className="notification-title">Show Name</span>
+                              <span className="notification-desc">
+                                Include display name in shared content
+                              </span>
+                            </div>
+                            <label className="toggle">
+                              <input
+                                type="checkbox"
+                                checked={sharingPrefs.childSettings[child.id]?.showName ?? true}
+                                onChange={() => handleToggleChildSetting(child.id, 'showName')}
+                                disabled={isSaving || !sharingPrefs.enableSharing}
+                              />
+                              <span className="toggle-slider"></span>
+                            </label>
+                          </div>
+
+                          <div className="notification-item">
+                            <div className="notification-info">
+                              <span className="notification-title">Show Avatar</span>
+                              <span className="notification-desc">
+                                Include profile picture in shared content
+                              </span>
+                            </div>
+                            <label className="toggle">
+                              <input
+                                type="checkbox"
+                                checked={sharingPrefs.childSettings[child.id]?.showAvatar ?? true}
+                                onChange={() => handleToggleChildSetting(child.id, 'showAvatar')}
+                                disabled={isSaving || !sharingPrefs.enableSharing}
+                              />
+                              <span className="toggle-slider"></span>
+                            </label>
+                          </div>
+
+                          <div className="notification-item">
+                            <div className="notification-info">
+                              <span className="notification-title">Share Prompts</span>
+                              <span className="notification-desc">
+                                Show share button after achievements
+                              </span>
+                            </div>
+                            <label className="toggle">
+                              <input
+                                type="checkbox"
+                                checked={sharingPrefs.childSettings[child.id]?.enablePrompts ?? true}
+                                onChange={() => handleToggleChildSetting(child.id, 'enablePrompts')}
+                                disabled={isSaving || !sharingPrefs.enableSharing}
+                              />
+                              <span className="toggle-slider"></span>
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Privacy Note */}
+                <div className="info-box" style={{ marginTop: '1rem' }}>
+                  <span className="info-icon">🔒</span>
+                  <p>
+                    Shared content uses anonymous links. No personal information like
+                    email addresses or birthdates is ever included in shares.
+                  </p>
+                </div>
+              </>
+            )}
           </div>
         )}
 

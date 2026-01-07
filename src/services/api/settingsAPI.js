@@ -74,6 +74,48 @@ export const settingsAPI = {
       body: JSON.stringify({ newPin }),
     });
   },
+
+  // ============================================
+  // SHARING PREFERENCES
+  // ============================================
+
+  /**
+   * Get sharing preferences (global + per-child settings)
+   * @returns {Promise<Object>} Sharing preferences data
+   */
+  getSharingPreferences: async () => {
+    return makeRequest('/parent/settings/sharing', { method: 'GET' });
+  },
+
+  /**
+   * Update global sharing preferences
+   * @param {Object} data - Preferences to update
+   * @param {boolean} [data.enableSharing] - Master toggle for sharing
+   * @param {Object} [data.childSettings] - Per-child settings
+   * @returns {Promise<Object>} Updated preferences
+   */
+  updateSharingPreferences: async (data) => {
+    return makeRequest('/parent/settings/sharing', {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    });
+  },
+
+  /**
+   * Update sharing settings for a specific child
+   * @param {string} childId - Child ID
+   * @param {Object} settings - Settings to update
+   * @param {boolean} [settings.showName] - Show child's name in shares
+   * @param {boolean} [settings.showAvatar] - Show child's avatar in shares
+   * @param {boolean} [settings.enablePrompts] - Show share prompts after achievements
+   * @returns {Promise<Object>} Updated child settings
+   */
+  updateChildSharingSettings: async (childId, settings) => {
+    return makeRequest(`/parent/settings/sharing/child/${childId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(settings),
+    });
+  },
 };
 
 export default settingsAPI;

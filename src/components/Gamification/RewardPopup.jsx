@@ -1,24 +1,133 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Star, Trophy, Flame, Gift } from 'lucide-react';
+import { X, Star, Trophy, Flame, Gift, Share2, Users } from 'lucide-react';
 import { useGamificationContext } from '../../context/GamificationContext';
+import { useAuth } from '../../context/AuthContext';
 import ConfettiEffect from './ConfettiEffect';
+import { ShareModal, ShareButton } from '../Share';
+import { shareAPI } from '../../services/api/shareAPI';
 
 // Get badge image path
 const getBadgeImagePath = (badgeCode) => `/assets/badges/${badgeCode}.png`;
 
 const RewardPopup = () => {
     const { pendingCelebration, clearCelebration } = useGamificationContext();
+    const { currentProfile, isChildMode } = useAuth();
 
-    // Auto-dismiss after 5 seconds
+    // Share modal state
+    const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+    const [shareData, setShareData] = useState(null);
+    const [shareId, setShareId] = useState(null);
+    const [isCreatingShare, setIsCreatingShare] = useState(false);
+    const [showParentPrompt, setShowParentPrompt] = useState(false);
+
+    // Auto-dismiss after 8 seconds (longer to allow sharing)
     useEffect(() => {
-        if (pendingCelebration) {
+        if (pendingCelebration && !isShareModalOpen && !showParentPrompt) {
             const timer = setTimeout(() => {
                 clearCelebration();
-            }, 5000);
+            }, 8000);
             return () => clearTimeout(timer);
         }
-    }, [pendingCelebration, clearCelebration]);
+    }, [pendingCelebration, clearCelebration, isShareModalOpen, showParentPrompt]);
+
+    // Handle share button click
+    const handleShareClick = useCallback(async () => {
+        // If in child mode, show parent prompt instead
+        if (isChildMode) {
+            setShowParentPrompt(true);
+            setTimeout(() => setShowParentPrompt(false), 3000);
+            return;
+        }
+
+        if (!currentProfile?.id || !pendingCelebration) return;
+
+        setIsCreatingShare(true);
+        try {
+            let result;
+
+            switch (pendingCelebration.type) {
+                case 'badge':
+                    if (pendingCelebration.earnedBadgeId) {
+                        result = await shareAPI.createBadgeShare(
+                            currentProfile.id,
+                            pendingCelebration.earnedBadgeId
+                        );
+                    }
+                    break;
+
+                case 'streakMilestone':
+                    // Only share major milestones
+                    const streak = pendingCelebration.streak;
+                    if ([7, 30, 100].includes(streak)) {
+                        result = await shareAPI.createStreakShare(
+                            currentProfile.id,
+                            streak
+                        );
+                    }
+                    break;
+
+                case 'levelUp':
+                    if (pendingCelebration.level) {
+                        result = await shareAPI.createLevelUpShare(
+                            currentProfile.id,
+                            pendingCelebration.level
+                        );
+                    }
+                    break;
+
+                default:
+                    break;
+            }
+
+            if (result?.data) {
+                setShareData({
+                    type: pendingCelebration.type,
+                    title: result.data.title || getShareTitle(),
+                    description: result.data.description,
+                    shareUrl: result.data.shareUrl,
+                });
+                setShareId(result.data.id);
+                setIsShareModalOpen(true);
+            }
+        } catch (error) {
+            console.error('Failed to create share:', error);
+        } finally {
+            setIsCreatingShare(false);
+        }
+    }, [currentProfile?.id, pendingCelebration, isChildMode]);
+
+    // Get share title based on celebration type
+    const getShareTitle = useCallback(() => {
+        if (!pendingCelebration) return '';
+
+        switch (pendingCelebration.type) {
+            case 'badge':
+                return `earned the "${pendingCelebration.badge?.name}" badge`;
+            case 'streakMilestone':
+                return `achieved a ${pendingCelebration.streak}-day streak`;
+            case 'levelUp':
+                return `reached Level ${pendingCelebration.level}`;
+            default:
+                return 'achieved something amazing';
+        }
+    }, [pendingCelebration]);
+
+    // Check if this celebration type is shareable
+    const isShareable = useCallback(() => {
+        if (!pendingCelebration) return false;
+
+        switch (pendingCelebration.type) {
+            case 'badge':
+                return !!pendingCelebration.earnedBadgeId;
+            case 'streakMilestone':
+                return [7, 30, 100].includes(pendingCelebration.streak);
+            case 'levelUp':
+                return !!pendingCelebration.level;
+            default:
+                return false;
+        }
+    }, [pendingCelebration]);
 
     if (!pendingCelebration) return null;
 
@@ -225,19 +334,74 @@ const RewardPopup = () => {
 
                             {renderContent()}
 
-                            {/* Continue button */}
-                            <motion.button
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
-                                onClick={clearCelebration}
-                                className="mt-6 px-8 py-3 bg-nanobanana-green text-white font-bold rounded-xl border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:shadow-none transition-all"
-                            >
-                                Awesome! Let's Continue
-                            </motion.button>
+                            {/* Parent Prompt Toast (for child mode) */}
+                            <AnimatePresence>
+                                {showParentPrompt && (
+                                    <motion.div
+                                        initial={{ opacity: 0, y: 10 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, y: 10 }}
+                                        className="mt-4 bg-nanobanana-yellow/20 border-2 border-nanobanana-yellow rounded-xl p-3"
+                                    >
+                                        <p className="text-sm font-medium text-gray-700">
+                                            Ask your parent to share this with family!
+                                        </p>
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+
+                            {/* Buttons */}
+                            <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+                                {/* Share Button (only for shareable celebrations) */}
+                                {isShareable() && (
+                                    <motion.button
+                                        whileHover={{ scale: 1.05 }}
+                                        whileTap={{ scale: 0.95 }}
+                                        onClick={handleShareClick}
+                                        disabled={isCreatingShare}
+                                        className="px-6 py-3 bg-white text-gray-800 font-bold rounded-xl border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                                    >
+                                        {isChildMode ? (
+                                            <>
+                                                <Users className="w-5 h-5" />
+                                                Show Mom or Dad!
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Share2 className="w-5 h-5" />
+                                                {isCreatingShare ? 'Creating...' : 'Share'}
+                                            </>
+                                        )}
+                                    </motion.button>
+                                )}
+
+                                {/* Continue button */}
+                                <motion.button
+                                    whileHover={{ scale: 1.05 }}
+                                    whileTap={{ scale: 0.95 }}
+                                    onClick={clearCelebration}
+                                    className="px-8 py-3 bg-nanobanana-green text-white font-bold rounded-xl border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:shadow-none transition-all"
+                                >
+                                    {isShareable() ? "Continue" : "Awesome! Let's Continue"}
+                                </motion.button>
+                            </div>
                         </motion.div>
                     </motion.div>
                 </>
             )}
+
+            {/* Share Modal */}
+            <ShareModal
+                isOpen={isShareModalOpen}
+                onClose={() => {
+                    setIsShareModalOpen(false);
+                    setShareData(null);
+                    setShareId(null);
+                }}
+                shareData={shareData}
+                childName={currentProfile?.displayName}
+                shareId={shareId}
+            />
         </AnimatePresence>
     );
 };

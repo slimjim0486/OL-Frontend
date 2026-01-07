@@ -541,3 +541,257 @@
     align-self: flex-end;
   }
 }
+
+/* ============================================
+   SHARING TAB STYLES
+   ============================================ */
+
+/* Referral Code Display */
+.referral-code-display {
+  margin-top: 16px;
+}
+
+.code-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+
+.code-text {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-family: monospace;
+  color: white;
+  letter-spacing: 2px;
+}
+
+.btn-copy {
+  padding: 8px 16px;
+  background: white;
+  color: #667eea;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-copy:hover {
+  background: #f0f0f0;
+}
+
+/* Referral Link Box */
+.referral-link-box {
+  padding: 14px 16px;
+  background: #f9fafb;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+
+.link-label {
+  display: block;
+  font-size: 0.75rem;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.link-text {
+  font-size: 0.875rem;
+  font-family: monospace;
+  color: #333;
+  word-break: break-all;
+}
+
+.btn-copy-small {
+  padding: 6px 12px;
+  background: #e0e0e0;
+  color: #333;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-copy-small:hover {
+  background: #d0d0d0;
+}
+
+/* Referral Reward Info */
+.referral-reward-info {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.reward-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f0fdf4;
+  border-radius: 10px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.reward-icon {
+  font-size: 1.5rem;
+}
+
+.reward-item strong {
+  display: block;
+  font-size: 0.75rem;
+  color: #666;
+}
+
+.reward-item div {
+  font-size: 0.9375rem;
+  color: #333;
+}
+
+/* Referral Stats */
+.referral-stats {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  text-align: center;
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #667eea;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: #666;
+  margin-top: 4px;
+}
+
+/* No code message */
+.no-code-message {
+  padding: 20px;
+  background: #f9fafb;
+  border-radius: 10px;
+  text-align: center;
+  color: #666;
+  font-size: 0.9375rem;
+}
+
+/* Child Sharing Card */
+.child-sharing-card {
+  margin-top: 20px;
+  padding: 16px;
+  background: #fafafa;
+  border-radius: 12px;
+  border: 1px solid #e0e0e0;
+}
+
+.child-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.child-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.child-avatar-placeholder {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+
+.child-name {
+  font-weight: 600;
+  font-size: 1rem;
+  color: #333;
+}
+
+.child-settings {
+  gap: 8px;
+}
+
+.child-settings .notification-item {
+  padding: 12px;
+  background: white;
+}
+
+/* Responsive for sharing */
+@media (max-width: 640px) {
+  .code-box {
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+  }
+
+  .link-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .referral-reward-info {
+    flex-direction: column;
+  }
+
+  .reward-item {
+    min-width: unset;
+  }
+
+  .referral-stats {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .stat-item {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: #f9fafb;
+    border-radius: 8px;
+  }
+
+  .stat-label {
+    margin-top: 0;
+    order: -1;
+  }
+}

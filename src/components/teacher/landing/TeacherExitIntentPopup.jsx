@@ -285,7 +285,7 @@ const TeacherExitIntentPopup = () => {
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="Enter your school email"
+                            placeholder="Enter your email"
                             className="w-full pl-12 pr-4 py-3.5 text-base rounded-xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] focus:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:translate-x-[-1px] focus:translate-y-[-1px] transition-all outline-none font-medium bg-white text-teacher-ink placeholder:text-teacher-inkLight/40"
                             disabled={isLoading}
                           />

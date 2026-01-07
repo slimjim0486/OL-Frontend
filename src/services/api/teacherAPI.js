@@ -1335,6 +1335,22 @@ export const teacherAPI = {
       body: JSON.stringify({ additionalContext }),
     });
   },
+
+  // ==================== Referral APIs ====================
+
+  /**
+   * Get or generate teacher's referral code
+   */
+  getReferralCode: async () => {
+    return teacherRequest('/referrals/code', { method: 'POST' });
+  },
+
+  /**
+   * Get teacher's referral statistics
+   */
+  getReferralStats: async () => {
+    return teacherRequest('/referrals/stats', { method: 'GET' });
+  },
 };
 
 export default teacherAPI;

@@ -27,6 +27,10 @@ import {
   Crown,
   Coffee,
   ExternalLink,
+  Gift,
+  Copy,
+  Users,
+  Clock,
 } from 'lucide-react';
 
 const SUBJECTS = [
@@ -97,6 +101,12 @@ const TeacherSettingsPage = () => {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError] = useState(null);
 
+  // Referral state
+  const [referralCode, setReferralCode] = useState(null);
+  const [referralStats, setReferralStats] = useState(null);
+  const [referralLoading, setReferralLoading] = useState(false);
+  const [referralCopied, setReferralCopied] = useState(false);
+
   // Initialize form with teacher data
   useEffect(() => {
     if (teacher) {
@@ -116,6 +126,45 @@ const TeacherSettingsPage = () => {
       });
     }
   }, [teacher]);
+
+  // Load referral data when tab is active
+  useEffect(() => {
+    if (activeTab === 'referral' && !referralCode && !referralLoading) {
+      loadReferralData();
+    }
+  }, [activeTab]);
+
+  const loadReferralData = async () => {
+    setReferralLoading(true);
+    try {
+      // Get or generate referral code
+      const codeResult = await teacherAPI.getReferralCode();
+      if (codeResult.success) {
+        setReferralCode(codeResult.data?.code || codeResult.data?.referralCode);
+      }
+
+      // Get referral stats
+      const statsResult = await teacherAPI.getReferralStats();
+      if (statsResult.success) {
+        setReferralStats(statsResult.data);
+      }
+    } catch (err) {
+      console.error('Failed to load referral data:', err);
+    } finally {
+      setReferralLoading(false);
+    }
+  };
+
+  const handleCopyReferralCode = async () => {
+    if (!referralCode) return;
+    try {
+      await navigator.clipboard.writeText(referralCode);
+      setReferralCopied(true);
+      setTimeout(() => setReferralCopied(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
+  };
 
   // Handle profile update
   const handleProfileSubmit = async (e) => {
@@ -235,6 +284,7 @@ const TeacherSettingsPage = () => {
 
   const tabs = [
     { id: 'profile', label: 'Profile', icon: User },
+    { id: 'referral', label: 'Referral', icon: Gift },
     { id: 'security', label: 'Security', icon: Lock },
     { id: 'notifications', label: 'Notifications', icon: Bell },
     { id: 'account', label: 'Account', icon: Shield },
@@ -433,6 +483,144 @@ const TeacherSettingsPage = () => {
                     )}
                   </button>
                 </form>
+              </div>
+            </motion.div>
+          )}
+
+          {/* Referral Tab */}
+          {activeTab === 'referral' && (
+            <motion.div
+              key="referral"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="space-y-6"
+            >
+              {/* Referral Code Card */}
+              <div className="teacher-card p-6">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teacher-gold to-teacher-terracotta flex items-center justify-center">
+                    <Gift className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold text-teacher-ink">Your Referral Code</h3>
+                    <p className="text-sm text-teacher-inkLight">Share with fellow teachers to earn rewards</p>
+                  </div>
+                </div>
+
+                {referralLoading ? (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="w-6 h-6 text-teacher-gold animate-spin" />
+                  </div>
+                ) : referralCode ? (
+                  <div className="bg-gradient-to-r from-teacher-gold/10 to-teacher-terracotta/10 rounded-xl p-4 border border-teacher-gold/20">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-xs text-teacher-inkLight mb-1">Your unique code</p>
+                        <p className="text-2xl font-bold text-teacher-ink tracking-wider">{referralCode}</p>
+                      </div>
+                      <button
+                        onClick={handleCopyReferralCode}
+                        className={`px-4 py-2 rounded-xl font-medium text-sm flex items-center gap-2 transition-all ${
+                          referralCopied
+                            ? 'bg-teacher-sage text-white'
+                            : 'bg-white border border-teacher-ink/10 text-teacher-ink hover:bg-teacher-paper'
+                        }`}
+                      >
+                        {referralCopied ? (
+                          <>
+                            <Check className="w-4 h-4" />
+                            Copied!
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-4 h-4" />
+                            Copy
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center py-8 text-teacher-inkLight">
+                    <p>Unable to load referral code. Please try again later.</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Referral Stats */}
+              <div className="teacher-card p-6">
+                <h3 className="text-lg font-semibold text-teacher-ink mb-4">Referral Stats</h3>
+
+                {referralLoading ? (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="w-6 h-6 text-teacher-gold animate-spin" />
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-3 gap-4">
+                    <div className="text-center p-4 bg-teacher-paper rounded-xl">
+                      <div className="w-10 h-10 rounded-full bg-teacher-chalk/10 flex items-center justify-center mx-auto mb-2">
+                        <Users className="w-5 h-5 text-teacher-chalk" />
+                      </div>
+                      <p className="text-2xl font-bold text-teacher-ink">
+                        {referralStats?.totalReferrals || 0}
+                      </p>
+                      <p className="text-xs text-teacher-inkLight">Total Referrals</p>
+                    </div>
+                    <div className="text-center p-4 bg-teacher-paper rounded-xl">
+                      <div className="w-10 h-10 rounded-full bg-teacher-sage/10 flex items-center justify-center mx-auto mb-2">
+                        <Check className="w-5 h-5 text-teacher-sage" />
+                      </div>
+                      <p className="text-2xl font-bold text-teacher-ink">
+                        {referralStats?.successfulReferrals || 0}
+                      </p>
+                      <p className="text-xs text-teacher-inkLight">Successful</p>
+                    </div>
+                    <div className="text-center p-4 bg-teacher-paper rounded-xl">
+                      <div className="w-10 h-10 rounded-full bg-teacher-gold/10 flex items-center justify-center mx-auto mb-2">
+                        <Clock className="w-5 h-5 text-teacher-gold" />
+                      </div>
+                      <p className="text-2xl font-bold text-teacher-ink">
+                        {referralStats?.pendingRewards || 0}
+                      </p>
+                      <p className="text-xs text-teacher-inkLight">Pending Rewards</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* How It Works */}
+              <div className="teacher-card p-6">
+                <h3 className="text-lg font-semibold text-teacher-ink mb-4">How It Works</h3>
+                <div className="space-y-4">
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-full bg-teacher-chalk/10 flex items-center justify-center flex-shrink-0 text-sm font-bold text-teacher-chalk">
+                      1
+                    </div>
+                    <div>
+                      <p className="font-medium text-teacher-ink">Share your code</p>
+                      <p className="text-sm text-teacher-inkLight">Send your referral code to fellow teachers</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-full bg-teacher-chalk/10 flex items-center justify-center flex-shrink-0 text-sm font-bold text-teacher-chalk">
+                      2
+                    </div>
+                    <div>
+                      <p className="font-medium text-teacher-ink">They sign up</p>
+                      <p className="text-sm text-teacher-inkLight">They get 30% off their first month</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-full bg-teacher-chalk/10 flex items-center justify-center flex-shrink-0 text-sm font-bold text-teacher-chalk">
+                      3
+                    </div>
+                    <div>
+                      <p className="font-medium text-teacher-ink">You earn rewards</p>
+                      <p className="text-sm text-teacher-inkLight">Get 100 bonus credits when they subscribe</p>
+                    </div>
+                  </div>
+                </div>
               </div>
             </motion.div>
           )}

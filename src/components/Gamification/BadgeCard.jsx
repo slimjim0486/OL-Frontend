@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, Star } from 'lucide-react';
+import { Lock, Star, Share2 } from 'lucide-react';
+import { ShareModal } from '../Share';
 
 const RARITY_COLORS = {
     common: 'from-gray-300 to-gray-400',
@@ -29,10 +30,17 @@ const getBadgeImagePath = (badgeId) => `/assets/badges/${badgeId}.png`;
 const BadgeCard = ({ badge }) => {
     const [showTooltip, setShowTooltip] = useState(false);
     const [imageError, setImageError] = useState(false);
+    const [showShareModal, setShowShareModal] = useState(false);
 
     // Check if we should use the generated image
     const badgeImagePath = getBadgeImagePath(badge.id);
     const useGeneratedImage = !imageError;
+
+    const handleShareClick = (e) => {
+        e.stopPropagation();
+        setShowTooltip(false);
+        setShowShareModal(true);
+    };
 
     return (
         <div className="relative">
@@ -112,7 +120,7 @@ const BadgeCard = ({ badge }) => {
                         initial={{ opacity: 0, y: 10, scale: 0.9 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 10, scale: 0.9 }}
-                        className="absolute z-20 bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-3 bg-black text-white rounded-xl text-xs pointer-events-none"
+                        className={`absolute z-20 bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-3 bg-black text-white rounded-xl text-xs ${badge.unlocked ? 'pointer-events-auto' : 'pointer-events-none'}`}
                     >
                         <div className="font-bold mb-1">{badge.name}</div>
                         <div className="text-gray-300">{badge.description}</div>
@@ -126,6 +134,16 @@ const BadgeCard = ({ badge }) => {
                                 Progress: {Math.round(badge.progress)}%
                             </div>
                         )}
+                        {/* Share button for unlocked badges */}
+                        {badge.unlocked && (
+                            <button
+                                onClick={handleShareClick}
+                                className="mt-2 w-full flex items-center justify-center gap-1.5 py-1.5 bg-nanobanana-blue hover:bg-blue-600 rounded-lg text-white font-bold transition-colors"
+                            >
+                                <Share2 className="w-3 h-3" />
+                                Share
+                            </button>
+                        )}
                         {/* Tooltip arrow */}
                         <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1">
                             <div className="w-2 h-2 bg-black transform rotate-45"></div>
@@ -133,6 +151,21 @@ const BadgeCard = ({ badge }) => {
                     </motion.div>
                 )}
             </AnimatePresence>
+
+            {/* Share Modal */}
+            <ShareModal
+                isOpen={showShareModal}
+                onClose={() => setShowShareModal(false)}
+                shareType="badge"
+                shareData={{
+                    badgeId: badge.id,
+                    badgeName: badge.name,
+                    badgeIcon: badge.icon,
+                    badgeDescription: badge.description,
+                    badgeRarity: badge.rarity,
+                    earnedAt: badge.unlockedAt,
+                }}
+            />
         </div>
     );
 };

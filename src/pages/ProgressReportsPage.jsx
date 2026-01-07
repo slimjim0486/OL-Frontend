@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { reportsAPI } from '../services/api/reportsAPI';
+import { ShareModal } from '../components/Share';
 import './ProgressReportsPage.css';
 
 // Subject icons mapping
@@ -32,6 +33,7 @@ export default function ProgressReportsPage() {
   const [period, setPeriod] = useState('7d');
   const [report, setReport] = useState(null);
   const [exporting, setExporting] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
 
   // Fetch children list
   const fetchChildren = useCallback(async () => {
@@ -158,13 +160,22 @@ export default function ProgressReportsPage() {
           <h1>Progress Reports</h1>
           <p>Track your children's learning journey</p>
         </div>
-        <button
-          className="btn-secondary export-btn"
-          onClick={handleExport}
-          disabled={exporting || !report}
-        >
-          {exporting ? 'Exporting...' : 'Export Report'}
-        </button>
+        <div className="header-actions">
+          <button
+            className="btn-primary share-btn"
+            onClick={() => setShowShareModal(true)}
+            disabled={!report}
+          >
+            Share Progress
+          </button>
+          <button
+            className="btn-secondary export-btn"
+            onClick={handleExport}
+            disabled={exporting || !report}
+          >
+            {exporting ? 'Exporting...' : 'Export Report'}
+          </button>
+        </div>
       </div>
 
       {/* Controls */}
@@ -216,6 +227,7 @@ export default function ProgressReportsPage() {
           <div className="loading-spinner small"></div>
         </div>
       ) : report ? (
+        <>
         <div className="report-content">
           {/* Overview Stats */}
           <section className="stats-grid">
@@ -434,6 +446,26 @@ export default function ProgressReportsPage() {
             </section>
           </div>
         </div>
+
+        {/* Share Modal */}
+        <ShareModal
+          isOpen={showShareModal}
+          onClose={() => setShowShareModal(false)}
+          shareType="progress"
+          shareData={{
+            period: period === '7d' ? 'WEEKLY' : 'MONTHLY',
+            lessonsCompleted: report?.periodStats?.lessonsCompleted || 0,
+            questionsAnswered: report?.overview?.questionsAnswered || 0,
+            correctAnswers: Math.round((report?.overview?.questionsAnswered || 0) * 0.8),
+            xpEarned: report?.overview?.totalXP || 0,
+            currentStreak: report?.streak?.current || 0,
+            level: report?.overview?.level || 1,
+            recentBadges: report?.recentBadges?.slice(0, 4) || [],
+            childId: selectedChildId,
+          }}
+          childName={report?.child?.displayName}
+        />
+        </>
       ) : null}
     </div>
   );

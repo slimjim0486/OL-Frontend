@@ -130,6 +130,20 @@ function cacheResult(data) {
 }
 
 /**
+ * Normalize currency info to ensure consistent symbols
+ * Always use our known-good symbol mapping
+ */
+function normalizeCurrencyInfo(info) {
+  if (!info || !info.currencyCode) return info;
+
+  const knownSymbol = CURRENCY_SYMBOLS[info.currencyCode];
+  if (knownSymbol) {
+    return { ...info, currencySymbol: knownSymbol };
+  }
+  return info;
+}
+
+/**
  * Detect visitor's currency based on their IP address
  * Results are cached for 30 minutes to reduce API calls
  *
@@ -145,7 +159,7 @@ function cacheResult(data) {
 export async function detectCurrency(forceRefresh = false) {
   // Return cached data if valid
   if (!forceRefresh && isCacheValid()) {
-    return { success: true, data: cachedCurrencyInfo };
+    return { success: true, data: normalizeCurrencyInfo(cachedCurrencyInfo) };
   }
 
   // Try to load from sessionStorage first
@@ -156,7 +170,7 @@ export async function detectCurrency(forceRefresh = false) {
       if (stored && storedTimestamp) {
         const age = Date.now() - parseInt(storedTimestamp, 10);
         if (age < CACHE_DURATION_MS) {
-          const info = JSON.parse(stored);
+          const info = normalizeCurrencyInfo(JSON.parse(stored));
           cachedCurrencyInfo = info;
           cacheTimestamp = parseInt(storedTimestamp, 10);
           return { success: true, data: info, fromCache: true };
@@ -177,8 +191,9 @@ export async function detectCurrency(forceRefresh = false) {
         directResult.exchangeRate = rate;
         delete directResult.needsExchangeRate;
       }
-      cacheResult(directResult);
-      return { success: true, data: directResult, method: 'direct' };
+      const normalized = normalizeCurrencyInfo(directResult);
+      cacheResult(normalized);
+      return { success: true, data: normalized, method: 'direct' };
     }
   } catch (error) {
     console.warn('Direct IP detection failed, trying backend:', error.message);
@@ -189,8 +204,9 @@ export async function detectCurrency(forceRefresh = false) {
     const response = await publicRequest('/currency/detect', { method: 'GET' });
 
     if (response.success) {
-      cacheResult(response.data);
-      return { ...response, method: 'backend' };
+      const normalized = normalizeCurrencyInfo(response.data);
+      cacheResult(normalized);
+      return { ...response, data: normalized, method: 'backend' };
     }
   } catch (error) {
     console.error('Backend currency detection also failed:', error);

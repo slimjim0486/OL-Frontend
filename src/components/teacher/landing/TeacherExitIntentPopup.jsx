@@ -18,35 +18,99 @@ const TeacherExitIntentPopup = () => {
   const hasTriggered = useRef(false);
   const inputRef = useRef(null);
 
-  // Exit intent detection
+  // Exit intent detection with strict conditions
   useEffect(() => {
     const hasSeenPopup = sessionStorage.getItem('teacherExitIntentShown');
     if (hasSeenPopup) return;
 
-    const handleMouseLeave = (e) => {
-      if (e.clientY <= 0 && !hasTriggered.current) {
-        hasTriggered.current = true;
-        setIsVisible(true);
-        sessionStorage.setItem('teacherExitIntentShown', 'true');
+    // Strict conditions tracking
+    const pageLoadTime = Date.now();
+    let lastInteractionTime = Date.now();
+    let hasScrolledEnough = false;
+    let exitAttempts = 0;
+    let lastExitAttemptTime = 0;
+
+    // Track scroll depth - require at least 30% scroll
+    const handleScroll = () => {
+      lastInteractionTime = Date.now();
+      const scrollPercent = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+      if (scrollPercent >= 30) {
+        hasScrolledEnough = true;
       }
     };
 
-    // Mobile fallback: 45 seconds
+    // Track any interaction to reset activity timer
+    const handleInteraction = () => {
+      lastInteractionTime = Date.now();
+    };
+
+    // Check if user is on signup/login page - don't show popup there
+    const isOnAuthPage = () => {
+      const path = window.location.pathname;
+      return path.includes('/signup') || path.includes('/login') || path.includes('/register');
+    };
+
+    const handleMouseLeave = (e) => {
+      if (hasTriggered.current || isOnAuthPage()) return;
+
+      // Must be leaving from the top of the viewport (exit intent)
+      if (e.clientY > 10) return;
+
+      const now = Date.now();
+      const timeOnPage = now - pageLoadTime;
+      const timeSinceLastInteraction = now - lastInteractionTime;
+
+      // STRICT CONDITIONS:
+      // 1. Must have been on page for at least 30 seconds
+      if (timeOnPage < 30000) return;
+
+      // 2. Must have scrolled at least 30% of the page
+      if (!hasScrolledEnough) return;
+
+      // 3. Must not have interacted in the last 3 seconds (not actively navigating)
+      if (timeSinceLastInteraction < 3000) return;
+
+      // 4. Require 2 exit attempts within 10 seconds to confirm intent
+      if (now - lastExitAttemptTime > 10000) {
+        exitAttempts = 0;
+      }
+      exitAttempts++;
+      lastExitAttemptTime = now;
+
+      if (exitAttempts < 2) return;
+
+      // All conditions met - show popup
+      hasTriggered.current = true;
+      setIsVisible(true);
+      sessionStorage.setItem('teacherExitIntentShown', 'true');
+    };
+
+    // Mobile fallback: 2 minutes of inactivity (much longer)
     const inactivityTimer = setTimeout(() => {
-      if (!hasTriggered.current) {
+      if (!hasTriggered.current && !isOnAuthPage()) {
         const hasSeenPopup = sessionStorage.getItem('teacherExitIntentShown');
-        if (!hasSeenPopup) {
+        const timeOnPage = Date.now() - pageLoadTime;
+        // Only show if user has been on page for 60+ seconds and scrolled
+        if (!hasSeenPopup && timeOnPage >= 60000 && hasScrolledEnough) {
           hasTriggered.current = true;
           setIsVisible(true);
           sessionStorage.setItem('teacherExitIntentShown', 'true');
         }
       }
-    }, 45000);
+    }, 120000); // 2 minutes
 
     document.addEventListener('mouseleave', handleMouseLeave);
+    document.addEventListener('scroll', handleScroll, { passive: true });
+    document.addEventListener('click', handleInteraction);
+    document.addEventListener('keydown', handleInteraction);
+    document.addEventListener('mousemove', handleInteraction);
 
     return () => {
       document.removeEventListener('mouseleave', handleMouseLeave);
+      document.removeEventListener('scroll', handleScroll);
+      document.removeEventListener('click', handleInteraction);
+      document.removeEventListener('keydown', handleInteraction);
+      document.removeEventListener('mousemove', handleInteraction);
       clearTimeout(inactivityTimer);
     };
   }, []);

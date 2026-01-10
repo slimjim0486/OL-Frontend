@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import {
-  ArrowLeft,
   ArrowRight,
   Calendar,
   Clock,
@@ -57,34 +56,22 @@ const BlogPage = () => {
       {/* Header with Dashboard Navigation */}
       <header className="bg-white border-b border-gray-200">
         <div className="max-w-6xl mx-auto px-6 py-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            {/* Back to Home */}
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-gray-500">Go to:</span>
             <Link
-              to="/"
-              className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
+              to="/dashboard"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-blue-600 text-white text-sm font-medium rounded-lg hover:from-blue-600 hover:to-blue-700 transition-all shadow-sm hover:shadow-md"
             >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Home
+              <Home className="w-4 h-4" />
+              Parent Dashboard
             </Link>
-
-            {/* Dashboard Buttons */}
-            <div className="flex items-center gap-3">
-              <span className="text-sm text-gray-500 hidden sm:inline">Go to:</span>
-              <Link
-                to="/dashboard"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-blue-600 text-white text-sm font-medium rounded-lg hover:from-blue-600 hover:to-blue-700 transition-all shadow-sm hover:shadow-md"
-              >
-                <Home className="w-4 h-4" />
-                Parent Dashboard
-              </Link>
-              <Link
-                to="/teacher/dashboard"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-indigo-600 text-white text-sm font-medium rounded-lg hover:from-purple-600 hover:to-indigo-700 transition-all shadow-sm hover:shadow-md"
-              >
-                <GraduationCap className="w-4 h-4" />
-                Teacher Dashboard
-              </Link>
-            </div>
+            <Link
+              to="/teacher/dashboard"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-indigo-600 text-white text-sm font-medium rounded-lg hover:from-purple-600 hover:to-indigo-700 transition-all shadow-sm hover:shadow-md"
+            >
+              <GraduationCap className="w-4 h-4" />
+              Teacher Dashboard
+            </Link>
           </div>
         </div>
       </header>

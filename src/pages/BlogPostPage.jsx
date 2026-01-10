@@ -3,12 +3,10 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import {
-  ArrowLeft,
   ArrowRight,
   Calendar,
   Clock,
   Tag,
-  Share2,
   Twitter,
   Facebook,
   Linkedin,
@@ -200,18 +198,10 @@ const BlogPostPage = () => {
       {/* Header */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
         <div className="max-w-5xl mx-auto px-6 py-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            {/* Left: Back to Articles */}
-            <Link
-              to="/blog"
-              className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              All Articles
-            </Link>
-
-            {/* Center: Dashboard Buttons */}
+          <div className="flex items-center justify-between gap-3">
+            {/* Left: Dashboard Buttons */}
             <div className="flex items-center gap-2">
+              <span className="text-sm text-gray-500 hidden sm:inline">Go to:</span>
               <Link
                 to="/dashboard"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-blue-500 to-blue-600 text-white text-xs font-medium rounded-lg hover:from-blue-600 hover:to-blue-700 transition-all shadow-sm hover:shadow"

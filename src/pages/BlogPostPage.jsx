@@ -16,7 +16,9 @@ import {
   CheckCircle,
   Shield,
   BookOpen,
-  Sparkles
+  Sparkles,
+  Home,
+  GraduationCap
 } from 'lucide-react';
 import { getBlogPostBySlug, getRelatedPosts, blogPosts } from '../data/blogPosts';
 
@@ -197,52 +199,73 @@ const BlogPostPage = () => {
 
       {/* Header */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link
-            to="/blog"
-            className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            All Articles
-          </Link>
+        <div className="max-w-5xl mx-auto px-6 py-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            {/* Left: Back to Articles */}
+            <Link
+              to="/blog"
+              className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              All Articles
+            </Link>
 
-          {/* Share buttons */}
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-500 hidden sm:inline">Share:</span>
-            <a
-              href={shareLinks.twitter}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-2 text-gray-500 hover:text-blue-400 hover:bg-gray-100 rounded-lg transition-colors"
-              aria-label="Share on Twitter"
-            >
-              <Twitter className="w-4 h-4" />
-            </a>
-            <a
-              href={shareLinks.facebook}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-2 text-gray-500 hover:text-blue-600 hover:bg-gray-100 rounded-lg transition-colors"
-              aria-label="Share on Facebook"
-            >
-              <Facebook className="w-4 h-4" />
-            </a>
-            <a
-              href={shareLinks.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-2 text-gray-500 hover:text-blue-700 hover:bg-gray-100 rounded-lg transition-colors"
-              aria-label="Share on LinkedIn"
-            >
-              <Linkedin className="w-4 h-4" />
-            </a>
-            <button
-              onClick={handleCopyLink}
-              className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
-              aria-label="Copy link"
-            >
-              {copied ? <CheckCircle className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
-            </button>
+            {/* Center: Dashboard Buttons */}
+            <div className="flex items-center gap-2">
+              <Link
+                to="/dashboard"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-blue-500 to-blue-600 text-white text-xs font-medium rounded-lg hover:from-blue-600 hover:to-blue-700 transition-all shadow-sm hover:shadow"
+              >
+                <Home className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Parent</span> Dashboard
+              </Link>
+              <Link
+                to="/teacher/dashboard"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-purple-500 to-indigo-600 text-white text-xs font-medium rounded-lg hover:from-purple-600 hover:to-indigo-700 transition-all shadow-sm hover:shadow"
+              >
+                <GraduationCap className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Teacher</span> Dashboard
+              </Link>
+            </div>
+
+            {/* Right: Share buttons */}
+            <div className="flex items-center gap-1">
+              <span className="text-xs text-gray-400 hidden lg:inline mr-1">Share:</span>
+              <a
+                href={shareLinks.twitter}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 text-gray-500 hover:text-blue-400 hover:bg-gray-100 rounded-lg transition-colors"
+                aria-label="Share on Twitter"
+              >
+                <Twitter className="w-4 h-4" />
+              </a>
+              <a
+                href={shareLinks.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 text-gray-500 hover:text-blue-600 hover:bg-gray-100 rounded-lg transition-colors"
+                aria-label="Share on Facebook"
+              >
+                <Facebook className="w-4 h-4" />
+              </a>
+              <a
+                href={shareLinks.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 text-gray-500 hover:text-blue-700 hover:bg-gray-100 rounded-lg transition-colors"
+                aria-label="Share on LinkedIn"
+              >
+                <Linkedin className="w-4 h-4" />
+              </a>
+              <button
+                onClick={handleCopyLink}
+                className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                aria-label="Copy link"
+              >
+                {copied ? <CheckCircle className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
         </div>
       </header>

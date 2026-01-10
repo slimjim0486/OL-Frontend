@@ -231,7 +231,7 @@ const HeroSection = () => {
                 onEnded={handleVideoEnd}
                 preload="auto"
               >
-                <source src="/video/explainer.mp4" type="video/mp4" />
+                <source src="https://pub-5f67b6f04e034f6b98ed3cd44ea0b10a.r2.dev/marketing/explainer-video.mp4" type="video/mp4" />
                 Your browser does not support the video tag.
               </video>
 

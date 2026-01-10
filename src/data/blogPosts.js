@@ -1620,7 +1620,7 @@ And you, dear parent, are the keeper of that flame.
     tags: ['child behind in school', 'comparison anxiety parents', 'personalized learning for kids', 'child development milestones', 'late bloomer children', 'educational comparison'],
     featuredImage: '/images/blog/comparison-trap.jpg',
     featuredImageAlt: 'Parent and child reading together peacefully, celebrating individual learning journey',
-    content: \`
+    content: `
 The school pickup line moves slowly. You're scrolling through your phone when you hear it through the open window.
 
 "Maryam is already reading chapter books. Her teacher says she's ready for the advanced group."
@@ -1899,7 +1899,7 @@ Your child is not behind.
 Your child is exactly where they need to be—on their own path, at their own pace, becoming exactly who they're meant to become.
 
 The only question is whether you'll be present enough to witness it.
-\`,
+`,
     relatedPosts: ['supporting-neurodiverse-learners-learning-differences', 'motivate-reluctant-learner-child', 'why-early-childhood-learning-should-feel-like-play'],
     schema: {
       '@context': 'https://schema.org',
@@ -1942,7 +1942,7 @@ The only question is whether you'll be present enough to witness it.
     tags: ['teacher burnout solutions', 'teacher time management', 'AI tools for teachers', 'lesson planning tips', 'teacher workload reduction', 'educator wellbeing'],
     featuredImage: '/images/blog/teacher-burnout.jpg',
     featuredImageAlt: 'Teacher finding renewed joy and purpose in the classroom with students',
-    content: \`
+    content: `
 ## The Letter She Never Sent
 
 *2:47 AM. March 14th.*
@@ -2330,7 +2330,7 @@ The answer isn't to work harder.
 The answer is to work differently.
 
 And you can start today.
-\`,
+`,
     relatedPosts: ['teacher-time-crisis-reclaiming-hours-lesson-planning', 'supporting-neurodiverse-learners-learning-differences', 'educational-screen-time-without-guilt'],
     schema: {
       '@context': 'https://schema.org',

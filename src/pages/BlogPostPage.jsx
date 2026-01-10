@@ -3,6 +3,7 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import {
+  ArrowLeft,
   ArrowRight,
   Calendar,
   Clock,
@@ -199,23 +200,33 @@ const BlogPostPage = () => {
       <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
         <div className="max-w-5xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between gap-3">
-            {/* Left: Dashboard Buttons */}
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-gray-500 hidden sm:inline">Go to:</span>
+            {/* Left: Back to Blog + Dashboard Buttons */}
+            <div className="flex items-center gap-4">
               <Link
-                to="/dashboard"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-blue-500 to-blue-600 text-white text-xs font-medium rounded-lg hover:from-blue-600 hover:to-blue-700 transition-all shadow-sm hover:shadow"
+                to="/blog"
+                className="inline-flex items-center gap-1.5 text-gray-600 hover:text-gray-900 transition-colors text-sm font-medium"
               >
-                <Home className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Parent</span> Dashboard
+                <ArrowLeft className="w-4 h-4" />
+                <span className="hidden sm:inline">All Articles</span>
               </Link>
-              <Link
-                to="/teacher/dashboard"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-purple-500 to-indigo-600 text-white text-xs font-medium rounded-lg hover:from-purple-600 hover:to-indigo-700 transition-all shadow-sm hover:shadow"
-              >
-                <GraduationCap className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Teacher</span> Dashboard
-              </Link>
+              <div className="hidden sm:block w-px h-6 bg-gray-200"></div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-gray-500 hidden md:inline">Go to:</span>
+                <Link
+                  to="/dashboard"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-blue-500 to-blue-600 text-white text-xs font-medium rounded-lg hover:from-blue-600 hover:to-blue-700 transition-all shadow-sm hover:shadow"
+                >
+                  <Home className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Parent</span>
+                </Link>
+                <Link
+                  to="/teacher/dashboard"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-purple-500 to-indigo-600 text-white text-xs font-medium rounded-lg hover:from-purple-600 hover:to-indigo-700 transition-all shadow-sm hover:shadow"
+                >
+                  <GraduationCap className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Teacher</span>
+                </Link>
+              </div>
             </div>
 
             {/* Right: Share buttons */}

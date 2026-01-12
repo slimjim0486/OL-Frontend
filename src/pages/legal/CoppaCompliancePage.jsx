@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import {
   ArrowLeft, Shield, Lock, Eye, Trash2, Download, ChevronDown, ChevronUp,
   Baby, Users, FileText, Bell, CheckCircle, XCircle, MessageCircle,
@@ -38,6 +39,13 @@ const CoppaCompliancePage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* SEO Meta Tags */}
+      <Helmet>
+        <title>COPPA Compliance & Children's Privacy | Orbit Learn</title>
+        <meta name="description" content="Learn how Orbit Learn protects children's privacy under COPPA. Our Children's Privacy Policy explains data collection, parental consent, and safety measures for kids ages 4-14." />
+        <link rel="canonical" href="https://orbitlearn.app/coppa" />
+      </Helmet>
+
       {/* Header */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-6 py-4">

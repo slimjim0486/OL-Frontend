@@ -1,5 +1,8 @@
 # Orbit Learn Robots.txt
-# https://orbitlearn.app
+# Canonical domain: https://orbitlearn.app
+
+# Specify the canonical host (helps with www vs non-www)
+Host: https://orbitlearn.app
 
 User-agent: *
 Allow: /
@@ -10,6 +13,8 @@ Disallow: /api/
 Disallow: /dashboard/
 Disallow: /settings/
 Disallow: /account/
+Disallow: /learn/
+Disallow: /onboarding
 
 # Disallow authentication pages (no SEO value)
 Disallow: /login
@@ -18,15 +23,23 @@ Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /verify-email
 
+# Disallow teacher authentication pages
+Disallow: /teacher/login
+Disallow: /teacher/signup
+Disallow: /teacher/verify-email
+Disallow: /teacher/forgot-password
+
 # Disallow teacher dashboard (authenticated only)
 Disallow: /teacher/dashboard
 Disallow: /teacher/content
 Disallow: /teacher/grading
 Disallow: /teacher/settings
+Disallow: /teacher/billing
+Disallow: /teacher/usage
+Disallow: /teacher/help
 
 # Allow teacher landing page for SEO
 Allow: /teacher$
-Allow: /teacher/
 
 # Sitemap location
 Sitemap: https://orbitlearn.app/sitemap.xml

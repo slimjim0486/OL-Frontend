@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, ChevronDown, ChevronUp, Shield, Baby, GraduationCap, School, Cookie, Mail, Phone, MapPin } from 'lucide-react';
 
 const PrivacyPolicyPage = () => {
@@ -34,6 +35,13 @@ const PrivacyPolicyPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* SEO Meta Tags */}
+      <Helmet>
+        <title>Privacy Policy | Orbit Learn - AI Learning Platform for Kids</title>
+        <meta name="description" content="Read Orbit Learn's Privacy Policy. Learn how we collect, use, and protect your data. COPPA, GDPR, and UAE PDPL compliant for families and educators." />
+        <link rel="canonical" href="https://orbitlearn.app/privacy-policy" />
+      </Helmet>
+
       {/* Header */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-6 py-4">

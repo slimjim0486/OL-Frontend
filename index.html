@@ -26,6 +26,28 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Orbit Learn | Learning Reimagined</title>
 
+  <!-- Canonical Domain Enforcement -->
+  <script>
+    (function() {
+      var canonicalHost = 'orbitlearn.app';
+      var currentHost = window.location.hostname;
+
+      // Redirect www to non-www
+      if (currentHost === 'www.' + canonicalHost) {
+        window.location.replace('https://' + canonicalHost + window.location.pathname + window.location.search);
+        return;
+      }
+
+      // Add noindex for non-canonical domains (admin subdomain, etc.)
+      if (currentHost !== canonicalHost) {
+        var meta = document.createElement('meta');
+        meta.name = 'robots';
+        meta.content = 'noindex, nofollow';
+        document.head.appendChild(meta);
+      }
+    })();
+  </script>
+
   <!-- Preload critical images for faster LCP -->
   <link rel="preload" as="image" href="/assets/images/landing/teacher-hero.png" />
   <link rel="preload" as="image" href="/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png" />

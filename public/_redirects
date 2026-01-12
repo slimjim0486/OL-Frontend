@@ -1,0 +1,8 @@
+# Orbit Learn Redirects
+# Cloudflare Pages redirect rules
+
+# Redirect www to non-www (301 permanent redirect)
+https://www.orbitlearn.app/* https://orbitlearn.app/:splat 301!
+
+# Redirect any www subdomain paths
+https://www.orbitlearn.app https://orbitlearn.app 301!

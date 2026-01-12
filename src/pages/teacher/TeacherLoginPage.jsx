@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { Helmet } from 'react-helmet-async';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import TeacherForgotPasswordModal from '../../components/teacher/TeacherForgotPasswordModal';
 import GoogleSignInButton from '../../components/Onboarding/GoogleSignInButton';
@@ -116,6 +117,14 @@ const TeacherLoginPage = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 flex flex-col">
+      {/* SEO Meta Tags */}
+      <Helmet>
+        <title>Teacher Login | Orbit Learn - AI Tools for Educators</title>
+        <meta name="description" content="Sign in to your Orbit Learn Teacher Portal. Access AI-powered lesson plans, quiz generators, grading tools, and more." />
+        <meta name="robots" content="noindex, nofollow" />
+        <link rel="canonical" href="https://orbitlearn.app/teacher/login" />
+      </Helmet>
+
       {/* Header */}
       <header className="p-6">
         <Link to="/teacher" className="flex items-center w-fit">

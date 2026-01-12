@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import {
   ArrowLeft,
   ChevronDown,
@@ -72,6 +73,13 @@ const TermsOfServicePage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* SEO Meta Tags */}
+      <Helmet>
+        <title>Terms of Service | Orbit Learn - AI Learning Platform for Kids</title>
+        <meta name="description" content="Read Orbit Learn's Terms and Conditions of Service. Understand your rights and responsibilities when using our AI-powered educational platform for children ages 4-14." />
+        <link rel="canonical" href="https://orbitlearn.app/terms" />
+      </Helmet>
+
       {/* Header */}
       <header className="bg-white border-b border-gray-200">
         <div className="max-w-4xl mx-auto px-6 py-4">

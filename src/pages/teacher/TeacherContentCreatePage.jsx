@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useDropzone } from 'react-dropzone';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import {
   BookOpen,
@@ -37,6 +38,7 @@ import {
 const TeacherContentCreatePage = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const { quota, refreshQuota } = useTeacherAuth();
 
   // State
@@ -333,7 +335,7 @@ const TeacherContentCreatePage = () => {
 
       // Brief delay to show success message
       setTimeout(() => {
-        navigate('/teacher/content');
+        navigate(buildPath('/teacher/content'));
       }, 1000);
     } catch (error) {
       setGenerationError(error.message || 'Failed to generate content. Please try again.');
@@ -756,7 +758,7 @@ const TeacherContentCreatePage = () => {
       {/* Navigation */}
       <div className="mt-8 flex items-center justify-between">
         <button
-          onClick={() => step > 1 ? setStep(step - 1) : navigate('/teacher/dashboard')}
+          onClick={() => step > 1 ? setStep(step - 1) : navigate(buildPath('/teacher/dashboard'))}
           className="teacher-btn-secondary inline-flex items-center gap-2"
         >
           <ArrowLeft className="w-4 h-4" />

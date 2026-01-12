@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import {
@@ -30,6 +31,7 @@ import {
 const SubPlanDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const { teacher } = useTeacherAuth();
 
   const [subPlan, setSubPlan] = useState(null);
@@ -131,7 +133,7 @@ const SubPlanDetailPage = () => {
     try {
       setDeleting(true);
       await teacherAPI.deleteSubPlan(id);
-      navigate('/teacher/sub-plans');
+      navigate(buildPath('/teacher/sub-plans'));
     } catch (err) {
       setError(err.message || 'Failed to delete sub plan');
       setDeleting(false);
@@ -191,7 +193,7 @@ const SubPlanDetailPage = () => {
               The substitute plan you're looking for could not be loaded.
             </p>
             <button
-              onClick={() => navigate('/teacher/sub-plans')}
+              onClick={() => navigate(buildPath('/teacher/sub-plans'))}
               className="teacher-btn-primary inline-flex items-center gap-2"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -212,7 +214,7 @@ const SubPlanDetailPage = () => {
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Back Button */}
         <button
-          onClick={() => navigate('/teacher/sub-plans')}
+          onClick={() => navigate(buildPath('/teacher/sub-plans'))}
           className="flex items-center gap-2 text-teacher-inkLight hover:text-teacher-ink transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -498,7 +500,7 @@ const SubPlanDetailPage = () => {
           className="flex items-center justify-between pt-4"
         >
           <button
-            onClick={() => navigate('/teacher/sub-plans')}
+            onClick={() => navigate(buildPath('/teacher/sub-plans'))}
             className="text-teacher-inkLight hover:text-teacher-ink transition-colors flex items-center gap-2"
           >
             <ArrowLeft className="w-4 h-4" />

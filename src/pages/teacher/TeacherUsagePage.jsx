@@ -203,7 +203,7 @@ const TeacherUsagePage = () => {
 
           {teacher?.subscriptionTier !== 'PROFESSIONAL' && (
             <button
-              onClick={() => navigate('/teacher/billing')}
+              onClick={() => navigate(buildPath('/teacher/billing'))}
               className="w-full teacher-btn-gold text-sm"
             >
               Upgrade Plan
@@ -458,14 +458,14 @@ const TeacherUsagePage = () => {
               </p>
               <div className="flex flex-wrap justify-center lg:justify-start gap-4">
                 <button
-                  onClick={() => navigate('/teacher/billing')}
+                  onClick={() => navigate(buildPath('/teacher/billing'))}
                   className="teacher-btn-gold inline-flex items-center gap-2"
                 >
                   <Sparkles className="w-4 h-4" />
                   Upgrade to Professional - $24.99/mo
                 </button>
                 <button
-                  onClick={() => navigate('/teacher/billing')}
+                  onClick={() => navigate(buildPath('/teacher/billing'))}
                   className="teacher-btn-secondary inline-flex items-center gap-2"
                 >
                   <CreditCard className="w-4 h-4" />

@@ -366,7 +366,7 @@ export default function ContentEditorPage() {
     try {
       setDeleting(true);
       await teacherAPI.deleteContent(id);
-      navigate('/teacher/content');
+      navigate(buildPath('/teacher/content'));
     } catch (err) {
       setError(err.message || 'Failed to delete content');
       setDeleting(false);

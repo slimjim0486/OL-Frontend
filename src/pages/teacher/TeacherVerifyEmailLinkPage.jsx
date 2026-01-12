@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 
 /**
  * TeacherVerifyEmailLinkPage
@@ -13,6 +14,7 @@ import { useTeacherAuth } from '../../context/TeacherAuthContext';
  */
 const TeacherVerifyEmailLinkPage = () => {
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const [searchParams] = useSearchParams();
   const { verifyEmailLink, isAuthenticated, refreshAuth } = useTeacherAuth();
 
@@ -62,16 +64,16 @@ const TeacherVerifyEmailLinkPage = () => {
 
   const handleGoToDashboard = () => {
     if (isAuthenticated) {
-      navigate('/teacher/dashboard', { replace: true });
+      navigate(buildPath('/teacher/dashboard'), { replace: true });
     } else {
-      navigate('/teacher/login', { replace: true });
+      navigate(buildPath('/teacher/login'), { replace: true });
     }
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 flex flex-col">
       <header className="p-6">
-        <Link to="/teacher" className="flex items-center w-fit">
+        <Link to={buildPath('/teacher')} className="flex items-center w-fit">
           <img
             src="/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png"
             alt="Orbit Learn"

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import {
@@ -74,6 +75,7 @@ const SUBJECT_LABELS = {
 const IEPGoalDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const { teacher } = useTeacherAuth();
 
   const [session, setSession] = useState(null);
@@ -145,7 +147,7 @@ const IEPGoalDetailPage = () => {
     try {
       setDeleting(true);
       await teacherAPI.deleteIEPSession(id);
-      navigate('/teacher/iep-goals');
+      navigate(buildPath('/teacher/iep-goals'));
     } catch (err) {
       setError(err.message || 'Failed to delete session');
       setDeleting(false);
@@ -204,7 +206,7 @@ const IEPGoalDetailPage = () => {
               The IEP session you're looking for could not be loaded.
             </p>
             <button
-              onClick={() => navigate('/teacher/iep-goals')}
+              onClick={() => navigate(buildPath('/teacher/iep-goals'))}
               className="teacher-btn-primary inline-flex items-center gap-2"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -225,7 +227,7 @@ const IEPGoalDetailPage = () => {
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Back Button */}
         <button
-          onClick={() => navigate('/teacher/iep-goals')}
+          onClick={() => navigate(buildPath('/teacher/iep-goals'))}
           className="flex items-center gap-2 text-teacher-inkLight hover:text-teacher-ink transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -468,7 +470,7 @@ const IEPGoalDetailPage = () => {
           className="flex items-center justify-between pt-4"
         >
           <button
-            onClick={() => navigate('/teacher/iep-goals')}
+            onClick={() => navigate(buildPath('/teacher/iep-goals'))}
             className="text-teacher-inkLight hover:text-teacher-ink transition-colors flex items-center gap-2"
           >
             <ArrowLeft className="w-4 h-4" />

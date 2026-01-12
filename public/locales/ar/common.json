@@ -1,0 +1,62 @@
+{
+  "nav": {
+    "home": "الرئيسية",
+    "about": "عن أوربت",
+    "pricing": "الأسعار",
+    "login": "تسجيل الدخول",
+    "signup": "إنشاء حساب",
+    "logout": "تسجيل الخروج",
+    "dashboard": "لوحة التحكم",
+    "settings": "الإعدادات",
+    "profile": "الملف الشخصي",
+    "help": "المساعدة"
+  },
+  "buttons": {
+    "submit": "إرسال",
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "back": "رجوع",
+    "next": "التالي",
+    "continue": "متابعة",
+    "confirm": "تأكيد",
+    "close": "إغلاق",
+    "loading": "جاري التحميل...",
+    "tryAgain": "حاول مرة أخرى"
+  },
+  "forms": {
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "confirmPassword": "تأكيد كلمة المرور",
+    "name": "الاسم",
+    "firstName": "الاسم الأول",
+    "lastName": "اسم العائلة",
+    "required": "مطلوب",
+    "optional": "اختياري"
+  },
+  "errors": {
+    "general": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+    "network": "خطأ في الشبكة. يرجى التحقق من اتصالك.",
+    "unauthorized": "يرجى تسجيل الدخول للمتابعة.",
+    "notFound": "الصفحة غير موجودة.",
+    "validation": "يرجى التحقق من المدخلات والمحاولة مرة أخرى."
+  },
+  "time": {
+    "today": "اليوم",
+    "yesterday": "أمس",
+    "daysAgo": "منذ {{count}} أيام",
+    "minutes": "{{count}} دقائق",
+    "hours": "{{count}} ساعات"
+  },
+  "language": {
+    "switchTo": "English",
+    "current": "العربية"
+  },
+  "footer": {
+    "copyright": "© {{year}} أوربت ليرن. جميع الحقوق محفوظة.",
+    "privacyPolicy": "سياسة الخصوصية",
+    "termsOfService": "شروط الخدمة",
+    "contactUs": "اتصل بنا"
+  }
+}

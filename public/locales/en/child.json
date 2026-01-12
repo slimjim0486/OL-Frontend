@@ -1,0 +1,97 @@
+{
+  "dashboard": {
+    "greeting": "Hi {{name}}!",
+    "readyToLearn": "Ready to learn something awesome today?",
+    "continueLearning": "Continue Learning",
+    "yourLessons": "Your Lessons",
+    "noLessons": "No lessons yet!",
+    "askParent": "Ask your parent to add some fun lessons for you.",
+    "streak": "{{count}} Day Streak!",
+    "keepItUp": "Keep it up!"
+  },
+  "lesson": {
+    "title": "{{subject}} Lesson",
+    "startLesson": "Start Lesson",
+    "continueLesson": "Continue",
+    "completed": "Completed!",
+    "progress": "{{percent}}% Done",
+    "timeSpent": "{{minutes}} min",
+    "greatJob": "Great job!",
+    "keepGoing": "Keep going!"
+  },
+  "study": {
+    "title": "Study Time",
+    "readCarefully": "Read carefully...",
+    "gotIt": "Got it!",
+    "nextSection": "Next",
+    "previousSection": "Back",
+    "askOllie": "Ask Ollie",
+    "ollieHelp": "Need help? Ollie is here!",
+    "finishStudy": "Finish Study"
+  },
+  "flashcards": {
+    "title": "Flashcards",
+    "tapToFlip": "Tap to flip",
+    "iKnewIt": "I Knew It!",
+    "stillLearning": "Still Learning",
+    "cardsRemaining": "{{count}} cards left",
+    "allDone": "All Done!",
+    "greatMemory": "Great memory!",
+    "practiceAgain": "Practice Again",
+    "backToLesson": "Back to Lesson"
+  },
+  "quiz": {
+    "title": "Quiz Time!",
+    "question": "Question {{current}} of {{total}}",
+    "selectAnswer": "Select your answer",
+    "submit": "Check Answer",
+    "next": "Next Question",
+    "correct": "Correct!",
+    "incorrect": "Not quite...",
+    "tryAgain": "Try Again",
+    "showAnswer": "Show Answer",
+    "results": {
+      "title": "Quiz Complete!",
+      "score": "You got {{correct}} out of {{total}}!",
+      "perfect": "Perfect Score!",
+      "great": "Great Job!",
+      "good": "Good Effort!",
+      "keepPracticing": "Keep Practicing!",
+      "retake": "Try Again",
+      "done": "Done"
+    }
+  },
+  "ollie": {
+    "greeting": "Hi! I'm Ollie, your learning buddy!",
+    "howCanIHelp": "How can I help you today?",
+    "thinkingMessage": "Let me think...",
+    "gotQuestion": "Got a question?",
+    "askMe": "Ask me anything about your lesson!",
+    "placeholder": "Type your question here..."
+  },
+  "achievements": {
+    "title": "My Achievements",
+    "firstLesson": "First Lesson!",
+    "weekStreak": "Week Streak!",
+    "perfectQuiz": "Perfect Quiz!",
+    "fastLearner": "Fast Learner!",
+    "locked": "Keep learning to unlock!"
+  },
+  "nav": {
+    "home": "Home",
+    "lessons": "Lessons",
+    "achievements": "Achievements",
+    "switchProfile": "Switch Profile",
+    "parentMode": "Parent Mode"
+  },
+  "encouragement": {
+    "awesome": "Awesome!",
+    "fantastic": "Fantastic!",
+    "brilliant": "Brilliant!",
+    "superStar": "Super Star!",
+    "amazing": "Amazing!",
+    "wellDone": "Well Done!",
+    "keepItUp": "Keep it up!",
+    "youGotThis": "You got this!"
+  }
+}

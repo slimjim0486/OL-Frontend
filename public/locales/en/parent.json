@@ -1,0 +1,117 @@
+{
+  "dashboard": {
+    "title": "Parent Dashboard",
+    "welcome": "Welcome back, {{name}}!",
+    "quickStats": "Quick Stats",
+    "recentActivity": "Recent Activity",
+    "noActivity": "No recent activity"
+  },
+  "children": {
+    "title": "My Children",
+    "addChild": "Add Child",
+    "noChildren": "You haven't added any children yet",
+    "addFirstChild": "Add your first child to get started",
+    "childCard": {
+      "age": "{{age}} years old",
+      "grade": "Grade {{grade}}",
+      "lessonsCompleted": "{{count}} lessons completed",
+      "lastActive": "Last active {{time}}",
+      "viewProgress": "View Progress",
+      "editProfile": "Edit Profile"
+    }
+  },
+  "addChild": {
+    "title": "Add a New Child",
+    "subtitle": "Set up a profile for your child",
+    "name": "Child's Name",
+    "namePlaceholder": "Enter your child's name",
+    "dateOfBirth": "Date of Birth",
+    "grade": "Grade Level",
+    "selectGrade": "Select grade",
+    "curriculum": "Curriculum",
+    "selectCurriculum": "Select curriculum",
+    "avatar": "Choose an Avatar",
+    "pin": "Create a 4-digit PIN",
+    "pinHelp": "Your child will use this PIN to log in",
+    "submit": "Add Child",
+    "success": "Child profile created successfully!"
+  },
+  "editChild": {
+    "title": "Edit Profile",
+    "deleteProfile": "Delete Profile",
+    "deleteConfirm": "Are you sure you want to delete {{name}}'s profile? This action cannot be undone.",
+    "success": "Profile updated successfully!"
+  },
+  "progress": {
+    "title": "{{name}}'s Progress",
+    "overview": "Overview",
+    "lessonsCompleted": "Lessons Completed",
+    "totalStudyTime": "Total Study Time",
+    "averageScore": "Average Score",
+    "streak": "Learning Streak",
+    "days": "days",
+    "subjects": "Subjects",
+    "recentLessons": "Recent Lessons",
+    "viewAll": "View All",
+    "noData": "Not enough data yet. Keep learning!"
+  },
+  "lessons": {
+    "title": "Lessons",
+    "createLesson": "Create New Lesson",
+    "uploadContent": "Upload Content",
+    "noLessons": "No lessons yet",
+    "createFirst": "Create your first lesson",
+    "lessonCard": {
+      "subject": "Subject",
+      "created": "Created {{date}}",
+      "status": "Status",
+      "continue": "Continue",
+      "review": "Review"
+    }
+  },
+  "upload": {
+    "title": "Upload Learning Content",
+    "subtitle": "Upload a PDF or enter text to create a lesson",
+    "dropzone": "Drag and drop your file here, or click to browse",
+    "supportedFormats": "Supported formats: PDF (up to 10MB)",
+    "orEnterText": "Or enter text directly",
+    "textPlaceholder": "Paste or type the content here...",
+    "selectChild": "Select Child",
+    "selectSubject": "Select Subject",
+    "submit": "Create Lesson",
+    "processing": "Creating your lesson...",
+    "success": "Lesson created successfully!"
+  },
+  "subscription": {
+    "title": "Subscription",
+    "currentPlan": "Current Plan",
+    "free": "Free",
+    "family": "Family",
+    "familyPlus": "Family Plus",
+    "upgrade": "Upgrade",
+    "manage": "Manage Subscription",
+    "usage": "Usage This Month",
+    "lessonsUsed": "{{used}} of {{total}} lessons",
+    "unlimited": "Unlimited",
+    "renewsOn": "Renews on {{date}}",
+    "cancelledOn": "Cancelled - Active until {{date}}"
+  },
+  "settings": {
+    "title": "Settings",
+    "account": "Account Settings",
+    "notifications": "Notifications",
+    "language": "Language",
+    "email": "Email Address",
+    "changePassword": "Change Password",
+    "deleteAccount": "Delete Account",
+    "deleteConfirm": "Are you sure? This will permanently delete your account and all data."
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "children": "My Children",
+    "lessons": "Lessons",
+    "progress": "Progress",
+    "subscription": "Subscription",
+    "settings": "Settings"
+  }
+}

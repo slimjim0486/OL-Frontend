@@ -1,0 +1,117 @@
+{
+  "dashboard": {
+    "title": "لوحة تحكم ولي الأمر",
+    "welcome": "مرحباً بعودتك، {{name}}!",
+    "quickStats": "إحصائيات سريعة",
+    "recentActivity": "النشاط الأخير",
+    "noActivity": "لا يوجد نشاط حديث"
+  },
+  "children": {
+    "title": "أطفالي",
+    "addChild": "إضافة طفل",
+    "noChildren": "لم تقم بإضافة أي أطفال بعد",
+    "addFirstChild": "أضف طفلك الأول للبدء",
+    "childCard": {
+      "age": "{{age}} سنوات",
+      "grade": "الصف {{grade}}",
+      "lessonsCompleted": "{{count}} دروس مكتملة",
+      "lastActive": "آخر نشاط {{time}}",
+      "viewProgress": "عرض التقدم",
+      "editProfile": "تعديل الملف"
+    }
+  },
+  "addChild": {
+    "title": "إضافة طفل جديد",
+    "subtitle": "أنشئ ملفاً شخصياً لطفلك",
+    "name": "اسم الطفل",
+    "namePlaceholder": "أدخل اسم طفلك",
+    "dateOfBirth": "تاريخ الميلاد",
+    "grade": "المستوى الدراسي",
+    "selectGrade": "اختر الصف",
+    "curriculum": "المنهج",
+    "selectCurriculum": "اختر المنهج",
+    "avatar": "اختر صورة رمزية",
+    "pin": "أنشئ رمزاً سرياً من 4 أرقام",
+    "pinHelp": "سيستخدم طفلك هذا الرمز لتسجيل الدخول",
+    "submit": "إضافة الطفل",
+    "success": "تم إنشاء ملف الطفل بنجاح!"
+  },
+  "editChild": {
+    "title": "تعديل الملف",
+    "deleteProfile": "حذف الملف",
+    "deleteConfirm": "هل أنت متأكد من حذف ملف {{name}}؟ لا يمكن التراجع عن هذا الإجراء.",
+    "success": "تم تحديث الملف بنجاح!"
+  },
+  "progress": {
+    "title": "تقدم {{name}}",
+    "overview": "نظرة عامة",
+    "lessonsCompleted": "الدروس المكتملة",
+    "totalStudyTime": "وقت الدراسة الإجمالي",
+    "averageScore": "متوسط الدرجات",
+    "streak": "سلسلة التعلم",
+    "days": "أيام",
+    "subjects": "المواد",
+    "recentLessons": "الدروس الأخيرة",
+    "viewAll": "عرض الكل",
+    "noData": "لا توجد بيانات كافية بعد. استمر في التعلم!"
+  },
+  "lessons": {
+    "title": "الدروس",
+    "createLesson": "إنشاء درس جديد",
+    "uploadContent": "رفع محتوى",
+    "noLessons": "لا توجد دروس بعد",
+    "createFirst": "أنشئ درسك الأول",
+    "lessonCard": {
+      "subject": "المادة",
+      "created": "أُنشئ {{date}}",
+      "status": "الحالة",
+      "continue": "متابعة",
+      "review": "مراجعة"
+    }
+  },
+  "upload": {
+    "title": "رفع محتوى تعليمي",
+    "subtitle": "ارفع ملف PDF أو أدخل نصاً لإنشاء درس",
+    "dropzone": "اسحب وأفلت ملفك هنا، أو انقر للتصفح",
+    "supportedFormats": "الصيغ المدعومة: PDF (حتى 10 ميجابايت)",
+    "orEnterText": "أو أدخل النص مباشرة",
+    "textPlaceholder": "الصق أو اكتب المحتوى هنا...",
+    "selectChild": "اختر الطفل",
+    "selectSubject": "اختر المادة",
+    "submit": "إنشاء الدرس",
+    "processing": "جاري إنشاء درسك...",
+    "success": "تم إنشاء الدرس بنجاح!"
+  },
+  "subscription": {
+    "title": "الاشتراك",
+    "currentPlan": "الخطة الحالية",
+    "free": "مجاني",
+    "family": "العائلة",
+    "familyPlus": "العائلة بلس",
+    "upgrade": "ترقية",
+    "manage": "إدارة الاشتراك",
+    "usage": "الاستخدام هذا الشهر",
+    "lessonsUsed": "{{used}} من {{total}} دروس",
+    "unlimited": "غير محدود",
+    "renewsOn": "يتجدد في {{date}}",
+    "cancelledOn": "ملغى - نشط حتى {{date}}"
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "account": "إعدادات الحساب",
+    "notifications": "الإشعارات",
+    "language": "اللغة",
+    "email": "البريد الإلكتروني",
+    "changePassword": "تغيير كلمة المرور",
+    "deleteAccount": "حذف الحساب",
+    "deleteConfirm": "هل أنت متأكد؟ سيؤدي هذا إلى حذف حسابك وجميع البيانات بشكل دائم."
+  },
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "children": "أطفالي",
+    "lessons": "الدروس",
+    "progress": "التقدم",
+    "subscription": "الاشتراك",
+    "settings": "الإعدادات"
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "dashboard": {
+    "title": "Teacher Dashboard",
+    "welcome": "Welcome back, {{name}}!",
+    "quickActions": "Quick Actions",
+    "recentContent": "Recent Content",
+    "usageOverview": "Usage Overview"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "content": "My Content",
+    "createContent": "Create Content",
+    "audioUpdates": "Audio Updates",
+    "subPlans": "Sub Plans",
+    "iepGoals": "IEP Goals",
+    "grading": "Grading",
+    "settings": "Settings"
+  },
+  "content": {
+    "title": "My Content",
+    "create": "Create New",
+    "filter": {
+      "all": "All",
+      "lessons": "Lessons",
+      "quizzes": "Quizzes",
+      "flashcards": "Flashcards"
+    },
+    "empty": "No content yet",
+    "createFirst": "Create your first content",
+    "card": {
+      "lesson": "Lesson",
+      "quiz": "Quiz",
+      "flashcards": "Flashcards",
+      "created": "Created {{date}}",
+      "edit": "Edit",
+      "delete": "Delete",
+      "share": "Share"
+    }
+  },
+  "create": {
+    "title": "Create Content",
+    "subtitle": "Upload content and let AI create learning materials",
+    "upload": {
+      "title": "Upload Content",
+      "dropzone": "Drag and drop files here, or click to browse",
+      "formats": "Supported: PDF, DOC, DOCX, TXT",
+      "orPaste": "Or paste text directly"
+    },
+    "options": {
+      "title": "What would you like to create?",
+      "lesson": {
+        "title": "Full Lesson",
+        "description": "Complete lesson with explanations and examples"
+      },
+      "quiz": {
+        "title": "Quiz",
+        "description": "Multiple choice and short answer questions"
+      },
+      "flashcards": {
+        "title": "Flashcards",
+        "description": "Study cards for key terms and concepts"
+      },
+      "all": {
+        "title": "Everything",
+        "description": "Lesson, quiz, and flashcards together"
+      }
+    },
+    "settings": {
+      "gradeLevel": "Grade Level",
+      "subject": "Subject",
+      "difficulty": "Difficulty",
+      "questionCount": "Number of Questions",
+      "cardCount": "Number of Flashcards"
+    },
+    "generate": "Generate Content",
+    "generating": "Generating...",
+    "success": "Content created successfully!"
+  },
+  "audioUpdates": {
+    "title": "Audio Class Updates",
+    "subtitle": "Create podcast-style updates for parents",
+    "create": "Create Update",
+    "empty": "No audio updates yet",
+    "card": {
+      "duration": "{{minutes}} min",
+      "draft": "Draft",
+      "ready": "Ready",
+      "published": "Published",
+      "play": "Play",
+      "edit": "Edit",
+      "publish": "Publish"
+    },
+    "create": {
+      "title": "Create Audio Update",
+      "selectLessons": "Select lessons to summarize",
+      "tone": "Tone",
+      "tones": {
+        "friendly": "Friendly",
+        "professional": "Professional",
+        "enthusiastic": "Enthusiastic"
+      },
+      "generateScript": "Generate Script",
+      "generateAudio": "Generate Audio",
+      "preview": "Preview",
+      "publish": "Publish"
+    }
+  },
+  "subPlans": {
+    "title": "Substitute Teacher Plans",
+    "subtitle": "Generate comprehensive plans for substitute teachers",
+    "create": "Create Sub Plan",
+    "empty": "No sub plans yet",
+    "card": {
+      "forDate": "For {{date}}",
+      "classes": "{{count}} classes",
+      "download": "Download PDF",
+      "edit": "Edit"
+    },
+    "create": {
+      "title": "Create Sub Plan",
+      "date": "Date",
+      "selectClasses": "Select Classes",
+      "selectLessons": "Select Lessons",
+      "additionalNotes": "Additional Notes",
+      "generate": "Generate Plan"
+    }
+  },
+  "iepGoals": {
+    "title": "IEP Goal Writer",
+    "subtitle": "Generate SMART goals with accommodations",
+    "create": "Create IEP Goals",
+    "empty": "No IEP sessions yet",
+    "card": {
+      "student": "Student: {{name}}",
+      "goals": "{{count}} goals",
+      "created": "Created {{date}}",
+      "view": "View",
+      "edit": "Edit"
+    },
+    "create": {
+      "title": "Create IEP Goals",
+      "studentInfo": "Student Information",
+      "presentLevels": "Present Levels of Performance",
+      "disabilityCategory": "Disability Category",
+      "areas": "Goal Areas",
+      "generate": "Generate Goals"
+    }
+  },
+  "quota": {
+    "title": "Usage & Credits",
+    "creditsRemaining": "Credits Remaining",
+    "of": "of",
+    "usedThisMonth": "Used This Month",
+    "resetsOn": "Resets on {{date}}",
+    "buyMore": "Buy More Credits",
+    "upgrade": "Upgrade Plan",
+    "history": "Usage History"
+  },
+  "settings": {
+    "title": "Settings",
+    "profile": "Profile",
+    "school": "School/Organization",
+    "notifications": "Notifications",
+    "subscription": "Subscription",
+    "billing": "Billing"
+  },
+  "subscription": {
+    "currentPlan": "Current Plan",
+    "free": "Teacher Starter",
+    "basic": "Teacher Plus",
+    "professional": "Teacher Pro",
+    "features": "Plan Features",
+    "upgrade": "Upgrade",
+    "manage": "Manage Subscription"
+  }
+}

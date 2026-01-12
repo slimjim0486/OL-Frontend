@@ -1,0 +1,97 @@
+{
+  "dashboard": {
+    "greeting": "مرحباً {{name}}!",
+    "readyToLearn": "مستعد لتعلم شيء رائع اليوم؟",
+    "continueLearning": "تابع التعلم",
+    "yourLessons": "دروسك",
+    "noLessons": "لا توجد دروس بعد!",
+    "askParent": "اطلب من والديك إضافة بعض الدروس الممتعة لك.",
+    "streak": "سلسلة {{count}} أيام!",
+    "keepItUp": "استمر هكذا!"
+  },
+  "lesson": {
+    "title": "درس {{subject}}",
+    "startLesson": "ابدأ الدرس",
+    "continueLesson": "متابعة",
+    "completed": "مكتمل!",
+    "progress": "{{percent}}% تم",
+    "timeSpent": "{{minutes}} دقيقة",
+    "greatJob": "أحسنت!",
+    "keepGoing": "استمر!"
+  },
+  "study": {
+    "title": "وقت الدراسة",
+    "readCarefully": "اقرأ بعناية...",
+    "gotIt": "فهمت!",
+    "nextSection": "التالي",
+    "previousSection": "السابق",
+    "askOllie": "اسأل أولي",
+    "ollieHelp": "تحتاج مساعدة؟ أولي هنا!",
+    "finishStudy": "إنهاء الدراسة"
+  },
+  "flashcards": {
+    "title": "البطاقات التعليمية",
+    "tapToFlip": "انقر للقلب",
+    "iKnewIt": "كنت أعرفها!",
+    "stillLearning": "مازلت أتعلم",
+    "cardsRemaining": "{{count}} بطاقات متبقية",
+    "allDone": "انتهيت!",
+    "greatMemory": "ذاكرة رائعة!",
+    "practiceAgain": "تدرب مرة أخرى",
+    "backToLesson": "العودة للدرس"
+  },
+  "quiz": {
+    "title": "وقت الاختبار!",
+    "question": "السؤال {{current}} من {{total}}",
+    "selectAnswer": "اختر إجابتك",
+    "submit": "تحقق من الإجابة",
+    "next": "السؤال التالي",
+    "correct": "صحيح!",
+    "incorrect": "ليس تماماً...",
+    "tryAgain": "حاول مرة أخرى",
+    "showAnswer": "أظهر الإجابة",
+    "results": {
+      "title": "اكتمل الاختبار!",
+      "score": "حصلت على {{correct}} من {{total}}!",
+      "perfect": "درجة كاملة!",
+      "great": "أحسنت!",
+      "good": "جهد جيد!",
+      "keepPracticing": "استمر في التدرب!",
+      "retake": "حاول مرة أخرى",
+      "done": "تم"
+    }
+  },
+  "ollie": {
+    "greeting": "مرحباً! أنا أولي، صديقك في التعلم!",
+    "howCanIHelp": "كيف يمكنني مساعدتك اليوم؟",
+    "thinkingMessage": "دعني أفكر...",
+    "gotQuestion": "عندك سؤال؟",
+    "askMe": "اسألني أي شيء عن درسك!",
+    "placeholder": "اكتب سؤالك هنا..."
+  },
+  "achievements": {
+    "title": "إنجازاتي",
+    "firstLesson": "الدرس الأول!",
+    "weekStreak": "سلسلة أسبوع!",
+    "perfectQuiz": "اختبار كامل!",
+    "fastLearner": "متعلم سريع!",
+    "locked": "استمر في التعلم لفتحها!"
+  },
+  "nav": {
+    "home": "الرئيسية",
+    "lessons": "الدروس",
+    "achievements": "الإنجازات",
+    "switchProfile": "تبديل الملف",
+    "parentMode": "وضع ولي الأمر"
+  },
+  "encouragement": {
+    "awesome": "رائع!",
+    "fantastic": "مذهل!",
+    "brilliant": "ممتاز!",
+    "superStar": "نجم خارق!",
+    "amazing": "مدهش!",
+    "wellDone": "أحسنت!",
+    "keepItUp": "استمر هكذا!",
+    "youGotThis": "أنت قادر على ذلك!"
+  }
+}

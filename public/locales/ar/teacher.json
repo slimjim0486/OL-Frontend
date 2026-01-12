@@ -1,0 +1,176 @@
+{
+  "dashboard": {
+    "title": "لوحة تحكم المعلم",
+    "welcome": "مرحباً بعودتك، {{name}}!",
+    "quickActions": "إجراءات سريعة",
+    "recentContent": "المحتوى الأخير",
+    "usageOverview": "نظرة عامة على الاستخدام"
+  },
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "content": "محتواي",
+    "createContent": "إنشاء محتوى",
+    "audioUpdates": "التحديثات الصوتية",
+    "subPlans": "خطط البديل",
+    "iepGoals": "أهداف IEP",
+    "grading": "التصحيح",
+    "settings": "الإعدادات"
+  },
+  "content": {
+    "title": "محتواي",
+    "create": "إنشاء جديد",
+    "filter": {
+      "all": "الكل",
+      "lessons": "الدروس",
+      "quizzes": "الاختبارات",
+      "flashcards": "البطاقات التعليمية"
+    },
+    "empty": "لا يوجد محتوى بعد",
+    "createFirst": "أنشئ محتواك الأول",
+    "card": {
+      "lesson": "درس",
+      "quiz": "اختبار",
+      "flashcards": "بطاقات تعليمية",
+      "created": "أُنشئ {{date}}",
+      "edit": "تعديل",
+      "delete": "حذف",
+      "share": "مشاركة"
+    }
+  },
+  "create": {
+    "title": "إنشاء محتوى",
+    "subtitle": "ارفع المحتوى ودع الذكاء الاصطناعي يُنشئ المواد التعليمية",
+    "upload": {
+      "title": "رفع المحتوى",
+      "dropzone": "اسحب وأفلت الملفات هنا، أو انقر للتصفح",
+      "formats": "المدعوم: PDF، DOC، DOCX، TXT",
+      "orPaste": "أو الصق النص مباشرة"
+    },
+    "options": {
+      "title": "ماذا تريد أن تُنشئ؟",
+      "lesson": {
+        "title": "درس كامل",
+        "description": "درس كامل مع شرح وأمثلة"
+      },
+      "quiz": {
+        "title": "اختبار",
+        "description": "أسئلة اختيار متعدد وإجابات قصيرة"
+      },
+      "flashcards": {
+        "title": "بطاقات تعليمية",
+        "description": "بطاقات دراسية للمصطلحات والمفاهيم الرئيسية"
+      },
+      "all": {
+        "title": "كل شيء",
+        "description": "درس واختبار وبطاقات معاً"
+      }
+    },
+    "settings": {
+      "gradeLevel": "المستوى الدراسي",
+      "subject": "المادة",
+      "difficulty": "الصعوبة",
+      "questionCount": "عدد الأسئلة",
+      "cardCount": "عدد البطاقات"
+    },
+    "generate": "إنشاء المحتوى",
+    "generating": "جاري الإنشاء...",
+    "success": "تم إنشاء المحتوى بنجاح!"
+  },
+  "audioUpdates": {
+    "title": "التحديثات الصوتية للفصل",
+    "subtitle": "أنشئ تحديثات بأسلوب البودكاست لأولياء الأمور",
+    "create": "إنشاء تحديث",
+    "empty": "لا توجد تحديثات صوتية بعد",
+    "card": {
+      "duration": "{{minutes}} دقيقة",
+      "draft": "مسودة",
+      "ready": "جاهز",
+      "published": "منشور",
+      "play": "تشغيل",
+      "edit": "تعديل",
+      "publish": "نشر"
+    },
+    "create": {
+      "title": "إنشاء تحديث صوتي",
+      "selectLessons": "اختر الدروس للتلخيص",
+      "tone": "النبرة",
+      "tones": {
+        "friendly": "ودي",
+        "professional": "مهني",
+        "enthusiastic": "حماسي"
+      },
+      "generateScript": "إنشاء النص",
+      "generateAudio": "إنشاء الصوت",
+      "preview": "معاينة",
+      "publish": "نشر"
+    }
+  },
+  "subPlans": {
+    "title": "خطط المعلم البديل",
+    "subtitle": "أنشئ خططاً شاملة للمعلمين البدلاء",
+    "create": "إنشاء خطة بديل",
+    "empty": "لا توجد خطط بديل بعد",
+    "card": {
+      "forDate": "لتاريخ {{date}}",
+      "classes": "{{count}} فصول",
+      "download": "تحميل PDF",
+      "edit": "تعديل"
+    },
+    "create": {
+      "title": "إنشاء خطة بديل",
+      "date": "التاريخ",
+      "selectClasses": "اختر الفصول",
+      "selectLessons": "اختر الدروس",
+      "additionalNotes": "ملاحظات إضافية",
+      "generate": "إنشاء الخطة"
+    }
+  },
+  "iepGoals": {
+    "title": "كاتب أهداف IEP",
+    "subtitle": "أنشئ أهدافاً ذكية مع التسهيلات",
+    "create": "إنشاء أهداف IEP",
+    "empty": "لا توجد جلسات IEP بعد",
+    "card": {
+      "student": "الطالب: {{name}}",
+      "goals": "{{count}} أهداف",
+      "created": "أُنشئ {{date}}",
+      "view": "عرض",
+      "edit": "تعديل"
+    },
+    "create": {
+      "title": "إنشاء أهداف IEP",
+      "studentInfo": "معلومات الطالب",
+      "presentLevels": "مستويات الأداء الحالية",
+      "disabilityCategory": "فئة الإعاقة",
+      "areas": "مجالات الأهداف",
+      "generate": "إنشاء الأهداف"
+    }
+  },
+  "quota": {
+    "title": "الاستخدام والرصيد",
+    "creditsRemaining": "الرصيد المتبقي",
+    "of": "من",
+    "usedThisMonth": "المستخدم هذا الشهر",
+    "resetsOn": "يتجدد في {{date}}",
+    "buyMore": "شراء المزيد من الرصيد",
+    "upgrade": "ترقية الخطة",
+    "history": "سجل الاستخدام"
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "profile": "الملف الشخصي",
+    "school": "المدرسة/المؤسسة",
+    "notifications": "الإشعارات",
+    "subscription": "الاشتراك",
+    "billing": "الفواتير"
+  },
+  "subscription": {
+    "currentPlan": "الخطة الحالية",
+    "free": "معلم مبتدئ",
+    "basic": "معلم بلس",
+    "professional": "معلم برو",
+    "features": "مميزات الخطة",
+    "upgrade": "ترقية",
+    "manage": "إدارة الاشتراك"
+  }
+}

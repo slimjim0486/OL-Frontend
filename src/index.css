@@ -2002,3 +2002,370 @@ body.camera-active .fixed.inset-0.z-\[100\] {
     padding: 0.75rem 1rem;
   }
 }
+
+/* ============================================
+   RTL (Right-to-Left) SUPPORT FOR ARABIC
+   ============================================ */
+
+/* Base RTL styles - applied when dir="rtl" on html */
+[dir="rtl"] {
+  font-family: 'Noto Sans Arabic', 'Outfit', sans-serif;
+}
+
+/* RTL text alignment */
+[dir="rtl"] body,
+[dir="rtl"] .text-left {
+  text-align: right;
+}
+
+[dir="rtl"] .text-right {
+  text-align: left;
+}
+
+/* Flip flex direction for RTL */
+[dir="rtl"] .flex-row {
+  flex-direction: row-reverse;
+}
+
+/* Keep row-reverse as row in RTL */
+[dir="rtl"] .flex-row-reverse {
+  flex-direction: row;
+}
+
+/* Flip margins and paddings */
+[dir="rtl"] .ml-auto {
+  margin-left: unset;
+  margin-right: auto;
+}
+
+[dir="rtl"] .mr-auto {
+  margin-right: unset;
+  margin-left: auto;
+}
+
+/* RTL-specific spacing utilities */
+[dir="rtl"] .space-x-2 > :not([hidden]) ~ :not([hidden]),
+[dir="rtl"] .space-x-3 > :not([hidden]) ~ :not([hidden]),
+[dir="rtl"] .space-x-4 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-x-reverse: 1;
+}
+
+/* Flip border radius for RTL */
+[dir="rtl"] .rounded-l-lg {
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+
+[dir="rtl"] .rounded-r-lg {
+  border-radius: 0.5rem 0 0 0.5rem;
+}
+
+[dir="rtl"] .rounded-l-xl {
+  border-radius: 0 0.75rem 0.75rem 0;
+}
+
+[dir="rtl"] .rounded-r-xl {
+  border-radius: 0.75rem 0 0 0.75rem;
+}
+
+/* Flip borders for RTL */
+[dir="rtl"] .border-l {
+  border-left: none;
+  border-right-width: 1px;
+}
+
+[dir="rtl"] .border-r {
+  border-right: none;
+  border-left-width: 1px;
+}
+
+[dir="rtl"] .border-l-4 {
+  border-left: none;
+  border-right-width: 4px;
+}
+
+[dir="rtl"] .border-r-4 {
+  border-right: none;
+  border-left-width: 4px;
+}
+
+/* RTL lesson content */
+[dir="rtl"] .lesson-content {
+  direction: rtl;
+  text-align: right;
+}
+
+[dir="rtl"] .lesson-content ul,
+[dir="rtl"] .lesson-content ol {
+  padding-left: 0;
+  padding-right: 1.5rem;
+}
+
+[dir="rtl"] .lesson-content blockquote {
+  border-left: none;
+  border-right: 4px solid #4ECDC4;
+  padding-left: 0;
+  padding-right: 1rem;
+}
+
+/* RTL semantic blocks */
+[dir="rtl"] .tip-block,
+[dir="rtl"] .note-block,
+[dir="rtl"] .warning-block {
+  border-left: none;
+  border-right: 4px solid;
+}
+
+[dir="rtl"] .tip-block {
+  border-right-color: #10b981;
+}
+
+[dir="rtl"] .note-block {
+  border-right-color: #3b82f6;
+}
+
+[dir="rtl"] .warning-block {
+  border-right-color: #f59e0b;
+}
+
+[dir="rtl"] .definition-block {
+  border-left: none;
+  border-right: 4px solid #8b5cf6;
+  border-radius: 8px 0 0 8px;
+}
+
+[dir="rtl"] .quote-block {
+  border-left: none;
+  border-right: 4px solid #6366f1;
+  border-radius: 8px 0 0 8px;
+}
+
+[dir="rtl"] .quote-block::before {
+  left: auto;
+  right: 10px;
+}
+
+/* RTL vocab items */
+[dir="rtl"] .vocab-item {
+  border-left: none;
+  border-right: 3px solid #ec4899;
+}
+
+/* RTL teacher sidebar */
+[dir="rtl"] .teacher-sidebar {
+  border-right: none;
+  border-left: 1px solid rgba(30,42,58,0.08);
+  box-shadow: -4px 0 15px rgba(30,42,58,0.03);
+}
+
+/* RTL notebook margin */
+[dir="rtl"] .notebook-margin::before {
+  left: auto;
+  right: 60px;
+}
+
+/* RTL stat card accents */
+[dir="rtl"] .teacher-stat-card::before {
+  left: auto;
+  right: 0;
+}
+
+/* RTL floating action button */
+[dir="rtl"] .teacher-fab {
+  right: auto;
+  left: 32px;
+}
+
+/* RTL animated underline */
+[dir="rtl"] .teacher-link::after {
+  left: auto;
+  right: 0;
+}
+
+/* RTL icons that need flipping */
+[dir="rtl"] .icon-flip {
+  transform: scaleX(-1);
+}
+
+/* RTL navigation arrows */
+[dir="rtl"] .chevron-right,
+[dir="rtl"] .arrow-right,
+[dir="rtl"] [class*="ChevronRight"],
+[dir="rtl"] [class*="ArrowRight"] {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .chevron-left,
+[dir="rtl"] .arrow-left,
+[dir="rtl"] [class*="ChevronLeft"],
+[dir="rtl"] [class*="ArrowLeft"] {
+  transform: scaleX(-1);
+}
+
+/* RTL form inputs */
+[dir="rtl"] input,
+[dir="rtl"] textarea,
+[dir="rtl"] select {
+  text-align: right;
+}
+
+[dir="rtl"] input[type="email"],
+[dir="rtl"] input[type="url"],
+[dir="rtl"] input[type="tel"] {
+  text-align: left;
+  direction: ltr;
+}
+
+/* RTL tables */
+[dir="rtl"] .content-table th,
+[dir="rtl"] .content-table td {
+  text-align: right;
+}
+
+/* RTL step numbers */
+[dir="rtl"] .step-item {
+  flex-direction: row-reverse;
+}
+
+/* RTL callout blocks */
+[dir="rtl"] .callout-block {
+  flex-direction: row-reverse;
+}
+
+/* RTL comparison block on mobile */
+@media (max-width: 640px) {
+  [dir="rtl"] .comparison-block {
+    direction: rtl;
+  }
+}
+
+/* RTL slide header */
+[dir="rtl"] .slide-header {
+  flex-direction: row-reverse;
+}
+
+/* RTL metadata bar */
+[dir="rtl"] .metadata-items {
+  flex-direction: row-reverse;
+}
+
+/* RTL padding utilities */
+[dir="rtl"] .pl-4 {
+  padding-left: 0;
+  padding-right: 1rem;
+}
+
+[dir="rtl"] .pr-4 {
+  padding-right: 0;
+  padding-left: 1rem;
+}
+
+[dir="rtl"] .pl-6 {
+  padding-left: 0;
+  padding-right: 1.5rem;
+}
+
+[dir="rtl"] .pr-6 {
+  padding-right: 0;
+  padding-left: 1.5rem;
+}
+
+/* RTL margin utilities */
+[dir="rtl"] .ml-2 {
+  margin-left: 0;
+  margin-right: 0.5rem;
+}
+
+[dir="rtl"] .mr-2 {
+  margin-right: 0;
+  margin-left: 0.5rem;
+}
+
+[dir="rtl"] .ml-4 {
+  margin-left: 0;
+  margin-right: 1rem;
+}
+
+[dir="rtl"] .mr-4 {
+  margin-right: 0;
+  margin-left: 1rem;
+}
+
+/* RTL sidebar positioning */
+[dir="rtl"] .fixed.left-0 {
+  left: auto;
+  right: 0;
+}
+
+[dir="rtl"] .fixed.right-0 {
+  right: auto;
+  left: 0;
+}
+
+/* RTL absolute positioning */
+[dir="rtl"] .absolute.left-0 {
+  left: auto;
+  right: 0;
+}
+
+[dir="rtl"] .absolute.right-0 {
+  right: auto;
+  left: 0;
+}
+
+/* RTL transform origins */
+[dir="rtl"] .origin-top-left {
+  transform-origin: top right;
+}
+
+[dir="rtl"] .origin-top-right {
+  transform-origin: top left;
+}
+
+/* RTL list styling */
+[dir="rtl"] ul:not([class*="list-none"]) {
+  padding-right: 1.5rem;
+  padding-left: 0;
+}
+
+[dir="rtl"] ol:not([class*="list-none"]) {
+  padding-right: 1.5rem;
+  padding-left: 0;
+}
+
+/* RTL progress bars */
+[dir="rtl"] .teacher-progress-bar {
+  float: right;
+}
+
+/* Arabic-specific typography improvements */
+[dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3,
+[dir="rtl"] h4, [dir="rtl"] h5, [dir="rtl"] h6 {
+  font-family: 'Noto Sans Arabic', 'Outfit', sans-serif;
+  line-height: 1.6;
+}
+
+[dir="rtl"] p {
+  line-height: 1.9;
+}
+
+/* Ensure numbers display correctly in RTL */
+[dir="rtl"] .ltr-nums {
+  direction: ltr;
+  display: inline-block;
+}
+
+/* RTL specific animations */
+@keyframes slide-in-rtl {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+[dir="rtl"] .animate-slide-in {
+  animation: slide-in-rtl 0.3s ease-out;
+}

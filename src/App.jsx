@@ -1,4 +1,6 @@
-import { createBrowserRouter, RouterProvider, Navigate, Outlet, ScrollRestoration } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider, Navigate, Outlet, ScrollRestoration, useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LessonProvider } from './context/LessonContext';
 import { GamificationProvider } from './context/GamificationContext';
 import { FlashcardProvider } from './context/FlashcardContext';
@@ -92,6 +94,54 @@ function AuthenticatedRotatePrompt() {
     }
 }
 
+// Language wrapper - syncs URL lang param with i18n and document direction
+function LanguageWrapper({ children }) {
+    const { lang } = useParams();
+    const { i18n } = useTranslation();
+
+    useEffect(() => {
+        const supportedLangs = ['en', 'ar'];
+        const effectiveLang = lang && supportedLangs.includes(lang) ? lang : 'en';
+
+        // Update i18n if needed
+        if (i18n.language !== effectiveLang) {
+            i18n.changeLanguage(effectiveLang);
+        }
+
+        // Update document direction and lang
+        document.documentElement.dir = effectiveLang === 'ar' ? 'rtl' : 'ltr';
+        document.documentElement.lang = effectiveLang;
+
+        // Store preference
+        localStorage.setItem('i18nextLng', effectiveLang);
+    }, [lang, i18n]);
+
+    return children;
+}
+
+// Redirect root to language-prefixed route
+function LanguageRedirect() {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const { i18n } = useTranslation();
+
+    useEffect(() => {
+        // Get stored language or default to English
+        const storedLang = localStorage.getItem('i18nextLng');
+        let targetLang = storedLang || i18n.language || 'en';
+
+        // Ensure it's a supported language
+        if (!['en', 'ar'].includes(targetLang)) {
+            targetLang = 'en';
+        }
+
+        // Redirect to language-prefixed path
+        navigate(`/${targetLang}${location.search}${location.hash}`, { replace: true });
+    }, [navigate, location, i18n]);
+
+    return null;
+}
+
 function RootLayout() {
     return (
         <AuthProvider>
@@ -160,97 +210,108 @@ function PlaceholderPage({ title }) {
     );
 }
 
+// Define main app routes (used for both / and /:lang)
+const mainRoutes = [
+    // Home page
+    { index: true, element: <HomePage /> },
+
+    // Public routes
+    { path: 'login', element: <LoginPage /> },
+    { path: 'onboarding', element: <OnboardingPage /> },
+
+    // Public informational pages
+    { path: 'about', element: <AboutPage /> },
+    { path: 'contact', element: <ContactPage /> },
+    { path: 'blog', element: <BlogPage /> },
+    { path: 'blog/:slug', element: <BlogPostPage /> },
+    { path: 'privacy-policy', element: <PrivacyPolicyPage /> },
+    { path: 'terms', element: <TermsOfServicePage /> },
+    { path: 'coppa', element: <CoppaCompliancePage /> },
+
+    // Child routes - using ProtectedChildLayout (auth built into layout)
+    {
+        path: 'learn',
+        element: <ProtectedChildLayout />,
+        children: [
+            { index: true, element: <ChildDashboard /> },
+            { path: 'study', element: <Navigate to="../learn" replace /> },
+            { path: 'study/:lessonId', element: <StudyPage /> },
+            { path: 'achievements', element: <AchievementsPage /> },
+            { path: 'flashcards', element: <FlashcardsPage /> },
+            { path: 'flashcards/:deckId', element: <FlashcardsPage /> },
+            { path: 'notebook', element: <NotebookView /> },
+        ],
+    },
+
+    // Legacy routes - redirect to new structure
+    { path: 'study', element: <Navigate to="learn" replace /> },
+    { path: 'achievements', element: <Navigate to="learn/achievements" replace /> },
+    { path: 'flashcards', element: <Navigate to="learn/flashcards" replace /> },
+
+    // Parent PIN verification route
+    {
+        path: 'parent/verify-pin',
+        element: (
+            <ProtectedRoute requireProfile={false}>
+                <ParentPinVerification />
+            </ProtectedRoute>
+        ),
+    },
+
+    // Parent routes - wrapped in ParentLayout
+    {
+        path: 'parent',
+        element: (
+            <ProtectedRoute requireProfile={false}>
+                <ModeRoute mode="parent">
+                    <ParentLayout />
+                </ModeRoute>
+            </ProtectedRoute>
+        ),
+        children: [
+            { index: true, element: <Navigate to="dashboard" replace /> },
+            { path: 'dashboard', element: <ParentDashboard /> },
+            { path: 'children', element: <MyChildrenPage /> },
+            { path: 'children/:childId', element: <ChildDetailsPage /> },
+            { path: 'children/:childId/notebook', element: <ParentNotebookView /> },
+            { path: 'reports', element: <ProgressReportsPage /> },
+            { path: 'safety', element: <SafetyLogsPage /> },
+            { path: 'settings', element: <SettingsPage /> },
+            { path: 'privacy', element: <PrivacyControlsPage /> },
+            { path: 'billing', element: <BillingPage /> },
+            { path: 'support', element: <SupportPage /> },
+        ],
+    },
+
+    // Add child route
+    {
+        path: 'add-child',
+        element: (
+            <ProtectedRoute requireProfile={false}>
+                <OnboardingPage initialStep="create_profile" />
+            </ProtectedRoute>
+        ),
+    },
+
+    // 404 Page for unmatched routes
+    { path: '*', element: <NotFoundPage /> },
+];
+
 const router = createBrowserRouter([
-    // FIX: Use path-based layout route instead of pathless layout route
-    // React Router v7 has known issues with pathless layout routes
+    // Root redirect - sends to /:lang based on preference
     {
         path: '/',
-        element: <RootLayout />,
-        children: [
-            // Home page at root
-            { index: true, element: <HomePage /> },
-
-            // Public routes
-            { path: 'login', element: <LoginPage /> },
-            { path: 'onboarding', element: <OnboardingPage /> },
-
-            // Public informational pages
-            { path: 'about', element: <AboutPage /> },
-            { path: 'contact', element: <ContactPage /> },
-            { path: 'blog', element: <BlogPage /> },
-            { path: 'blog/:slug', element: <BlogPostPage /> },
-            { path: 'privacy-policy', element: <PrivacyPolicyPage /> },
-            { path: 'terms', element: <TermsOfServicePage /> },
-            { path: 'coppa', element: <CoppaCompliancePage /> },
-
-            // Child routes - using ProtectedChildLayout (auth built into layout)
-            {
-                path: 'learn',
-                element: <ProtectedChildLayout />,
-                children: [
-                    { index: true, element: <ChildDashboard /> },
-                    { path: 'study', element: <Navigate to="/learn" replace /> },
-                    { path: 'study/:lessonId', element: <StudyPage /> },
-                    { path: 'achievements', element: <AchievementsPage /> },
-                    { path: 'flashcards', element: <FlashcardsPage /> },
-                    { path: 'flashcards/:deckId', element: <FlashcardsPage /> },
-                    { path: 'notebook', element: <NotebookView /> },
-                ],
-            },
-
-            // Legacy routes - redirect to new structure
-            { path: 'study', element: <Navigate to="/learn" replace /> },
-            { path: 'achievements', element: <Navigate to="/learn/achievements" replace /> },
-            { path: 'flashcards', element: <Navigate to="/learn/flashcards" replace /> },
-
-            // Parent PIN verification route
-            {
-                path: 'parent/verify-pin',
-                element: (
-                    <ProtectedRoute requireProfile={false}>
-                        <ParentPinVerification />
-                    </ProtectedRoute>
-                ),
-            },
-
-            // Parent routes - wrapped in ParentLayout
-            {
-                path: 'parent',
-                element: (
-                    <ProtectedRoute requireProfile={false}>
-                        <ModeRoute mode="parent">
-                            <ParentLayout />
-                        </ModeRoute>
-                    </ProtectedRoute>
-                ),
-                children: [
-                    { index: true, element: <Navigate to="/parent/dashboard" replace /> },
-                    { path: 'dashboard', element: <ParentDashboard /> },
-                    { path: 'children', element: <MyChildrenPage /> },
-                    { path: 'children/:childId', element: <ChildDetailsPage /> },
-                    { path: 'children/:childId/notebook', element: <ParentNotebookView /> },
-                    { path: 'reports', element: <ProgressReportsPage /> },
-                    { path: 'safety', element: <SafetyLogsPage /> },
-                    { path: 'settings', element: <SettingsPage /> },
-                    { path: 'privacy', element: <PrivacyControlsPage /> },
-                    { path: 'billing', element: <BillingPage /> },
-                    { path: 'support', element: <SupportPage /> },
-                ],
-            },
-
-            // Add child route
-            {
-                path: 'add-child',
-                element: (
-                    <ProtectedRoute requireProfile={false}>
-                        <OnboardingPage initialStep="create_profile" />
-                    </ProtectedRoute>
-                ),
-            },
-
-            // 404 Page for unmatched routes
-            { path: '*', element: <NotFoundPage /> },
-        ],
+        element: <LanguageRedirect />,
+    },
+    // Language-prefixed routes (primary routes)
+    {
+        path: '/:lang',
+        element: (
+            <LanguageWrapper>
+                <RootLayout />
+            </LanguageWrapper>
+        ),
+        children: mainRoutes,
     },
     // Teacher routes - separate context from parent/child
     {

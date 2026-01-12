@@ -1,0 +1,107 @@
+{
+  "hero": {
+    "title": "Your Child's Personal AI Tutor",
+    "subtitle": "Orbit Learn makes education magical with personalized lessons that adapt to your child's unique learning style.",
+    "cta": "Get Started Free",
+    "secondaryCta": "See How It Works"
+  },
+  "features": {
+    "title": "Why Parents Love Orbit Learn",
+    "subtitle": "Discover how we make learning fun and effective",
+    "aiTutor": {
+      "title": "AI-Powered Lessons",
+      "description": "Our friendly AI tutor, Ollie, creates personalized lessons that match your child's pace and interests."
+    },
+    "adaptive": {
+      "title": "Adaptive Learning",
+      "description": "Lessons automatically adjust to your child's strengths and areas that need more practice."
+    },
+    "safe": {
+      "title": "Safe & Kid-Friendly",
+      "description": "Built with child safety in mind. No ads, no inappropriate content, ever."
+    },
+    "progress": {
+      "title": "Track Progress",
+      "description": "See your child's learning journey with detailed progress reports and insights."
+    }
+  },
+  "howItWorks": {
+    "title": "How It Works",
+    "step1": {
+      "title": "Upload Any Content",
+      "description": "Upload PDFs, worksheets, or textbook pages you want your child to learn."
+    },
+    "step2": {
+      "title": "AI Creates Lessons",
+      "description": "Ollie transforms content into engaging, age-appropriate lessons with explanations."
+    },
+    "step3": {
+      "title": "Learn & Practice",
+      "description": "Your child learns through interactive lessons, flashcards, and quizzes."
+    }
+  },
+  "pricing": {
+    "title": "Simple, Affordable Pricing",
+    "subtitle": "Start free and upgrade when you're ready",
+    "free": {
+      "title": "Free",
+      "price": "$0",
+      "period": "forever",
+      "features": [
+        "1 child profile",
+        "10 lessons per month",
+        "Basic progress tracking"
+      ],
+      "cta": "Get Started"
+    },
+    "family": {
+      "title": "Family",
+      "price": "$7.99",
+      "period": "per month",
+      "features": [
+        "2 child profiles",
+        "Unlimited lessons",
+        "Detailed progress reports",
+        "Priority support"
+      ],
+      "cta": "Start 7-Day Trial"
+    },
+    "familyPlus": {
+      "title": "Family Plus",
+      "price": "$14.99",
+      "period": "per month",
+      "features": [
+        "4 child profiles",
+        "Unlimited lessons",
+        "Advanced analytics",
+        "Priority support"
+      ],
+      "cta": "Start 7-Day Trial"
+    }
+  },
+  "testimonials": {
+    "title": "What Parents Are Saying",
+    "reviews": [
+      {
+        "quote": "Orbit Learn has transformed homework time. My son actually looks forward to learning now!",
+        "author": "Sarah M.",
+        "role": "Parent of 8-year-old"
+      },
+      {
+        "quote": "The Arabic support is amazing. Finally, an AI tutor that understands our curriculum.",
+        "author": "Ahmed K.",
+        "role": "Parent of 10-year-old"
+      }
+    ]
+  },
+  "cta": {
+    "title": "Ready to Transform Your Child's Learning?",
+    "subtitle": "Join thousands of families who trust Orbit Learn.",
+    "button": "Start Free Today"
+  },
+  "about": {
+    "title": "About Orbit Learn",
+    "mission": "Our mission is to make quality education accessible to every child.",
+    "story": "Founded by parents who wanted something better for their children's education."
+  }
+}

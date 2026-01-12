@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { teacherAPI } from '../../services/api/teacherAPI';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import ExportMenu from '../../components/teacher/ExportMenu';
 
 // Teacher Color Palette
@@ -251,6 +252,7 @@ const gradeLevelOptions = [
 export default function ContentEditorPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
 
   const [content, setContent] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -631,7 +633,7 @@ export default function ContentEditorPage() {
           <div style={styles.errorIcon}>!</div>
           <h2 style={styles.errorTitle}>Something went wrong</h2>
           <p style={styles.errorText}>{error}</p>
-          <Link to="/teacher/content" style={styles.backLinkButton}>
+          <Link to={buildPath('/teacher/content')} style={styles.backLinkButton}>
             <BackIcon /> Back to Content
           </Link>
         </motion.div>
@@ -652,7 +654,7 @@ export default function ContentEditorPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
       >
-        <Link to="/teacher/content" style={styles.backLink}>
+        <Link to={buildPath('/teacher/content')} style={styles.backLink}>
           <BackIcon />
           <span>Back to Content</span>
         </Link>

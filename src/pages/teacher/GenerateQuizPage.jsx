@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import {
@@ -80,6 +81,7 @@ const DIFFICULTY_LEVELS = [
 
 const GenerateQuizPage = () => {
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const { teacher, quota, refreshQuota } = useTeacherAuth();
   const fileInputRef = useRef(null);
   const textareaRef = useRef(null);
@@ -366,7 +368,7 @@ const GenerateQuizPage = () => {
 
   const headerActions = (
     <Link
-      to="/teacher/dashboard"
+      to={buildPath('/teacher/dashboard')}
       className="teacher-btn-secondary flex items-center gap-2"
     >
       <ArrowLeft className="w-4 h-4" />
@@ -528,7 +530,7 @@ const GenerateQuizPage = () => {
                       <BookOpen className="w-12 h-12 mx-auto mb-3 text-teacher-inkLight/50" />
                       <p className="text-sm text-teacher-inkLight mb-3">No lessons found</p>
                       <Link
-                        to="/teacher/content/create"
+                        to={buildPath('/teacher/content/create')}
                         className="text-sm text-teacher-chalk hover:underline"
                       >
                         Create your first lesson

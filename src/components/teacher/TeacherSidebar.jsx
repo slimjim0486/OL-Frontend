@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import LanguageSwitcher from '../LanguageSwitcher';
 import {
   LayoutDashboard,
@@ -34,10 +35,11 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
   const { teacher, quota, signOut } = useTeacherAuth();
   const { t } = useTranslation(['teacher', 'common']);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const { buildPath } = useLocalizedPath();
 
   const handleSignOut = async () => {
     await signOut();
-    navigate('/teacher/login');
+    navigate(buildPath('/teacher/login'));
   };
 
   // Calculate quota percentage - quota data comes from getQuotaInfo API
@@ -51,21 +53,21 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
     {
       section: t('sidebar.sections.main'),
       items: [
-        { icon: LayoutDashboard, label: t('nav.dashboard'), path: '/teacher/dashboard' },
-        { icon: BookOpen, label: t('nav.content'), path: '/teacher/content' },
+        { icon: LayoutDashboard, label: t('nav.dashboard'), path: buildPath('/teacher/dashboard') },
+        { icon: BookOpen, label: t('nav.content'), path: buildPath('/teacher/content') },
       ],
     },
     {
       section: t('sidebar.sections.create'),
       items: [
-        { icon: PenTool, label: t('nav.createContent'), path: '/teacher/content/create' },
-        { icon: ClipboardCheck, label: t('create.options.quiz.title'), path: '/teacher/quiz' },
-        { icon: Layers, label: t('create.options.flashcards.title'), path: '/teacher/flashcards' },
+        { icon: PenTool, label: t('nav.createContent'), path: buildPath('/teacher/content/create') },
+        { icon: ClipboardCheck, label: t('create.options.quiz.title'), path: buildPath('/teacher/quiz') },
+        { icon: Layers, label: t('create.options.flashcards.title'), path: buildPath('/teacher/flashcards') },
         // Grading feature hidden until implementation is complete
         // {
         //   icon: GraduationCap,
         //   label: t('nav.grading'),
-        //   path: '/teacher/grading',
+        //   path: buildPath('/teacher/grading'),
         //   badge: t('sidebar.badges.soon'),
         //   disabled: true,
         // },
@@ -74,16 +76,16 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
     {
       section: t('sidebar.sections.teacherTools'),
       items: [
-        { icon: Mic, label: t('nav.audioUpdates'), path: '/teacher/audio-updates', badge: t('sidebar.badges.new') },
-        { icon: ClipboardList, label: t('nav.subPlans'), path: '/teacher/sub-plans', badge: t('sidebar.badges.new') },
-        { icon: Target, label: t('nav.iepGoals'), path: '/teacher/iep-goals', badge: t('sidebar.badges.new') },
+        { icon: Mic, label: t('nav.audioUpdates'), path: buildPath('/teacher/audio-updates'), badge: t('sidebar.badges.new') },
+        { icon: ClipboardList, label: t('nav.subPlans'), path: buildPath('/teacher/sub-plans'), badge: t('sidebar.badges.new') },
+        { icon: Target, label: t('nav.iepGoals'), path: buildPath('/teacher/iep-goals'), badge: t('sidebar.badges.new') },
       ],
     },
     {
       section: t('sidebar.sections.account'),
       items: [
-        { icon: BarChart3, label: t('quota.title'), path: '/teacher/usage' },
-        { icon: Settings, label: t('nav.settings'), path: '/teacher/settings' },
+        { icon: BarChart3, label: t('quota.title'), path: buildPath('/teacher/usage') },
+        { icon: Settings, label: t('nav.settings'), path: buildPath('/teacher/settings') },
         // Sign Out - only shown on mobile for easy access
         ...(isMobile ? [{ icon: LogOut, label: t('common:nav.logout'), path: '#signout', isSignOut: true }] : []),
       ],
@@ -125,7 +127,7 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
       {/* Logo Section */}
       <div className="p-4 border-b border-teacher-ink/5">
         <div className="flex items-center justify-between">
-          <Link to="/teacher/dashboard" onClick={isMobile ? onToggle : undefined} className="flex items-center gap-3">
+          <Link to={buildPath('/teacher/dashboard')} onClick={isMobile ? onToggle : undefined} className="flex items-center gap-3">
             <img
               src="/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png"
               alt="Orbit Learn"
@@ -304,7 +306,7 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
                   {t('sidebar.used', { percent: Math.round(quotaPercent) })}
                 </span>
                 <Link
-                  to="/teacher/usage"
+                  to={buildPath('/teacher/usage')}
                   className="teacher-link text-xs"
                   onClick={isMobile ? onToggle : undefined}
                 >
@@ -361,7 +363,7 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
                 className="absolute bottom-full left-0 right-0 mb-2 bg-white rounded-xl shadow-teacher-lg border border-teacher-ink/5 overflow-hidden"
               >
                 <Link
-                  to="/teacher/settings"
+                  to={buildPath('/teacher/settings')}
                   className="flex items-center gap-3 px-4 py-3 text-sm text-teacher-ink hover:bg-teacher-paper transition-colors"
                   onClick={() => {
                     setShowUserMenu(false);
@@ -372,7 +374,7 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
                   {t('common:nav.settings', 'Account Settings')}
                 </Link>
                 <Link
-                  to="/teacher/help"
+                  to={buildPath('/teacher/help')}
                   className="flex items-center gap-3 px-4 py-3 text-sm text-teacher-ink hover:bg-teacher-paper transition-colors"
                   onClick={() => {
                     setShowUserMenu(false);

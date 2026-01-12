@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
@@ -24,6 +25,7 @@ import { SuggestionBox } from '../../components/SuggestionBox';
 const TeacherDashboardPage = () => {
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const { teacher, quota, needsEmailVerification, resendVerificationLink } = useTeacherAuth();
   const [contentStats, setContentStats] = useState(null);
   const [recentContent, setRecentContent] = useState([]);
@@ -124,7 +126,7 @@ const TeacherDashboardPage = () => {
       subtitle={t('dashboard.subtitle')}
       headerActions={
         <Link
-          to="/teacher/content/create"
+          to={buildPath('/teacher/content/create')}
           className="teacher-btn-primary inline-flex items-center gap-2 text-sm"
         >
           <Plus className="w-4 h-4" />
@@ -240,7 +242,7 @@ const TeacherDashboardPage = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
         >
-          <Link to="/teacher/content" className="block h-full">
+          <Link to={buildPath('/teacher/content')} className="block h-full">
             <div className="teacher-stat-card chalk group cursor-pointer h-full">
               <div className="flex items-start justify-between mb-4">
                 <div>
@@ -274,7 +276,7 @@ const TeacherDashboardPage = () => {
             {t('dashboard.recentContent')}
           </h2>
           {recentContent.length > 0 && (
-            <Link to="/teacher/content" className="teacher-link text-sm">
+            <Link to={buildPath('/teacher/content')} className="teacher-link text-sm">
               {t('dashboard.viewAll')}
             </Link>
           )}
@@ -290,7 +292,7 @@ const TeacherDashboardPage = () => {
                 return (
                   <Link
                     key={item.id}
-                    to={`/teacher/content/${item.id}`}
+                    to={buildPath(`/teacher/content/${item.id}`)}
                     className="flex items-center gap-4 p-4 hover:bg-teacher-paper/50 transition-colors group"
                   >
                     <div className={`teacher-content-icon ${config.colorClass} flex-shrink-0`}>
@@ -347,7 +349,7 @@ const TeacherDashboardPage = () => {
               {t('dashboard.createFirstDesc')}
             </p>
             <Link
-              to="/teacher/content/create"
+              to={buildPath('/teacher/content/create')}
               className="teacher-btn-primary inline-flex items-center gap-2"
             >
               <Plus className="w-4 h-4" />
@@ -381,7 +383,7 @@ const TeacherDashboardPage = () => {
                 </h4>
                 <p className="text-sm text-teacher-inkLight leading-relaxed">
                   {t('dashboard.tryAudioUpdates').split('Audio Updates')[0]}
-                  <Link to="/teacher/audio-updates" className="text-teacher-chalk hover:underline font-medium">Audio Updates</Link>
+                  <Link to={buildPath('/teacher/audio-updates')} className="text-teacher-chalk hover:underline font-medium">Audio Updates</Link>
                   {t('dashboard.tryAudioUpdates').split('Audio Updates')[1]}
                 </p>
               </div>
@@ -392,7 +394,7 @@ const TeacherDashboardPage = () => {
 
       {/* Floating Action Button for Mobile */}
       <Link
-        to="/teacher/content/create"
+        to={buildPath('/teacher/content/create')}
         className="teacher-fab lg:hidden fixed bottom-6 right-6"
       >
         <Plus className="w-6 h-6" />

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import {
@@ -137,6 +138,7 @@ const LESSON_TYPES = [
 
 const CreateContentPage = () => {
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const { teacher, quota, refreshQuota, handleSessionExpired } = useTeacherAuth();
   const chatEndRef = useRef(null);
   const inputRef = useRef(null);
@@ -588,7 +590,7 @@ const CreateContentPage = () => {
   // Header action - back to content
   const headerActions = (
     <Link
-      to="/teacher/content"
+      to={buildPath('/teacher/content')}
       className="teacher-btn-secondary flex items-center gap-2"
     >
       <ArrowLeft className="w-4 h-4" />

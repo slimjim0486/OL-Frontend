@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import {
   Zap,
@@ -30,6 +31,7 @@ import {
 
 const TeacherUsagePage = () => {
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const { teacher, quota } = useTeacherAuth();
   const [period, setPeriod] = useState('month');
   const [usageData, setUsageData] = useState(null);
@@ -389,7 +391,7 @@ const TeacherUsagePage = () => {
               <Activity className="w-5 h-5 text-teacher-inkLight" />
               <h3 className="font-semibold text-teacher-ink">Recent Activity</h3>
             </div>
-            <Link to="/teacher/content" className="teacher-link text-sm">
+            <Link to={buildPath('/teacher/content')} className="teacher-link text-sm">
               View all
             </Link>
           </div>

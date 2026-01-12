@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import {
   ArrowLeft,
@@ -154,6 +155,7 @@ const QUICK_LINKS = [
 
 const TeacherHelpPage = () => {
   const { teacher } = useTeacherAuth();
+  const { buildPath } = useLocalizedPath();
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedItems, setExpandedItems] = useState({});
   const [activeCategory, setActiveCategory] = useState(null);
@@ -180,7 +182,7 @@ const TeacherHelpPage = () => {
 
   const headerActions = (
     <Link
-      to="/teacher/dashboard"
+      to={buildPath('/teacher/dashboard')}
       className="teacher-btn-secondary flex items-center gap-2"
     >
       <ArrowLeft className="w-4 h-4" />

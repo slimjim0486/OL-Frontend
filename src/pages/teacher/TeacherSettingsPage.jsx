@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import {
@@ -58,6 +59,7 @@ const GRADE_RANGES = [
 const TeacherSettingsPage = () => {
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const { teacher, updateProfile, signOut, refreshAuth } = useTeacherAuth();
 
   // Active tab
@@ -294,7 +296,7 @@ const TeacherSettingsPage = () => {
 
   const headerActions = (
     <Link
-      to="/teacher/dashboard"
+      to={buildPath('/teacher/dashboard')}
       className="teacher-btn-secondary flex items-center gap-2"
     >
       <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
@@ -851,7 +853,7 @@ const TeacherSettingsPage = () => {
                     </div>
                   </div>
                   <Link
-                    to="/teacher/billing"
+                    to={buildPath('/teacher/billing')}
                     className="px-4 py-2 bg-white border border-teacher-ink/10 rounded-xl text-sm font-medium text-teacher-ink hover:bg-teacher-paper flex items-center gap-2 transition-colors"
                   >
                     {teacher?.subscriptionTier === 'FREE' ? t('settings.account.subscription.upgrade') : t('settings.account.subscription.manage')}

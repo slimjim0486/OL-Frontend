@@ -4,12 +4,14 @@ import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import TeacherForgotPasswordModal from '../../components/teacher/TeacherForgotPasswordModal';
 import GoogleSignInButton from '../../components/Onboarding/GoogleSignInButton';
 
 const TeacherLoginPage = () => {
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const {
     signIn,
     googleSignIn,
@@ -58,10 +60,10 @@ const TeacherLoginPage = () => {
     if (!isReady) return;
 
     if (isAuthenticated) {
-      let targetPath = '/teacher/dashboard';
+      let targetPath = buildPath('/teacher/dashboard');
 
       if (needsEmailVerification) {
-        targetPath = '/teacher/verify-email';
+        targetPath = buildPath('/teacher/verify-email');
       }
 
       if (justSignedIn.current) {
@@ -71,7 +73,7 @@ const TeacherLoginPage = () => {
         navigate(targetPath, { replace: true });
       }
     }
-  }, [isAuthenticated, needsEmailVerification, isReady, navigate]);
+  }, [isAuthenticated, needsEmailVerification, isReady, navigate, buildPath]);
 
   const validateForm = () => {
     const newErrors = {};
@@ -229,7 +231,7 @@ const TeacherLoginPage = () => {
             {/* Sign Up Link */}
             <p className="text-center text-gray-600">
               {t('login.newToOrbit')}{' '}
-              <Link to="/teacher/signup" className="text-indigo-600 font-semibold hover:underline">
+              <Link to={buildPath('/teacher/signup')} className="text-indigo-600 font-semibold hover:underline">
                 {t('login.createAccount')}
               </Link>
             </p>

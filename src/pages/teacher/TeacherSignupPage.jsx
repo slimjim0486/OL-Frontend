@@ -4,11 +4,13 @@ import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import GoogleSignInButton from '../../components/Onboarding/GoogleSignInButton';
 
 const TeacherSignupPage = () => {
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const { signUp, googleSignIn, isLoading, isAuthenticated, isReady } = useTeacherAuth();
 
   const [formData, setFormData] = useState({
@@ -36,7 +38,7 @@ const TeacherSignupPage = () => {
 
       // For new users, redirect to dashboard (email is already verified via Google)
       // For existing users, also redirect to dashboard
-      window.location.href = '/teacher/dashboard';
+      window.location.href = buildPath('/teacher/dashboard');
     } catch (err) {
       justSignedUp.current = false;
       setApiError(err.message || t('login.errors.googleSignInFailed'));
@@ -53,9 +55,9 @@ const TeacherSignupPage = () => {
   // Redirect if already authenticated
   useEffect(() => {
     if (isReady && isAuthenticated) {
-      navigate('/teacher/dashboard', { replace: true });
+      navigate(buildPath('/teacher/dashboard'), { replace: true });
     }
-  }, [isAuthenticated, isReady, navigate]);
+  }, [isAuthenticated, isReady, navigate, buildPath]);
 
   const validateForm = () => {
     const newErrors = {};
@@ -276,7 +278,7 @@ const TeacherSignupPage = () => {
             {/* Sign In Link */}
             <p className="text-center text-gray-600">
               {t('signup.alreadyHaveAccount')}{' '}
-              <Link to="/teacher/login" className="text-indigo-600 font-semibold hover:underline">
+              <Link to={buildPath('/teacher/login')} className="text-indigo-600 font-semibold hover:underline">
                 {t('signup.signIn')}
               </Link>
             </p>

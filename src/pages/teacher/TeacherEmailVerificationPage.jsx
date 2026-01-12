@@ -2,10 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { teacherAPI } from '../../services/api/teacherAPI';
 
 const TeacherEmailVerificationPage = () => {
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const { teacher, verifyEmail, isAuthenticated, needsEmailVerification, isReady } = useTeacherAuth();
 
   const [code, setCode] = useState(['', '', '', '', '', '']);
@@ -22,12 +24,12 @@ const TeacherEmailVerificationPage = () => {
   useEffect(() => {
     if (isReady) {
       if (!isAuthenticated) {
-        navigate('/teacher/login', { replace: true });
+        navigate(buildPath('/teacher/login'), { replace: true });
       } else if (!needsEmailVerification) {
-        navigate('/teacher/dashboard', { replace: true });
+        navigate(buildPath('/teacher/dashboard'), { replace: true });
       }
     }
-  }, [isAuthenticated, needsEmailVerification, isReady, navigate]);
+  }, [isAuthenticated, needsEmailVerification, isReady, navigate, buildPath]);
 
   // Cooldown timer
   useEffect(() => {
@@ -97,7 +99,7 @@ const TeacherEmailVerificationPage = () => {
 
     try {
       await verifyEmail(email, verificationCode);
-      navigate('/teacher/dashboard', { replace: true });
+      navigate(buildPath('/teacher/dashboard'), { replace: true });
     } catch (err) {
       setError(err.message || 'Invalid or expired code. Please try again.');
       setCode(['', '', '', '', '', '']);
@@ -259,11 +261,11 @@ const TeacherEmailVerificationPage = () => {
 
           {/* Footer */}
           <div className="text-center mt-6 text-sm text-gray-500">
-            <Link to="/teacher/dashboard" className="text-indigo-600 hover:underline">
+            <Link to={buildPath('/teacher/dashboard')} className="text-indigo-600 hover:underline">
               Skip for now
             </Link>
             <span className="mx-2">•</span>
-            <Link to="/teacher/login" className="text-indigo-600 hover:underline">
+            <Link to={buildPath('/teacher/login')} className="text-indigo-600 hover:underline">
               Use different account
             </Link>
           </div>

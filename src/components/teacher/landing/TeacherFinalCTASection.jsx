@@ -2,8 +2,10 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Sparkles, ArrowRight } from 'lucide-react';
+import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 const TeacherFinalCTASection = () => {
+  const { buildPath } = useLocalizedPath();
   return (
     <section className="relative py-16 lg:py-20 overflow-hidden">
       {/* Gradient Background */}
@@ -63,7 +65,7 @@ const TeacherFinalCTASection = () => {
           transition={{ delay: 0.2 }}
         >
           <Link
-            to="/teacher/signup"
+            to={buildPath('/teacher/signup')}
             className="group inline-flex items-center justify-center gap-2 bg-teacher-gold text-teacher-ink text-base md:text-lg font-black px-8 py-4 rounded-2xl border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,0.3)] hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,0.3)] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,0.3)] transition-all"
           >
             <Sparkles className="w-5 h-5" />

@@ -2,8 +2,10 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { PenTool, Sparkles, Share2, ArrowRight, CheckCircle } from 'lucide-react';
+import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 const TeacherHowItWorksSection = () => {
+  const { buildPath } = useLocalizedPath();
   const steps = [
     {
       number: '01',
@@ -188,7 +190,7 @@ const TeacherHowItWorksSection = () => {
           {/* Try for Free CTA */}
           <div className="mt-8">
             <Link
-              to="/teacher/signup"
+              to={buildPath('/teacher/signup')}
               className="inline-flex items-center gap-2 bg-teacher-chalk text-white font-bold text-lg px-8 py-4 rounded-xl border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] transition-all"
             >
               Try for Free

@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Mic, Headphones, Globe, Play, Pause, Volume2, Sparkles } from 'lucide-react';
+import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 const TeacherAudioUpdatesSection = () => {
+  const { buildPath } = useLocalizedPath();
   const [isPlaying, setIsPlaying] = useState(false);
 
   const benefits = [
@@ -230,7 +232,7 @@ const TeacherAudioUpdatesSection = () => {
           className="text-center"
         >
           <Link
-            to="/teacher/signup"
+            to={buildPath('/teacher/signup')}
             className="inline-flex items-center gap-2 bg-teacher-gold text-white font-bold text-lg px-8 py-4 rounded-full border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-1 active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-0 transition-all"
           >
             <Sparkles className="w-5 h-5" />

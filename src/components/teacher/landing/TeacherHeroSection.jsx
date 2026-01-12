@@ -2,8 +2,10 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Zap } from 'lucide-react';
+import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 const TeacherHeroSection = () => {
+  const { buildPath } = useLocalizedPath();
   return (
     <section className="relative pt-28 pb-12 lg:pt-36 lg:pb-16 overflow-hidden">
       {/* Background */}
@@ -84,7 +86,7 @@ const TeacherHeroSection = () => {
           className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6"
         >
           <Link
-            to="/teacher/signup"
+            to={buildPath('/teacher/signup')}
             className="group inline-flex items-center justify-center gap-2 bg-teacher-chalk text-white text-base md:text-lg font-bold px-8 py-4 rounded-2xl border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all"
           >
             <Zap className="w-5 h-5" />

@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import {
   TeacherLandingNav,
   TeacherHeroSection,
@@ -80,13 +81,14 @@ const faqSchema = {
 const TeacherLandingPage = () => {
   const { isAuthenticated, isReady } = useTeacherAuth();
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
 
   // Redirect authenticated teachers to dashboard
   useEffect(() => {
     if (isReady && isAuthenticated) {
-      navigate('/teacher/dashboard', { replace: true });
+      navigate(buildPath('/teacher/dashboard'), { replace: true });
     }
-  }, [isAuthenticated, isReady, navigate]);
+  }, [isAuthenticated, isReady, navigate, buildPath]);
 
   // Show loading state while checking auth
   if (!isReady) {

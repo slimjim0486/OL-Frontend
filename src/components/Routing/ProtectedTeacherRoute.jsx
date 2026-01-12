@@ -1,6 +1,12 @@
 import React from 'react';
-import { Navigate, useLocation, Outlet } from 'react-router-dom';
+import { Navigate, useLocation, useParams, Outlet } from 'react-router-dom';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
+
+// Helper to build language-prefixed paths
+const buildTeacherPath = (lang, path) => {
+  const effectiveLang = lang || 'en';
+  return `/${effectiveLang}/teacher${path}`;
+};
 
 /**
  * ProtectedTeacherRoute - Route wrapper that enforces teacher authentication
@@ -8,14 +14,15 @@ import { useTeacherAuth } from '../../context/TeacherAuthContext';
  * @param {Object} props
  * @param {React.ReactNode} props.children - The protected content to render
  * @param {boolean} props.requireEmailVerification - Whether to require verified email (default: true)
- * @param {string} props.redirectTo - Custom redirect path for unauthenticated users
+ * @param {string} props.redirectTo - Custom redirect path for unauthenticated users (relative to /teacher)
  */
 const ProtectedTeacherRoute = ({
   children,
   requireEmailVerification = true,
-  redirectTo = '/teacher/login',
+  redirectTo = '/login',
 }) => {
   const location = useLocation();
+  const { lang } = useParams();
   const {
     isAuthenticated,
     isLoading,
@@ -69,7 +76,7 @@ const ProtectedTeacherRoute = ({
   if (!isAuthenticated) {
     return (
       <Navigate
-        to={redirectTo}
+        to={buildTeacherPath(lang, redirectTo)}
         state={{ from: location.pathname }}
         replace
       />
@@ -80,7 +87,7 @@ const ProtectedTeacherRoute = ({
   if (requireEmailVerification && needsEmailVerification) {
     return (
       <Navigate
-        to="/teacher/verify-email"
+        to={buildTeacherPath(lang, '/verify-email')}
         state={{ from: location.pathname }}
         replace
       />
@@ -97,9 +104,10 @@ const ProtectedTeacherRoute = ({
  *
  * @param {Object} props
  * @param {React.ReactNode} props.children - The content to render
- * @param {string} props.redirectTo - Where to redirect authenticated teachers (default: '/teacher/dashboard')
+ * @param {string} props.redirectTo - Where to redirect authenticated teachers (relative to /teacher, default: '/dashboard')
  */
-export const PublicTeacherRoute = ({ children, redirectTo = '/teacher/dashboard' }) => {
+export const PublicTeacherRoute = ({ children, redirectTo = '/dashboard' }) => {
+  const { lang } = useParams();
   const { isAuthenticated, isLoading, isReady, needsEmailVerification } = useTeacherAuth();
 
   // Show loading state
@@ -146,12 +154,12 @@ export const PublicTeacherRoute = ({ children, redirectTo = '/teacher/dashboard'
 
   // If authenticated and verified, redirect to dashboard
   if (isAuthenticated && !needsEmailVerification) {
-    return <Navigate to={redirectTo} replace />;
+    return <Navigate to={buildTeacherPath(lang, redirectTo)} replace />;
   }
 
   // If authenticated but needs verification, redirect to verify
   if (isAuthenticated && needsEmailVerification) {
-    return <Navigate to="/teacher/verify-email" replace />;
+    return <Navigate to={buildTeacherPath(lang, '/verify-email')} replace />;
   }
 
   return children;

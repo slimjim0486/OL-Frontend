@@ -142,6 +142,33 @@ function LanguageRedirect() {
     return null;
 }
 
+// Redirect /teacher/* to /:lang/teacher/*
+function TeacherLanguageRedirect() {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const { i18n } = useTranslation();
+
+    useEffect(() => {
+        // Get stored language or default to English
+        const storedLang = localStorage.getItem('i18nextLng');
+        let targetLang = storedLang || i18n.language || 'en';
+
+        // Ensure it's a supported language
+        if (!['en', 'ar'].includes(targetLang)) {
+            targetLang = 'en';
+        }
+
+        // Get the path after /teacher
+        const teacherPath = location.pathname.replace(/^\/teacher\/?/, '');
+
+        // Redirect to language-prefixed teacher path
+        const newPath = `/${targetLang}/teacher${teacherPath ? '/' + teacherPath : ''}`;
+        navigate(`${newPath}${location.search}${location.hash}`, { replace: true });
+    }, [navigate, location, i18n]);
+
+    return null;
+}
+
 function RootLayout() {
     return (
         <AuthProvider>
@@ -209,6 +236,175 @@ function PlaceholderPage({ title }) {
         </div>
     );
 }
+
+// Define teacher routes (used under /:lang/teacher)
+const teacherRoutes = [
+    // Public landing page at /teacher (handles auth redirect internally)
+    { index: true, element: <TeacherLandingPage /> },
+
+    // Public teacher routes
+    { path: 'login', element: <TeacherLoginPage /> },
+    { path: 'signup', element: <TeacherSignupPage /> },
+    { path: 'verify-email', element: <TeacherEmailVerificationPage /> },
+    { path: 'verify-email-link', element: <TeacherVerifyEmailLinkPage /> },
+
+    // Protected teacher routes
+    {
+        path: 'dashboard',
+        element: (
+            <ProtectedTeacherRoute>
+                <TeacherDashboardPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // Content management routes
+    {
+        path: 'content',
+        element: (
+            <ProtectedTeacherRoute>
+                <ContentListPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'content/create',
+        element: (
+            <ProtectedTeacherRoute>
+                <CreateContentPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'content/:id',
+        element: (
+            <ProtectedTeacherRoute>
+                <ContentEditorPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // Quiz Generation
+    {
+        path: 'quiz',
+        element: (
+            <ProtectedTeacherRoute>
+                <GenerateQuizPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // Flashcard Generation
+    {
+        path: 'flashcards',
+        element: (
+            <ProtectedTeacherRoute>
+                <GenerateFlashcardsPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // Teacher Tools - Audio Updates (parent podcast summaries)
+    {
+        path: 'audio-updates',
+        element: (
+            <ProtectedTeacherRoute>
+                <AudioUpdatesPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // Teacher Tools - Substitute Plans
+    {
+        path: 'sub-plans',
+        element: (
+            <ProtectedTeacherRoute>
+                <SubPlansPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'sub-plans/:id',
+        element: (
+            <ProtectedTeacherRoute>
+                <SubPlanDetailPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // Teacher Tools - IEP Goals
+    {
+        path: 'iep-goals',
+        element: (
+            <ProtectedTeacherRoute>
+                <IEPGoalsPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'iep-goals/:id',
+        element: (
+            <ProtectedTeacherRoute>
+                <IEPGoalDetailPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // Usage Stats
+    {
+        path: 'usage',
+        element: (
+            <ProtectedTeacherRoute>
+                <TeacherUsagePage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // Billing & Subscription
+    {
+        path: 'billing',
+        element: (
+            <ProtectedTeacherRoute>
+                <TeacherBillingPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // Grading Center - redirects to dashboard until feature is complete
+    {
+        path: 'grading',
+        element: <Navigate to="dashboard" replace />,
+    },
+
+    // Settings
+    {
+        path: 'settings',
+        element: (
+            <ProtectedTeacherRoute>
+                <TeacherSettingsPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // Help & Support
+    {
+        path: 'help',
+        element: (
+            <ProtectedTeacherRoute>
+                <TeacherHelpPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // Google Drive OAuth callback (public - handles redirect)
+    {
+        path: 'google-drive/callback',
+        element: <GoogleDriveCallbackPage />,
+    },
+
+    // 404 Page for unmatched teacher routes
+    { path: '*', element: <NotFoundPage /> },
+];
 
 // Define main app routes (used for both / and /:lang)
 const mainRoutes = [
@@ -313,177 +509,24 @@ const router = createBrowserRouter([
         ),
         children: mainRoutes,
     },
-    // Teacher routes - separate context from parent/child
+    // Language-prefixed teacher routes (e.g., /en/teacher, /ar/teacher)
+    {
+        path: '/:lang/teacher',
+        element: (
+            <LanguageWrapper>
+                <TeacherRootLayout />
+            </LanguageWrapper>
+        ),
+        children: teacherRoutes,
+    },
+    // Legacy teacher routes at /teacher - redirect to language-prefixed version
     {
         path: '/teacher',
-        element: <TeacherRootLayout />,
-        children: [
-            // Public landing page at /teacher (handles auth redirect internally)
-            { index: true, element: <TeacherLandingPage /> },
-
-            // Public teacher routes
-            { path: 'login', element: <TeacherLoginPage /> },
-            { path: 'signup', element: <TeacherSignupPage /> },
-            { path: 'verify-email', element: <TeacherEmailVerificationPage /> },
-            { path: 'verify-email-link', element: <TeacherVerifyEmailLinkPage /> },
-
-            // Protected teacher routes
-            {
-                path: 'dashboard',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <TeacherDashboardPage />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-
-            // Content management routes
-            {
-                path: 'content',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <ContentListPage />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-            {
-                path: 'content/create',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <CreateContentPage />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-            {
-                path: 'content/:id',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <ContentEditorPage />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-
-            // Quiz Generation
-            {
-                path: 'quiz',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <GenerateQuizPage />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-
-            // Flashcard Generation
-            {
-                path: 'flashcards',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <GenerateFlashcardsPage />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-
-            // Teacher Tools - Audio Updates (parent podcast summaries)
-            {
-                path: 'audio-updates',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <AudioUpdatesPage />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-
-            // Teacher Tools - Substitute Plans
-            {
-                path: 'sub-plans',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <SubPlansPage />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-            {
-                path: 'sub-plans/:id',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <SubPlanDetailPage />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-
-            // Teacher Tools - IEP Goals
-            {
-                path: 'iep-goals',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <IEPGoalsPage />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-            {
-                path: 'iep-goals/:id',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <IEPGoalDetailPage />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-
-            // Usage Stats
-            {
-                path: 'usage',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <TeacherUsagePage />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-
-            // Billing & Subscription
-            {
-                path: 'billing',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <TeacherBillingPage />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-
-            // Grading Center - redirects to dashboard until feature is complete
-            {
-                path: 'grading',
-                element: <Navigate to="/teacher/dashboard" replace />,
-            },
-
-            // Settings
-            {
-                path: 'settings',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <TeacherSettingsPage />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-
-            // Help & Support
-            {
-                path: 'help',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <TeacherHelpPage />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-
-            // Google Drive OAuth callback (public - handles redirect)
-            {
-                path: 'google-drive/callback',
-                element: <GoogleDriveCallbackPage />,
-            },
-
-            // 404 Page for unmatched teacher routes
-            { path: '*', element: <NotFoundPage /> },
-        ],
+        element: <TeacherLanguageRedirect />,
+    },
+    {
+        path: '/teacher/*',
+        element: <TeacherLanguageRedirect />,
     },
     // Admin routes - separate analytics dashboard for VC presentations
     {

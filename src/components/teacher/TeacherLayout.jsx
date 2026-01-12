@@ -6,6 +6,7 @@ import TeacherSidebar from './TeacherSidebar';
 import TeacherHeader from './TeacherHeader';
 import DashboardFooter from '../common/DashboardFooter';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { LogOut } from 'lucide-react';
 // SuggestionBox moved to dashboard page directly
 
@@ -13,6 +14,7 @@ const TeacherLayout = ({ children, title, subtitle, headerActions }) => {
   const navigate = useNavigate();
   const { i18n } = useTranslation();
   const isRTL = i18n.language === 'ar';
+  const { buildPath } = useLocalizedPath();
   const { sessionExpired, clearSessionExpired } = useTeacherAuth();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -28,7 +30,7 @@ const TeacherLayout = ({ children, title, subtitle, headerActions }) => {
   const handleSessionExpiredRedirect = () => {
     clearSessionExpired();
     setShowSessionModal(false);
-    navigate('/teacher/login');
+    navigate(buildPath('/teacher/login'));
   };
 
   // Close mobile menu on resize to desktop

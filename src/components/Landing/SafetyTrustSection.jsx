@@ -1,37 +1,19 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { Shield, Lock, Eye, Ban, Heart, CheckCircle } from 'lucide-react';
 
 const SafetyTrustSection = () => {
-  const safetyFeatures = [
-    {
-      icon: Shield,
-      title: 'COPPA Compliant',
-      description: 'We follow all children\'s online privacy protection regulations',
-    },
-    {
-      icon: Lock,
-      title: 'Content Filtering',
-      description: 'AI-powered safety filters ensure age-appropriate responses',
-    },
-    {
-      icon: Eye,
-      title: 'Parent Oversight',
-      description: 'Full visibility into all conversations and learning activities',
-    },
-    {
-      icon: Ban,
-      title: 'No Ads, Ever',
-      description: 'Your child\'s attention is for learning, not advertising',
-    },
-  ];
+  const { t } = useTranslation('landing');
 
-  const trustBadges = [
-    'SOC 2 Compliant',
-    'FERPA Ready',
-    'Data Encryption',
-    'No Data Selling',
-  ];
+  const featureIcons = [Shield, Lock, Eye, Ban];
+  const featuresData = t('safety.features', { returnObjects: true }) || [];
+  const safetyFeatures = featuresData.map((feature, index) => ({
+    ...feature,
+    icon: featureIcons[index] || Shield,
+  }));
+
+  const trustBadges = t('safety.trustBadges', { returnObjects: true }) || [];
 
   return (
     <section className="py-20 bg-gradient-to-b from-green-50 to-white relative overflow-hidden">
@@ -60,13 +42,13 @@ const SafetyTrustSection = () => {
         >
           <span className="inline-flex items-center gap-2 bg-green-100 text-green-700 px-4 py-2 rounded-full font-bold text-sm mb-4">
             <Heart className="w-4 h-4" />
-            Built for Families
+            {t('safety.badge')}
           </span>
           <h2 className="text-4xl md:text-5xl font-black font-comic mb-4">
-            Safety <span className="text-nanobanana-green">First</span>, Always
+            {t('safety.title')} <span className="text-nanobanana-green">{t('safety.titleHighlight')}</span>{t('safety.titleEnd')}
           </h2>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto font-medium">
-            Your child's safety and privacy are our top priorities
+            {t('safety.subtitle')}
           </p>
         </motion.div>
 

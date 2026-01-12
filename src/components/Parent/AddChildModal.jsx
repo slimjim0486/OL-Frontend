@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { profileAPI } from '../../services/api/profileAPI';
 import './ChildModal.css';
@@ -40,6 +41,7 @@ const CURRICULA = [
 ];
 
 const AddChildModal = ({ onClose, onSuccess }) => {
+  const { t } = useTranslation('parent');
   const { addChildProfile } = useAuth();
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -68,32 +70,32 @@ const AddChildModal = ({ onClose, onSuccess }) => {
     const newErrors = {};
 
     if (!formData.displayName.trim()) {
-      newErrors.displayName = 'Name is required';
+      newErrors.displayName = t('addChild.errors.nameRequired');
     } else if (formData.displayName.length > 50) {
-      newErrors.displayName = 'Name must be 50 characters or less';
+      newErrors.displayName = t('addChild.errors.nameTooLong');
     }
 
     if (!formData.age) {
-      newErrors.age = 'Age is required';
+      newErrors.age = t('addChild.errors.ageRequired');
     } else {
       const age = parseInt(formData.age);
       if (age < 4 || age > 14) {
-        newErrors.age = 'Age must be between 4 and 14';
+        newErrors.age = t('addChild.errors.ageRange');
       }
     }
 
     if (formData.grade === '') {
-      newErrors.grade = 'Grade is required';
+      newErrors.grade = t('addChild.errors.gradeRequired');
     }
 
     if (!formData.pin) {
-      newErrors.pin = '4-digit PIN required';
+      newErrors.pin = t('addChild.errors.pinRequired');
     } else if (!/^\d{4}$/.test(formData.pin)) {
-      newErrors.pin = 'Must be exactly 4 digits';
+      newErrors.pin = t('addChild.errors.pinFormat');
     }
 
     if (formData.pin !== formData.confirmPin) {
-      newErrors.confirmPin = 'PINs do not match';
+      newErrors.confirmPin = t('addChild.errors.pinMismatch');
     }
 
     setErrors(newErrors);
@@ -137,7 +139,7 @@ const AddChildModal = ({ onClose, onSuccess }) => {
         onSuccess?.();
       }
     } catch (err) {
-      setErrors({ submit: err.message || 'Failed to create profile' });
+      setErrors({ submit: err.message || t('addChild.errors.createFailed') });
     } finally {
       setIsSubmitting(false);
     }
@@ -180,14 +182,14 @@ const AddChildModal = ({ onClose, onSuccess }) => {
 
         <div className="modal-header">
           <h2>
-            {step === 1 && 'Add New Child'}
-            {step === 2 && 'Choose an Avatar'}
-            {step === 3 && 'Learning Preferences'}
+            {step === 1 && t('addChild.titleStep1')}
+            {step === 2 && t('addChild.titleStep2')}
+            {step === 3 && t('addChild.titleStep3')}
           </h2>
           <p className="modal-subtitle">
-            {step === 1 && 'Enter your child\'s basic information'}
-            {step === 2 && 'Pick a fun character for your child'}
-            {step === 3 && 'Help us personalize the experience'}
+            {step === 1 && t('addChild.subtitleStep1')}
+            {step === 2 && t('addChild.subtitleStep2')}
+            {step === 3 && t('addChild.subtitleStep3')}
           </p>
         </div>
 
@@ -207,13 +209,13 @@ const AddChildModal = ({ onClose, onSuccess }) => {
           {step === 1 && (
             <div className="form-step">
               <div className="form-group">
-                <label>Child's First Name</label>
+                <label>{t('addChild.name')}</label>
                 <input
                   type="text"
                   name="displayName"
                   value={formData.displayName}
                   onChange={handleChange}
-                  placeholder="e.g., Alex"
+                  placeholder={t('addChild.namePlaceholder')}
                   className={errors.displayName ? 'error' : ''}
                 />
                 {errors.displayName && <span className="field-error">{errors.displayName}</span>}
@@ -221,32 +223,34 @@ const AddChildModal = ({ onClose, onSuccess }) => {
 
               <div className="form-row">
                 <div className="form-group">
-                  <label>Age</label>
+                  <label>{t('addChild.age')}</label>
                   <select
                     name="age"
                     value={formData.age}
                     onChange={handleChange}
                     className={errors.age ? 'error' : ''}
                   >
-                    <option value="">Select age</option>
+                    <option value="">{t('addChild.selectAge')}</option>
                     {[4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(age => (
-                      <option key={age} value={age}>{age} years old</option>
+                      <option key={age} value={age}>{t('addChild.yearsOld', { age })}</option>
                     ))}
                   </select>
                   {errors.age && <span className="field-error">{errors.age}</span>}
                 </div>
 
                 <div className="form-group">
-                  <label>Grade</label>
+                  <label>{t('addChild.grade')}</label>
                   <select
                     name="grade"
                     value={formData.grade}
                     onChange={handleChange}
                     className={errors.grade ? 'error' : ''}
                   >
-                    <option value="">Select grade</option>
+                    <option value="">{t('addChild.selectGrade')}</option>
                     {GRADES.map(g => (
-                      <option key={g.value} value={g.value}>{g.label}</option>
+                      <option key={g.value} value={g.value}>
+                        {g.value === 0 ? t('addChild.gradePreK') : t('addChild.gradeLevel', { level: g.value })}
+                      </option>
                     ))}
                   </select>
                   {errors.grade && <span className="field-error">{errors.grade}</span>}
@@ -254,24 +258,24 @@ const AddChildModal = ({ onClose, onSuccess }) => {
               </div>
 
               <div className="form-group">
-                <label>Curriculum</label>
+                <label>{t('addChild.curriculum')}</label>
                 <select
                   name="curriculumType"
                   value={formData.curriculumType}
                   onChange={handleChange}
                 >
                   {CURRICULA.map(c => (
-                    <option key={c.value} value={c.value}>{c.label}</option>
+                    <option key={c.value} value={c.value}>{t(`addChild.curricula.${c.value}`)}</option>
                   ))}
                 </select>
               </div>
 
               <div className="pin-section">
-                <label>Parent PIN</label>
-                <p className="pin-hint">Create a 4-digit PIN to protect parent settings</p>
+                <label>{t('addChild.pin')}</label>
+                <p className="pin-hint">{t('addChild.pinHint')}</p>
                 <div className="pin-row">
                   <div className="pin-group">
-                    <span className="pin-label">Create PIN</span>
+                    <span className="pin-label">{t('addChild.createPin')}</span>
                     <div className={`pin-inputs ${errors.pin ? 'error' : ''}`}>
                       {[0, 1, 2, 3].map(i => (
                         <input
@@ -289,7 +293,7 @@ const AddChildModal = ({ onClose, onSuccess }) => {
                     {errors.pin && <span className="field-error">{errors.pin}</span>}
                   </div>
                   <div className="pin-group">
-                    <span className="pin-label">Confirm PIN</span>
+                    <span className="pin-label">{t('addChild.confirmPin')}</span>
                     <div className={`pin-inputs ${errors.confirmPin ? 'error' : ''}`}>
                       {[0, 1, 2, 3].map(i => (
                         <input
@@ -315,17 +319,26 @@ const AddChildModal = ({ onClose, onSuccess }) => {
           {step === 2 && (
             <div className="form-step">
               <div className="avatar-grid">
-                {AVATARS.map(avatar => (
-                  <button
-                    key={avatar.id}
-                    type="button"
-                    className={`avatar-option ${formData.avatarId === avatar.id ? 'selected' : ''}`}
-                    onClick={() => setFormData(prev => ({ ...prev, avatarId: avatar.id }))}
-                  >
-                    <span className="avatar-emoji">{avatar.emoji}</span>
-                    <span className="avatar-name">{avatar.name}</span>
-                  </button>
-                ))}
+                {AVATARS.map(avatar => {
+                  const avatarKey = avatar.id === 'avatar_1' ? 'coolCat' :
+                    avatar.id === 'avatar_2' ? 'happyDog' :
+                    avatar.id === 'avatar_3' ? 'smartOwl' :
+                    avatar.id === 'avatar_4' ? 'braveLion' :
+                    avatar.id === 'avatar_5' ? 'friendlyPanda' :
+                    avatar.id === 'avatar_6' ? 'curiousBunny' :
+                    avatar.id === 'avatar_7' ? 'playfulPenguin' : 'mightyElephant';
+                  return (
+                    <button
+                      key={avatar.id}
+                      type="button"
+                      className={`avatar-option ${formData.avatarId === avatar.id ? 'selected' : ''}`}
+                      onClick={() => setFormData(prev => ({ ...prev, avatarId: avatar.id }))}
+                    >
+                      <span className="avatar-emoji">{avatar.emoji}</span>
+                      <span className="avatar-name">{t(`addChild.avatars.${avatarKey}`)}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -343,23 +356,27 @@ const AddChildModal = ({ onClose, onSuccess }) => {
                   >
                     <span className="learning-icon">{style.icon}</span>
                     <div className="learning-text">
-                      <span className="learning-label">{style.label}</span>
-                      <span className="learning-desc">{style.description}</span>
+                      <span className="learning-label">{t(`addChild.learningStyles.${style.value}`)}</span>
+                      <span className="learning-desc">{t(`addChild.learningStyles.${style.value}Desc`)}</span>
                     </div>
                   </button>
                 ))}
               </div>
 
               <div className="profile-preview">
-                <h4>Profile Preview</h4>
+                <h4>{t('addChild.profilePreview')}</h4>
                 <div className="preview-content">
                   <div className="preview-avatar">
                     {AVATARS.find(a => a.id === formData.avatarId)?.emoji || '🐱'}
                   </div>
                   <div className="preview-info">
-                    <span className="preview-name">{formData.displayName || 'Child'}</span>
+                    <span className="preview-name">{formData.displayName || t('addChild.child')}</span>
                     <span className="preview-meta">
-                      {formData.age} years old • {GRADES.find(g => g.value === parseInt(formData.grade))?.label}
+                      {t('addChild.yearsOld', { age: formData.age })} • {
+                        parseInt(formData.grade) === 0
+                          ? t('addChild.gradePreK')
+                          : t('addChild.gradeLevel', { level: formData.grade })
+                      }
                     </span>
                   </div>
                 </div>
@@ -371,7 +388,7 @@ const AddChildModal = ({ onClose, onSuccess }) => {
         <div className="modal-footer">
           {step > 1 && (
             <button type="button" className="btn-secondary" onClick={handleBack}>
-              Back
+              {t('addChild.back')}
             </button>
           )}
           {step < 3 ? (
@@ -381,7 +398,7 @@ const AddChildModal = ({ onClose, onSuccess }) => {
               onClick={handleNext}
               style={step === 1 ? { width: '100%' } : {}}
             >
-              Continue
+              {t('addChild.continue')}
             </button>
           ) : (
             <button
@@ -390,7 +407,7 @@ const AddChildModal = ({ onClose, onSuccess }) => {
               onClick={handleSubmit}
               disabled={isSubmitting}
             >
-              {isSubmitting ? 'Creating...' : 'Create Profile'}
+              {isSubmitting ? t('addChild.creating') : t('addChild.submit')}
             </button>
           )}
         </div>

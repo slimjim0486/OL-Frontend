@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { useAuth } from '../../context/AuthContext';
@@ -32,6 +33,7 @@ const CARD_ELEMENT_OPTIONS = {
 
 // Inner form component that uses Stripe hooks
 const CardForm = ({ clientSecret, onVerified, onBack }) => {
+  const { t } = useTranslation('auth');
   const stripe = useStripe();
   const elements = useElements();
   const { updateConsentStatus } = useAuth();
@@ -54,17 +56,17 @@ const CardForm = ({ clientSecret, onVerified, onBack }) => {
     e.preventDefault();
 
     if (!stripe || !elements) {
-      setError('Payment system is not ready. Please wait a moment and try again.');
+      setError(t('consent.creditCard.errors.notReady'));
       return;
     }
 
     if (!cardholderName.trim()) {
-      setError('Please enter the cardholder name');
+      setError(t('consent.creditCard.errors.enterName'));
       return;
     }
 
     if (!cardComplete) {
-      setError('Please complete your card details');
+      setError(t('consent.creditCard.errors.completeCard'));
       return;
     }
 
@@ -74,7 +76,7 @@ const CardForm = ({ clientSecret, onVerified, onBack }) => {
     // Get card element reference before changing step (element must be mounted)
     const cardElement = elements.getElement(CardElement);
     if (!cardElement) {
-      setError('Card form not ready. Please try again.');
+      setError(t('consent.creditCard.errors.cardFormNotReady'));
       setIsProcessing(false);
       return;
     }
@@ -115,13 +117,13 @@ const CardForm = ({ clientSecret, onVerified, onBack }) => {
             onVerified?.();
           }, 2000);
         } else {
-          throw new Error(result.error || 'Verification failed');
+          throw new Error(result.error || t('consent.creditCard.errors.verificationFailed'));
         }
       } else {
         throw new Error(`Payment status: ${paymentIntent.status}. Please try again.`);
       }
     } catch (err) {
-      setError(err.message || 'Payment verification failed');
+      setError(err.message || t('consent.creditCard.errors.paymentFailed'));
       setStep('form');
       setIsProcessing(false);
       return;
@@ -152,12 +154,11 @@ const CardForm = ({ clientSecret, onVerified, onBack }) => {
             />
           </svg>
         </div>
-        <h2>Verification Successful!</h2>
+        <h2>{t('consent.creditCard.successTitle')}</h2>
         <p className="success-text">
-          Your parental consent has been verified. The $1.00 charge will be
-          refunded to your card within 5-7 business days.
+          {t('consent.creditCard.successText')}
         </p>
-        <p className="redirect-text">Continuing to profile setup...</p>
+        <p className="redirect-text">{t('consent.creditCard.continuingToSetup')}</p>
       </div>
     );
   }
@@ -168,13 +169,13 @@ const CardForm = ({ clientSecret, onVerified, onBack }) => {
         <div className="processing-animation">
           <div className="spinner-large" />
         </div>
-        <h2>Processing Payment</h2>
+        <h2>{t('consent.creditCard.processingTitle')}</h2>
         <p className="processing-text">
-          Please wait while we verify your payment...
+          {t('consent.creditCard.processingText')}
         </p>
         <p className="secure-text">
           <span className="lock-icon">🔒</span>
-          Your payment is secure and encrypted
+          {t('consent.creditCard.securePayment')}
         </p>
       </div>
     );
@@ -183,19 +184,19 @@ const CardForm = ({ clientSecret, onVerified, onBack }) => {
   return (
     <div className="cc-step cc-form">
       <div className="step-header">
-        <h2>Credit Card Verification</h2>
+        <h2>{t('consent.creditCard.title')}</h2>
         <p className="subtitle">
-          Enter your card details. We'll charge $1.00 and immediately refund it.
+          {t('consent.creditCard.subtitle')}
         </p>
       </div>
 
       <div className="amount-badge-container">
         <div className="amount-badge">
-          <span className="amount">$1.00</span>
-          <span className="amount-note">(will be refunded)</span>
+          <span className="amount">{t('consent.creditCard.amount')}</span>
+          <span className="amount-note">{t('consent.creditCard.willBeRefunded')}</span>
         </div>
         <div className="why-tooltip-wrapper">
-          <button type="button" className="why-icon" aria-label="Why this charge?">
+          <button type="button" className="why-icon" aria-label={t('consent.creditCard.whyCharge')}>
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="9" cy="9" r="8" stroke="currentColor" strokeWidth="1.5"/>
               <path d="M9 8V13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
@@ -203,13 +204,8 @@ const CardForm = ({ clientSecret, onVerified, onBack }) => {
             </svg>
           </button>
           <div className="why-tooltip">
-            <strong>Why do we charge $1.00?</strong>
-            <p>
-              Under COPPA (Children's Online Privacy Protection Act), we must verify
-              that you are an adult before your child can use our platform. A small
-              credit card charge is one of the FTC-approved methods to confirm parental
-              identity. This amount is <strong>fully refunded</strong> within 5-7 business days.
-            </p>
+            <strong>{t('consent.creditCard.whyCharge')}</strong>
+            <p dangerouslySetInnerHTML={{ __html: t('consent.creditCard.whyChargeExplanation') }} />
           </div>
         </div>
       </div>
@@ -218,11 +214,11 @@ const CardForm = ({ clientSecret, onVerified, onBack }) => {
 
       <form onSubmit={handleSubmit}>
         <div className="form-group">
-          <label className="form-label">Cardholder Name</label>
+          <label className="form-label">{t('consent.creditCard.cardholderName')}</label>
           <input
             type="text"
             className="form-input"
-            placeholder="Name on card"
+            placeholder={t('consent.creditCard.cardholderPlaceholder')}
             value={cardholderName}
             onChange={(e) => setCardholderName(e.target.value)}
             autoComplete="cc-name"
@@ -231,7 +227,7 @@ const CardForm = ({ clientSecret, onVerified, onBack }) => {
         </div>
 
         <div className="form-group">
-          <label className="form-label">Card Details</label>
+          <label className="form-label">{t('consent.creditCard.cardDetails')}</label>
           <div className="stripe-card-wrapper">
             <CardElement
               options={CARD_ELEMENT_OPTIONS}
@@ -242,13 +238,13 @@ const CardForm = ({ clientSecret, onVerified, onBack }) => {
 
         <div className="security-badges">
           <span className="badge">
-            <span>🔒</span> SSL Encrypted
+            <span>🔒</span> {t('consent.creditCard.sslEncrypted')}
           </span>
           <span className="badge">
-            <span>✓</span> PCI Compliant
+            <span>✓</span> {t('consent.creditCard.pciCompliant')}
           </span>
           <span className="badge">
-            <span>💳</span> Powered by Stripe
+            <span>💳</span> {t('consent.creditCard.poweredByStripe')}
           </span>
         </div>
 
@@ -259,7 +255,7 @@ const CardForm = ({ clientSecret, onVerified, onBack }) => {
             onClick={onBack}
             disabled={isProcessing}
           >
-            Back
+            {t('profile.back')}
           </button>
           <button
             type="submit"
@@ -269,10 +265,10 @@ const CardForm = ({ clientSecret, onVerified, onBack }) => {
             {isProcessing ? (
               <>
                 <span className="loading-spinner" />
-                Processing...
+                {t('consent.creditCard.processing')}
               </>
             ) : (
-              'Verify & Pay $1.00'
+              t('consent.creditCard.verifyAndPay')
             )}
           </button>
         </div>
@@ -280,10 +276,9 @@ const CardForm = ({ clientSecret, onVerified, onBack }) => {
 
       <div className="refund-notice">
         <p>
-          <strong>100% Refund Guaranteed</strong>
+          <strong>{t('consent.creditCard.refundNotice.title')}</strong>
           <br />
-          The $1.00 charge is only to verify your identity as an adult. It will be
-          automatically refunded within 5-7 business days.
+          {t('consent.creditCard.refundNotice.text')}
         </p>
       </div>
     </div>
@@ -292,29 +287,29 @@ const CardForm = ({ clientSecret, onVerified, onBack }) => {
 
 // Wrapper component that provides Stripe context
 const CreditCardVerificationStep = ({ consentId, onVerified, onBack }) => {
+  const { t } = useTranslation('auth');
   const [clientSecret, setClientSecret] = useState(consentId);
   const [initError, setInitError] = useState('');
 
   // The consentId passed from OnboardingFlow is actually the clientSecret
   useEffect(() => {
     if (!consentId) {
-      setInitError('Payment session not initialized. Please go back and try again.');
+      setInitError(t('consent.creditCard.sessionErrorText'));
     } else {
       setClientSecret(consentId);
     }
-  }, [consentId]);
+  }, [consentId, t]);
 
   if (!stripePromise) {
     return (
       <div className="cc-step cc-error">
         <div className="error-icon">⚠️</div>
-        <h2>Payment System Unavailable</h2>
+        <h2>{t('consent.creditCard.unavailableTitle')}</h2>
         <p>
-          Credit card verification is not available at this time. Please try the
-          Knowledge-Based Questions option instead.
+          {t('consent.creditCard.unavailableText')}
         </p>
         <button className="btn btn-secondary" onClick={onBack}>
-          Choose Different Method
+          {t('consent.creditCard.chooseDifferent')}
         </button>
       </div>
     );
@@ -324,10 +319,10 @@ const CreditCardVerificationStep = ({ consentId, onVerified, onBack }) => {
     return (
       <div className="cc-step cc-error">
         <div className="error-icon">⚠️</div>
-        <h2>Session Error</h2>
+        <h2>{t('consent.creditCard.sessionError')}</h2>
         <p>{initError}</p>
         <button className="btn btn-secondary" onClick={onBack}>
-          Go Back
+          {t('consent.creditCard.goBack')}
         </button>
       </div>
     );
@@ -337,7 +332,7 @@ const CreditCardVerificationStep = ({ consentId, onVerified, onBack }) => {
     return (
       <div className="cc-step cc-loading">
         <div className="spinner-large" />
-        <p>Initializing payment...</p>
+        <p>{t('consent.creditCard.initializingPayment')}</p>
       </div>
     );
   }

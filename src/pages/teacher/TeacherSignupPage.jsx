@@ -2,10 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
+import { useTranslation } from 'react-i18next';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import GoogleSignInButton from '../../components/Onboarding/GoogleSignInButton';
 
 const TeacherSignupPage = () => {
+  const { t } = useTranslation('teacher');
   const navigate = useNavigate();
   const { signUp, googleSignIn, isLoading, isAuthenticated, isReady } = useTeacherAuth();
 
@@ -37,7 +39,7 @@ const TeacherSignupPage = () => {
       window.location.href = '/teacher/dashboard';
     } catch (err) {
       justSignedUp.current = false;
-      setApiError(err.message || 'Failed to sign up with Google. Please try again.');
+      setApiError(err.message || t('login.errors.googleSignInFailed'));
     } finally {
       setIsGoogleLoading(false);
     }
@@ -45,7 +47,7 @@ const TeacherSignupPage = () => {
 
   const handleGoogleError = (error) => {
     console.error('Google Sign-In error:', error);
-    setApiError('Google Sign-In failed. Please try again or use email/password.');
+    setApiError(t('login.errors.googleFailed'));
   };
 
   // Redirect if already authenticated
@@ -59,28 +61,28 @@ const TeacherSignupPage = () => {
     const newErrors = {};
 
     if (!formData.firstName.trim()) {
-      newErrors.firstName = 'First name is required';
+      newErrors.firstName = t('signup.errors.firstNameRequired');
     }
 
     if (!formData.lastName.trim()) {
-      newErrors.lastName = 'Last name is required';
+      newErrors.lastName = t('signup.errors.lastNameRequired');
     }
 
     const emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
     if (!formData.email) {
-      newErrors.email = 'Email is required';
+      newErrors.email = t('signup.errors.emailRequired');
     } else if (!emailRegex.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email address';
+      newErrors.email = t('signup.errors.emailInvalid');
     }
 
     if (!formData.password) {
-      newErrors.password = 'Password is required';
+      newErrors.password = t('signup.errors.passwordRequired');
     } else if (formData.password.length < 8) {
-      newErrors.password = 'Password must be at least 8 characters';
+      newErrors.password = t('signup.errors.passwordWeak');
     }
 
     if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = 'Passwords do not match';
+      newErrors.confirmPassword = t('signup.errors.passwordMismatch');
     }
 
     setErrors(newErrors);
@@ -115,7 +117,7 @@ const TeacherSignupPage = () => {
       // Navigate directly to dashboard - verification link sent via email
       window.location.href = '/teacher/dashboard';
     } catch (err) {
-      setApiError(err.message || 'Failed to create account. Please try again.');
+      setApiError(err.message || t('signup.errors.signUpFailed'));
     }
   };
 
@@ -151,8 +153,8 @@ const TeacherSignupPage = () => {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
                 </svg>
               </div>
-              <h1 className="text-2xl font-bold text-gray-900 mb-2">Create Teacher Account</h1>
-              <p className="text-gray-600">Start using AI-powered teaching tools</p>
+              <h1 className="text-2xl font-bold text-gray-900 mb-2">{t('signup.title')}</h1>
+              <p className="text-gray-600">{t('signup.subtitle')}</p>
             </div>
 
             {/* Error Message */}
@@ -166,12 +168,12 @@ const TeacherSignupPage = () => {
             <form onSubmit={handleSubmit} noValidate>
               <div className="grid grid-cols-2 gap-4 mb-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">First Name</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{t('signup.firstNameLabel')}</label>
                   <input
                     type="text"
                     name="firstName"
                     className={`w-full px-4 py-3 rounded-lg border ${errors.firstName ? 'border-red-400' : 'border-gray-300'} focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none transition-colors`}
-                    placeholder="Jane"
+                    placeholder={t('signup.firstNamePlaceholder')}
                     value={formData.firstName}
                     onChange={handleChange}
                     autoComplete="given-name"
@@ -179,12 +181,12 @@ const TeacherSignupPage = () => {
                   {errors.firstName && <p className="mt-1 text-sm text-red-500">{errors.firstName}</p>}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Last Name</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{t('signup.lastNameLabel')}</label>
                   <input
                     type="text"
                     name="lastName"
                     className={`w-full px-4 py-3 rounded-lg border ${errors.lastName ? 'border-red-400' : 'border-gray-300'} focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none transition-colors`}
-                    placeholder="Smith"
+                    placeholder={t('signup.lastNamePlaceholder')}
                     value={formData.lastName}
                     onChange={handleChange}
                     autoComplete="family-name"
@@ -194,12 +196,12 @@ const TeacherSignupPage = () => {
               </div>
 
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{t('signup.emailLabel')}</label>
                 <input
                   type="email"
                   name="email"
                   className={`w-full px-4 py-3 rounded-lg border ${errors.email ? 'border-red-400' : 'border-gray-300'} focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none transition-colors`}
-                  placeholder="teacher@school.edu"
+                  placeholder={t('signup.emailPlaceholder')}
                   value={formData.email}
                   onChange={handleChange}
                   autoComplete="email"
@@ -208,12 +210,12 @@ const TeacherSignupPage = () => {
               </div>
 
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{t('signup.passwordLabel')}</label>
                 <input
                   type="password"
                   name="password"
                   className={`w-full px-4 py-3 rounded-lg border ${errors.password ? 'border-red-400' : 'border-gray-300'} focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none transition-colors`}
-                  placeholder="At least 8 characters"
+                  placeholder={t('signup.passwordHint')}
                   value={formData.password}
                   onChange={handleChange}
                   autoComplete="new-password"
@@ -222,12 +224,12 @@ const TeacherSignupPage = () => {
               </div>
 
               <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Confirm Password</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{t('signup.confirmPasswordLabel')}</label>
                 <input
                   type="password"
                   name="confirmPassword"
                   className={`w-full px-4 py-3 rounded-lg border ${errors.confirmPassword ? 'border-red-400' : 'border-gray-300'} focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none transition-colors`}
-                  placeholder="Confirm your password"
+                  placeholder={t('signup.confirmPasswordPlaceholder')}
                   value={formData.confirmPassword}
                   onChange={handleChange}
                   autoComplete="new-password"
@@ -246,10 +248,10 @@ const TeacherSignupPage = () => {
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                     </svg>
-                    Creating account...
+                    {t('signup.signingUp')}
                   </span>
                 ) : (
-                  'Create Account'
+                  t('signup.signUp')
                 )}
               </button>
             </form>
@@ -257,7 +259,7 @@ const TeacherSignupPage = () => {
             {/* Divider */}
             <div className="flex items-center my-6">
               <div className="flex-1 border-t border-gray-200"></div>
-              <span className="px-4 text-gray-400 text-sm">or</span>
+              <span className="px-4 text-gray-400 text-sm">{t('signup.or')}</span>
               <div className="flex-1 border-t border-gray-200"></div>
             </div>
 
@@ -273,9 +275,9 @@ const TeacherSignupPage = () => {
 
             {/* Sign In Link */}
             <p className="text-center text-gray-600">
-              Already have an account?{' '}
+              {t('signup.alreadyHaveAccount')}{' '}
               <Link to="/teacher/login" className="text-indigo-600 font-semibold hover:underline">
-                Sign in
+                {t('signup.signIn')}
               </Link>
             </p>
           </div>
@@ -283,16 +285,16 @@ const TeacherSignupPage = () => {
           {/* Footer */}
           <div className="text-center mt-6 text-sm text-gray-500">
             <p className="mb-2">
-              Looking for the student/parent portal?{' '}
+              {t('login.parentPortalLink')}{' '}
               <Link to="/onboarding" className="text-indigo-600 hover:underline">
-                Sign up here
+                {t('signup.signUpHere')}
               </Link>
             </p>
             <p>
-              By creating an account, you agree to our{' '}
-              <a href="/terms" className="text-indigo-600 hover:underline">Terms of Service</a>,{' '}
-              <a href="/privacy-policy" className="text-indigo-600 hover:underline">Privacy Policy</a>, and{' '}
-              <a href="/coppa" className="text-indigo-600 hover:underline">COPPA Compliance</a>.
+              {t('signup.termsAgreement')}{' '}
+              <a href="/terms" className="text-indigo-600 hover:underline">{t('login.termsOfService')}</a>,{' '}
+              <a href="/privacy-policy" className="text-indigo-600 hover:underline">{t('login.privacyPolicy')}</a>, and{' '}
+              <a href="/coppa" className="text-indigo-600 hover:underline">{t('login.coppaCompliance')}</a>.
             </p>
           </div>
         </motion.div>

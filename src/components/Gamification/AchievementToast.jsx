@@ -1,8 +1,11 @@
 import React, { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Trophy } from 'lucide-react';
 
 const AchievementToast = ({ achievement, onClose, duration = 4000 }) => {
+    const { t } = useTranslation('child');
+
     useEffect(() => {
         if (achievement) {
             const timer = setTimeout(() => {
@@ -28,7 +31,7 @@ const AchievementToast = ({ achievement, onClose, duration = 4000 }) => {
                         <div className="flex-1">
                             <div className="flex items-center gap-1 mb-1">
                                 <Trophy className="w-4 h-4 text-yellow-600" />
-                                <span className="text-xs font-bold text-gray-500 uppercase">Achievement</span>
+                                <span className="text-xs font-bold text-gray-500 uppercase">{t('gamification.achievementLabel')}</span>
                             </div>
                             <p className="font-bold font-comic">{achievement.name}</p>
                         </div>

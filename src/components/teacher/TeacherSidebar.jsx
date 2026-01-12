@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import LanguageSwitcher from '../LanguageSwitcher';
 import {
   LayoutDashboard,
   BookOpen,
@@ -23,12 +25,14 @@ import {
   Mic,
   ClipboardList,
   Target,
+  Globe,
 } from 'lucide-react';
 
 const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { teacher, quota, signOut } = useTeacherAuth();
+  const { t } = useTranslation(['teacher', 'common']);
   const [showUserMenu, setShowUserMenu] = useState(false);
 
   const handleSignOut = async () => {
@@ -45,43 +49,43 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
 
   const navItems = [
     {
-      section: 'Main',
+      section: t('sidebar.sections.main'),
       items: [
-        { icon: LayoutDashboard, label: 'Dashboard', path: '/teacher/dashboard' },
-        { icon: BookOpen, label: 'My Content', path: '/teacher/content' },
+        { icon: LayoutDashboard, label: t('nav.dashboard'), path: '/teacher/dashboard' },
+        { icon: BookOpen, label: t('nav.content'), path: '/teacher/content' },
       ],
     },
     {
-      section: 'Create',
+      section: t('sidebar.sections.create'),
       items: [
-        { icon: PenTool, label: 'Create Lesson', path: '/teacher/content/create' },
-        { icon: ClipboardCheck, label: 'Generate Quiz', path: '/teacher/quiz' },
-        { icon: Layers, label: 'Generate Flashcards', path: '/teacher/flashcards' },
+        { icon: PenTool, label: t('nav.createContent'), path: '/teacher/content/create' },
+        { icon: ClipboardCheck, label: t('create.options.quiz.title'), path: '/teacher/quiz' },
+        { icon: Layers, label: t('create.options.flashcards.title'), path: '/teacher/flashcards' },
         // Grading feature hidden until implementation is complete
         // {
         //   icon: GraduationCap,
-        //   label: 'Grade Papers',
+        //   label: t('nav.grading'),
         //   path: '/teacher/grading',
-        //   badge: 'Soon',
+        //   badge: t('sidebar.badges.soon'),
         //   disabled: true,
         // },
       ],
     },
     {
-      section: 'Teacher Tools',
+      section: t('sidebar.sections.teacherTools'),
       items: [
-        { icon: Mic, label: 'Audio Updates', path: '/teacher/audio-updates', badge: 'New' },
-        { icon: ClipboardList, label: 'Sub Plans', path: '/teacher/sub-plans', badge: 'New' },
-        { icon: Target, label: 'IEP Goals', path: '/teacher/iep-goals', badge: 'New' },
+        { icon: Mic, label: t('nav.audioUpdates'), path: '/teacher/audio-updates', badge: t('sidebar.badges.new') },
+        { icon: ClipboardList, label: t('nav.subPlans'), path: '/teacher/sub-plans', badge: t('sidebar.badges.new') },
+        { icon: Target, label: t('nav.iepGoals'), path: '/teacher/iep-goals', badge: t('sidebar.badges.new') },
       ],
     },
     {
-      section: 'Account',
+      section: t('sidebar.sections.account'),
       items: [
-        { icon: BarChart3, label: 'Usage & Billing', path: '/teacher/usage' },
-        { icon: Settings, label: 'Settings', path: '/teacher/settings' },
+        { icon: BarChart3, label: t('quota.title'), path: '/teacher/usage' },
+        { icon: Settings, label: t('nav.settings'), path: '/teacher/settings' },
         // Sign Out - only shown on mobile for easy access
-        ...(isMobile ? [{ icon: LogOut, label: 'Sign Out', path: '#signout', isSignOut: true }] : []),
+        ...(isMobile ? [{ icon: LogOut, label: t('common:nav.logout'), path: '#signout', isSignOut: true }] : []),
       ],
     },
   ];
@@ -139,7 +143,7 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
                     Orbit Learn
                   </h1>
                   <span className="text-xs font-medium text-teacher-chalk">
-                    Teacher Portal
+                    {t('sidebar.teacherPortal')}
                   </span>
                 </motion.div>
               )}
@@ -247,14 +251,14 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
 
                       {/* Tooltip for collapsed state - not needed on mobile */}
                       {!showExpanded && !isMobile && (
-                        <div className="absolute left-full ml-2 px-3 py-2 bg-teacher-ink text-white text-sm font-medium rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap z-50 shadow-teacher-lg">
+                        <div className="absolute left-full rtl:left-auto rtl:right-full ml-2 rtl:ml-0 rtl:mr-2 px-3 py-2 bg-teacher-ink text-white text-sm font-medium rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap z-50 shadow-teacher-lg">
                           {item.label}
                           {item.badge && (
-                            <span className="ml-2 text-teacher-gold text-xs">
+                            <span className="ml-2 rtl:ml-0 rtl:mr-2 text-teacher-gold text-xs">
                               ({item.badge})
                             </span>
                           )}
-                          <div className="absolute left-0 top-1/2 -translate-x-1 -translate-y-1/2 w-2 h-2 bg-teacher-ink rotate-45" />
+                          <div className="absolute left-0 rtl:left-auto rtl:right-0 top-1/2 -translate-x-1 rtl:translate-x-1 -translate-y-1/2 w-2 h-2 bg-teacher-ink rotate-45" />
                         </div>
                       )}
                     </Link>
@@ -278,7 +282,7 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
             <div className="p-4 rounded-xl bg-gradient-to-br from-teacher-chalk/5 to-teacher-gold/5 border border-teacher-ink/5">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-sm font-medium text-teacher-ink">
-                  AI Credits
+                  {t('sidebar.aiCredits')}
                 </span>
                 <span className={getTierBadgeClass(teacher?.subscriptionTier)}>
                   {getTierIcon(teacher?.subscriptionTier)}
@@ -297,14 +301,14 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
 
               <div className="flex items-center justify-between text-xs">
                 <span className="text-teacher-inkLight">
-                  {Math.round(quotaPercent)}% used
+                  {t('sidebar.used', { percent: Math.round(quotaPercent) })}
                 </span>
                 <Link
                   to="/teacher/usage"
                   className="teacher-link text-xs"
                   onClick={isMobile ? onToggle : undefined}
                 >
-                  View details
+                  {t('sidebar.viewDetails')}
                 </Link>
               </div>
             </div>
@@ -334,7 +338,7 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -10 }}
-                  className="flex-1 text-left overflow-hidden"
+                  className="flex-1 text-left rtl:text-right overflow-hidden"
                 >
                   <p className="font-medium text-teacher-ink text-sm truncate">
                     {teacher?.firstName} {teacher?.lastName}
@@ -365,7 +369,7 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
                   }}
                 >
                   <Settings className="w-4 h-4" />
-                  Account Settings
+                  {t('common:nav.settings', 'Account Settings')}
                 </Link>
                 <Link
                   to="/teacher/help"
@@ -376,15 +380,19 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
                   }}
                 >
                   <HelpCircle className="w-4 h-4" />
-                  Help & Support
+                  {t('common:nav.help', 'Help & Support')}
                 </Link>
+                <div className="flex items-center gap-3 px-4 py-3 text-sm text-teacher-ink">
+                  <Globe className="w-4 h-4" />
+                  <LanguageSwitcher variant="text" />
+                </div>
                 <hr className="border-teacher-ink/5" />
                 <button
                   onClick={handleSignOut}
                   className="w-full flex items-center gap-3 px-4 py-3 text-sm text-teacher-coral hover:bg-red-50 transition-colors"
                 >
                   <LogOut className="w-4 h-4" />
-                  Sign Out
+                  {t('common:nav.logout', 'Sign Out')}
                 </button>
               </motion.div>
             )}
@@ -396,12 +404,12 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
       {!isMobile && (
         <button
           onClick={onToggle}
-          className="absolute -right-3 top-20 w-6 h-6 bg-white rounded-full border border-teacher-ink/10 shadow-teacher-sm flex items-center justify-center text-teacher-inkLight hover:text-teacher-ink hover:shadow-teacher transition-all z-50"
+          className="absolute -right-3 rtl:right-auto rtl:-left-3 top-20 w-6 h-6 bg-white rounded-full border border-teacher-ink/10 shadow-teacher-sm flex items-center justify-center text-teacher-inkLight hover:text-teacher-ink hover:shadow-teacher transition-all z-50"
         >
           {collapsed ? (
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-4 h-4 rtl:rotate-180" />
           ) : (
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
           )}
         </button>
       )}

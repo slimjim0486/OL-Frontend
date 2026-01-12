@@ -1,10 +1,12 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { Target, CheckCircle, Clock } from 'lucide-react';
 import { useGamificationContext } from '../../context/GamificationContext';
 import Tooltip from '../UI/Tooltip';
 
 const DailyChallenge = ({ compact = false }) => {
+    const { t } = useTranslation('child');
     const { dailyChallenge } = useGamificationContext();
 
     if (!dailyChallenge) return null;
@@ -14,12 +16,12 @@ const DailyChallenge = ({ compact = false }) => {
 
     if (compact) {
         const challengeTooltipContent = isComplete
-            ? `Completed! +${dailyChallenge.xpReward} XP earned`
-            : `${dailyChallenge.challenge.description} (${dailyChallenge.xpReward} XP reward)`;
+            ? t('gamification.completed', { xp: dailyChallenge.xpReward })
+            : `${dailyChallenge.challenge.description} (${t('gamification.reward', { xp: dailyChallenge.xpReward })})`;
 
         return (
             <Tooltip
-                title="Daily Challenge"
+                title={t('gamification.dailyChallenge')}
                 content={challengeTooltipContent}
                 position="bottom"
             >
@@ -36,7 +38,7 @@ const DailyChallenge = ({ compact = false }) => {
                         <Target className="w-5 h-5 text-nanobanana-blue" />
                     )}
                     <span className="text-xs font-bold">
-                        {isComplete ? 'Done!' : `${dailyChallenge.progress}/${dailyChallenge.challenge.target}`}
+                        {isComplete ? t('gamification.done') : `${dailyChallenge.progress}/${dailyChallenge.challenge.target}`}
                     </span>
                 </div>
             </Tooltip>
@@ -53,11 +55,11 @@ const DailyChallenge = ({ compact = false }) => {
             <div className="flex items-center justify-between mb-3">
                 <h3 className="font-bold font-comic flex items-center gap-2">
                     <Target className="w-5 h-5 text-nanobanana-blue" />
-                    Daily Challenge
+                    {t('gamification.dailyChallenge')}
                 </h3>
                 <div className="flex items-center gap-1 text-xs bg-yellow-50 px-2 py-1 rounded-full border-2 border-yellow-300">
                     <Clock className="w-3 h-3 text-yellow-700" />
-                    <span className="font-bold text-yellow-700">Today</span>
+                    <span className="font-bold text-yellow-700">{t('gamification.today')}</span>
                 </div>
             </div>
 
@@ -104,11 +106,11 @@ const DailyChallenge = ({ compact = false }) => {
             `}>
                 {isComplete ? (
                     <p className="text-sm font-bold text-green-700">
-                        Challenge Complete! +{dailyChallenge.xpReward} XP earned!
+                        {t('gamification.challengeComplete', { xp: dailyChallenge.xpReward })}
                     </p>
                 ) : (
                     <p className="text-sm font-bold text-yellow-700">
-                        Reward: {dailyChallenge.xpReward} XP
+                        {t('gamification.reward', { xp: dailyChallenge.xpReward })}
                     </p>
                 )}
             </div>

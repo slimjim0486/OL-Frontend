@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Star, Share2 } from 'lucide-react';
 import { ShareModal } from '../Share';
@@ -28,6 +29,7 @@ const RARITY_GLOW = {
 const getBadgeImagePath = (badgeId) => `/assets/badges/${badgeId}.png`;
 
 const BadgeCard = ({ badge }) => {
+    const { t } = useTranslation('child');
     const [showTooltip, setShowTooltip] = useState(false);
     const [imageError, setImageError] = useState(false);
     const [showShareModal, setShowShareModal] = useState(false);
@@ -126,12 +128,12 @@ const BadgeCard = ({ badge }) => {
                         <div className="text-gray-300">{badge.description}</div>
                         {badge.unlocked && badge.unlockedAt && (
                             <div className="text-gray-400 mt-1 text-[10px]">
-                                Unlocked: {new Date(badge.unlockedAt).toLocaleDateString()}
+                                {t('gamification.unlocked', { date: new Date(badge.unlockedAt).toLocaleDateString() })}
                             </div>
                         )}
                         {!badge.unlocked && badge.progress !== undefined && badge.progress > 0 && (
                             <div className="text-yellow-400 mt-1">
-                                Progress: {Math.round(badge.progress)}%
+                                {t('gamification.progressPercent', { percent: Math.round(badge.progress) })}
                             </div>
                         )}
                         {/* Share button for unlocked badges */}
@@ -141,7 +143,7 @@ const BadgeCard = ({ badge }) => {
                                 className="mt-2 w-full flex items-center justify-center gap-1.5 py-1.5 bg-nanobanana-blue hover:bg-blue-600 rounded-lg text-white font-bold transition-colors"
                             >
                                 <Share2 className="w-3 h-3" />
-                                Share
+                                {t('gamification.share')}
                             </button>
                         )}
                         {/* Tooltip arrow */}

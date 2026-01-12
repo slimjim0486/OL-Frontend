@@ -1,10 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useMode } from '../../context/ModeContext';
 import { useAuth } from '../../context/AuthContext';
 import './ParentPinVerification.css';
 
 const ParentPinVerification = () => {
+  const { t } = useTranslation('parent');
   const navigate = useNavigate();
   const location = useLocation();
   const { switchToParentMode } = useMode();
@@ -70,7 +72,7 @@ const ParentPinVerification = () => {
 
   const handleVerify = async (pinToVerify) => {
     if (isLocked) {
-      setError(`Too many attempts. Try again in ${timeUntilUnlock} minutes.`);
+      setError(t('pinVerification.tooManyAttempts', { minutes: timeUntilUnlock }));
       return;
     }
 
@@ -89,23 +91,24 @@ const ParentPinVerification = () => {
         if (result.isLocked) {
           setIsLocked(true);
           setTimeUntilUnlock(result.timeUntilUnlock || 15);
-          setError(`Too many attempts. Try again in ${result.timeUntilUnlock || 15} minutes.`);
+          setError(t('pinVerification.tooManyAttempts', { minutes: result.timeUntilUnlock || 15 }));
         } else {
           // Update remaining attempts if provided
           if (result.remainingAttempts !== undefined) {
             setRemainingAttempts(result.remainingAttempts);
           }
+          const attempts = result.remainingAttempts ?? remainingAttempts;
           setError(
             hasParentPin
-              ? `Incorrect PIN. ${result.remainingAttempts ?? remainingAttempts} attempt${(result.remainingAttempts ?? remainingAttempts) !== 1 ? 's' : ''} remaining.`
-              : 'PIN must be 4 digits.'
+              ? t('pinVerification.incorrectPin', { attempts, plural: attempts !== 1 ? 's' : '' })
+              : t('pinVerification.pinFormat')
           );
         }
         setPin(['', '', '', '']);
         inputRefs.current[0]?.focus();
       }
     } catch (err) {
-      setError('Failed to verify PIN. Please try again.');
+      setError(t('pinVerification.verifyFailed'));
       setPin(['', '', '', '']);
       inputRefs.current[0]?.focus();
     } finally {
@@ -128,11 +131,11 @@ const ParentPinVerification = () => {
               <path d="M16 52C16 43.16 23.16 36 32 36C40.84 36 48 43.16 48 52" stroke="#2196F3" strokeWidth="4" fill="none" />
             </svg>
           </div>
-          <h2>{hasParentPin ? 'Enter Parent PIN' : 'Set Parent PIN'}</h2>
+          <h2>{hasParentPin ? t('pinVerification.enterPin') : t('pinVerification.setPin')}</h2>
           <p className="pin-description">
             {hasParentPin
-              ? 'Enter your 4-digit PIN to access parent controls'
-              : 'Create a 4-digit PIN to protect parent settings'
+              ? t('pinVerification.enterDescription')
+              : t('pinVerification.setDescription')
             }
           </p>
         </div>
@@ -140,8 +143,8 @@ const ParentPinVerification = () => {
         {isLocked ? (
           <div className="lockout-message">
             <span className="lockout-icon">🔒</span>
-            <p>Too many failed attempts</p>
-            <p className="lockout-time">Try again in {timeUntilUnlock} minutes</p>
+            <p>{t('pinVerification.lockout.title')}</p>
+            <p className="lockout-time">{t('pinVerification.lockout.message', { minutes: timeUntilUnlock })}</p>
           </div>
         ) : (
           <>
@@ -173,7 +176,7 @@ const ParentPinVerification = () => {
             {isVerifying && (
               <div className="pin-verifying">
                 <span className="verifying-spinner" />
-                Verifying...
+                {t('pinVerification.verifying')}
               </div>
             )}
           </>
@@ -185,8 +188,8 @@ const ParentPinVerification = () => {
             onClick={handleCancel}
             disabled={isVerifying}
           >
-            <span className="back-icon">←</span>
-            Back to Learning
+            <span className="back-icon rtl:rotate-180">←</span>
+            {t('pinVerification.backToLearning')}
           </button>
         </div>
 
@@ -194,15 +197,15 @@ const ParentPinVerification = () => {
           <div className="pin-setup-notice">
             <div className="notice-icon">💡</div>
             <div className="notice-content">
-              <p><strong>Remember your PIN!</strong></p>
-              <p>You'll need it to access parent settings, billing, and reports.</p>
+              <p><strong>{t('pinVerification.setupNotice.title')}</strong></p>
+              <p>{t('pinVerification.setupNotice.description')}</p>
             </div>
           </div>
         )}
 
         <div className="pin-security-notice">
           <span className="lock-icon">🔒</span>
-          <span>Your PIN is stored securely and never shared with your child.</span>
+          <span>{t('pinVerification.securityNotice')}</span>
         </div>
       </div>
     </div>

@@ -1,9 +1,17 @@
 {
   "hero": {
-    "title": "Your Child's Personal AI Tutor",
-    "subtitle": "Orbit Learn makes education magical with personalized lessons that adapt to your child's unique learning style.",
-    "cta": "Get Started Free",
-    "secondaryCta": "See How It Works"
+    "title1": "Your Child's",
+    "title2": "AI Tutor",
+    "subtitle": "Upload any lesson. Ollie creates flashcards, quizzes, and study guides instantly.",
+    "cta": "Start Free — No Credit Card",
+    "secondaryCta": "See How It Works",
+    "trustedBy": "Trusted by",
+    "families": "families",
+    "safeForKids": "Safe for kids",
+    "worksWith": "Works with",
+    "anyCurriculum": "any curriculum",
+    "watchAgain": "Watch again",
+    "watchHowItWorks": "Watch how it works"
   },
   "features": {
     "title": "Why Parents Love Orbit Learn",
@@ -26,78 +34,236 @@
     }
   },
   "howItWorks": {
-    "title": "How It Works",
+    "title": "How It",
+    "titleHighlight": "Works",
+    "subtitle": "Getting started is as easy as 1, 2, 3!",
     "step1": {
-      "title": "Upload Any Content",
-      "description": "Upload PDFs, worksheets, or textbook pages you want your child to learn."
+      "title": "Upload Any Lesson",
+      "description": "Snap a photo or upload a PDF. We handle it all!"
     },
     "step2": {
-      "title": "AI Creates Lessons",
-      "description": "Ollie transforms content into engaging, age-appropriate lessons with explanations."
+      "title": "AI Magic Happens",
+      "description": "Our AI instantly analyzes and structures the content for optimal learning."
     },
     "step3": {
-      "title": "Learn & Practice",
-      "description": "Your child learns through interactive lessons, flashcards, and quizzes."
+      "title": "Learn with Ollie",
+      "description": "Chat, ask questions, create flashcards, and master the material!"
     }
   },
   "pricing": {
-    "title": "Simple, Affordable Pricing",
-    "subtitle": "Start free and upgrade when you're ready",
+    "title1": "Simple pricing.",
+    "title2": "Start free.",
+    "subtitle": "No credit card required. Upgrade when you need more.",
+    "pricesIn": "Prices in {{currency}} for {{country}}",
+    "perMonth": "/mo",
+    "popular": "Popular",
     "free": {
-      "title": "Free",
-      "price": "$0",
-      "period": "forever",
-      "features": [
-        "1 child profile",
-        "10 lessons per month",
-        "Basic progress tracking"
-      ],
-      "cta": "Get Started"
+      "name": "Free",
+      "tagline": "Try it out",
+      "features": ["1 child profile", "10 lessons/month", "All learning tools"],
+      "cta": "Start Free"
     },
     "family": {
-      "title": "Family",
-      "price": "$7.99",
-      "period": "per month",
-      "features": [
-        "2 child profiles",
-        "Unlimited lessons",
-        "Detailed progress reports",
-        "Priority support"
-      ],
-      "cta": "Start 7-Day Trial"
+      "name": "Family",
+      "tagline": "Most popular",
+      "features": ["2 child profiles", "Unlimited lessons", "Full parent dashboard"],
+      "cta": "Start Trial"
     },
     "familyPlus": {
-      "title": "Family Plus",
-      "price": "$14.99",
-      "period": "per month",
-      "features": [
-        "4 child profiles",
-        "Unlimited lessons",
-        "Advanced analytics",
-        "Priority support"
-      ],
-      "cta": "Start 7-Day Trial"
-    }
+      "name": "Family+",
+      "tagline": "Larger families",
+      "features": ["4 child profiles", "Everything in Family", "Priority support"],
+      "cta": "Start Trial"
+    },
+    "footer": "All plans include 7-day free trial • No watermarks • Cancel anytime"
   },
   "testimonials": {
-    "title": "What Parents Are Saying",
+    "title": "Families",
+    "titleHighlight": "Love",
+    "titleEnd": "Orbit Learn",
+    "subtitle": "Join thousands of happy families on their learning journey",
     "reviews": [
       {
-        "quote": "Orbit Learn has transformed homework time. My son actually looks forward to learning now!",
+        "quote": "My daughter used to dread homework time. Now she can't wait to chat with Ollie! Her math grades have improved so much.",
         "author": "Sarah M.",
-        "role": "Parent of 8-year-old"
+        "role": "Parent of Emma, 3rd Grade"
       },
       {
-        "quote": "The Arabic support is amazing. Finally, an AI tutor that understands our curriculum.",
-        "author": "Ahmed K.",
-        "role": "Parent of 10-year-old"
+        "quote": "Finally, an educational app that's actually safe for kids. I love being able to see exactly what my son is learning.",
+        "author": "Michael T.",
+        "role": "Parent of Jake, 1st Grade"
+      },
+      {
+        "quote": "The flashcard feature is amazing! It saves me so much time and my kids actually enjoy studying with them.",
+        "author": "Jennifer L.",
+        "role": "Parent of twins, 5th Grade"
+      },
+      {
+        "quote": "Ollie explains things in a way that just clicks with my son. He went from struggling to confident in reading!",
+        "author": "David R.",
+        "role": "Parent of Liam, 2nd Grade"
+      },
+      {
+        "quote": "Worth every penny. The progress reports help me understand exactly where my daughter needs extra support.",
+        "author": "Amanda K.",
+        "role": "Parent of Sofia, 4th Grade"
       }
     ]
+  },
+  "socialProof": {
+    "families": "families learning",
+    "lessons": "lessons created",
+    "rating": "avg rating"
+  },
+  "meetOllie": {
+    "badge": "Your Child's Learning Companion",
+    "title": "Meet",
+    "titleHighlight": "Ollie!",
+    "subtitle": "A friendly AI tutor who makes learning feel like an adventure",
+    "speechBubble": "Hi! I'm Ollie!",
+    "speechBubbleHighlight": "Ready to learn?",
+    "tryItOut": "Try it out!",
+    "features": [
+      { "title": "Personalized Learning", "description": "Adapts to your child's grade level and learning style" },
+      { "title": "Any Question Answered", "description": "From homework help to curious wonderings" },
+      { "title": "Safe & Encouraging", "description": "Built with child safety as the top priority" },
+      { "title": "Available 24/7", "description": "Ready to help whenever learning happens" }
+    ]
+  },
+  "parentDashboard": {
+    "title": "Parents stay",
+    "titleHighlight": "in control.",
+    "subtitle": "Complete visibility without hovering. Safety built in.",
+    "features": [
+      { "title": "Progress Tracking", "description": "See what your child is learning in real-time" },
+      { "title": "Safe & COPPA Compliant", "description": "Built with child safety as the top priority" },
+      { "title": "Multiple Kids", "description": "Manage all your children from one account" },
+      { "title": "Full Visibility", "description": "Review chat history and learning sessions" },
+      { "title": "Content Controls", "description": "Control what topics your child can access" },
+      { "title": "Weekly Reports", "description": "Get email summaries of achievements" }
+    ],
+    "trustBadges": ["COPPA Compliant", "No Ads Ever", "Data Encrypted", "No Data Selling"]
+  },
+  "teacherCTA": {
+    "badge": "For Educators",
+    "title": "Are You a",
+    "titleHighlight": "Teacher?",
+    "subtitle": "Create lessons, quizzes, and study materials in minutes with our AI-powered Teacher Portal. Let Ollie help you spend less time on prep and more time inspiring students.",
+    "features": [
+      { "title": "AI Lesson Creator", "description": "Generate complete lesson plans in minutes" },
+      { "title": "Quiz Generator", "description": "Create assessments aligned to your content" },
+      { "title": "Flashcard Maker", "description": "Build study materials automatically" },
+      { "title": "Save Hours", "description": "Reduce prep time by up to 80%" }
+    ],
+    "cta": "Start Creating Free",
+    "signIn": "Sign In",
+    "note": "Free tier available • No credit card required"
+  },
+  "safety": {
+    "badge": "Built for Families",
+    "title": "Safety",
+    "titleHighlight": "First",
+    "titleEnd": ", Always",
+    "subtitle": "Your child's safety and privacy are our top priorities",
+    "features": [
+      { "title": "COPPA Compliant", "description": "We follow all children's online privacy protection regulations" },
+      { "title": "Content Filtering", "description": "AI-powered safety filters ensure age-appropriate responses" },
+      { "title": "Parent Oversight", "description": "Full visibility into all conversations and learning activities" },
+      { "title": "No Ads, Ever", "description": "Your child's attention is for learning, not advertising" }
+    ],
+    "trustBadges": ["SOC 2 Compliant", "FERPA Ready", "Data Encryption", "No Data Selling"]
+  },
+  "subjects": {
+    "title": "Every",
+    "titleHighlight": "Subject",
+    "titleEnd": "Covered",
+    "subtitle": "Works with any K-8 curriculum and learning material",
+    "list": [
+      { "name": "Math", "description": "Numbers, shapes, and problem-solving" },
+      { "name": "Science", "description": "Explore the world around us" },
+      { "name": "Reading", "description": "Stories, comprehension, and vocabulary" },
+      { "name": "Writing", "description": "Express ideas clearly and creatively" },
+      { "name": "Social Studies", "description": "History, geography, and culture" },
+      { "name": "Art", "description": "Creativity and visual expression" },
+      { "name": "Music", "description": "Rhythm, melody, and instruments" },
+      { "name": "Health", "description": "Wellness and healthy habits" }
+    ],
+    "bottomMessage": "Upload any topic and Ollie will help!"
+  },
+  "socialProofBar": {
+    "valueProps": [
+      { "title": "No More Homework Struggles", "description": "AI tutor available 24/7" },
+      { "title": "Save Hours Weekly", "description": "Instant quizzes, flashcards & study guides" },
+      { "title": "Parents Stay in the Loop", "description": "Track progress without hovering" }
+    ]
+  },
+  "learningTools": {
+    "title": "Four tools.",
+    "titleHighlight": "Instant results.",
+    "subtitle": "Upload any lesson and Ollie creates everything your child needs to learn.",
+    "tools": [
+      { "title": "Flashcards", "description": "Auto-generated study decks from any lesson" },
+      { "title": "Quizzes", "description": "Adaptive tests that match your child's level" },
+      { "title": "Study Guides", "description": "Key points organized for easy review" },
+      { "title": "Infographics", "description": "Visual explanations kids actually understand" }
+    ],
+    "stats": {
+      "aiPowered": "AI-powered",
+      "instantGeneration": "instant generation",
+      "gradeAppropriate": "Grade-appropriate",
+      "k8": "K-8",
+      "anySubject": "Any subject",
+      "anyCurriculum": "any curriculum"
+    }
+  },
+  "finalCta": {
+    "title": "Ready for your child's learning adventure?",
+    "subtitle": "Join 10,000+ families who've transformed homework time into discovery time.",
+    "button": "Start Free Today",
+    "note": "Free forever tier • No credit card required • Cancel anytime"
   },
   "cta": {
     "title": "Ready to Transform Your Child's Learning?",
     "subtitle": "Join thousands of families who trust Orbit Learn.",
     "button": "Start Free Today"
+  },
+  "footer": {
+    "tagline": "Making learning fun and accessible for every K-8 student with the power of AI.",
+    "product": "Product",
+    "company": "Company",
+    "legal": "Legal",
+    "links": {
+      "features": "Features",
+      "pricing": "Pricing",
+      "forParents": "For Parents",
+      "howItWorks": "How It Works",
+      "about": "About Us",
+      "blog": "Blog",
+      "contact": "Contact",
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Service",
+      "coppa": "COPPA Compliance"
+    },
+    "copyright": "© {{year}} Jasmine Entertainment FZE. All rights reserved.",
+    "madeWith": "Made with",
+    "forLearners": "for young learners everywhere",
+    "emailCapture": {
+      "freeDownload": "FREE DOWNLOAD",
+      "parent": {
+        "title": "Free Curriculum Guide",
+        "description": "Grade-by-grade milestones & expert tips for K-8 parents.",
+        "buttonText": "Get Free Guide",
+        "successText": "Your guide is ready!"
+      },
+      "teacher": {
+        "title": "Free AI Teaching Toolkit",
+        "description": "Templates, prompts & strategies to save hours on lesson prep.",
+        "buttonText": "Get Free Toolkit",
+        "successText": "Your toolkit is ready!"
+      },
+      "placeholder": "Enter your email",
+      "download": "Download"
+    }
   },
   "about": {
     "title": "About Orbit Learn",

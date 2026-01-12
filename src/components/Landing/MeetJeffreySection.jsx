@@ -1,36 +1,21 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { MessageCircle, Brain, Shield, Clock, Heart, Sparkles } from 'lucide-react';
 import ChatInterface from '../Chat/ChatInterface';
 
 // Legacy component - use MeetOllieSection instead
 const MeetJeffreySection = () => {
-  const features = [
-    {
-      icon: Brain,
-      title: 'Personalized Learning',
-      description: 'Adapts to your child\'s grade level and learning style',
-      color: '#4169E1',
-    },
-    {
-      icon: MessageCircle,
-      title: 'Any Question Answered',
-      description: 'From homework help to curious wonderings',
-      color: '#32CD32',
-    },
-    {
-      icon: Shield,
-      title: 'Safe & Encouraging',
-      description: 'Built with child safety as the top priority',
-      color: '#FFD700',
-    },
-    {
-      icon: Clock,
-      title: 'Available 24/7',
-      description: 'Ready to help whenever learning happens',
-      color: '#FF69B4',
-    },
-  ];
+  const { t } = useTranslation('landing');
+
+  const featureIcons = [Brain, MessageCircle, Shield, Clock];
+  const featureColors = ['#4169E1', '#32CD32', '#FFD700', '#FF69B4'];
+  const featuresData = t('meetOllie.features', { returnObjects: true }) || [];
+  const features = featuresData.map((feature, index) => ({
+    ...feature,
+    icon: featureIcons[index] || Brain,
+    color: featureColors[index] || '#4169E1',
+  }));
 
   return (
     <section className="py-20 bg-gradient-to-b from-white to-blue-50 relative overflow-hidden">
@@ -48,13 +33,13 @@ const MeetJeffreySection = () => {
         >
           <span className="inline-flex items-center gap-2 bg-nanobanana-blue/10 text-nanobanana-blue px-4 py-2 rounded-full font-bold text-sm mb-4">
             <Heart className="w-4 h-4" />
-            Your Child's Learning Companion
+            {t('meetOllie.badge')}
           </span>
           <h2 className="text-4xl md:text-6xl font-black font-comic mb-4">
-            Meet <span className="text-nanobanana-yellow">Ollie!</span>
+            {t('meetOllie.title')} <span className="text-nanobanana-yellow">{t('meetOllie.titleHighlight')}</span>
           </h2>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto font-medium">
-            A friendly AI tutor who makes learning feel like an adventure
+            {t('meetOllie.subtitle')}
           </p>
         </motion.div>
 
@@ -99,7 +84,7 @@ const MeetJeffreySection = () => {
                 className="absolute -top-4 -right-4 bg-white px-4 py-2 rounded-2xl border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
               >
                 <p className="font-comic font-bold text-sm">
-                  Hi! I'm Ollie! <span className="text-nanobanana-yellow">Ready to learn?</span>
+                  {t('meetOllie.speechBubble')} <span className="text-nanobanana-yellow">{t('meetOllie.speechBubbleHighlight')}</span>
                 </p>
               </motion.div>
             </div>
@@ -149,7 +134,7 @@ const MeetJeffreySection = () => {
               className="absolute -top-4 left-1/2 -translate-x-1/2 bg-nanobanana-green text-white px-4 py-2 rounded-full border-4 border-black font-bold text-sm flex items-center gap-2"
             >
               <Sparkles className="w-4 h-4" />
-              Try it out!
+              {t('meetOllie.tryItOut')}
             </motion.div>
           </motion.div>
         </div>

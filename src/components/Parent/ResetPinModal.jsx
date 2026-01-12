@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { authAPI } from '../../services/api/authAPI';
 import './ChildModal.css';
 
@@ -10,6 +11,7 @@ const STEPS = {
 };
 
 const ResetPinModal = ({ child, onClose, onSuccess }) => {
+  const { t } = useTranslation('parent');
   const [step, setStep] = useState(STEPS.OPTIONS);
   const [password, setPassword] = useState('');
   const [newPin, setNewPin] = useState('');
@@ -39,17 +41,17 @@ const ResetPinModal = ({ child, onClose, onSuccess }) => {
 
     // Validate
     if (!password) {
-      setError('Please enter your password');
+      setError(t('resetPin.errors.passwordRequired'));
       return;
     }
 
     if (!/^\d{4}$/.test(newPin)) {
-      setError('PIN must be exactly 4 digits');
+      setError(t('resetPin.errors.pinFormat'));
       return;
     }
 
     if (newPin !== confirmPin) {
-      setError('PINs do not match');
+      setError(t('resetPin.errors.pinMismatch'));
       return;
     }
 
@@ -61,7 +63,7 @@ const ResetPinModal = ({ child, onClose, onSuccess }) => {
         onSuccess?.();
       }
     } catch (err) {
-      setError(err.message || 'Failed to reset PIN. Please check your password.');
+      setError(err.message || t('resetPin.errors.resetFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -72,7 +74,7 @@ const ResetPinModal = ({ child, onClose, onSuccess }) => {
     setError('');
 
     if (!password) {
-      setError('Please enter your password');
+      setError(t('resetPin.errors.passwordRequired'));
       return;
     }
 
@@ -84,7 +86,7 @@ const ResetPinModal = ({ child, onClose, onSuccess }) => {
         onSuccess?.();
       }
     } catch (err) {
-      setError(err.message || 'Failed to unlock PIN. Please check your password.');
+      setError(err.message || t('resetPin.errors.unlockFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -101,9 +103,9 @@ const ResetPinModal = ({ child, onClose, onSuccess }) => {
           <div className="modal-content">
             <div className="modal-header">
               <span className="modal-icon">🔐</span>
-              <h2>PIN Management</h2>
+              <h2>{t('resetPin.title')}</h2>
               <p className="modal-subtitle">
-                Manage the PIN for {child.displayName}'s profile
+                {t('resetPin.subtitle', { name: child.displayName })}
               </p>
             </div>
 
@@ -111,9 +113,9 @@ const ResetPinModal = ({ child, onClose, onSuccess }) => {
               <div className="alert alert-warning">
                 <span className="alert-icon">⚠️</span>
                 <div>
-                  <strong>PIN is locked</strong>
+                  <strong>{t('resetPin.pinLocked')}</strong>
                   <p>
-                    Too many failed attempts. Locked for {pinStatus.remainingMinutes} more minutes.
+                    {t('resetPin.lockedMessage', { minutes: pinStatus.remainingMinutes })}
                   </p>
                 </div>
               </div>
@@ -126,8 +128,8 @@ const ResetPinModal = ({ child, onClose, onSuccess }) => {
               >
                 <span className="option-icon">🔄</span>
                 <div className="option-content">
-                  <h3>Reset PIN</h3>
-                  <p>Set a new 4-digit PIN for this child</p>
+                  <h3>{t('resetPin.resetPinOption')}</h3>
+                  <p>{t('resetPin.resetPinDesc')}</p>
                 </div>
               </button>
 
@@ -138,8 +140,8 @@ const ResetPinModal = ({ child, onClose, onSuccess }) => {
                 >
                   <span className="option-icon">🔓</span>
                   <div className="option-content">
-                    <h3>Unlock PIN</h3>
-                    <p>Clear the lockout without changing the PIN</p>
+                    <h3>{t('resetPin.unlockOption')}</h3>
+                    <p>{t('resetPin.unlockDesc')}</p>
                   </div>
                 </button>
               )}
@@ -148,7 +150,7 @@ const ResetPinModal = ({ child, onClose, onSuccess }) => {
             <div className="security-note">
               <span className="note-icon">🛡️</span>
               <p>
-                For security, you'll need to confirm your password before making changes.
+                {t('resetPin.securityNote')}
               </p>
             </div>
           </div>
@@ -158,9 +160,9 @@ const ResetPinModal = ({ child, onClose, onSuccess }) => {
           <div className="modal-content">
             <div className="modal-header">
               <span className="modal-icon">🔄</span>
-              <h2>Reset PIN</h2>
+              <h2>{t('resetPin.resetPinTitle')}</h2>
               <p className="modal-subtitle">
-                Create a new PIN for {child.displayName}
+                {t('resetPin.createNewPin', { name: child.displayName })}
               </p>
             </div>
 
@@ -173,42 +175,42 @@ const ResetPinModal = ({ child, onClose, onSuccess }) => {
 
             <form onSubmit={handleResetPin}>
               <div className="form-group">
-                <label>Your Password</label>
+                <label>{t('resetPin.yourPassword')}</label>
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your account password"
+                  placeholder={t('resetPin.passwordPlaceholder')}
                   autoComplete="current-password"
                   autoFocus
                 />
                 <span className="form-hint">
-                  Required to confirm your identity
+                  {t('resetPin.passwordHint')}
                 </span>
               </div>
 
               <div className="form-group">
-                <label>New PIN</label>
+                <label>{t('resetPin.newPin')}</label>
                 <input
                   type="password"
                   inputMode="numeric"
                   maxLength={4}
                   value={newPin}
                   onChange={(e) => setNewPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                  placeholder="Enter 4-digit PIN"
+                  placeholder={t('resetPin.newPinPlaceholder')}
                   className="pin-input"
                 />
               </div>
 
               <div className="form-group">
-                <label>Confirm PIN</label>
+                <label>{t('resetPin.confirmPin')}</label>
                 <input
                   type="password"
                   inputMode="numeric"
                   maxLength={4}
                   value={confirmPin}
                   onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                  placeholder="Confirm 4-digit PIN"
+                  placeholder={t('resetPin.confirmPinPlaceholder')}
                   className="pin-input"
                 />
               </div>
@@ -225,14 +227,14 @@ const ResetPinModal = ({ child, onClose, onSuccess }) => {
                     setError('');
                   }}
                 >
-                  Back
+                  {t('resetPin.back')}
                 </button>
                 <button
                   type="submit"
                   className="btn btn-primary"
                   disabled={isLoading}
                 >
-                  {isLoading ? 'Resetting...' : 'Reset PIN'}
+                  {isLoading ? t('resetPin.resetting') : t('resetPin.resetPinBtn')}
                 </button>
               </div>
             </form>
@@ -243,9 +245,9 @@ const ResetPinModal = ({ child, onClose, onSuccess }) => {
           <div className="modal-content">
             <div className="modal-header">
               <span className="modal-icon">🔓</span>
-              <h2>Unlock PIN</h2>
+              <h2>{t('resetPin.unlockTitle')}</h2>
               <p className="modal-subtitle">
-                Clear the lockout for {child.displayName}'s PIN
+                {t('resetPin.unlockSubtitle', { name: child.displayName })}
               </p>
             </div>
 
@@ -258,25 +260,24 @@ const ResetPinModal = ({ child, onClose, onSuccess }) => {
 
             <form onSubmit={handleUnlock}>
               <div className="form-group">
-                <label>Your Password</label>
+                <label>{t('resetPin.yourPassword')}</label>
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your account password"
+                  placeholder={t('resetPin.passwordPlaceholder')}
                   autoComplete="current-password"
                   autoFocus
                 />
                 <span className="form-hint">
-                  Required to confirm your identity
+                  {t('resetPin.passwordHint')}
                 </span>
               </div>
 
               <div className="info-box">
                 <span className="info-icon">ℹ️</span>
                 <p>
-                  This will clear the lockout so the current PIN can be used again.
-                  The PIN itself will not change.
+                  {t('resetPin.unlockInfo')}
                 </p>
               </div>
 
@@ -290,14 +291,14 @@ const ResetPinModal = ({ child, onClose, onSuccess }) => {
                     setError('');
                   }}
                 >
-                  Back
+                  {t('resetPin.back')}
                 </button>
                 <button
                   type="submit"
                   className="btn btn-primary"
                   disabled={isLoading}
                 >
-                  {isLoading ? 'Unlocking...' : 'Unlock PIN'}
+                  {isLoading ? t('resetPin.unlocking') : t('resetPin.unlockBtn')}
                 </button>
               </div>
             </form>
@@ -307,14 +308,14 @@ const ResetPinModal = ({ child, onClose, onSuccess }) => {
         {step === STEPS.SUCCESS && (
           <div className="modal-content success-content">
             <div className="success-icon-large">✓</div>
-            <h2>Success!</h2>
+            <h2>{t('resetPin.success')}</h2>
             <p>
-              {step === STEPS.SUCCESS && newPin
-                ? `PIN has been reset for ${child.displayName}.`
-                : `PIN has been unlocked for ${child.displayName}.`}
+              {newPin
+                ? t('resetPin.pinResetSuccess', { name: child.displayName })
+                : t('resetPin.pinUnlockSuccess', { name: child.displayName })}
             </p>
             <button className="btn btn-primary" onClick={onClose}>
-              Done
+              {t('resetPin.done')}
             </button>
           </div>
         )}

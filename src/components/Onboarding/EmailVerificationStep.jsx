@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { authAPI } from '../../services/api/authAPI';
 
 const EmailVerificationStep = ({ onVerified, email }) => {
+  const { t } = useTranslation('auth');
   const { verifyEmail } = useAuth();
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -84,7 +86,7 @@ const EmailVerificationStep = ({ onVerified, email }) => {
   // Verify OTP
   const handleVerify = async (code) => {
     if (!email) {
-      setError('Email not found. Please go back and try again.');
+      setError(t('verification.emailNotFound'));
       return;
     }
 
@@ -95,18 +97,18 @@ const EmailVerificationStep = ({ onVerified, email }) => {
       const response = await verifyEmail(email, code);
 
       if (response.success) {
-        setMessage('Email verified successfully!');
+        setMessage(t('verification.success'));
         setTimeout(() => {
           onVerified?.();
         }, 1000);
       } else {
-        setError(response.error || 'Invalid verification code. Please try again.');
+        setError(response.error || t('errors.invalidCode'));
         // Clear OTP on error
         setOtp(['', '', '', '', '', '']);
         inputRefs.current[0]?.focus();
       }
     } catch (err) {
-      setError(err.message || 'Verification failed. Please try again.');
+      setError(err.message || t('errors.invalidCode'));
       setOtp(['', '', '', '', '', '']);
       inputRefs.current[0]?.focus();
     } finally {
@@ -126,16 +128,16 @@ const EmailVerificationStep = ({ onVerified, email }) => {
       const response = await authAPI.resendVerificationEmail(email);
 
       if (response.success) {
-        setMessage('A new verification code has been sent to your email.');
+        setMessage(t('verification.resendSuccess'));
         setResendCooldown(60); // 60 second cooldown
         // Clear any existing OTP
         setOtp(['', '', '', '', '', '']);
         inputRefs.current[0]?.focus();
       } else {
-        setError(response.error || 'Failed to resend code. Please try again.');
+        setError(response.error || t('errors.tooManyAttempts'));
       }
     } catch (err) {
-      setError(err.message || 'Failed to resend code. Please try again.');
+      setError(err.message || t('errors.tooManyAttempts'));
     } finally {
       setIsResending(false);
     }
@@ -147,7 +149,7 @@ const EmailVerificationStep = ({ onVerified, email }) => {
     if (code.length === 6) {
       handleVerify(code);
     } else {
-      setError('Please enter all 6 digits.');
+      setError(t('verification.enterAllDigits'));
     }
   };
 
@@ -184,16 +186,16 @@ const EmailVerificationStep = ({ onVerified, email }) => {
             />
           </svg>
         </div>
-        <h2>Verify Your Email</h2>
+        <h2>{t('verification.title')}</h2>
         <p className="subtitle">
-          We've sent a 6-digit verification code to:
+          {t('verification.subtitle')}
         </p>
         <p className="email-display">{email || 'your@email.com'}</p>
       </div>
 
       {/* OTP Input */}
       <div className="otp-container">
-        <p className="otp-label">Enter verification code</p>
+        <p className="otp-label">{t('verification.enterCode')}</p>
         <div className="otp-inputs">
           {otp.map((digit, index) => (
             <input
@@ -223,12 +225,12 @@ const EmailVerificationStep = ({ onVerified, email }) => {
         onClick={handleSubmit}
         disabled={isVerifying || otp.some(d => !d)}
       >
-        {isVerifying ? 'Verifying...' : 'Verify Email'}
+        {isVerifying ? t('verification.verifying') : t('verification.submit')}
       </button>
 
       <div className="verification-actions">
         <p className="resend-text">
-          Didn't receive the code?{' '}
+          {t('verification.resend')}{' '}
           <button
             type="button"
             className="link-btn"
@@ -236,19 +238,19 @@ const EmailVerificationStep = ({ onVerified, email }) => {
             disabled={isResending || resendCooldown > 0}
           >
             {isResending
-              ? 'Sending...'
+              ? t('verification.resending')
               : resendCooldown > 0
-                ? `Resend in ${resendCooldown}s`
-                : 'Resend code'}
+                ? t('verification.resendIn', { seconds: resendCooldown })
+                : t('verification.resendLink')}
           </button>
         </p>
 
         <div className="email-tips">
-          <h4>Can't find the email?</h4>
+          <h4>{t('verification.tips.title')}</h4>
           <ul>
-            <li>Check your spam or junk folder</li>
-            <li>Make sure you entered the correct email</li>
-            <li>Add support@orbitlearn.app to your contacts</li>
+            <li>{t('verification.tips.checkSpam')}</li>
+            <li>{t('verification.tips.correctEmail')}</li>
+            <li>{t('verification.tips.addContact')}</li>
           </ul>
         </div>
       </div>

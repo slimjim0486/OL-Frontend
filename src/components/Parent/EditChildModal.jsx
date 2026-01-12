@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { profileAPI } from '../../services/api/profileAPI';
 import { useAuth } from '../../context/AuthContext';
 import './ChildModal.css';
@@ -28,6 +29,7 @@ const CURRICULA = [
 ];
 
 const EditChildModal = ({ child, onClose, onSuccess, onDelete }) => {
+  const { t } = useTranslation('parent');
   const { updateChildProfile, removeChildProfile } = useAuth();
   const [activeTab, setActiveTab] = useState('profile');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -54,9 +56,9 @@ const EditChildModal = ({ child, onClose, onSuccess, onDelete }) => {
     const newErrors = {};
 
     if (!formData.displayName.trim()) {
-      newErrors.displayName = 'Name is required';
+      newErrors.displayName = t('addChild.errors.nameRequired');
     } else if (formData.displayName.length > 50) {
-      newErrors.displayName = 'Name must be 50 characters or less';
+      newErrors.displayName = t('addChild.errors.nameTooLong');
     }
 
     setErrors(newErrors);
@@ -85,7 +87,7 @@ const EditChildModal = ({ child, onClose, onSuccess, onDelete }) => {
         onSuccess?.();
       }
     } catch (err) {
-      setErrors({ submit: err.message || 'Failed to update profile' });
+      setErrors({ submit: err.message || t('editChild.errors.updateFailed') });
     } finally {
       setIsSubmitting(false);
     }
@@ -100,7 +102,7 @@ const EditChildModal = ({ child, onClose, onSuccess, onDelete }) => {
       removeChildProfile(child.id);
       onDelete?.();
     } catch (err) {
-      setErrors({ submit: err.message || 'Failed to delete profile' });
+      setErrors({ submit: err.message || t('editChild.errors.deleteFailed') });
       setShowDeleteConfirm(false);
     } finally {
       setIsSubmitting(false);
@@ -125,8 +127,8 @@ const EditChildModal = ({ child, onClose, onSuccess, onDelete }) => {
         {showDeleteConfirm ? (
           <div className="delete-confirm">
             <div className="delete-icon">⚠️</div>
-            <h3>Delete {child.displayName}'s Profile?</h3>
-            <p>This will permanently delete all learning progress, achievements, and data associated with this profile. This action cannot be undone.</p>
+            <h3>{t('editChild.deleteTitle', { name: child.displayName })}</h3>
+            <p>{t('editChild.deleteWarning')}</p>
             {errors.submit && <div className="modal-error">{errors.submit}</div>}
             <div className="delete-actions">
               <button
@@ -135,7 +137,7 @@ const EditChildModal = ({ child, onClose, onSuccess, onDelete }) => {
                 onClick={() => setShowDeleteConfirm(false)}
                 disabled={isSubmitting}
               >
-                Cancel
+                {t('editChild.cancel')}
               </button>
               <button
                 type="button"
@@ -143,7 +145,7 @@ const EditChildModal = ({ child, onClose, onSuccess, onDelete }) => {
                 onClick={handleDelete}
                 disabled={isSubmitting}
               >
-                {isSubmitting ? 'Deleting...' : 'Delete Profile'}
+                {isSubmitting ? t('editChild.deleting') : t('editChild.deleteProfile')}
               </button>
             </div>
           </div>
@@ -156,7 +158,7 @@ const EditChildModal = ({ child, onClose, onSuccess, onDelete }) => {
                   {getAvatarEmoji(formData.avatarId)}
                 </div>
                 <div>
-                  <h2>Edit Profile</h2>
+                  <h2>{t('editChild.title')}</h2>
                   <p className="modal-subtitle">{child.displayName}</p>
                 </div>
               </div>
@@ -168,19 +170,19 @@ const EditChildModal = ({ child, onClose, onSuccess, onDelete }) => {
                 className={`modal-tab ${activeTab === 'profile' ? 'active' : ''}`}
                 onClick={() => setActiveTab('profile')}
               >
-                Profile
+                {t('editChild.tabs.profile')}
               </button>
               <button
                 className={`modal-tab ${activeTab === 'avatar' ? 'active' : ''}`}
                 onClick={() => setActiveTab('avatar')}
               >
-                Avatar
+                {t('editChild.tabs.avatar')}
               </button>
               <button
                 className={`modal-tab ${activeTab === 'learning' ? 'active' : ''}`}
                 onClick={() => setActiveTab('learning')}
               >
-                Learning
+                {t('editChild.tabs.learning')}
               </button>
             </div>
 
@@ -191,47 +193,47 @@ const EditChildModal = ({ child, onClose, onSuccess, onDelete }) => {
               {activeTab === 'profile' && (
                 <div className="form-step">
                   <div className="form-group">
-                    <label>Display Name</label>
+                    <label>{t('editChild.displayName')}</label>
                     <input
                       type="text"
                       name="displayName"
                       value={formData.displayName}
                       onChange={handleChange}
-                      placeholder="Child's name"
+                      placeholder={t('editChild.displayNamePlaceholder')}
                       className={errors.displayName ? 'error' : ''}
                     />
                     {errors.displayName && <span className="field-error">{errors.displayName}</span>}
-                    <span className="field-hint">This is the name Ollie will use</span>
+                    <span className="field-hint">{t('editChild.displayNameHint')}</span>
                   </div>
 
                   <div className="form-group">
-                    <label>Curriculum</label>
+                    <label>{t('addChild.curriculum')}</label>
                     <select
                       name="curriculumType"
                       value={formData.curriculumType}
                       onChange={handleChange}
                     >
                       {CURRICULA.map(c => (
-                        <option key={c.value} value={c.value}>{c.label}</option>
+                        <option key={c.value} value={c.value}>{t(`addChild.curricula.${c.value}`)}</option>
                       ))}
                     </select>
                   </div>
 
                   <div className="form-group">
-                    <label>Preferred Language</label>
+                    <label>{t('editChild.preferredLanguage')}</label>
                     <select
                       name="language"
                       value={formData.language}
                       onChange={handleChange}
                     >
-                      <option value="en">English</option>
-                      <option value="ar">Arabic</option>
+                      <option value="en">{t('editChild.languages.english')}</option>
+                      <option value="ar">{t('editChild.languages.arabic')}</option>
                     </select>
                   </div>
 
                   <div className="info-box">
                     <span className="info-icon">ℹ️</span>
-                    <p>Age and grade level cannot be changed after profile creation. Contact support if you need to update these.</p>
+                    <p>{t('editChild.ageGradeNote')}</p>
                   </div>
                 </div>
               )}
@@ -240,17 +242,26 @@ const EditChildModal = ({ child, onClose, onSuccess, onDelete }) => {
               {activeTab === 'avatar' && (
                 <div className="form-step">
                   <div className="avatar-grid">
-                    {AVATARS.map(avatar => (
-                      <button
-                        key={avatar.id}
-                        type="button"
-                        className={`avatar-option ${formData.avatarId === avatar.id ? 'selected' : ''}`}
-                        onClick={() => setFormData(prev => ({ ...prev, avatarId: avatar.id }))}
-                      >
-                        <span className="avatar-emoji">{avatar.emoji}</span>
-                        <span className="avatar-name">{avatar.name}</span>
-                      </button>
-                    ))}
+                    {AVATARS.map(avatar => {
+                      const avatarKey = avatar.id === 'avatar_1' ? 'coolCat' :
+                        avatar.id === 'avatar_2' ? 'happyDog' :
+                        avatar.id === 'avatar_3' ? 'smartOwl' :
+                        avatar.id === 'avatar_4' ? 'braveLion' :
+                        avatar.id === 'avatar_5' ? 'friendlyPanda' :
+                        avatar.id === 'avatar_6' ? 'curiousBunny' :
+                        avatar.id === 'avatar_7' ? 'playfulPenguin' : 'mightyElephant';
+                      return (
+                        <button
+                          key={avatar.id}
+                          type="button"
+                          className={`avatar-option ${formData.avatarId === avatar.id ? 'selected' : ''}`}
+                          onClick={() => setFormData(prev => ({ ...prev, avatarId: avatar.id }))}
+                        >
+                          <span className="avatar-emoji">{avatar.emoji}</span>
+                          <span className="avatar-name">{t(`addChild.avatars.${avatarKey}`)}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -258,7 +269,7 @@ const EditChildModal = ({ child, onClose, onSuccess, onDelete }) => {
               {/* Learning Tab */}
               {activeTab === 'learning' && (
                 <div className="form-step">
-                  <label className="section-label">Learning Style</label>
+                  <label className="section-label">{t('addChild.learningStyle')}</label>
                   <div className="learning-options">
                     {LEARNING_STYLES.map(style => (
                       <button
@@ -269,8 +280,8 @@ const EditChildModal = ({ child, onClose, onSuccess, onDelete }) => {
                       >
                         <span className="learning-icon">{style.icon}</span>
                         <div className="learning-text">
-                          <span className="learning-label">{style.label}</span>
-                          <span className="learning-desc">{style.description}</span>
+                          <span className="learning-label">{t(`addChild.learningStyles.${style.value}`)}</span>
+                          <span className="learning-desc">{t(`addChild.learningStyles.${style.value}Desc`)}</span>
                         </div>
                       </button>
                     ))}
@@ -285,11 +296,11 @@ const EditChildModal = ({ child, onClose, onSuccess, onDelete }) => {
                 className="btn-delete"
                 onClick={() => setShowDeleteConfirm(true)}
               >
-                Delete Profile
+                {t('editChild.deleteProfile')}
               </button>
               <div className="footer-right">
                 <button type="button" className="btn-secondary" onClick={onClose}>
-                  Cancel
+                  {t('editChild.cancel')}
                 </button>
                 <button
                   type="button"
@@ -297,7 +308,7 @@ const EditChildModal = ({ child, onClose, onSuccess, onDelete }) => {
                   onClick={handleSubmit}
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? 'Saving...' : 'Save Changes'}
+                  {isSubmitting ? t('editChild.saving') : t('editChild.saveChanges')}
                 </button>
               </div>
             </div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { authAPI } from '../../services/api/authAPI';
 
 const STEPS = {
@@ -9,6 +10,7 @@ const STEPS = {
 };
 
 const ForgotPasswordModal = ({ isOpen, onClose }) => {
+  const { t } = useTranslation('auth');
   const [step, setStep] = useState(STEPS.EMAIL);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -36,7 +38,7 @@ const ForgotPasswordModal = ({ isOpen, onClose }) => {
     setError('');
 
     if (!email) {
-      setError('Please enter your email address');
+      setError(t('forgotPassword.enterEmail'));
       return;
     }
 
@@ -45,7 +47,7 @@ const ForgotPasswordModal = ({ isOpen, onClose }) => {
       await authAPI.requestPasswordReset(email);
       setStep(STEPS.CODE);
     } catch (err) {
-      setError(err.message || 'Failed to send reset code');
+      setError(err.message || t('errors.tooManyAttempts'));
     } finally {
       setIsLoading(false);
     }
@@ -56,7 +58,7 @@ const ForgotPasswordModal = ({ isOpen, onClose }) => {
     setError('');
 
     if (!code || code.length !== 6) {
-      setError('Please enter the 6-digit code');
+      setError(t('forgotPassword.enterCode'));
       return;
     }
 
@@ -65,7 +67,7 @@ const ForgotPasswordModal = ({ isOpen, onClose }) => {
       await authAPI.verifyResetCode(email, code);
       setStep(STEPS.NEW_PASSWORD);
     } catch (err) {
-      setError(err.message || 'Invalid code');
+      setError(err.message || t('errors.invalidCode'));
     } finally {
       setIsLoading(false);
     }
@@ -76,7 +78,7 @@ const ForgotPasswordModal = ({ isOpen, onClose }) => {
     setError('');
 
     if (newPassword.length < 8) {
-      setError('Password must be at least 8 characters');
+      setError(t('resetPassword.minLength'));
       return;
     }
 
@@ -85,12 +87,12 @@ const ForgotPasswordModal = ({ isOpen, onClose }) => {
     const hasNumber = /[0-9]/.test(newPassword);
 
     if (!hasUpperCase || !hasLowerCase || !hasNumber) {
-      setError('Password must contain uppercase, lowercase, and number');
+      setError(t('resetPassword.complexity'));
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setError('Passwords do not match');
+      setError(t('resetPassword.mismatch'));
       return;
     }
 
@@ -99,7 +101,7 @@ const ForgotPasswordModal = ({ isOpen, onClose }) => {
       await authAPI.resetPassword(email, newPassword);
       setStep(STEPS.SUCCESS);
     } catch (err) {
-      setError(err.message || 'Failed to reset password');
+      setError(err.message || t('errors.tooManyAttempts'));
     } finally {
       setIsLoading(false);
     }
@@ -112,7 +114,7 @@ const ForgotPasswordModal = ({ isOpen, onClose }) => {
       await authAPI.requestPasswordReset(email);
       setError(''); // Clear any previous errors
     } catch (err) {
-      setError(err.message || 'Failed to resend code');
+      setError(err.message || t('errors.tooManyAttempts'));
     } finally {
       setIsLoading(false);
     }
@@ -129,20 +131,20 @@ const ForgotPasswordModal = ({ isOpen, onClose }) => {
 
         {step === STEPS.EMAIL && (
           <div className="forgot-password-step">
-            <h2>Forgot Password?</h2>
+            <h2>{t('forgotPassword.title')}</h2>
             <p className="subtitle">
-              Enter your email and we'll send you a code to reset your password.
+              {t('forgotPassword.subtitle')}
             </p>
 
             {error && <div className="error-message">{error}</div>}
 
             <form onSubmit={handleRequestReset}>
               <div className="form-group">
-                <label className="form-label">Email Address</label>
+                <label className="form-label">{t('forgotPassword.email')}</label>
                 <input
                   type="email"
                   className="form-input"
-                  placeholder="parent@example.com"
+                  placeholder={t('forgotPassword.emailPlaceholder')}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
@@ -151,7 +153,7 @@ const ForgotPasswordModal = ({ isOpen, onClose }) => {
               </div>
 
               <button type="submit" className="btn btn-primary" disabled={isLoading}>
-                {isLoading ? 'Sending...' : 'Send Reset Code'}
+                {isLoading ? t('forgotPassword.sending') : t('forgotPassword.submit')}
               </button>
             </form>
           </div>
@@ -159,20 +161,20 @@ const ForgotPasswordModal = ({ isOpen, onClose }) => {
 
         {step === STEPS.CODE && (
           <div className="forgot-password-step">
-            <h2>Enter Code</h2>
+            <h2>{t('forgotPassword.codeTitle')}</h2>
             <p className="subtitle">
-              We sent a 6-digit code to <strong>{email}</strong>
+              {t('forgotPassword.codeSentTo')} <strong>{email}</strong>
             </p>
 
             {error && <div className="error-message">{error}</div>}
 
             <form onSubmit={handleVerifyCode}>
               <div className="form-group">
-                <label className="form-label">Verification Code</label>
+                <label className="form-label">{t('forgotPassword.codeLabel')}</label>
                 <input
                   type="text"
                   className="form-input code-input"
-                  placeholder="000000"
+                  placeholder={t('forgotPassword.codePlaceholder')}
                   value={code}
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   maxLength={6}
@@ -181,19 +183,19 @@ const ForgotPasswordModal = ({ isOpen, onClose }) => {
               </div>
 
               <button type="submit" className="btn btn-primary" disabled={isLoading}>
-                {isLoading ? 'Verifying...' : 'Verify Code'}
+                {isLoading ? t('forgotPassword.verifying') : t('forgotPassword.verifyCode')}
               </button>
             </form>
 
             <div className="resend-section">
-              <p>Didn't receive the code?</p>
+              <p>{t('forgotPassword.resend')}</p>
               <button
                 type="button"
                 className="link-btn"
                 onClick={handleResendCode}
                 disabled={isLoading}
               >
-                Resend Code
+                {t('forgotPassword.resendCode')}
               </button>
             </div>
           </div>
@@ -201,34 +203,34 @@ const ForgotPasswordModal = ({ isOpen, onClose }) => {
 
         {step === STEPS.NEW_PASSWORD && (
           <div className="forgot-password-step">
-            <h2>Set New Password</h2>
-            <p className="subtitle">Create a strong password for your account.</p>
+            <h2>{t('resetPassword.title')}</h2>
+            <p className="subtitle">{t('resetPassword.subtitle')}</p>
 
             {error && <div className="error-message">{error}</div>}
 
             <form onSubmit={handleResetPassword}>
               <div className="form-group">
-                <label className="form-label">New Password</label>
+                <label className="form-label">{t('resetPassword.password')}</label>
                 <input
                   type="password"
                   className="form-input"
-                  placeholder="Create a strong password"
+                  placeholder={t('resetPassword.passwordPlaceholder')}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   autoComplete="new-password"
                   autoFocus
                 />
                 <div className="form-hint">
-                  At least 8 characters with uppercase, lowercase, and number
+                  {t('resetPassword.passwordHint')}
                 </div>
               </div>
 
               <div className="form-group">
-                <label className="form-label">Confirm Password</label>
+                <label className="form-label">{t('resetPassword.confirmPassword')}</label>
                 <input
                   type="password"
                   className="form-input"
-                  placeholder="Confirm your password"
+                  placeholder={t('resetPassword.confirmPlaceholder')}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   autoComplete="new-password"
@@ -236,7 +238,7 @@ const ForgotPasswordModal = ({ isOpen, onClose }) => {
               </div>
 
               <button type="submit" className="btn btn-primary" disabled={isLoading}>
-                {isLoading ? 'Resetting...' : 'Reset Password'}
+                {isLoading ? t('resetPassword.resetting') : t('resetPassword.submit')}
               </button>
             </form>
           </div>
@@ -245,12 +247,12 @@ const ForgotPasswordModal = ({ isOpen, onClose }) => {
         {step === STEPS.SUCCESS && (
           <div className="forgot-password-step success-step">
             <div className="success-icon">&#10003;</div>
-            <h2>Password Reset!</h2>
+            <h2>{t('resetPassword.successTitle')}</h2>
             <p className="subtitle">
-              Your password has been reset successfully. You can now sign in with your new password.
+              {t('resetPassword.successMessage')}
             </p>
             <button className="btn btn-primary" onClick={handleClose}>
-              Back to Sign In
+              {t('forgotPassword.backToLogin')}
             </button>
           </div>
         )}

@@ -1,10 +1,13 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Sparkles, ArrowRight } from 'lucide-react';
 
 const FinalCTASection = () => {
   const navigate = useNavigate();
+  const { lang } = useParams();
+  const { t } = useTranslation('landing');
 
   return (
     <section className="relative py-16 lg:py-20 overflow-hidden">
@@ -43,7 +46,7 @@ const FinalCTASection = () => {
           viewport={{ once: true }}
           className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black font-comic text-white leading-tight mb-4"
         >
-          Ready for your child's learning adventure?
+          {t('finalCta.title')}
         </motion.h2>
 
         {/* Simple subtext */}
@@ -54,7 +57,7 @@ const FinalCTASection = () => {
           transition={{ delay: 0.1 }}
           className="text-base md:text-lg text-white/90 mb-8"
         >
-          Join 10,000+ families who've transformed homework time into discovery time.
+          {t('finalCta.subtitle')}
         </motion.p>
 
         {/* Single CTA */}
@@ -65,11 +68,11 @@ const FinalCTASection = () => {
           transition={{ delay: 0.2 }}
         >
           <button
-            onClick={() => navigate('/onboarding')}
+            onClick={() => navigate(`/${lang || 'en'}/onboarding`)}
             className="group inline-flex items-center justify-center gap-2 bg-nanobanana-yellow text-black text-base md:text-lg font-black px-8 py-4 rounded-2xl border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,0.3)] hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,0.3)] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,0.3)] transition-all"
           >
             <Sparkles className="w-5 h-5" />
-            Start Free Today
+            {t('finalCta.button')}
             <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
           </button>
         </motion.div>
@@ -82,7 +85,7 @@ const FinalCTASection = () => {
           transition={{ delay: 0.3 }}
           className="mt-6 text-sm text-white/70"
         >
-          Free forever tier • No credit card required • Cancel anytime
+          {t('finalCta.note')}
         </motion.p>
       </div>
     </section>

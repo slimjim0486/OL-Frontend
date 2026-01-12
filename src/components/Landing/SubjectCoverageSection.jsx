@@ -1,58 +1,19 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { Calculator, FlaskConical, BookOpen, Pencil, Globe, Palette, Music, Dumbbell } from 'lucide-react';
 
 const SubjectCoverageSection = () => {
-  const subjects = [
-    {
-      icon: Calculator,
-      name: 'Math',
-      color: '#4169E1',
-      description: 'Numbers, shapes, and problem-solving',
-    },
-    {
-      icon: FlaskConical,
-      name: 'Science',
-      color: '#32CD32',
-      description: 'Explore the world around us',
-    },
-    {
-      icon: BookOpen,
-      name: 'Reading',
-      color: '#FF69B4',
-      description: 'Stories, comprehension, and vocabulary',
-    },
-    {
-      icon: Pencil,
-      name: 'Writing',
-      color: '#FFD700',
-      description: 'Express ideas clearly and creatively',
-    },
-    {
-      icon: Globe,
-      name: 'Social Studies',
-      color: '#9B59B6',
-      description: 'History, geography, and culture',
-    },
-    {
-      icon: Palette,
-      name: 'Art',
-      color: '#E74C3C',
-      description: 'Creativity and visual expression',
-    },
-    {
-      icon: Music,
-      name: 'Music',
-      color: '#3498DB',
-      description: 'Rhythm, melody, and instruments',
-    },
-    {
-      icon: Dumbbell,
-      name: 'Health',
-      color: '#1ABC9C',
-      description: 'Wellness and healthy habits',
-    },
-  ];
+  const { t } = useTranslation('landing');
+
+  const subjectIcons = [Calculator, FlaskConical, BookOpen, Pencil, Globe, Palette, Music, Dumbbell];
+  const subjectColors = ['#4169E1', '#32CD32', '#FF69B4', '#FFD700', '#9B59B6', '#E74C3C', '#3498DB', '#1ABC9C'];
+  const subjectsData = t('subjects.list', { returnObjects: true }) || [];
+  const subjects = subjectsData.map((subject, index) => ({
+    ...subject,
+    icon: subjectIcons[index] || Calculator,
+    color: subjectColors[index] || '#4169E1',
+  }));
 
   return (
     <section className="py-20 bg-gradient-to-b from-white to-blue-50 relative overflow-hidden">
@@ -69,10 +30,10 @@ const SubjectCoverageSection = () => {
           className="text-center mb-16"
         >
           <h2 className="text-4xl md:text-5xl font-black font-comic mb-4">
-            Every <span className="text-nanobanana-blue">Subject</span> Covered
+            {t('subjects.title')} <span className="text-nanobanana-blue">{t('subjects.titleHighlight')}</span> {t('subjects.titleEnd')}
           </h2>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto font-medium">
-            Works with any K-8 curriculum and learning material
+            {t('subjects.subtitle')}
           </p>
         </motion.div>
 
@@ -118,7 +79,7 @@ const SubjectCoverageSection = () => {
           <div className="inline-flex items-center gap-3 bg-nanobanana-yellow/20 px-6 py-3 rounded-full border-2 border-nanobanana-yellow">
             <span className="text-2xl">+</span>
             <span className="font-bold text-gray-700">
-              Upload any topic and Ollie will help!
+              {t('subjects.bottomMessage')}
             </span>
           </div>
         </motion.div>

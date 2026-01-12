@@ -1,45 +1,26 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { BarChart3, Shield, Users, Eye, Lock, Bell } from 'lucide-react';
 
 const ParentDashboardSection = () => {
-  const features = [
-    {
-      icon: BarChart3,
-      title: 'Progress Tracking',
-      description: 'See what your child is learning in real-time',
-      color: '#4169E1',
-    },
-    {
-      icon: Shield,
-      title: 'Safe & COPPA Compliant',
-      description: 'Built with child safety as the top priority',
-      color: '#32CD32',
-    },
-    {
-      icon: Users,
-      title: 'Multiple Kids',
-      description: 'Manage all your children from one account',
-      color: '#FFD700',
-    },
-    {
-      icon: Eye,
-      title: 'Full Visibility',
-      description: 'Review chat history and learning sessions',
-      color: '#FF69B4',
-    },
-    {
-      icon: Lock,
-      title: 'Content Controls',
-      description: 'Control what topics your child can access',
-      color: '#9B59B6',
-    },
-    {
-      icon: Bell,
-      title: 'Weekly Reports',
-      description: 'Get email summaries of achievements',
-      color: '#E67E22',
-    },
+  const { t } = useTranslation('landing');
+
+  const featureIcons = [BarChart3, Shield, Users, Eye, Lock, Bell];
+  const featureColors = ['#4169E1', '#32CD32', '#FFD700', '#FF69B4', '#9B59B6', '#E67E22'];
+  const featuresData = t('parentDashboard.features', { returnObjects: true }) || [];
+  const features = featuresData.map((feature, index) => ({
+    ...feature,
+    icon: featureIcons[index] || BarChart3,
+    color: featureColors[index] || '#4169E1',
+  }));
+
+  const trustBadges = t('parentDashboard.trustBadges', { returnObjects: true }) || [];
+  const badgeColors = [
+    { bg: 'bg-green-50', text: 'text-green-700' },
+    { bg: 'bg-blue-50', text: 'text-blue-700' },
+    { bg: 'bg-purple-50', text: 'text-purple-700' },
+    { bg: 'bg-yellow-50', text: 'text-yellow-700' },
   ];
 
   return (
@@ -57,11 +38,11 @@ const ParentDashboardSection = () => {
           className="text-center mb-12"
         >
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-black font-comic mb-3">
-            <span className="text-gray-900">Parents stay </span>
-            <span className="text-purple-600">in control.</span>
+            <span className="text-gray-900">{t('parentDashboard.title')} </span>
+            <span className="text-purple-600">{t('parentDashboard.titleHighlight')}</span>
           </h2>
           <p className="text-base md:text-lg text-gray-600 max-w-xl mx-auto">
-            Complete visibility without hovering. Safety built in.
+            {t('parentDashboard.subtitle')}
           </p>
         </motion.div>
 
@@ -100,18 +81,14 @@ const ParentDashboardSection = () => {
           viewport={{ once: true }}
           className="mt-10 flex flex-wrap items-center justify-center gap-4"
         >
-          <span className="text-xs font-bold px-3 py-1.5 rounded-full border-2 border-black bg-green-50 text-green-700">
-            COPPA Compliant
-          </span>
-          <span className="text-xs font-bold px-3 py-1.5 rounded-full border-2 border-black bg-blue-50 text-blue-700">
-            No Ads Ever
-          </span>
-          <span className="text-xs font-bold px-3 py-1.5 rounded-full border-2 border-black bg-purple-50 text-purple-700">
-            Data Encrypted
-          </span>
-          <span className="text-xs font-bold px-3 py-1.5 rounded-full border-2 border-black bg-yellow-50 text-yellow-700">
-            No Data Selling
-          </span>
+          {trustBadges.map((badge, index) => (
+            <span
+              key={badge}
+              className={`text-xs font-bold px-3 py-1.5 rounded-full border-2 border-black ${badgeColors[index % badgeColors.length].bg} ${badgeColors[index % badgeColors.length].text}`}
+            >
+              {badge}
+            </span>
+          ))}
         </motion.div>
       </div>
     </section>

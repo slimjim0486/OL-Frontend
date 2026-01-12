@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation, Trans } from 'react-i18next';
 import './LessonLimitModal.css';
 
 /**
@@ -19,6 +20,7 @@ const LessonLimitModal = ({
   lessonsLimit,
   percentUsed,
 }) => {
+  const { t } = useTranslation('parent');
   const navigate = useNavigate();
 
   if (!isOpen) return null;
@@ -42,23 +44,30 @@ const LessonLimitModal = ({
         {/* Title */}
         <h2 className="modal-title">
           {isLimitReached
-            ? 'Monthly Lesson Limit Reached'
+            ? t('lessonLimit.limitReached')
             : isUrgent
-              ? `Only ${lessonsRemaining} Lesson${lessonsRemaining === 1 ? '' : 's'} Left!`
-              : 'Running Low on Lessons'}
+              ? t('lessonLimit.onlyLeft', { count: lessonsRemaining, plural: lessonsRemaining === 1 ? '' : 's' })
+              : t('lessonLimit.runningLow')}
         </h2>
 
         {/* Description */}
         <p className="modal-description">
           {isLimitReached ? (
-            <>
-              You've used all <strong>{lessonsLimit} lessons</strong> included in your free plan this month.
-              Upgrade for unlimited lessons!
-            </>
+            <Trans
+              i18nKey="lessonLimit.usedAll"
+              ns="parent"
+              values={{ limit: lessonsLimit }}
+              components={{ strong: <strong /> }}
+            />
           ) : (
             <>
-              You have <strong>{lessonsRemaining}</strong> of <strong>{lessonsLimit}</strong> lessons remaining this month.
-              {isUrgent ? " Upgrade now to keep learning!" : " Consider upgrading for unlimited access."}
+              <Trans
+                i18nKey="lessonLimit.remaining"
+                ns="parent"
+                values={{ remaining: lessonsRemaining, limit: lessonsLimit }}
+                components={{ strong: <strong /> }}
+              />
+              {isUrgent ? ` ${t('lessonLimit.upgradeNow')}` : ` ${t('lessonLimit.considerUpgrade')}`}
             </>
           )}
         </p>
@@ -77,36 +86,36 @@ const LessonLimitModal = ({
             />
           </div>
           <div className="modal-progress-labels">
-            <span>{lessonsLimit - lessonsRemaining} used</span>
-            <span>{lessonsRemaining} remaining</span>
+            <span>{t('lessonLimit.used', { used: lessonsLimit - lessonsRemaining })}</span>
+            <span>{t('lessonLimit.remainingLabel', { remaining: lessonsRemaining })}</span>
           </div>
         </div>
 
         {/* Benefits callout for upgrade */}
         <div className="upgrade-benefits">
-          <h4>Upgrade Benefits:</h4>
+          <h4>{t('lessonLimit.upgradeBenefits')}</h4>
           <ul>
-            <li>Unlimited lessons every month</li>
-            <li>Add more child profiles</li>
-            <li>Priority support</li>
+            <li>{t('lessonLimit.benefit1')}</li>
+            <li>{t('lessonLimit.benefit2')}</li>
+            <li>{t('lessonLimit.benefit3')}</li>
           </ul>
         </div>
 
         {/* Actions */}
         <div className="modal-actions">
           <button className="upgrade-btn" onClick={handleUpgrade}>
-            Upgrade Now
-            <span className="trial-badge">7-day free trial</span>
+            {t('lessonLimit.upgradeNowBtn')}
+            <span className="trial-badge">{t('lessonLimit.trialBadge')}</span>
           </button>
 
           {!isLimitReached && (
             <button className="continue-btn" onClick={onContinue}>
-              Continue Anyway ({lessonsRemaining} left)
+              {t('lessonLimit.continueAnyway', { remaining: lessonsRemaining })}
             </button>
           )}
 
           <button className="cancel-btn" onClick={onClose}>
-            {isLimitReached ? 'Close' : 'Cancel'}
+            {isLimitReached ? t('lessonLimit.close') : t('lessonLimit.cancel')}
           </button>
         </div>
       </div>

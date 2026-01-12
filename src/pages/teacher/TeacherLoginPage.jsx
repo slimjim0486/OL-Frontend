@@ -2,11 +2,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
+import { useTranslation } from 'react-i18next';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import TeacherForgotPasswordModal from '../../components/teacher/TeacherForgotPasswordModal';
 import GoogleSignInButton from '../../components/Onboarding/GoogleSignInButton';
 
 const TeacherLoginPage = () => {
+  const { t } = useTranslation('teacher');
   const navigate = useNavigate();
   const {
     signIn,
@@ -40,7 +42,7 @@ const TeacherLoginPage = () => {
       // Redirect happens via useEffect
     } catch (err) {
       justSignedIn.current = false;
-      setApiError(err.message || 'Failed to sign in with Google. Please try again.');
+      setApiError(err.message || t('login.errors.googleSignInFailed'));
     } finally {
       setIsGoogleLoading(false);
     }
@@ -48,7 +50,7 @@ const TeacherLoginPage = () => {
 
   const handleGoogleError = (error) => {
     console.error('Google Sign-In error:', error);
-    setApiError('Google Sign-In failed. Please try again or use email/password.');
+    setApiError(t('login.errors.googleFailed'));
   };
 
   // Redirect based on authentication state
@@ -76,13 +78,13 @@ const TeacherLoginPage = () => {
 
     const emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
     if (!formData.email) {
-      newErrors.email = 'Email is required';
+      newErrors.email = t('login.errors.emailRequired');
     } else if (!emailRegex.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email address';
+      newErrors.email = t('login.errors.emailInvalid');
     }
 
     if (!formData.password) {
-      newErrors.password = 'Password is required';
+      newErrors.password = t('login.errors.passwordRequired');
     }
 
     setErrors(newErrors);
@@ -111,7 +113,7 @@ const TeacherLoginPage = () => {
       await signIn(formData.email, formData.password);
     } catch (err) {
       justSignedIn.current = false;
-      setApiError(err.message || 'Failed to sign in. Please check your credentials.');
+      setApiError(err.message || t('login.errors.signInFailed'));
     }
   };
 
@@ -147,8 +149,8 @@ const TeacherLoginPage = () => {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                 </svg>
               </div>
-              <h1 className="text-2xl font-bold text-gray-900 mb-2">Teacher Portal</h1>
-              <p className="text-gray-600">Sign in to access your teaching tools</p>
+              <h1 className="text-2xl font-bold text-gray-900 mb-2">{t('login.title')}</h1>
+              <p className="text-gray-600">{t('login.subtitle')}</p>
             </div>
 
             {/* Error Message */}
@@ -161,12 +163,12 @@ const TeacherLoginPage = () => {
             {/* Form */}
             <form onSubmit={handleSubmit} noValidate>
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{t('login.emailLabel')}</label>
                 <input
                   type="email"
                   name="email"
                   className={`w-full px-4 py-3 rounded-lg border ${errors.email ? 'border-red-400' : 'border-gray-300'} focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none transition-colors`}
-                  placeholder="teacher@school.edu"
+                  placeholder={t('login.emailPlaceholder')}
                   value={formData.email}
                   onChange={handleChange}
                   autoComplete="email"
@@ -175,12 +177,12 @@ const TeacherLoginPage = () => {
               </div>
 
               <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{t('login.passwordLabel')}</label>
                 <input
                   type="password"
                   name="password"
                   className={`w-full px-4 py-3 rounded-lg border ${errors.password ? 'border-red-400' : 'border-gray-300'} focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none transition-colors`}
-                  placeholder="Your password"
+                  placeholder={t('login.passwordPlaceholder')}
                   value={formData.password}
                   onChange={handleChange}
                   autoComplete="current-password"
@@ -199,10 +201,10 @@ const TeacherLoginPage = () => {
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                     </svg>
-                    Signing in...
+                    {t('login.signingIn')}
                   </span>
                 ) : (
-                  'Sign In'
+                  t('login.signIn')
                 )}
               </button>
             </form>
@@ -210,7 +212,7 @@ const TeacherLoginPage = () => {
             {/* Divider */}
             <div className="flex items-center my-6">
               <div className="flex-1 border-t border-gray-200"></div>
-              <span className="px-4 text-gray-400 text-sm">or</span>
+              <span className="px-4 text-gray-400 text-sm">{t('login.or')}</span>
               <div className="flex-1 border-t border-gray-200"></div>
             </div>
 
@@ -226,9 +228,9 @@ const TeacherLoginPage = () => {
 
             {/* Sign Up Link */}
             <p className="text-center text-gray-600">
-              New to Orbit Learn?{' '}
+              {t('login.newToOrbit')}{' '}
               <Link to="/teacher/signup" className="text-indigo-600 font-semibold hover:underline">
-                Create account
+                {t('login.createAccount')}
               </Link>
             </p>
 
@@ -239,7 +241,7 @@ const TeacherLoginPage = () => {
                 className="text-indigo-600 text-sm hover:underline"
                 onClick={() => setShowForgotPassword(true)}
               >
-                Forgot your password?
+                {t('login.forgotPassword')}
               </button>
             </div>
           </div>
@@ -247,16 +249,16 @@ const TeacherLoginPage = () => {
           {/* Footer */}
           <div className="text-center mt-6 text-sm text-gray-500">
             <p className="mb-2">
-              Looking for the student/parent portal?{' '}
+              {t('login.parentPortalLink')}{' '}
               <Link to="/login" className="text-indigo-600 hover:underline">
-                Sign in here
+                {t('login.signInHere')}
               </Link>
             </p>
             <p>
-              By signing in, you agree to our{' '}
-              <a href="/terms" className="text-indigo-600 hover:underline">Terms of Service</a>,{' '}
-              <a href="/privacy-policy" className="text-indigo-600 hover:underline">Privacy Policy</a>, and{' '}
-              <a href="/coppa" className="text-indigo-600 hover:underline">COPPA Compliance</a>.
+              {t('login.termsAgreement')}{' '}
+              <a href="/terms" className="text-indigo-600 hover:underline">{t('login.termsOfService')}</a>,{' '}
+              <a href="/privacy-policy" className="text-indigo-600 hover:underline">{t('login.privacyPolicy')}</a>, and{' '}
+              <a href="/coppa" className="text-indigo-600 hover:underline">{t('login.coppaCompliance')}</a>.
             </p>
           </div>
         </motion.div>

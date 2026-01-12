@@ -1,47 +1,20 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { Star, ChevronLeft, ChevronRight, Quote } from 'lucide-react';
 
 const TestimonialsSection = () => {
+  const { t } = useTranslation('landing');
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  const testimonials = [
-    {
-      quote: "My daughter used to dread homework time. Now she can't wait to chat with Ollie! Her math grades have improved so much.",
-      author: 'Sarah M.',
-      role: 'Parent of Emma, 3rd Grade',
-      rating: 5,
-      color: '#4169E1',
-    },
-    {
-      quote: "Finally, an educational app that's actually safe for kids. I love being able to see exactly what my son is learning.",
-      author: 'Michael T.',
-      role: 'Parent of Jake, 1st Grade',
-      rating: 5,
-      color: '#32CD32',
-    },
-    {
-      quote: "The flashcard feature is amazing! It saves me so much time and my kids actually enjoy studying with them.",
-      author: 'Jennifer L.',
-      role: 'Parent of twins, 5th Grade',
-      rating: 5,
-      color: '#FFD700',
-    },
-    {
-      quote: "Ollie explains things in a way that just clicks with my son. He went from struggling to confident in reading!",
-      author: 'David R.',
-      role: 'Parent of Liam, 2nd Grade',
-      rating: 5,
-      color: '#FF69B4',
-    },
-    {
-      quote: "Worth every penny. The progress reports help me understand exactly where my daughter needs extra support.",
-      author: 'Amanda K.',
-      role: 'Parent of Sofia, 4th Grade',
-      rating: 5,
-      color: '#9B59B6',
-    },
-  ];
+  const reviewsData = t('testimonials.reviews', { returnObjects: true }) || [];
+  const colors = ['#4169E1', '#32CD32', '#FFD700', '#FF69B4', '#9B59B6'];
+
+  const testimonials = reviewsData.map((review, index) => ({
+    ...review,
+    rating: 5,
+    color: colors[index % colors.length],
+  }));
 
   const nextTestimonial = () => {
     setCurrentIndex((prev) => (prev + 1) % testimonials.length);
@@ -65,10 +38,10 @@ const TestimonialsSection = () => {
           className="text-center mb-16"
         >
           <h2 className="text-4xl md:text-5xl font-black font-comic mb-4">
-            Families <span className="text-nanobanana-yellow">Love</span> Orbit Learn
+            {t('testimonials.title')} <span className="text-nanobanana-yellow">{t('testimonials.titleHighlight')}</span> {t('testimonials.titleEnd')}
           </h2>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto font-medium">
-            Join thousands of happy families on their learning journey
+            {t('testimonials.subtitle')}
           </p>
         </motion.div>
 

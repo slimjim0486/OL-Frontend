@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
@@ -55,6 +56,7 @@ const GRADE_RANGES = [
 ];
 
 const TeacherSettingsPage = () => {
+  const { t } = useTranslation('teacher');
   const navigate = useNavigate();
   const { teacher, updateProfile, signOut, refreshAuth } = useTeacherAuth();
 
@@ -271,11 +273,11 @@ const TeacherSettingsPage = () => {
   const getTierInfo = (tier) => {
     switch (tier?.toUpperCase()) {
       case 'PROFESSIONAL':
-        return { icon: Crown, label: 'Professional', color: 'text-teacher-gold', bg: 'bg-teacher-gold/10' };
+        return { icon: Crown, labelKey: 'PROFESSIONAL', color: 'text-teacher-gold', bg: 'bg-teacher-gold/10' };
       case 'BASIC':
-        return { icon: Zap, label: 'Basic', color: 'text-teacher-sage', bg: 'bg-teacher-sage/10' };
+        return { icon: Zap, labelKey: 'BASIC', color: 'text-teacher-sage', bg: 'bg-teacher-sage/10' };
       default:
-        return { icon: Coffee, label: 'Free', color: 'text-teacher-inkLight', bg: 'bg-teacher-ink/5' };
+        return { icon: Coffee, labelKey: 'FREE', color: 'text-teacher-inkLight', bg: 'bg-teacher-ink/5' };
     }
   };
 
@@ -283,11 +285,11 @@ const TeacherSettingsPage = () => {
   const TierIcon = tierInfo.icon;
 
   const tabs = [
-    { id: 'profile', label: 'Profile', icon: User },
-    { id: 'referral', label: 'Referral', icon: Gift },
-    { id: 'security', label: 'Security', icon: Lock },
-    { id: 'notifications', label: 'Notifications', icon: Bell },
-    { id: 'account', label: 'Account', icon: Shield },
+    { id: 'profile', labelKey: 'profile', icon: User },
+    { id: 'referral', labelKey: 'referral', icon: Gift },
+    { id: 'security', labelKey: 'security', icon: Lock },
+    { id: 'notifications', labelKey: 'notifications', icon: Bell },
+    { id: 'account', labelKey: 'account', icon: Shield },
   ];
 
   const headerActions = (
@@ -295,21 +297,21 @@ const TeacherSettingsPage = () => {
       to="/teacher/dashboard"
       className="teacher-btn-secondary flex items-center gap-2"
     >
-      <ArrowLeft className="w-4 h-4" />
-      <span className="hidden sm:inline">Back to Dashboard</span>
+      <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+      <span className="hidden sm:inline">{t('settings.backToDashboard')}</span>
     </Link>
   );
 
   return (
     <TeacherLayout
-      title="Settings"
-      subtitle="Manage your account and preferences"
+      title={t('settings.title')}
+      subtitle={t('settings.subtitle')}
       headerActions={headerActions}
     >
       <div className="max-w-4xl mx-auto">
         {/* Tabs */}
         <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
-          {tabs.map(({ id, label, icon: Icon }) => (
+          {tabs.map(({ id, labelKey, icon: Icon }) => (
             <button
               key={id}
               onClick={() => setActiveTab(id)}
@@ -320,7 +322,7 @@ const TeacherSettingsPage = () => {
               }`}
             >
               <Icon className="w-4 h-4" />
-              {label}
+              {t(`settings.tabs.${labelKey}`)}
             </button>
           ))}
         </div>
@@ -349,12 +351,12 @@ const TeacherSettingsPage = () => {
                     <div className="flex items-center gap-2 mt-2">
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${tierInfo.bg} ${tierInfo.color}`}>
                         <TierIcon className="w-3.5 h-3.5" />
-                        {tierInfo.label} Plan
+                        {t(`settings.tiers.${tierInfo.labelKey}`)} {t('settings.profile.plan')}
                       </span>
                       {teacher?.emailVerified && (
                         <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-teacher-sage/10 text-teacher-sage">
                           <Check className="w-3 h-3" />
-                          Verified
+                          {t('settings.profile.verified')}
                         </span>
                       )}
                     </div>
@@ -365,7 +367,7 @@ const TeacherSettingsPage = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-teacher-inkLight mb-1.5">
-                        First Name
+                        {t('settings.profile.firstName')}
                       </label>
                       <input
                         type="text"
@@ -376,7 +378,7 @@ const TeacherSettingsPage = () => {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-teacher-inkLight mb-1.5">
-                        Last Name
+                        {t('settings.profile.lastName')}
                       </label>
                       <input
                         type="text"
@@ -389,14 +391,14 @@ const TeacherSettingsPage = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-teacher-inkLight mb-1.5">
-                      <Building2 className="w-4 h-4 inline mr-1" />
-                      School/Organization
+                      <Building2 className="w-4 h-4 inline rtl:ml-1 ltr:mr-1" />
+                      {t('settings.profile.school')}
                     </label>
                     <input
                       type="text"
                       value={profileForm.schoolName}
                       onChange={(e) => setProfileForm(prev => ({ ...prev, schoolName: e.target.value }))}
-                      placeholder="Enter your school name"
+                      placeholder={t('settings.profile.schoolPlaceholder')}
                       className="w-full px-4 py-2.5 border border-teacher-ink/10 rounded-xl text-sm focus:outline-none focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all"
                     />
                   </div>
@@ -404,31 +406,33 @@ const TeacherSettingsPage = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-teacher-inkLight mb-1.5">
-                        <GraduationCap className="w-4 h-4 inline mr-1" />
-                        Primary Subject
+                        <GraduationCap className="w-4 h-4 inline rtl:ml-1 ltr:mr-1" />
+                        {t('settings.profile.primarySubject')}
                       </label>
                       <select
                         value={profileForm.primarySubject}
                         onChange={(e) => setProfileForm(prev => ({ ...prev, primarySubject: e.target.value }))}
                         className="w-full px-4 py-2.5 border border-teacher-ink/10 rounded-xl text-sm bg-white focus:outline-none focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all"
                       >
-                        {SUBJECTS.map(({ value, label }) => (
-                          <option key={value} value={value}>{label}</option>
+                        <option value="">{t('settings.profile.subjects.select')}</option>
+                        {SUBJECTS.filter(s => s.value).map(({ value }) => (
+                          <option key={value} value={value}>{t(`settings.profile.subjects.${value}`)}</option>
                         ))}
                       </select>
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-teacher-inkLight mb-1.5">
-                        <Globe className="w-4 h-4 inline mr-1" />
-                        Grade Level Range
+                        <Globe className="w-4 h-4 inline rtl:ml-1 ltr:mr-1" />
+                        {t('settings.profile.gradeRange')}
                       </label>
                       <select
                         value={profileForm.gradeRange}
                         onChange={(e) => setProfileForm(prev => ({ ...prev, gradeRange: e.target.value }))}
                         className="w-full px-4 py-2.5 border border-teacher-ink/10 rounded-xl text-sm bg-white focus:outline-none focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all"
                       >
-                        {GRADE_RANGES.map(({ value, label }) => (
-                          <option key={value} value={value}>{label}</option>
+                        <option value="">{t('settings.profile.gradeRanges.select')}</option>
+                        {GRADE_RANGES.filter(g => g.value).map(({ value }) => (
+                          <option key={value} value={value}>{t(`settings.profile.gradeRanges.${value}`)}</option>
                         ))}
                       </select>
                     </div>
@@ -437,8 +441,8 @@ const TeacherSettingsPage = () => {
                   {/* Email (Read-only) */}
                   <div>
                     <label className="block text-sm font-medium text-teacher-inkLight mb-1.5">
-                      <Mail className="w-4 h-4 inline mr-1" />
-                      Email Address
+                      <Mail className="w-4 h-4 inline rtl:ml-1 ltr:mr-1" />
+                      {t('settings.profile.email')}
                     </label>
                     <input
                       type="email"
@@ -447,7 +451,7 @@ const TeacherSettingsPage = () => {
                       className="w-full px-4 py-2.5 border border-teacher-ink/10 rounded-xl text-sm bg-teacher-paper text-teacher-inkLight cursor-not-allowed"
                     />
                     <p className="text-xs text-teacher-inkLight mt-1">
-                      Contact support to change your email address
+                      {t('settings.profile.emailNote')}
                     </p>
                   </div>
 
@@ -461,7 +465,7 @@ const TeacherSettingsPage = () => {
                   {profileSuccess && (
                     <div className="p-3 bg-teacher-sage/10 border border-teacher-sage/20 rounded-xl flex items-center gap-2 text-teacher-sage text-sm">
                       <Check className="w-4 h-4 flex-shrink-0" />
-                      Profile updated successfully!
+                      {t('settings.profile.profileUpdated')}
                     </div>
                   )}
 
@@ -473,12 +477,12 @@ const TeacherSettingsPage = () => {
                     {profileLoading ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        Saving...
+                        {t('settings.profile.saving')}
                       </>
                     ) : (
                       <>
                         <Save className="w-4 h-4" />
-                        Save Changes
+                        {t('settings.profile.saveChanges')}
                       </>
                     )}
                   </button>
@@ -503,8 +507,8 @@ const TeacherSettingsPage = () => {
                     <Gift className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-teacher-ink">Your Referral Code</h3>
-                    <p className="text-sm text-teacher-inkLight">Share with fellow teachers to earn rewards</p>
+                    <h3 className="text-lg font-semibold text-teacher-ink">{t('settings.referral.title')}</h3>
+                    <p className="text-sm text-teacher-inkLight">{t('settings.referral.subtitle')}</p>
                   </div>
                 </div>
 
@@ -516,7 +520,7 @@ const TeacherSettingsPage = () => {
                   <div className="bg-gradient-to-r from-teacher-gold/10 to-teacher-terracotta/10 rounded-xl p-4 border border-teacher-gold/20">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-xs text-teacher-inkLight mb-1">Your unique code</p>
+                        <p className="text-xs text-teacher-inkLight mb-1">{t('settings.referral.uniqueCode')}</p>
                         <p className="text-2xl font-bold text-teacher-ink tracking-wider">{referralCode}</p>
                       </div>
                       <button
@@ -530,12 +534,12 @@ const TeacherSettingsPage = () => {
                         {referralCopied ? (
                           <>
                             <Check className="w-4 h-4" />
-                            Copied!
+                            {t('settings.referral.copied')}
                           </>
                         ) : (
                           <>
                             <Copy className="w-4 h-4" />
-                            Copy
+                            {t('settings.referral.copy')}
                           </>
                         )}
                       </button>
@@ -543,14 +547,14 @@ const TeacherSettingsPage = () => {
                   </div>
                 ) : (
                   <div className="text-center py-8 text-teacher-inkLight">
-                    <p>Unable to load referral code. Please try again later.</p>
+                    <p>{t('settings.referral.unableToLoad')}</p>
                   </div>
                 )}
               </div>
 
               {/* Referral Stats */}
               <div className="teacher-card p-6">
-                <h3 className="text-lg font-semibold text-teacher-ink mb-4">Referral Stats</h3>
+                <h3 className="text-lg font-semibold text-teacher-ink mb-4">{t('settings.referral.stats.title')}</h3>
 
                 {referralLoading ? (
                   <div className="flex items-center justify-center py-8">
@@ -565,7 +569,7 @@ const TeacherSettingsPage = () => {
                       <p className="text-2xl font-bold text-teacher-ink">
                         {referralStats?.totalReferrals || 0}
                       </p>
-                      <p className="text-xs text-teacher-inkLight">Total Referrals</p>
+                      <p className="text-xs text-teacher-inkLight">{t('settings.referral.stats.totalReferrals')}</p>
                     </div>
                     <div className="text-center p-4 bg-teacher-paper rounded-xl">
                       <div className="w-10 h-10 rounded-full bg-teacher-sage/10 flex items-center justify-center mx-auto mb-2">
@@ -574,7 +578,7 @@ const TeacherSettingsPage = () => {
                       <p className="text-2xl font-bold text-teacher-ink">
                         {referralStats?.successfulReferrals || 0}
                       </p>
-                      <p className="text-xs text-teacher-inkLight">Successful</p>
+                      <p className="text-xs text-teacher-inkLight">{t('settings.referral.stats.successful')}</p>
                     </div>
                     <div className="text-center p-4 bg-teacher-paper rounded-xl">
                       <div className="w-10 h-10 rounded-full bg-teacher-gold/10 flex items-center justify-center mx-auto mb-2">
@@ -583,7 +587,7 @@ const TeacherSettingsPage = () => {
                       <p className="text-2xl font-bold text-teacher-ink">
                         {referralStats?.pendingRewards || 0}
                       </p>
-                      <p className="text-xs text-teacher-inkLight">Pending Rewards</p>
+                      <p className="text-xs text-teacher-inkLight">{t('settings.referral.stats.pendingRewards')}</p>
                     </div>
                   </div>
                 )}
@@ -591,15 +595,15 @@ const TeacherSettingsPage = () => {
 
               {/* How It Works */}
               <div className="teacher-card p-6">
-                <h3 className="text-lg font-semibold text-teacher-ink mb-4">How It Works</h3>
+                <h3 className="text-lg font-semibold text-teacher-ink mb-4">{t('settings.referral.howItWorks.title')}</h3>
                 <div className="space-y-4">
                   <div className="flex items-start gap-3">
                     <div className="w-8 h-8 rounded-full bg-teacher-chalk/10 flex items-center justify-center flex-shrink-0 text-sm font-bold text-teacher-chalk">
                       1
                     </div>
                     <div>
-                      <p className="font-medium text-teacher-ink">Share your code</p>
-                      <p className="text-sm text-teacher-inkLight">Send your referral code to fellow teachers</p>
+                      <p className="font-medium text-teacher-ink">{t('settings.referral.howItWorks.step1Title')}</p>
+                      <p className="text-sm text-teacher-inkLight">{t('settings.referral.howItWorks.step1Desc')}</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
@@ -607,8 +611,8 @@ const TeacherSettingsPage = () => {
                       2
                     </div>
                     <div>
-                      <p className="font-medium text-teacher-ink">They sign up</p>
-                      <p className="text-sm text-teacher-inkLight">They get 30% off their first month</p>
+                      <p className="font-medium text-teacher-ink">{t('settings.referral.howItWorks.step2Title')}</p>
+                      <p className="text-sm text-teacher-inkLight">{t('settings.referral.howItWorks.step2Desc')}</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
@@ -616,8 +620,8 @@ const TeacherSettingsPage = () => {
                       3
                     </div>
                     <div>
-                      <p className="font-medium text-teacher-ink">You earn rewards</p>
-                      <p className="text-sm text-teacher-inkLight">Get 100 bonus credits when they subscribe</p>
+                      <p className="font-medium text-teacher-ink">{t('settings.referral.howItWorks.step3Title')}</p>
+                      <p className="text-sm text-teacher-inkLight">{t('settings.referral.howItWorks.step3Desc')}</p>
                     </div>
                   </div>
                 </div>
@@ -635,15 +639,15 @@ const TeacherSettingsPage = () => {
               className="space-y-6"
             >
               <div className="teacher-card p-6">
-                <h3 className="text-lg font-semibold text-teacher-ink mb-1">Change Password</h3>
+                <h3 className="text-lg font-semibold text-teacher-ink mb-1">{t('settings.security.changePassword')}</h3>
                 <p className="text-sm text-teacher-inkLight mb-6">
-                  Update your password to keep your account secure
+                  {t('settings.security.changePasswordDesc')}
                 </p>
 
                 <form onSubmit={handlePasswordSubmit} className="space-y-4 max-w-md">
                   <div>
                     <label className="block text-sm font-medium text-teacher-inkLight mb-1.5">
-                      Current Password
+                      {t('settings.security.currentPassword')}
                     </label>
                     <div className="relative">
                       <input
@@ -664,7 +668,7 @@ const TeacherSettingsPage = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-teacher-inkLight mb-1.5">
-                      New Password
+                      {t('settings.security.newPassword')}
                     </label>
                     <div className="relative">
                       <input
@@ -676,19 +680,19 @@ const TeacherSettingsPage = () => {
                       <button
                         type="button"
                         onClick={() => setShowNewPassword(!showNewPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-teacher-inkLight hover:text-teacher-ink"
+                        className="absolute right-3 rtl:right-auto rtl:left-3 top-1/2 -translate-y-1/2 text-teacher-inkLight hover:text-teacher-ink"
                       >
                         {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
                     </div>
                     <p className="text-xs text-teacher-inkLight mt-1">
-                      Minimum 8 characters
+                      {t('settings.security.minCharacters')}
                     </p>
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-teacher-inkLight mb-1.5">
-                      Confirm New Password
+                      {t('settings.security.confirmNewPassword')}
                     </label>
                     <input
                       type="password"
@@ -708,7 +712,7 @@ const TeacherSettingsPage = () => {
                   {passwordSuccess && (
                     <div className="p-3 bg-teacher-sage/10 border border-teacher-sage/20 rounded-xl flex items-center gap-2 text-teacher-sage text-sm">
                       <Check className="w-4 h-4 flex-shrink-0" />
-                      Password changed successfully!
+                      {t('settings.security.passwordChanged')}
                     </div>
                   )}
 
@@ -720,12 +724,12 @@ const TeacherSettingsPage = () => {
                     {passwordLoading ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        Updating...
+                        {t('settings.security.updating')}
                       </>
                     ) : (
                       <>
                         <Lock className="w-4 h-4" />
-                        Update Password
+                        {t('settings.security.updatePassword')}
                       </>
                     )}
                   </button>
@@ -736,13 +740,13 @@ const TeacherSettingsPage = () => {
               <div className="teacher-card p-6 opacity-60">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-lg font-semibold text-teacher-ink mb-1">Two-Factor Authentication</h3>
+                    <h3 className="text-lg font-semibold text-teacher-ink mb-1">{t('settings.security.twoFactor')}</h3>
                     <p className="text-sm text-teacher-inkLight">
-                      Add an extra layer of security to your account
+                      {t('settings.security.twoFactorDesc')}
                     </p>
                   </div>
                   <span className="px-3 py-1 text-xs font-bold uppercase rounded-full bg-teacher-gold/10 text-teacher-gold">
-                    Coming Soon
+                    {t('settings.security.comingSoon')}
                   </span>
                 </div>
               </div>
@@ -758,41 +762,37 @@ const TeacherSettingsPage = () => {
               exit={{ opacity: 0, y: -10 }}
             >
               <div className="teacher-card p-6">
-                <h3 className="text-lg font-semibold text-teacher-ink mb-1">Email Notifications</h3>
+                <h3 className="text-lg font-semibold text-teacher-ink mb-1">{t('settings.notifications.title')}</h3>
                 <p className="text-sm text-teacher-inkLight mb-6">
-                  Choose what emails you'd like to receive
+                  {t('settings.notifications.subtitle')}
                 </p>
 
                 <div className="space-y-4">
                   {[
                     {
                       key: 'notifyProductUpdates',
-                      title: 'Product Updates',
-                      description: 'New features and improvements to Orbit Learn',
+                      titleKey: 'productUpdates',
                     },
                     {
                       key: 'notifyTipsAndTutorials',
-                      title: 'Tips & Tutorials',
-                      description: 'Get the most out of your AI teaching assistant',
+                      titleKey: 'tipsAndTutorials',
                     },
                     {
                       key: 'notifyUsageAlerts',
-                      title: 'Usage Alerts',
-                      description: 'Get notified when you\'re running low on credits',
+                      titleKey: 'usageAlerts',
                     },
                     {
                       key: 'notifyWeeklyDigest',
-                      title: 'Weekly Digest',
-                      description: 'Summary of your content creation activity',
+                      titleKey: 'weeklyDigest',
                     },
-                  ].map(({ key, title, description }) => (
+                  ].map(({ key, titleKey }) => (
                     <label
                       key={key}
                       className="flex items-center justify-between p-4 border border-teacher-ink/10 rounded-xl hover:bg-teacher-paper/50 cursor-pointer transition-colors"
                     >
                       <div>
-                        <p className="font-medium text-teacher-ink">{title}</p>
-                        <p className="text-sm text-teacher-inkLight">{description}</p>
+                        <p className="font-medium text-teacher-ink">{t(`settings.notifications.options.${titleKey}.title`)}</p>
+                        <p className="text-sm text-teacher-inkLight">{t(`settings.notifications.options.${titleKey}.description`)}</p>
                       </div>
                       <div className="relative">
                         <input
@@ -802,7 +802,7 @@ const TeacherSettingsPage = () => {
                           className="sr-only peer"
                         />
                         <div className="w-11 h-6 bg-teacher-ink/10 rounded-full peer peer-checked:bg-teacher-chalk transition-colors"></div>
-                        <div className="absolute left-1 top-1 w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-5"></div>
+                        <div className="absolute left-1 rtl:left-auto rtl:right-1 top-1 w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-5 rtl:peer-checked:-translate-x-5"></div>
                       </div>
                     </label>
                   ))}
@@ -811,7 +811,7 @@ const TeacherSettingsPage = () => {
                 {notifSuccess && (
                   <div className="mt-4 p-3 bg-teacher-sage/10 border border-teacher-sage/20 rounded-xl flex items-center gap-2 text-teacher-sage text-sm">
                     <Check className="w-4 h-4 flex-shrink-0" />
-                    Preferences saved!
+                    {t('settings.notifications.preferencesSaved')}
                   </div>
                 )}
               </div>
@@ -829,9 +829,9 @@ const TeacherSettingsPage = () => {
             >
               {/* Subscription Info */}
               <div className="teacher-card p-6">
-                <h3 className="text-lg font-semibold text-teacher-ink mb-1">Subscription</h3>
+                <h3 className="text-lg font-semibold text-teacher-ink mb-1">{t('settings.account.subscription.title')}</h3>
                 <p className="text-sm text-teacher-inkLight mb-4">
-                  Manage your subscription and billing
+                  {t('settings.account.subscription.subtitle')}
                 </p>
 
                 <div className="flex items-center justify-between p-4 bg-gradient-to-r from-teacher-chalk/5 to-teacher-gold/5 rounded-xl border border-teacher-ink/5">
@@ -840,13 +840,13 @@ const TeacherSettingsPage = () => {
                       <TierIcon className={`w-6 h-6 ${tierInfo.color}`} />
                     </div>
                     <div>
-                      <p className="font-semibold text-teacher-ink">{tierInfo.label} Plan</p>
+                      <p className="font-semibold text-teacher-ink">{t(`settings.tiers.${tierInfo.labelKey}`)} {t('settings.profile.plan')}</p>
                       <p className="text-sm text-teacher-inkLight">
                         {teacher?.subscriptionTier === 'FREE'
-                          ? '100K credits/month'
+                          ? t('settings.account.subscription.credits.free')
                           : teacher?.subscriptionTier === 'BASIC'
-                            ? '500K credits/month'
-                            : '2M credits/month'}
+                            ? t('settings.account.subscription.credits.basic')
+                            : t('settings.account.subscription.credits.professional')}
                       </p>
                     </div>
                   </div>
@@ -854,24 +854,24 @@ const TeacherSettingsPage = () => {
                     to="/teacher/billing"
                     className="px-4 py-2 bg-white border border-teacher-ink/10 rounded-xl text-sm font-medium text-teacher-ink hover:bg-teacher-paper flex items-center gap-2 transition-colors"
                   >
-                    {teacher?.subscriptionTier === 'FREE' ? 'Upgrade' : 'Manage'}
-                    <ChevronRight className="w-4 h-4" />
+                    {teacher?.subscriptionTier === 'FREE' ? t('settings.account.subscription.upgrade') : t('settings.account.subscription.manage')}
+                    <ChevronRight className="w-4 h-4 rtl:rotate-180" />
                   </Link>
                 </div>
               </div>
 
               {/* Export Data */}
               <div className="teacher-card p-6">
-                <h3 className="text-lg font-semibold text-teacher-ink mb-1">Export Your Data</h3>
+                <h3 className="text-lg font-semibold text-teacher-ink mb-1">{t('settings.account.export.title')}</h3>
                 <p className="text-sm text-teacher-inkLight mb-4">
-                  Download a copy of all your content and account data
+                  {t('settings.account.export.description')}
                 </p>
 
                 <button
                   className="px-4 py-2 border border-teacher-ink/10 rounded-xl text-sm font-medium text-teacher-ink hover:bg-teacher-paper flex items-center gap-2 transition-colors"
                 >
                   <ExternalLink className="w-4 h-4" />
-                  Request Data Export
+                  {t('settings.account.export.request')}
                 </button>
               </div>
 
@@ -879,10 +879,10 @@ const TeacherSettingsPage = () => {
               <div className="teacher-card p-6 border-teacher-coral/20">
                 <h3 className="text-lg font-semibold text-teacher-coral mb-1 flex items-center gap-2">
                   <AlertTriangle className="w-5 h-5" />
-                  Danger Zone
+                  {t('settings.account.dangerZone.title')}
                 </h3>
                 <p className="text-sm text-teacher-inkLight mb-4">
-                  Permanently delete your account and all associated data
+                  {t('settings.account.dangerZone.description')}
                 </p>
 
                 {!showDeleteConfirm ? (
@@ -891,15 +891,15 @@ const TeacherSettingsPage = () => {
                     className="px-4 py-2 border border-teacher-coral text-teacher-coral rounded-xl text-sm font-medium hover:bg-teacher-coral/5 flex items-center gap-2 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
-                    Delete Account
+                    {t('settings.account.dangerZone.deleteAccount')}
                   </button>
                 ) : (
                   <div className="p-4 bg-teacher-coral/5 border border-teacher-coral/20 rounded-xl">
                     <p className="text-sm text-teacher-ink mb-3">
-                      This action is <strong>permanent</strong> and cannot be undone. All your content, settings, and data will be permanently deleted.
+                      {t('settings.account.dangerZone.confirmDelete')}
                     </p>
                     <p className="text-sm text-teacher-inkLight mb-3">
-                      Type <strong>DELETE</strong> to confirm:
+                      {t('settings.account.dangerZone.typeDelete')}
                     </p>
                     <input
                       type="text"
@@ -925,12 +925,12 @@ const TeacherSettingsPage = () => {
                         {deleteLoading ? (
                           <>
                             <Loader2 className="w-4 h-4 animate-spin" />
-                            Deleting...
+                            {t('settings.account.dangerZone.deleting')}
                           </>
                         ) : (
                           <>
                             <Trash2 className="w-4 h-4" />
-                            Permanently Delete
+                            {t('settings.account.dangerZone.permanentlyDelete')}
                           </>
                         )}
                       </button>
@@ -942,7 +942,7 @@ const TeacherSettingsPage = () => {
                         }}
                         className="px-4 py-2 border border-teacher-ink/10 rounded-xl text-sm font-medium text-teacher-ink hover:bg-teacher-paper transition-colors"
                       >
-                        Cancel
+                        {t('settings.account.dangerZone.cancel')}
                       </button>
                     </div>
                   </div>

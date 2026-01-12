@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import ForgotPasswordModal from './ForgotPasswordModal';
 import GoogleSignInButton from './GoogleSignInButton';
 
 const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchToSignUp }) => {
+  const { t } = useTranslation('auth');
   const { signUp, signIn, googleSignIn, isLoading } = useAuth();
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -24,16 +26,16 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
     // Email validation
     const emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
     if (!formData.email) {
-      newErrors.email = 'Email is required';
+      newErrors.email = t('errors.requiredField');
     } else if (!emailRegex.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email address';
+      newErrors.email = t('errors.invalidEmail');
     }
 
     // Password validation
     if (!formData.password) {
-      newErrors.password = 'Password is required';
+      newErrors.password = t('errors.requiredField');
     } else if (formData.password.length < 8) {
-      newErrors.password = 'Password must be at least 8 characters';
+      newErrors.password = t('errors.weakPassword');
     } else if (!isSignIn) {
       // Additional password checks for sign up
       const hasUpperCase = /[A-Z]/.test(formData.password);
@@ -41,13 +43,13 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
       const hasNumber = /[0-9]/.test(formData.password);
 
       if (!hasUpperCase || !hasLowerCase || !hasNumber) {
-        newErrors.password = 'Password must contain uppercase, lowercase, and number';
+        newErrors.password = t('errors.weakPassword');
       }
     }
 
     // Confirm password (sign up only)
     if (!isSignIn && formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = 'Passwords do not match';
+      newErrors.confirmPassword = t('errors.passwordMismatch');
     }
 
     setErrors(newErrors);
@@ -114,11 +116,9 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
   return (
     <div className="signup-step">
       <div className="step-header">
-        <h2>{isSignIn ? 'Welcome Back!' : 'Create Your Account'}</h2>
+        <h2>{isSignIn ? t('login.title') : t('signup.title')}</h2>
         <p className="subtitle">
-          {isSignIn
-            ? 'Sign in to continue learning with Ollie'
-            : "Join Orbit Learn and help your child learn with Ollie"}
+          {isSignIn ? t('login.subtitle') : t('signup.subtitle')}
         </p>
       </div>
 
@@ -128,23 +128,23 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
         {!isSignIn && (
           <div className="form-row">
             <div className="form-group">
-              <label className="form-label">First Name</label>
+              <label className="form-label">{t('signup.firstName')}</label>
               <input
                 type="text"
                 name="firstName"
                 className={`form-input ${errors.firstName ? 'error' : ''}`}
-                placeholder="Your first name"
+                placeholder={t('signup.firstNamePlaceholder')}
                 value={formData.firstName}
                 onChange={handleChange}
               />
             </div>
             <div className="form-group">
-              <label className="form-label">Last Name</label>
+              <label className="form-label">{t('signup.lastName')}</label>
               <input
                 type="text"
                 name="lastName"
                 className={`form-input ${errors.lastName ? 'error' : ''}`}
-                placeholder="Your last name"
+                placeholder={t('signup.lastNamePlaceholder')}
                 value={formData.lastName}
                 onChange={handleChange}
               />
@@ -153,12 +153,12 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
         )}
 
         <div className="form-group">
-          <label className="form-label">Email Address</label>
+          <label className="form-label">{isSignIn ? t('login.email') : t('signup.email')}</label>
           <input
             type="email"
             name="email"
             className={`form-input ${errors.email ? 'error' : ''}`}
-            placeholder="parent@example.com"
+            placeholder={isSignIn ? t('login.emailPlaceholder') : t('signup.emailPlaceholder')}
             value={formData.email}
             onChange={handleChange}
             autoComplete="email"
@@ -167,12 +167,12 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
         </div>
 
         <div className="form-group">
-          <label className="form-label">Password</label>
+          <label className="form-label">{isSignIn ? t('login.password') : t('signup.password')}</label>
           <input
             type="password"
             name="password"
             className={`form-input ${errors.password ? 'error' : ''}`}
-            placeholder={isSignIn ? 'Your password' : 'Create a strong password'}
+            placeholder={isSignIn ? t('login.passwordPlaceholder') : t('signup.passwordPlaceholder')}
             value={formData.password}
             onChange={handleChange}
             autoComplete={isSignIn ? 'current-password' : 'new-password'}
@@ -180,19 +180,19 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
           {errors.password && <div className="form-error">{errors.password}</div>}
           {!isSignIn && !errors.password && (
             <div className="form-hint">
-              At least 8 characters with uppercase, lowercase, and number
+              {t('signup.passwordHint')}
             </div>
           )}
         </div>
 
         {!isSignIn && (
           <div className="form-group">
-            <label className="form-label">Confirm Password</label>
+            <label className="form-label">{t('signup.confirmPassword')}</label>
             <input
               type="password"
               name="confirmPassword"
               className={`form-input ${errors.confirmPassword ? 'error' : ''}`}
-              placeholder="Confirm your password"
+              placeholder={t('signup.confirmPasswordPlaceholder')}
               value={formData.confirmPassword}
               onChange={handleChange}
               autoComplete="new-password"
@@ -207,16 +207,16 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
           {isLoading ? (
             <>
               <span className="loading-spinner" />
-              {isSignIn ? 'Signing in...' : 'Creating account...'}
+              {isSignIn ? t('login.signingIn') : t('signup.creatingAccount')}
             </>
           ) : (
-            isSignIn ? 'Sign In' : 'Create Account'
+            isSignIn ? t('login.submit') : t('signup.submit')
           )}
         </button>
       </form>
 
       <div className="divider">
-        <span>or</span>
+        <span>{t('login.or')}</span>
       </div>
 
       <div className="google-signin-wrapper">
@@ -229,7 +229,7 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
         {googleLoading && (
           <div className="google-loading-overlay">
             <span className="loading-spinner" />
-            <span>Signing in with Google...</span>
+            <span>{t('login.signingInWithGoogle')}</span>
           </div>
         )}
       </div>
@@ -237,16 +237,16 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
       <div className="auth-switch">
         {isSignIn ? (
           <p>
-            Don't have an account?{' '}
+            {t('login.noAccount')}{' '}
             <button type="button" className="link-btn" onClick={onSwitchToSignUp}>
-              Sign up
+              {t('login.signUp')}
             </button>
           </p>
         ) : (
           <p>
-            Already have an account?{' '}
+            {t('signup.haveAccount')}{' '}
             <button type="button" className="link-btn" onClick={onSwitchToSignIn}>
-              Sign in
+              {t('signup.signIn')}
             </button>
           </p>
         )}
@@ -259,7 +259,7 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
             className="link-btn"
             onClick={() => setShowForgotPassword(true)}
           >
-            Forgot your password?
+            {t('login.forgotPassword')}
           </button>
         </div>
       )}

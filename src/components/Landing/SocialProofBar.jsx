@@ -1,27 +1,22 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 
 const SocialProofBar = () => {
-  const valueProps = [
-    {
-      image: '/assets/images/landing/value-props/ai-tutor.jpg',
-      title: 'No More Homework Struggles',
-      description: 'AI tutor available 24/7',
-      bgColor: '#4169E1',
-    },
-    {
-      image: '/assets/images/landing/value-props/save-time.jpg',
-      title: 'Save Hours Weekly',
-      description: 'Instant quizzes, flashcards & study guides',
-      bgColor: '#32CD32',
-    },
-    {
-      image: '/assets/images/landing/value-props/parent-tracking.jpg',
-      title: 'Parents Stay in the Loop',
-      description: 'Track progress without hovering',
-      bgColor: '#FFD700',
-    },
+  const { t } = useTranslation('landing');
+
+  const images = [
+    '/assets/images/landing/value-props/ai-tutor.jpg',
+    '/assets/images/landing/value-props/save-time.jpg',
+    '/assets/images/landing/value-props/parent-tracking.jpg',
   ];
+  const bgColors = ['#4169E1', '#32CD32', '#FFD700'];
+  const valuePropsData = t('socialProofBar.valueProps', { returnObjects: true }) || [];
+  const valueProps = valuePropsData.map((prop, index) => ({
+    ...prop,
+    image: images[index],
+    bgColor: bgColors[index],
+  }));
 
   return (
     <section className="py-10 bg-gradient-to-r from-gray-50 to-gray-100 border-y-4 border-black">

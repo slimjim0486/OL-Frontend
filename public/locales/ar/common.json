@@ -9,7 +9,9 @@
     "dashboard": "لوحة التحكم",
     "settings": "الإعدادات",
     "profile": "الملف الشخصي",
-    "help": "المساعدة"
+    "help": "المساعدة",
+    "teachers": "للمعلمين",
+    "getStarted": "ابدأ الآن"
   },
   "buttons": {
     "submit": "إرسال",

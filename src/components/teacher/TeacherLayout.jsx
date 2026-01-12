@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import TeacherSidebar from './TeacherSidebar';
 import TeacherHeader from './TeacherHeader';
 import DashboardFooter from '../common/DashboardFooter';
@@ -10,6 +11,8 @@ import { LogOut } from 'lucide-react';
 
 const TeacherLayout = ({ children, title, subtitle, headerActions }) => {
   const navigate = useNavigate();
+  const { i18n } = useTranslation();
+  const isRTL = i18n.language === 'ar';
   const { sessionExpired, clearSessionExpired } = useTeacherAuth();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -75,11 +78,11 @@ const TeacherLayout = ({ children, title, subtitle, headerActions }) => {
             />
             {/* Sidebar */}
             <motion.div
-              initial={{ x: -300 }}
+              initial={{ x: isRTL ? 300 : -300 }}
               animate={{ x: 0 }}
-              exit={{ x: -300 }}
+              exit={{ x: isRTL ? 300 : -300 }}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              className="fixed left-0 top-0 bottom-0 z-50 lg:hidden"
+              className={`fixed top-0 bottom-0 z-50 lg:hidden ${isRTL ? 'right-0' : 'left-0'}`}
             >
               <TeacherSidebar
                 collapsed={false}

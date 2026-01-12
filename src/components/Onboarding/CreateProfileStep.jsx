@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { profileAPI } from '../../services/api/profileAPI';
 
@@ -39,7 +40,36 @@ const CURRICULA = [
 ];
 
 const CreateProfileStep = ({ onComplete }) => {
+  const { t } = useTranslation('auth');
   const { addChildProfile, maxChildrenAllowed } = useAuth();
+
+  // Translated arrays
+  const translatedAvatars = AVATARS.map(avatar => ({
+    ...avatar,
+    name: t(`profile.avatars.${avatar.id === 'avatar_1' ? 'coolCat' :
+             avatar.id === 'avatar_2' ? 'happyDog' :
+             avatar.id === 'avatar_3' ? 'smartOwl' :
+             avatar.id === 'avatar_4' ? 'braveLion' :
+             avatar.id === 'avatar_5' ? 'friendlyPanda' :
+             avatar.id === 'avatar_6' ? 'curiousBunny' :
+             avatar.id === 'avatar_7' ? 'playfulPenguin' : 'mightyElephant'}`)
+  }));
+
+  const translatedGrades = GRADES.map(grade => ({
+    ...grade,
+    label: grade.value === 0 ? t('profile.grades.preK') : t('profile.grades.grade', { level: grade.value })
+  }));
+
+  const translatedLearningStyles = LEARNING_STYLES.map(style => ({
+    ...style,
+    label: t(`profile.styles.${style.value}`),
+    description: t(`profile.styles.${style.value}Desc`)
+  }));
+
+  const translatedCurricula = CURRICULA.map(c => ({
+    ...c,
+    label: t(`profile.curricula.${c.value}`)
+  }));
 
   const [profileData, setProfileData] = useState({
     displayName: '',
@@ -59,35 +89,35 @@ const CreateProfileStep = ({ onComplete }) => {
     const newErrors = {};
 
     if (!profileData.displayName.trim()) {
-      newErrors.displayName = "Please enter your child's name";
+      newErrors.displayName = t('profile.errors.enterName');
     } else if (profileData.displayName.length > 50) {
-      newErrors.displayName = 'Name must be 50 characters or less';
+      newErrors.displayName = t('profile.errors.nameTooLong');
     }
 
     if (!profileData.age) {
-      newErrors.age = "Please enter your child's age";
+      newErrors.age = t('profile.errors.enterAge');
     } else {
       const age = parseInt(profileData.age);
       if (age < 4 || age > 14) {
-        newErrors.age = 'Age must be between 4 and 14';
+        newErrors.age = t('profile.errors.ageRange');
       }
     }
 
     if (profileData.grade === '') {
-      newErrors.grade = "Please select your child's grade";
+      newErrors.grade = t('profile.errors.selectGrade');
     }
 
     // PIN validation
     if (!profileData.pin) {
-      newErrors.pin = 'Please create a 4-digit PIN';
+      newErrors.pin = t('profile.errors.createPin');
     } else if (!/^\d{4}$/.test(profileData.pin)) {
-      newErrors.pin = 'PIN must be exactly 4 digits';
+      newErrors.pin = t('profile.errors.pinFormat');
     }
 
     if (!profileData.confirmPin) {
-      newErrors.confirmPin = 'Please confirm your PIN';
+      newErrors.confirmPin = t('profile.errors.confirmPin');
     } else if (profileData.pin !== profileData.confirmPin) {
-      newErrors.confirmPin = 'PINs do not match';
+      newErrors.confirmPin = t('profile.errors.pinMismatch');
     }
 
     setErrors(newErrors);
@@ -152,7 +182,7 @@ const CreateProfileStep = ({ onComplete }) => {
 
       onComplete?.();
     } catch (err) {
-      setErrors({ submit: err.message || 'Failed to create profile' });
+      setErrors({ submit: err.message || t('profile.errors.createFailed') });
     } finally {
       setIsSubmitting(false);
     }
@@ -162,14 +192,14 @@ const CreateProfileStep = ({ onComplete }) => {
     <div className="create-profile-step">
       <div className="step-header">
         <h2>
-          {currentStep === 1 && "Tell us about your child"}
-          {currentStep === 2 && "Choose an avatar"}
-          {currentStep === 3 && "Learning preferences"}
+          {currentStep === 1 && t('profile.basicTitle')}
+          {currentStep === 2 && t('profile.avatarTitle')}
+          {currentStep === 3 && t('profile.learningTitle')}
         </h2>
         <p className="subtitle">
-          {currentStep === 1 && "This helps Ollie personalize the learning experience."}
-          {currentStep === 2 && "Pick a fun character to represent your child!"}
-          {currentStep === 3 && "Help us tailor lessons to your child's style."}
+          {currentStep === 1 && t('profile.basicSubtitle')}
+          {currentStep === 2 && t('profile.avatarSubtitle')}
+          {currentStep === 3 && t('profile.learningSubtitle')}
         </p>
       </div>
 
@@ -188,46 +218,46 @@ const CreateProfileStep = ({ onComplete }) => {
       {currentStep === 1 && (
         <div className="profile-form">
           <div className="form-group">
-            <label className="form-label">Child's First Name</label>
+            <label className="form-label">{t('profile.childName')}</label>
             <input
               type="text"
               name="displayName"
               className={`form-input ${errors.displayName ? 'error' : ''}`}
-              placeholder="e.g., Alex"
+              placeholder={t('profile.childNamePlaceholder')}
               value={profileData.displayName}
               onChange={handleChange}
             />
             {errors.displayName && <div className="form-error">{errors.displayName}</div>}
-            <div className="form-hint">First name only (for privacy)</div>
+            <div className="form-hint">{t('profile.nameHint')}</div>
           </div>
 
           <div className="form-row">
             <div className="form-group">
-              <label className="form-label">Age</label>
+              <label className="form-label">{t('profile.age')}</label>
               <select
                 name="age"
                 className={`form-input form-select ${errors.age ? 'error' : ''}`}
                 value={profileData.age}
                 onChange={handleChange}
               >
-                <option value="">Select age</option>
+                <option value="">{t('profile.agePlaceholder')}</option>
                 {[4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(age => (
-                  <option key={age} value={age}>{age} years old</option>
+                  <option key={age} value={age}>{t('profile.yearsOld', { age })}</option>
                 ))}
               </select>
               {errors.age && <div className="form-error">{errors.age}</div>}
             </div>
 
             <div className="form-group">
-              <label className="form-label">Grade</label>
+              <label className="form-label">{t('profile.grade')}</label>
               <select
                 name="grade"
                 className={`form-input form-select ${errors.grade ? 'error' : ''}`}
                 value={profileData.grade}
                 onChange={handleChange}
               >
-                <option value="">Select grade</option>
-                {GRADES.map(grade => (
+                <option value="">{t('profile.gradePlaceholder')}</option>
+                {translatedGrades.map(grade => (
                   <option key={grade.value} value={grade.value}>{grade.label}</option>
                 ))}
               </select>
@@ -236,14 +266,14 @@ const CreateProfileStep = ({ onComplete }) => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Curriculum</label>
+            <label className="form-label">{t('profile.curriculum')}</label>
             <select
               name="curriculumType"
               className="form-input form-select"
               value={profileData.curriculumType}
               onChange={handleChange}
             >
-              {CURRICULA.map(c => (
+              {translatedCurricula.map(c => (
                 <option key={c.value} value={c.value}>{c.label}</option>
               ))}
             </select>
@@ -252,15 +282,15 @@ const CreateProfileStep = ({ onComplete }) => {
           {/* Parent PIN Section */}
           <div className="pin-section">
             <div className="pin-section-header">
-              <label className="form-label">Parent PIN</label>
+              <label className="form-label">{t('profile.parentPin')}</label>
               <div className="form-hint pin-hint">
-                This 4-digit PIN protects parent settings from your child. You'll need it to access the parent dashboard.
+                {t('profile.parentPinHint')}
               </div>
             </div>
 
             <div className="pin-entry-row">
               <div className="pin-entry-group">
-                <label className="form-label-small">Create PIN</label>
+                <label className="form-label-small">{t('profile.pin')}</label>
                 <div className={`pin-boxes ${errors.pin ? 'error' : ''}`}>
                   {[0, 1, 2, 3].map((index) => (
                     <input
@@ -298,7 +328,7 @@ const CreateProfileStep = ({ onComplete }) => {
               </div>
 
               <div className="pin-entry-group">
-                <label className="form-label-small">Confirm PIN</label>
+                <label className="form-label-small">{t('profile.confirmPin')}</label>
                 <div className={`pin-boxes ${errors.confirmPin ? 'error' : ''}`}>
                   {[0, 1, 2, 3].map((index) => (
                     <input
@@ -343,7 +373,7 @@ const CreateProfileStep = ({ onComplete }) => {
       {currentStep === 2 && (
         <div className="avatar-selection">
           <div className="avatar-grid">
-            {AVATARS.map(avatar => (
+            {translatedAvatars.map(avatar => (
               <button
                 key={avatar.id}
                 type="button"
@@ -362,7 +392,7 @@ const CreateProfileStep = ({ onComplete }) => {
       {currentStep === 3 && (
         <div className="learning-selection">
           <div className="learning-styles">
-            {LEARNING_STYLES.map(style => (
+            {translatedLearningStyles.map(style => (
               <button
                 key={style.value}
                 type="button"
@@ -377,7 +407,7 @@ const CreateProfileStep = ({ onComplete }) => {
           </div>
 
           <div className="profile-summary">
-            <h4>Profile Summary</h4>
+            <h4>{t('profile.profileSummary')}</h4>
             <div className="summary-content">
               <div className="summary-avatar">
                 <span className="summary-emoji">
@@ -385,9 +415,9 @@ const CreateProfileStep = ({ onComplete }) => {
                 </span>
               </div>
               <div className="summary-details">
-                <span className="summary-name">{profileData.displayName || 'Child'}</span>
+                <span className="summary-name">{profileData.displayName || t('profile.child')}</span>
                 <span className="summary-info">
-                  {profileData.age} years old • {GRADES.find(g => g.value === parseInt(profileData.grade))?.label || 'Grade'}
+                  {t('profile.yearsOld', { age: profileData.age })} • {translatedGrades.find(g => g.value === parseInt(profileData.grade))?.label || t('profile.grade')}
                 </span>
               </div>
             </div>
@@ -398,7 +428,7 @@ const CreateProfileStep = ({ onComplete }) => {
       <div className="form-actions">
         {currentStep > 1 && (
           <button type="button" className="btn btn-secondary" onClick={handlePrevStep}>
-            Back
+            {t('profile.back')}
           </button>
         )}
 
@@ -409,7 +439,7 @@ const CreateProfileStep = ({ onComplete }) => {
             onClick={handleNextStep}
             style={currentStep === 1 ? { gridColumn: '1 / -1' } : {}}
           >
-            Continue
+            {t('profile.continue')}
           </button>
         ) : (
           <button
@@ -421,10 +451,10 @@ const CreateProfileStep = ({ onComplete }) => {
             {isSubmitting ? (
               <>
                 <span className="loading-spinner" />
-                Creating Profile...
+                {t('profile.creatingProfile')}
               </>
             ) : (
-              'Create Profile'
+              t('profile.createProfile')
             )}
           </button>
         )}

@@ -1,10 +1,12 @@
 import React from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { ChildNavigation, ModeSwitcher } from '../Navigation';
 import { ProfileSwitcher } from '../Profile';
 import DashboardFooter from '../common/DashboardFooter';
+import LanguageSwitcher from '../LanguageSwitcher';
 // SuggestionBox moved to dashboard page directly
 import './ChildLayout.css';
 
@@ -70,6 +72,8 @@ const CloudBackground = () => {
 
 const ChildLayout = () => {
   const location = useLocation();
+  const { lang } = useParams();
+  const { t } = useTranslation(['child', 'common']);
 
   // Try to get auth context
   let currentProfile = null;
@@ -112,6 +116,7 @@ const ChildLayout = () => {
         </div>
 
         <div className="child-header-right">
+          <LanguageSwitcher variant="icon" />
           <ProfileSwitcher compact />
           <ModeSwitcher />
         </div>
@@ -128,7 +133,7 @@ const ChildLayout = () => {
           <div className="ollie-avatar">
             <span>🤖</span>
           </div>
-          <button className="help-button">Need help?</button>
+          <button className="help-button">{t('ollie.gotQuestion', 'Need help?')}</button>
         </div>
       )}
 

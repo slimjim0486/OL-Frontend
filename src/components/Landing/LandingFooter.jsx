@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Twitter, Facebook, Instagram, Heart, Mail, Download, Sparkles, CheckCircle, BookOpen, FileText, ArrowRight } from 'lucide-react';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 // Footer Email Capture Component
-const FooterEmailCapture = ({ isTeacher }) => {
+const FooterEmailCapture = ({ isTeacher, t }) => {
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -52,25 +53,16 @@ const FooterEmailCapture = ({ isTeacher }) => {
     }
   };
 
-  const content = isTeacher
-    ? {
-        icon: FileText,
-        title: 'Free AI Teaching Toolkit',
-        description: 'Templates, prompts & strategies to save hours on lesson prep.',
-        buttonText: 'Get Free Toolkit',
-        successText: 'Your toolkit is ready!',
-        gradient: 'from-teacher-chalk to-teacher-chalkLight',
-        accentColor: 'teacher-gold',
-      }
-    : {
-        icon: BookOpen,
-        title: 'Free Curriculum Guide',
-        description: 'Grade-by-grade milestones & expert tips for K-8 parents.',
-        buttonText: 'Get Free Guide',
-        successText: 'Your guide is ready!',
-        gradient: 'from-nanobanana-blue to-purple-600',
-        accentColor: 'nanobanana-yellow',
-      };
+  const contentKey = isTeacher ? 'teacher' : 'parent';
+  const content = {
+    icon: isTeacher ? FileText : BookOpen,
+    title: t(`footer.emailCapture.${contentKey}.title`),
+    description: t(`footer.emailCapture.${contentKey}.description`),
+    buttonText: t(`footer.emailCapture.${contentKey}.buttonText`),
+    successText: t(`footer.emailCapture.${contentKey}.successText`),
+    gradient: isTeacher ? 'from-teacher-chalk to-teacher-chalkLight' : 'from-nanobanana-blue to-purple-600',
+    accentColor: isTeacher ? 'teacher-gold' : 'nanobanana-yellow',
+  };
 
   return (
     <motion.div
@@ -110,7 +102,7 @@ const FooterEmailCapture = ({ isTeacher }) => {
             className={`inline-flex items-center gap-2 bg-${content.accentColor} text-black px-3 py-1 rounded-full text-xs font-bold mb-3`}
           >
             <content.icon className="w-3 h-3" />
-            FREE DOWNLOAD
+            {t('footer.emailCapture.freeDownload')}
           </motion.div>
           <h3 className="text-xl md:text-2xl font-black text-white mb-2">
             {content.title}
@@ -130,7 +122,7 @@ const FooterEmailCapture = ({ isTeacher }) => {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email"
+                  placeholder={t('footer.emailCapture.placeholder')}
                   className="w-full sm:w-64 pl-10 pr-4 py-3 rounded-xl border-2 border-white/20 bg-white/10 backdrop-blur-sm text-white placeholder:text-white/50 focus:border-white/50 focus:outline-none transition-colors"
                   disabled={isLoading}
                 />
@@ -175,7 +167,7 @@ const FooterEmailCapture = ({ isTeacher }) => {
                 className={`bg-${content.accentColor} text-black font-bold px-6 py-3 rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,0.3)] flex items-center gap-2`}
               >
                 <Download className="w-4 h-4" />
-                Download
+                {t('footer.emailCapture.download')}
               </motion.a>
             </motion.div>
           )}
@@ -189,24 +181,27 @@ const FooterEmailCapture = ({ isTeacher }) => {
 };
 
 const LandingFooter = () => {
+  const { t } = useTranslation('landing');
   const location = useLocation();
-  const isTeacherPage = location.pathname.startsWith('/teacher');
+  const { lang } = useParams();
+  const isTeacherPage = location.pathname.includes('/teacher');
+
   const footerLinks = {
-    Product: [
-      { name: 'Features', href: '#features' },
-      { name: 'Pricing', href: '#pricing' },
-      { name: 'For Parents', href: '#for-parents' },
-      { name: 'How It Works', href: '#how-it-works' },
+    [t('footer.product')]: [
+      { name: t('footer.links.features'), href: '#features' },
+      { name: t('footer.links.pricing'), href: '#pricing' },
+      { name: t('footer.links.forParents'), href: '#for-parents' },
+      { name: t('footer.links.howItWorks'), href: '#how-it-works' },
     ],
-    Company: [
-      { name: 'About Us', href: '/about' },
-      { name: 'Blog', href: '/blog' },
-      { name: 'Contact', href: '/contact' },
+    [t('footer.company')]: [
+      { name: t('footer.links.about'), href: `/${lang || 'en'}/about` },
+      { name: t('footer.links.blog'), href: `/${lang || 'en'}/blog` },
+      { name: t('footer.links.contact'), href: `/${lang || 'en'}/contact` },
     ],
-    Legal: [
-      { name: 'Privacy Policy', href: '/privacy-policy' },
-      { name: 'Terms of Service', href: '/terms' },
-      { name: 'COPPA Compliance', href: '/coppa' },
+    [t('footer.legal')]: [
+      { name: t('footer.links.privacy'), href: `/${lang || 'en'}/privacy-policy` },
+      { name: t('footer.links.terms'), href: `/${lang || 'en'}/terms` },
+      { name: t('footer.links.coppa'), href: `/${lang || 'en'}/coppa` },
     ],
   };
 
@@ -220,7 +215,7 @@ const LandingFooter = () => {
     <footer className="bg-gray-900 text-white pt-16 pb-8">
       <div className="max-w-7xl mx-auto px-6">
         {/* Email Capture Section */}
-        <FooterEmailCapture isTeacher={isTeacherPage} />
+        <FooterEmailCapture isTeacher={isTeacherPage} t={t} />
 
         {/* Top section */}
         <div className="grid grid-cols-2 md:grid-cols-6 gap-8 mb-12">
@@ -240,7 +235,7 @@ const LandingFooter = () => {
               </picture>
             </Link>
             <p className="text-gray-400 mb-6 max-w-xs">
-              Making learning fun and accessible for every K-8 student with the power of AI.
+              {t('footer.tagline')}
             </p>
             <div className="flex items-center gap-4">
               {socialLinks.map((social) => (
@@ -292,10 +287,10 @@ const LandingFooter = () => {
         <div className="border-t border-gray-800 pt-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-gray-500">
             <p>
-              © {new Date().getFullYear()} Jasmine Entertainment FZE. All rights reserved.
+              {t('footer.copyright', { year: new Date().getFullYear() })}
             </p>
             <p className="flex items-center gap-2">
-              Made with <Heart className="w-4 h-4 text-red-500 fill-current" /> for young learners everywhere
+              {t('footer.madeWith')} <Heart className="w-4 h-4 text-red-500 fill-current" /> {t('footer.forLearners')}
             </p>
           </div>
         </div>

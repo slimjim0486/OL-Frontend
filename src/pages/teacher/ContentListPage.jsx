@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
@@ -86,6 +87,7 @@ const SUBJECTS = [
 ];
 
 const ContentListPage = () => {
+  const { t } = useTranslation('teacher');
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -223,38 +225,38 @@ const ContentListPage = () => {
     switch (filters.contentType) {
       case 'LESSON':
         return {
-          title: 'My Lessons',
-          subtitle: 'Create and manage your lesson plans',
+          title: t('content.pages.lessons.title'),
+          subtitle: t('content.pages.lessons.subtitle'),
           createUrl: '/teacher/content/create',
-          createLabel: 'Create Lesson',
+          createLabel: t('content.pages.lessons.createLabel'),
         };
       case 'QUIZ':
         return {
-          title: 'My Quizzes',
-          subtitle: 'Create and manage your quizzes and assessments',
+          title: t('content.pages.quizzes.title'),
+          subtitle: t('content.pages.quizzes.subtitle'),
           createUrl: '/teacher/quiz',
-          createLabel: 'Generate Quiz',
+          createLabel: t('content.pages.quizzes.createLabel'),
         };
       case 'FLASHCARD_DECK':
         return {
-          title: 'My Flashcards',
-          subtitle: 'Create and manage your flashcard decks',
+          title: t('content.pages.flashcards.title'),
+          subtitle: t('content.pages.flashcards.subtitle'),
           createUrl: '/teacher/flashcards',
-          createLabel: 'Generate Flashcards',
+          createLabel: t('content.pages.flashcards.createLabel'),
         };
       case 'STUDY_GUIDE':
         return {
-          title: 'My Study Guides',
-          subtitle: 'Create and manage your study guides',
+          title: t('content.pages.studyGuides.title'),
+          subtitle: t('content.pages.studyGuides.subtitle'),
           createUrl: '/teacher/content/create',
-          createLabel: 'Create Study Guide',
+          createLabel: t('content.pages.studyGuides.createLabel'),
         };
       default:
         return {
-          title: 'My Content',
-          subtitle: 'Create and manage your lessons, quizzes, and study materials',
+          title: t('content.title'),
+          subtitle: t('content.subtitle'),
           createUrl: '/teacher/content/create',
-          createLabel: 'Create Content',
+          createLabel: t('content.createContent'),
         };
     }
   };
@@ -290,7 +292,7 @@ const ContentListPage = () => {
             <FolderOpen className="w-5 h-5 sm:w-6 sm:h-6 text-teacher-ink" />
           </div>
           <p className="text-xl sm:text-2xl font-bold text-teacher-ink">{totalContent}</p>
-          <p className="text-xs sm:text-sm text-teacher-inkLight">Total Content</p>
+          <p className="text-xs sm:text-sm text-teacher-inkLight">{t('content.totalContent')}</p>
         </div>
 
         <div className="teacher-stat-card">
@@ -298,7 +300,7 @@ const ContentListPage = () => {
             <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-teacher-chalk" />
           </div>
           <p className="text-xl sm:text-2xl font-bold text-teacher-chalk">{stats?.byType?.LESSON || 0}</p>
-          <p className="text-xs sm:text-sm text-teacher-inkLight">Lessons</p>
+          <p className="text-xs sm:text-sm text-teacher-inkLight">{t('content.filter.lessons')}</p>
         </div>
 
         <div className="teacher-stat-card">
@@ -306,7 +308,7 @@ const ContentListPage = () => {
             <ClipboardCheck className="w-5 h-5 sm:w-6 sm:h-6 text-teacher-sage" />
           </div>
           <p className="text-xl sm:text-2xl font-bold text-teacher-sage">{stats?.byType?.QUIZ || 0}</p>
-          <p className="text-xs sm:text-sm text-teacher-inkLight">Quizzes</p>
+          <p className="text-xs sm:text-sm text-teacher-inkLight">{t('content.filter.quizzes')}</p>
         </div>
 
         <div className="teacher-stat-card">
@@ -314,7 +316,7 @@ const ContentListPage = () => {
             <Layers className="w-5 h-5 sm:w-6 sm:h-6 text-teacher-gold" />
           </div>
           <p className="text-xl sm:text-2xl font-bold text-teacher-gold">{stats?.byType?.FLASHCARD_DECK || 0}</p>
-          <p className="text-xs sm:text-sm text-teacher-inkLight">Flashcards</p>
+          <p className="text-xs sm:text-sm text-teacher-inkLight">{t('content.filter.flashcards')}</p>
         </div>
       </motion.div>
 
@@ -331,10 +333,10 @@ const ContentListPage = () => {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-teacher-inkLight" />
             <input
               type="text"
-              placeholder="Search content..."
+              placeholder={t('content.searchPlaceholder')}
               value={filters.search}
               onChange={(e) => handleFilterChange('search', e.target.value)}
-              className="w-full pl-9 sm:pl-10 pr-4 py-2 sm:py-2.5 border border-teacher-ink/10 rounded-xl bg-white text-sm placeholder:text-teacher-inkLight/60 focus:outline-none focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all"
+              className="w-full pl-9 sm:pl-10 pr-4 py-2 sm:py-2.5 border border-teacher-ink/10 rounded-xl bg-white text-sm placeholder:text-teacher-inkLight/60 focus:outline-none focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all rtl:pl-4 rtl:pr-9 rtl:sm:pr-10"
             />
           </div>
 
@@ -346,9 +348,9 @@ const ContentListPage = () => {
               onChange={(e) => handleFilterChange('contentType', e.target.value)}
               className="flex-shrink-0 px-3 sm:px-4 py-2 border border-teacher-ink/10 rounded-xl bg-white text-sm focus:outline-none focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all"
             >
-              <option value="">All Types</option>
-              {Object.entries(CONTENT_TYPES).map(([value, { label }]) => (
-                <option key={value} value={value}>{label}</option>
+              <option value="">{t('content.filter.allTypes')}</option>
+              {Object.keys(CONTENT_TYPES).map((value) => (
+                <option key={value} value={value}>{t(`content.types.${value}`)}</option>
               ))}
             </select>
 
@@ -358,8 +360,9 @@ const ContentListPage = () => {
               onChange={(e) => handleFilterChange('subject', e.target.value)}
               className="flex-shrink-0 px-3 sm:px-4 py-2 border border-teacher-ink/10 rounded-xl bg-white text-sm focus:outline-none focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all"
             >
-              {SUBJECTS.map(({ value, label }) => (
-                <option key={value} value={value}>{label}</option>
+              <option value="">{t('content.filter.allSubjects')}</option>
+              {SUBJECTS.filter(s => s.value).map(({ value }) => (
+                <option key={value} value={value}>{t(`content.subjects.${value}`)}</option>
               ))}
             </select>
 
@@ -369,9 +372,9 @@ const ContentListPage = () => {
               onChange={(e) => handleFilterChange('status', e.target.value)}
               className="flex-shrink-0 px-3 sm:px-4 py-2 border border-teacher-ink/10 rounded-xl bg-white text-sm focus:outline-none focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all"
             >
-              <option value="">All Status</option>
-              {Object.entries(STATUS_BADGES).map(([value, { label }]) => (
-                <option key={value} value={value}>{label}</option>
+              <option value="">{t('content.filter.allStatus')}</option>
+              {Object.keys(STATUS_BADGES).map((value) => (
+                <option key={value} value={value}>{t(`content.status.${value}`)}</option>
               ))}
             </select>
           </div>
@@ -420,10 +423,10 @@ const ContentListPage = () => {
             />
           </div>
           <h3 className="font-display text-lg sm:text-xl font-semibold text-teacher-ink mb-2">
-            No content yet
+            {t('content.empty')}
           </h3>
           <p className="text-sm sm:text-base text-teacher-inkLight mb-6 max-w-md mx-auto">
-            Create your first piece of content to get started. I can help you build lessons, quizzes, flashcards, and more!
+            {t('content.emptyDescription')}
           </p>
           <Link
             to={pageInfo.createUrl}
@@ -459,7 +462,7 @@ const ContentListPage = () => {
                       <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${typeConfig.textClass}`} />
                     </div>
                     <span className={`text-[10px] sm:text-xs font-semibold px-2 py-1 rounded-full ${statusConfig.className}`}>
-                      {statusConfig.label}
+                      {t(`content.status.${item.status}`)}
                     </span>
                   </div>
 
@@ -474,8 +477,8 @@ const ContentListPage = () => {
                   )}
 
                   <div className="flex items-center justify-between text-[10px] sm:text-xs text-teacher-inkLight/70">
-                    <span className={`font-medium ${typeConfig.textClass}`}>{typeConfig.label}</span>
-                    <span>Updated {formatDate(item.updatedAt)}</span>
+                    <span className={`font-medium ${typeConfig.textClass}`}>{t(`content.types.${item.contentType}`)}</span>
+                    <span>{t('content.updated', { date: formatDate(item.updatedAt) })}</span>
                   </div>
                 </Link>
 
@@ -487,7 +490,7 @@ const ContentListPage = () => {
                       handleDuplicate(item.id);
                     }}
                     className="p-2 text-teacher-inkLight hover:text-teacher-chalk hover:bg-teacher-chalk/10 rounded-lg transition-colors"
-                    title="Duplicate"
+                    title={t('content.card.duplicate')}
                   >
                     <Copy className="w-4 h-4" />
                   </button>
@@ -497,7 +500,7 @@ const ContentListPage = () => {
                       setDeleteModal({ open: true, content: item });
                     }}
                     className="p-2 text-teacher-inkLight hover:text-teacher-coral hover:bg-teacher-coral/10 rounded-lg transition-colors"
-                    title="Delete"
+                    title={t('content.card.delete')}
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -520,19 +523,19 @@ const ContentListPage = () => {
             disabled={pagination.page === 1}
             className="p-2 sm:px-4 sm:py-2 border border-teacher-ink/10 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed hover:bg-white hover:border-teacher-chalk/20 transition-colors flex items-center gap-1 sm:gap-2 text-sm"
           >
-            <ChevronLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">Previous</span>
+            <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
+            <span className="hidden sm:inline">{t('content.pagination.previous')}</span>
           </button>
           <span className="px-3 sm:px-4 py-2 text-xs sm:text-sm text-teacher-inkLight">
-            Page {pagination.page} of {pagination.totalPages}
+            {t('content.pagination.pageOf', { page: pagination.page, totalPages: pagination.totalPages })}
           </span>
           <button
             onClick={() => setPagination(prev => ({ ...prev, page: prev.page + 1 }))}
             disabled={pagination.page === pagination.totalPages}
             className="p-2 sm:px-4 sm:py-2 border border-teacher-ink/10 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed hover:bg-white hover:border-teacher-chalk/20 transition-colors flex items-center gap-1 sm:gap-2 text-sm"
           >
-            <span className="hidden sm:inline">Next</span>
-            <ChevronRight className="w-4 h-4" />
+            <span className="hidden sm:inline">{t('content.pagination.next')}</span>
+            <ChevronRight className="w-4 h-4 rtl:rotate-180" />
           </button>
         </motion.div>
       )}
@@ -558,10 +561,10 @@ const ContentListPage = () => {
                 <Trash2 className="w-6 h-6 text-teacher-coral" />
               </div>
               <h3 className="font-display text-lg font-semibold text-teacher-ink mb-2 text-center">
-                Delete Content
+                {t('content.deleteModal.title')}
               </h3>
               <p className="text-teacher-inkLight text-center mb-6">
-                Are you sure you want to delete "<span className="font-medium text-teacher-ink">{deleteModal.content?.title}</span>"? This action cannot be undone.
+                {t('content.deleteModal.message', { title: deleteModal.content?.title })}
               </p>
               <div className="flex items-center justify-center gap-3">
                 <button
@@ -569,14 +572,14 @@ const ContentListPage = () => {
                   className="px-5 py-2.5 text-teacher-inkLight hover:text-teacher-ink font-medium rounded-xl hover:bg-teacher-paper transition-colors"
                   disabled={deleting}
                 >
-                  Cancel
+                  {t('content.deleteModal.cancel')}
                 </button>
                 <button
                   onClick={handleDelete}
                   disabled={deleting}
                   className="px-5 py-2.5 bg-teacher-coral text-white font-medium rounded-xl hover:bg-teacher-coral/90 disabled:opacity-50 transition-colors"
                 >
-                  {deleting ? 'Deleting...' : 'Delete'}
+                  {deleting ? t('content.deleteModal.deleting') : t('content.deleteModal.delete')}
                 </button>
               </div>
             </motion.div>

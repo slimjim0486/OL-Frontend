@@ -2,45 +2,177 @@
   "dashboard": {
     "title": "لوحة تحكم ولي الأمر",
     "welcome": "مرحباً بعودتك، {{name}}!",
+    "welcomeGeneric": "مرحباً بعودتك!",
+    "subtitle": "إليك أداء أطفالك هذا الأسبوع.",
+    "subtitleNoChildren": "ابدأ بإضافة ملف طفلك الأول.",
+    "loading": "جاري تحميل لوحة التحكم...",
+    "error": "تعذر تحميل لوحة التحكم",
+    "tryAgain": "حاول مرة أخرى",
     "quickStats": "إحصائيات سريعة",
+    "stats": {
+      "totalLessons": "إجمالي الدروس",
+      "completedToday": "مكتملة اليوم",
+      "dayStreak": "أيام متتالية",
+      "weeklyGoal": "الهدف الأسبوعي"
+    },
+    "yourChildren": "أطفالك",
+    "viewAll": "عرض الكل",
+    "yearsOld": "{{age}} سنوات",
+    "lessons": "الدروس",
+    "streak": "السلسلة",
+    "level": "المستوى",
+    "viewDetails": "عرض التفاصيل",
+    "noChildren": "لم تتم إضافة أطفال بعد.",
+    "addFirstChild": "أضف طفلك الأول",
     "recentActivity": "النشاط الأخير",
-    "noActivity": "لا يوجد نشاط حديث"
+    "viewReports": "عرض التقارير",
+    "noActivity": "لا يوجد نشاط حديث بعد. ابدأ التعلم لرؤية النشاط هنا!",
+    "quickActions": "إجراءات سريعة",
+    "actions": {
+      "safetySettings": "إعدادات الأمان",
+      "progressReports": "تقارير التقدم",
+      "accountSettings": "إعدادات الحساب",
+      "getSupport": "الحصول على الدعم"
+    }
   },
   "children": {
     "title": "أطفالي",
     "addChild": "إضافة طفل",
+    "loading": "جاري تحميل الأطفال...",
+    "error": "تعذر تحميل الأطفال",
+    "managing": "إدارة {{count}} من {{max}} ملف",
+    "managing_plural": "إدارة {{count}} من {{max}} ملفات",
     "noChildren": "لم تقم بإضافة أي أطفال بعد",
     "addFirstChild": "أضف طفلك الأول للبدء",
+    "noChildrenYet": "لا يوجد أطفال بعد",
+    "startJourney": "أضف طفلك الأول لبدء رحلة التعلم مع أولي!",
+    "addAnother": "إضافة طفل آخر",
+    "maxReached": "لقد وصلت للحد الأقصى {{max}} ملف لخطتك.",
+    "maxReached_plural": "لقد وصلت للحد الأقصى {{max}} ملفات لخطتك.",
+    "upgradeToAdd": "قم بالترقية لإضافة المزيد",
     "childCard": {
       "age": "{{age}} سنوات",
       "grade": "الصف {{grade}}",
+      "gradePreK": "ما قبل الروضة",
       "lessonsCompleted": "{{count}} دروس مكتملة",
       "lastActive": "آخر نشاط {{time}}",
+      "activeToday": "نشط اليوم",
       "viewProgress": "عرض التقدم",
-      "editProfile": "تعديل الملف"
+      "viewDetails": "عرض التفاصيل",
+      "editProfile": "تعديل الملف",
+      "lessons": "الدروس",
+      "streak": "السلسلة",
+      "level": "المستوى",
+      "xp": "نقاط الخبرة",
+      "recentBadges": "الشارات الأخيرة:",
+      "learningStyles": {
+        "VISUAL": "متعلم بصري",
+        "AUDITORY": "متعلم سمعي",
+        "READING": "قراءة/كتابة",
+        "KINESTHETIC": "متعلم عملي"
+      }
     }
   },
   "addChild": {
     "title": "إضافة طفل جديد",
+    "titleStep1": "إضافة طفل جديد",
+    "titleStep2": "اختر صورة رمزية",
+    "titleStep3": "تفضيلات التعلم",
     "subtitle": "أنشئ ملفاً شخصياً لطفلك",
-    "name": "اسم الطفل",
-    "namePlaceholder": "أدخل اسم طفلك",
+    "subtitleStep1": "أدخل المعلومات الأساسية لطفلك",
+    "subtitleStep2": "اختر شخصية ممتعة لطفلك",
+    "subtitleStep3": "ساعدنا في تخصيص التجربة",
+    "name": "الاسم الأول للطفل",
+    "namePlaceholder": "مثال: أحمد",
     "dateOfBirth": "تاريخ الميلاد",
-    "grade": "المستوى الدراسي",
+    "age": "العمر",
+    "selectAge": "اختر العمر",
+    "yearsOld": "{{age}} سنوات",
+    "grade": "الصف",
     "selectGrade": "اختر الصف",
+    "gradePreK": "ما قبل الروضة",
+    "gradeLevel": "الصف {{level}}",
     "curriculum": "المنهج",
     "selectCurriculum": "اختر المنهج",
+    "curricula": {
+      "american": "أمريكي (Common Core)",
+      "british": "بريطاني (IGCSE)",
+      "indian": "هندي (CBSE/ICSE)",
+      "ib": "البكالوريا الدولية"
+    },
     "avatar": "اختر صورة رمزية",
-    "pin": "أنشئ رمزاً سرياً من 4 أرقام",
+    "avatars": {
+      "coolCat": "القط الرائع",
+      "happyDog": "الكلب السعيد",
+      "smartOwl": "البومة الذكية",
+      "braveLion": "الأسد الشجاع",
+      "friendlyPanda": "الباندا الودود",
+      "curiousBunny": "الأرنب الفضولي",
+      "playfulPenguin": "البطريق المرح",
+      "mightyElephant": "الفيل القوي"
+    },
+    "pin": "رمز ولي الأمر",
+    "pinHint": "أنشئ رمزاً سرياً من 4 أرقام لحماية إعدادات ولي الأمر",
+    "createPin": "إنشاء الرمز",
+    "confirmPin": "تأكيد الرمز",
     "pinHelp": "سيستخدم طفلك هذا الرمز لتسجيل الدخول",
-    "submit": "إضافة الطفل",
-    "success": "تم إنشاء ملف الطفل بنجاح!"
+    "learningStyle": "أسلوب التعلم",
+    "learningStyles": {
+      "visual": "بصري",
+      "visualDesc": "الصور والرسوم البيانية",
+      "auditory": "سمعي",
+      "auditoryDesc": "الاستماع والنقاش",
+      "kinesthetic": "عملي",
+      "kinestheticDesc": "الأنشطة والممارسة"
+    },
+    "profilePreview": "معاينة الملف",
+    "child": "الطفل",
+    "back": "رجوع",
+    "continue": "متابعة",
+    "submit": "إنشاء الملف",
+    "creating": "جاري الإنشاء...",
+    "success": "تم إنشاء ملف الطفل بنجاح!",
+    "errors": {
+      "nameRequired": "الاسم مطلوب",
+      "nameTooLong": "يجب أن يكون الاسم 50 حرفاً أو أقل",
+      "ageRequired": "العمر مطلوب",
+      "ageRange": "يجب أن يكون العمر بين 4 و 14",
+      "gradeRequired": "الصف مطلوب",
+      "pinRequired": "رمز من 4 أرقام مطلوب",
+      "pinFormat": "يجب أن يكون 4 أرقام بالضبط",
+      "pinMismatch": "الرموز غير متطابقة",
+      "createFailed": "فشل في إنشاء الملف"
+    }
   },
   "editChild": {
     "title": "تعديل الملف",
+    "tabs": {
+      "profile": "الملف الشخصي",
+      "avatar": "الصورة الرمزية",
+      "learning": "التعلم"
+    },
+    "displayName": "اسم العرض",
+    "displayNamePlaceholder": "اسم الطفل",
+    "displayNameHint": "هذا هو الاسم الذي سيستخدمه أولي",
+    "preferredLanguage": "اللغة المفضلة",
+    "languages": {
+      "english": "الإنجليزية",
+      "arabic": "العربية"
+    },
+    "ageGradeNote": "لا يمكن تغيير العمر والصف بعد إنشاء الملف. تواصل مع الدعم إذا كنت بحاجة لتحديث هذه المعلومات.",
     "deleteProfile": "حذف الملف",
+    "deleteTitle": "حذف ملف {{name}}؟",
+    "deleteWarning": "سيؤدي هذا إلى حذف جميع تقدم التعلم والإنجازات والبيانات المرتبطة بهذا الملف نهائياً. لا يمكن التراجع عن هذا الإجراء.",
     "deleteConfirm": "هل أنت متأكد من حذف ملف {{name}}؟ لا يمكن التراجع عن هذا الإجراء.",
-    "success": "تم تحديث الملف بنجاح!"
+    "cancel": "إلغاء",
+    "deleting": "جاري الحذف...",
+    "saving": "جاري الحفظ...",
+    "saveChanges": "حفظ التغييرات",
+    "success": "تم تحديث الملف بنجاح!",
+    "errors": {
+      "updateFailed": "فشل في تحديث الملف",
+      "deleteFailed": "فشل في حذف الملف"
+    }
   },
   "progress": {
     "title": "تقدم {{name}}",
@@ -98,8 +230,138 @@
   },
   "settings": {
     "title": "الإعدادات",
+    "subtitle": "إدارة إعدادات حسابك وتفضيلاتك",
+    "loading": "جاري تحميل الإعدادات...",
+    "error": "تعذر تحميل الإعدادات",
+    "tabs": {
+      "profile": "الملف الشخصي",
+      "security": "الأمان",
+      "sharing": "المشاركة",
+      "notifications": "الإشعارات"
+    },
+    "profile": {
+      "title": "معلومات الحساب",
+      "subtitle": "تحديث معلوماتك الشخصية",
+      "email": "البريد الإلكتروني",
+      "emailHint": "لا يمكن تغيير البريد الإلكتروني",
+      "memberSince": "عضو منذ",
+      "firstName": "الاسم الأول",
+      "firstNamePlaceholder": "أدخل الاسم الأول",
+      "lastName": "اسم العائلة",
+      "lastNamePlaceholder": "أدخل اسم العائلة",
+      "phone": "رقم الهاتف",
+      "phonePlaceholder": "+971 50 123 4567",
+      "country": "الدولة",
+      "timezone": "المنطقة الزمنية",
+      "saveChanges": "حفظ التغييرات",
+      "saving": "جاري الحفظ...",
+      "success": "تم تحديث الملف الشخصي بنجاح"
+    },
+    "security": {
+      "changePassword": {
+        "title": "تغيير كلمة المرور",
+        "subtitle": "تحديث كلمة مرور حسابك",
+        "currentPassword": "كلمة المرور الحالية",
+        "currentPasswordPlaceholder": "أدخل كلمة المرور الحالية",
+        "newPassword": "كلمة المرور الجديدة",
+        "newPasswordPlaceholder": "أدخل كلمة المرور الجديدة",
+        "confirmPassword": "تأكيد كلمة المرور الجديدة",
+        "confirmPasswordPlaceholder": "أكد كلمة المرور الجديدة",
+        "minLength": "8 أحرف على الأقل",
+        "submit": "تغيير كلمة المرور",
+        "changing": "جاري التغيير...",
+        "success": "تم تغيير كلمة المرور بنجاح",
+        "errors": {
+          "currentRequired": "كلمة المرور الحالية مطلوبة",
+          "newRequired": "كلمة المرور الجديدة مطلوبة",
+          "minLength": "يجب أن تكون كلمة المرور 8 أحرف على الأقل",
+          "mismatch": "كلمات المرور غير متطابقة",
+          "failed": "فشل في تغيير كلمة المرور"
+        }
+      },
+      "pinManagement": {
+        "title": "إدارة رمز الطفل",
+        "subtitle": "إعادة تعيين الرموز لملفات أطفالك",
+        "currentPin": "الرمز الحالي: {{pin}}",
+        "selectChild": "اختر الطفل",
+        "chooseChild": "اختر طفلاً...",
+        "newPin": "الرمز الجديد",
+        "newPinPlaceholder": "4 أرقام",
+        "resetPin": "إعادة تعيين الرمز",
+        "success": "تم تحديث الرمز بنجاح",
+        "errors": {
+          "selectChild": "يرجى اختيار طفل وإدخال رمز جديد",
+          "pinFormat": "يجب أن يكون الرمز 4 أرقام بالضبط"
+        }
+      },
+      "securityQuestions": {
+        "title": "أسئلة الأمان",
+        "subtitle": "إدارة أسئلة الأمان للتحقق من الموافقة",
+        "info": "تُستخدم أسئلة الأمان للتحقق من موافقة ولي الأمر وفقاً لقانون COPPA. يمكنك إعادة تعيينها إذا نسيت إجاباتك.",
+        "reset": "إعادة تعيين أسئلة الأمان",
+        "success": "تم تحديث أسئلة الأمان بنجاح"
+      },
+      "session": {
+        "title": "إدارة الجلسات",
+        "subtitle": "إدارة جلساتك النشطة",
+        "info": "إذا كنت تشك في وجود وصول غير مصرح به، يمكنك تسجيل الخروج من جميع الأجهزة. ستحتاج لتسجيل الدخول مرة أخرى على هذا الجهاز.",
+        "logoutAll": "تسجيل الخروج من جميع الأجهزة",
+        "confirm": "سيتم تسجيل خروجك من جميع الأجهزة. هل تريد المتابعة؟",
+        "success": "تم تسجيل الخروج من جميع الأجهزة"
+      }
+    },
+    "sharing": {
+      "referral": {
+        "title": "رمز الإحالة الخاص بك",
+        "subtitle": "شارك هذا الرمز مع الأصدقاء لكسب المكافآت",
+        "copy": "نسخ",
+        "copied": "تم النسخ!",
+        "referralLink": "رابط الإحالة:",
+        "copyLink": "نسخ الرابط",
+        "noCode": "سيتم إنشاء رمز الإحالة الخاص بك تلقائياً.",
+        "youGet": "تحصل على:",
+        "youGetReward": "شهر مجاني",
+        "friendGets": "يحصل صديقك على:",
+        "friendGetsReward": "خصم 30% على الشهر الأول",
+        "stats": {
+          "totalReferrals": "إجمالي الإحالات",
+          "successful": "ناجحة",
+          "pendingRewards": "المكافآت المعلقة"
+        }
+      },
+      "preferences": {
+        "title": "تفضيلات المشاركة",
+        "subtitle": "التحكم في كيفية مشاركة الإنجازات",
+        "enableSharing": "تفعيل المشاركة",
+        "enableSharingDesc": "السماح بمشاركة إنجازات أطفالك",
+        "success": "تم تحديث تفضيلات المشاركة",
+        "error": "فشل في تحديث التفضيلات"
+      },
+      "childSettings": {
+        "title": "إعدادات مشاركة الطفل",
+        "subtitle": "التحكم في المعلومات المضمنة عند مشاركة إنجازات كل طفل",
+        "showName": "إظهار الاسم",
+        "showNameDesc": "تضمين اسم العرض في المحتوى المشترك",
+        "showAvatar": "إظهار الصورة الرمزية",
+        "showAvatarDesc": "تضمين صورة الملف الشخصي في المحتوى المشترك",
+        "sharePrompts": "مطالبات المشاركة",
+        "sharePromptsDesc": "إظهار زر المشاركة بعد الإنجازات",
+        "success": "تم تحديث إعدادات مشاركة الطفل"
+      },
+      "privacy": "يستخدم المحتوى المشترك روابط مجهولة. لن يتم تضمين أي معلومات شخصية مثل عناوين البريد الإلكتروني أو تواريخ الميلاد في المشاركات."
+    },
+    "notifications": {
+      "title": "إشعارات البريد الإلكتروني",
+      "subtitle": "اختر رسائل البريد الإلكتروني التي تتلقاها",
+      "safetyAlerts": "تنبيهات الأمان",
+      "safetyAlertsDesc": "تلقي رسائل بريد إلكتروني عند حدوث مشاكل أمنية",
+      "weeklyDigest": "الملخص الأسبوعي",
+      "weeklyDigestDesc": "ملخص تقدم أطفالك في التعلم",
+      "productUpdates": "تحديثات المنتج",
+      "productUpdatesDesc": "أخبار حول الميزات والتحسينات الجديدة",
+      "info": "يتم حفظ تفضيلات الإشعارات تلقائياً. لا يمكن تعطيل إشعارات الأمان الهامة."
+    },
     "account": "إعدادات الحساب",
-    "notifications": "الإشعارات",
     "language": "اللغة",
     "email": "البريد الإلكتروني",
     "changePassword": "تغيير كلمة المرور",
@@ -113,5 +375,191 @@
     "progress": "التقدم",
     "subscription": "الاشتراك",
     "settings": "الإعدادات"
+  },
+  "pinVerification": {
+    "enterPin": "أدخل رمز ولي الأمر",
+    "setPin": "تعيين رمز ولي الأمر",
+    "enterDescription": "أدخل رمزك المكون من 4 أرقام للوصول إلى أدوات التحكم الخاصة بولي الأمر",
+    "setDescription": "أنشئ رمزاً من 4 أرقام لحماية إعدادات ولي الأمر",
+    "tooManyAttempts": "محاولات كثيرة جداً. حاول مرة أخرى خلال {{minutes}} دقيقة.",
+    "incorrectPin": "رمز غير صحيح. {{attempts}} محاولة{{plural}} متبقية.",
+    "pinFormat": "يجب أن يكون الرمز 4 أرقام.",
+    "verifyFailed": "فشل في التحقق من الرمز. يرجى المحاولة مرة أخرى.",
+    "verifying": "جاري التحقق...",
+    "backToLearning": "العودة للتعلم",
+    "lockout": {
+      "title": "محاولات فاشلة كثيرة جداً",
+      "message": "حاول مرة أخرى خلال {{minutes}} دقيقة"
+    },
+    "setupNotice": {
+      "title": "تذكر رمزك!",
+      "description": "ستحتاجه للوصول إلى إعدادات ولي الأمر والفواتير والتقارير."
+    },
+    "securityNotice": "رمزك مخزن بأمان ولا يُشارك مع طفلك أبداً."
+  },
+  "usageWarning": {
+    "limitReached": {
+      "title": "تم الوصول للحد الأقصى الشهري للدروس",
+      "description": "لقد استخدمت جميع الـ {{limit}} دروس هذا الشهر. قم بالترقية لمواصلة التعلم!",
+      "cta": "قم بالترقية الآن"
+    },
+    "urgent": {
+      "title": "متبقي {{remaining}} درس{{plural}} فقط!",
+      "description": "لقد استخدمت {{used}} من {{limit}} دروس. قم بالترقية للوصول غير المحدود.",
+      "cta": "ترقية للوصول غير المحدود"
+    },
+    "warning": {
+      "title": "تم استخدام {{percent}}% من الدروس الشهرية",
+      "description": "{{remaining}} درس{{plural}} متبقي هذا الشهر.",
+      "cta": "عرض الخطط"
+    }
+  },
+  "lessonLimit": {
+    "limitReached": "تم الوصول للحد الأقصى الشهري للدروس",
+    "runningLow": "الدروس على وشك النفاد",
+    "onlyLeft": "متبقي {{count}} درس{{plural}} فقط!",
+    "usedAll": "لقد استخدمت جميع <strong>{{limit}} دروس</strong> المتضمنة في خطتك المجانية هذا الشهر. قم بالترقية لدروس غير محدودة!",
+    "remaining": "لديك <strong>{{remaining}}</strong> من <strong>{{limit}}</strong> دروس متبقية هذا الشهر.",
+    "upgradeNow": "قم بالترقية الآن لمواصلة التعلم!",
+    "considerUpgrade": "فكر في الترقية للوصول غير المحدود.",
+    "used": "{{used}} مستخدم",
+    "remainingLabel": "{{remaining}} متبقي",
+    "upgradeBenefits": "مزايا الترقية:",
+    "benefit1": "دروس غير محدودة كل شهر",
+    "benefit2": "إضافة المزيد من ملفات الأطفال",
+    "benefit3": "دعم أولوية",
+    "upgradeNowBtn": "قم بالترقية الآن",
+    "trialBadge": "تجربة مجانية 7 أيام",
+    "continueAnyway": "استمر على أي حال ({{remaining}} متبقي)",
+    "close": "إغلاق",
+    "cancel": "إلغاء"
+  },
+  "resetPin": {
+    "title": "إدارة الرمز",
+    "subtitle": "إدارة الرمز لملف {{name}}",
+    "pinLocked": "الرمز مقفل",
+    "lockedMessage": "محاولات فاشلة كثيرة جداً. مقفل لـ {{minutes}} دقيقة إضافية.",
+    "resetPinOption": "إعادة تعيين الرمز",
+    "resetPinDesc": "تعيين رمز جديد من 4 أرقام لهذا الطفل",
+    "unlockOption": "فتح الرمز",
+    "unlockDesc": "إلغاء القفل دون تغيير الرمز",
+    "securityNote": "للأمان، ستحتاج لتأكيد كلمة المرور قبل إجراء التغييرات.",
+    "resetPinTitle": "إعادة تعيين الرمز",
+    "createNewPin": "إنشاء رمز جديد لـ {{name}}",
+    "yourPassword": "كلمة المرور الخاصة بك",
+    "passwordPlaceholder": "أدخل كلمة مرور حسابك",
+    "passwordHint": "مطلوب لتأكيد هويتك",
+    "newPin": "الرمز الجديد",
+    "newPinPlaceholder": "أدخل رمزاً من 4 أرقام",
+    "confirmPin": "تأكيد الرمز",
+    "confirmPinPlaceholder": "أكد الرمز من 4 أرقام",
+    "back": "رجوع",
+    "resetting": "جاري إعادة التعيين...",
+    "resetPinBtn": "إعادة تعيين الرمز",
+    "unlockTitle": "فتح الرمز",
+    "unlockSubtitle": "إلغاء القفل لرمز {{name}}",
+    "unlockInfo": "سيؤدي هذا إلى إلغاء القفل حتى يمكن استخدام الرمز الحالي مرة أخرى. لن يتغير الرمز نفسه.",
+    "unlocking": "جاري الفتح...",
+    "unlockBtn": "فتح الرمز",
+    "success": "تم بنجاح!",
+    "pinResetSuccess": "تم إعادة تعيين الرمز لـ {{name}}.",
+    "pinUnlockSuccess": "تم فتح الرمز لـ {{name}}.",
+    "done": "تم",
+    "errors": {
+      "passwordRequired": "يرجى إدخال كلمة المرور",
+      "pinFormat": "يجب أن يكون الرمز 4 أرقام بالضبط",
+      "pinMismatch": "الرموز غير متطابقة",
+      "resetFailed": "فشل في إعادة تعيين الرمز. يرجى التحقق من كلمة المرور.",
+      "unlockFailed": "فشل في فتح الرمز. يرجى التحقق من كلمة المرور."
+    }
+  },
+  "billing": {
+    "title": "الاشتراك والفواتير",
+    "subtitle": "إدارة رحلة تعلم عائلتك",
+    "loading": "جاري تحميل تفاصيل الاشتراك...",
+    "error": "تعذر تحميل الاشتراك",
+    "tryAgain": "حاول مرة أخرى",
+    "currentPlan": {
+      "free": "الخطة المجانية",
+      "family": "خطة العائلة",
+      "familyPlus": "العائلة بلس"
+    },
+    "trial": {
+      "daysLeft": "{{days}} يوم{{plural}} متبقي في الفترة التجريبية",
+      "endsTomorrow": "تنتهي الفترة التجريبية غداً",
+      "ended": "انتهت الفترة التجريبية",
+      "endsIn": "{{days}} أيام متبقية في الفترة التجريبية"
+    },
+    "cancels": "يُلغى في {{date}}",
+    "manageBilling": "إدارة الفواتير",
+    "resumePlan": "استئناف الخطة",
+    "cancelPlan": "إلغاء الخطة",
+    "cancelConfirm": "هل أنت متأكد من إلغاء اشتراكك؟ ستحتفظ بالوصول حتى نهاية فترة الفوترة.",
+    "cancelSuccess": "سيتم إلغاء اشتراكك في نهاية فترة الفوترة.",
+    "resumeSuccess": "تم استئناف اشتراكك!",
+    "checkoutSuccess": "مرحباً بك في خطتك الجديدة! اشتراكك نشط الآن.",
+    "checkoutCancelled": "تم إلغاء عملية الدفع. لم يتم إجراء أي تغييرات.",
+    "usage": {
+      "title": "استخدام الدروس",
+      "unlimited": "دروس غير محدودة",
+      "used": "{{used}} / {{limit}} دروس مستخدمة",
+      "remaining": "{{remaining}} متبقي",
+      "warningHigh": "دروسك على وشك النفاد! قم بالترقية للوصول غير المحدود.",
+      "warningMedium": "لقد استخدمت معظم دروسك الشهرية.",
+      "resetsOn": "يتم إعادة التعيين في {{date}}",
+      "renewsOn": "يتجدد في {{date}}"
+    },
+    "children": {
+      "title": "ملفات الأطفال",
+      "used": "{{used}} من {{limit}} ملفات مستخدمة",
+      "upgradeHint": "قم بالترقية لإضافة المزيد من الأطفال!"
+    },
+    "nextBilling": {
+      "title": "تاريخ الفوترة التالي",
+      "trialPeriod": "الفترة التجريبية"
+    },
+    "pricing": {
+      "title": "اختر خطتك",
+      "subtitle": "افتح التعلم غير المحدود لعائلتك",
+      "monthly": "شهري",
+      "annual": "سنوي",
+      "savePercent": "وفر {{percent}}%",
+      "free": "مجاني",
+      "perMonth": "/شهر",
+      "billedAnnually": "يُفوتر ${{amount}}/سنة",
+      "childProfiles": "{{count}} ملف{{plural}} للأطفال",
+      "lessonsPerMonth": "{{count}} دروس/شهر",
+      "unlimitedLessons": "دروس غير محدودة",
+      "mostPopular": "الأكثر شعبية",
+      "currentPlan": "الخطة الحالية",
+      "included": "مُتضمن",
+      "startFreeTrial": "ابدأ التجربة المجانية",
+      "trialDays": "7 أيام مجاناً",
+      "upgradeNow": "قم بالترقية الآن",
+      "processing": "جاري المعالجة..."
+    },
+    "trust": {
+      "securePayment": "دفع آمن",
+      "freeTrial": "تجربة مجانية 7 أيام",
+      "cancelAnytime": "إلغاء في أي وقت",
+      "poweredByStripe": "مدعوم بواسطة Stripe"
+    },
+    "faq": {
+      "title": "الأسئلة الشائعة",
+      "q1": "ماذا يحدث عند الترقية؟",
+      "a1": "ستحصل على وصول فوري لميزات خطتك الجديدة. تبدأ فترتك التجريبية فوراً، ولن يتم تحصيل رسوم حتى تنتهي.",
+      "q2": "هل يمكنني الإلغاء في أي وقت؟",
+      "a2": "نعم! يمكنك إلغاء اشتراكك في أي وقت. ستحتفظ بالوصول حتى نهاية فترة الفوترة.",
+      "q3": "ماذا يحدث لدروسي إذا خفضت الخطة؟",
+      "a3": "جميع دروسك المكتملة وتقدمك محفوظة للأبد. ستكون لديك فقط حدود شهرية للدروس في الخطة المجانية.",
+      "q4": "هل معلومات الدفع الخاصة بي آمنة؟",
+      "a4": "بالتأكيد! نستخدم Stripe لمعالجة الدفع. لا نخزن أبداً تفاصيل بطاقتك على خوادمنا."
+    },
+    "errors": {
+      "checkoutFailed": "فشل في بدء عملية الدفع. يرجى المحاولة مرة أخرى.",
+      "portalFailed": "فشل في فتح بوابة الفواتير. يرجى المحاولة مرة أخرى.",
+      "cancelFailed": "فشل في إلغاء الاشتراك. يرجى المحاولة مرة أخرى.",
+      "resumeFailed": "فشل في استئناف الاشتراك. يرجى المحاولة مرة أخرى."
+    }
   }
 }

@@ -1,14 +1,18 @@
 import React from 'react';
-import { Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { Outlet, useNavigate, useLocation, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { useMode } from '../../context/ModeContext';
 import { ParentNavigation, ModeSwitcher } from '../Navigation';
 import DashboardFooter from '../common/DashboardFooter';
+import LanguageSwitcher from '../LanguageSwitcher';
 import './ParentLayout.css';
 
 const ParentLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { lang } = useParams();
+  const { t } = useTranslation(['parent', 'common']);
 
   // Try to get auth context
   let currentUser = null;
@@ -79,10 +83,11 @@ const ParentLayout = () => {
         <header className="parent-topbar">
           <div className="topbar-left">
             <img src="/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png" alt="Orbit Learn" className="topbar-logo" />
-            <h1 className="page-title">Parent Dashboard</h1>
+            <h1 className="page-title">{t('dashboard.title', 'Parent Dashboard')}</h1>
           </div>
 
           <div className="topbar-right">
+            <LanguageSwitcher variant="icon" />
             <ModeSwitcher />
 
             {currentUser && (

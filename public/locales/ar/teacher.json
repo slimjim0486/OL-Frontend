@@ -4,7 +4,32 @@
     "welcome": "مرحباً بعودتك، {{name}}!",
     "quickActions": "إجراءات سريعة",
     "recentContent": "المحتوى الأخير",
-    "usageOverview": "نظرة عامة على الاستخدام"
+    "usageOverview": "نظرة عامة على الاستخدام",
+    "goodMorning": "صباح الخير",
+    "goodAfternoon": "مساء الخير",
+    "goodEvening": "مساء الخير",
+    "subtitle": "إليك ما يحدث مع محتواك اليوم",
+    "createContent": "إنشاء محتوى",
+    "aiCredits": "رصيد الذكاء الاصطناعي",
+    "totalContent": "إجمالي المحتوى",
+    "monthlyQuota": "الحصة الشهرية",
+    "resetsOn": "يتجدد {{date}}",
+    "lessons": "دروس",
+    "quizzes": "اختبارات",
+    "decks": "مجموعات",
+    "viewAll": "عرض الكل",
+    "readyToCreate": "مستعد لإنشاء محتواك الأول؟",
+    "createFirstDesc": "ارفع ملف PDF أو الصق مواد الدرس. سأساعدك في إنشاء دروس واختبارات وبطاقات تعليمية جذابة في ثوانٍ.",
+    "createFirstContent": "أنشئ محتواك الأول",
+    "ollieTip": "نصيحة أولي",
+    "tryAudioUpdates": "جرب ميزة التحديثات الصوتية الجديدة! أنشئ ملخصات بأسلوب البودكاست لدروسك لمشاركتها مع أولياء الأمور.",
+    "emailVerification": {
+      "title": "تحقق من بريدك الإلكتروني لفتح جميع الميزات",
+      "description": "تحقق من صندوق الوارد للحصول على رابط التحقق. تمكّن رسائل البريد الإلكتروني المُحققة من ترقية الاشتراكات وشراء حزم الرصيد.",
+      "sending": "جاري الإرسال...",
+      "sent": "تم إرسال البريد!",
+      "resend": "إعادة إرسال رسالة التحقق"
+    }
   },
   "nav": {
     "dashboard": "لوحة التحكم",
@@ -18,15 +43,69 @@
   },
   "content": {
     "title": "محتواي",
+    "subtitle": "أنشئ وأدر دروسك واختباراتك ومواد الدراسة",
     "create": "إنشاء جديد",
+    "createContent": "إنشاء محتوى",
+    "totalContent": "إجمالي المحتوى",
     "filter": {
       "all": "الكل",
+      "allTypes": "جميع الأنواع",
+      "allSubjects": "جميع المواد",
+      "allStatus": "جميع الحالات",
       "lessons": "الدروس",
       "quizzes": "الاختبارات",
       "flashcards": "البطاقات التعليمية"
     },
+    "searchPlaceholder": "البحث في المحتوى...",
     "empty": "لا يوجد محتوى بعد",
+    "emptyDescription": "أنشئ أول محتوى لك للبدء. يمكنني مساعدتك في بناء الدروس والاختبارات والبطاقات التعليمية والمزيد!",
     "createFirst": "أنشئ محتواك الأول",
+    "updated": "آخر تحديث {{date}}",
+    "types": {
+      "LESSON": "درس",
+      "QUIZ": "اختبار",
+      "FLASHCARD_DECK": "بطاقات تعليمية",
+      "STUDY_GUIDE": "دليل دراسي",
+      "WORKSHEET": "ورقة عمل",
+      "INFOGRAPHIC": "إنفوجرافيك"
+    },
+    "status": {
+      "DRAFT": "مسودة",
+      "REVIEW": "مراجعة",
+      "PUBLISHED": "منشور",
+      "ARCHIVED": "مؤرشف"
+    },
+    "subjects": {
+      "MATH": "الرياضيات",
+      "SCIENCE": "العلوم",
+      "ENGLISH": "اللغة الإنجليزية",
+      "SOCIAL_STUDIES": "الدراسات الاجتماعية",
+      "ART": "الفنون",
+      "MUSIC": "الموسيقى",
+      "OTHER": "أخرى"
+    },
+    "pages": {
+      "lessons": {
+        "title": "دروسي",
+        "subtitle": "أنشئ وأدر خطط دروسك",
+        "createLabel": "إنشاء درس"
+      },
+      "quizzes": {
+        "title": "اختباراتي",
+        "subtitle": "أنشئ وأدر اختباراتك وتقييماتك",
+        "createLabel": "إنشاء اختبار"
+      },
+      "flashcards": {
+        "title": "بطاقاتي التعليمية",
+        "subtitle": "أنشئ وأدر مجموعات بطاقاتك",
+        "createLabel": "إنشاء بطاقات"
+      },
+      "studyGuides": {
+        "title": "أدلة الدراسة",
+        "subtitle": "أنشئ وأدر أدلة الدراسة",
+        "createLabel": "إنشاء دليل دراسي"
+      }
+    },
     "card": {
       "lesson": "درس",
       "quiz": "اختبار",
@@ -34,7 +113,20 @@
       "created": "أُنشئ {{date}}",
       "edit": "تعديل",
       "delete": "حذف",
-      "share": "مشاركة"
+      "share": "مشاركة",
+      "duplicate": "نسخ"
+    },
+    "pagination": {
+      "previous": "السابق",
+      "next": "التالي",
+      "pageOf": "صفحة {{page}} من {{totalPages}}"
+    },
+    "deleteModal": {
+      "title": "حذف المحتوى",
+      "message": "هل أنت متأكد من حذف \"{{title}}\"؟ لا يمكن التراجع عن هذا الإجراء.",
+      "cancel": "إلغاء",
+      "delete": "حذف",
+      "deleting": "جاري الحذف..."
     }
   },
   "create": {
@@ -158,11 +250,144 @@
   },
   "settings": {
     "title": "الإعدادات",
-    "profile": "الملف الشخصي",
-    "school": "المدرسة/المؤسسة",
-    "notifications": "الإشعارات",
-    "subscription": "الاشتراك",
-    "billing": "الفواتير"
+    "subtitle": "إدارة حسابك وتفضيلاتك",
+    "backToDashboard": "العودة للوحة التحكم",
+    "tabs": {
+      "profile": "الملف الشخصي",
+      "referral": "الإحالة",
+      "security": "الأمان",
+      "notifications": "الإشعارات",
+      "account": "الحساب"
+    },
+    "profile": {
+      "firstName": "الاسم الأول",
+      "lastName": "اسم العائلة",
+      "school": "المدرسة/المؤسسة",
+      "schoolPlaceholder": "أدخل اسم مدرستك",
+      "primarySubject": "المادة الرئيسية",
+      "gradeRange": "نطاق المستوى الدراسي",
+      "email": "البريد الإلكتروني",
+      "emailNote": "تواصل مع الدعم لتغيير بريدك الإلكتروني",
+      "plan": "الخطة",
+      "verified": "مُحقق",
+      "saveChanges": "حفظ التغييرات",
+      "saving": "جاري الحفظ...",
+      "profileUpdated": "تم تحديث الملف الشخصي بنجاح!",
+      "subjects": {
+        "select": "اختر مادتك الرئيسية",
+        "MATH": "الرياضيات",
+        "SCIENCE": "العلوم",
+        "ENGLISH": "اللغة الإنجليزية",
+        "ARABIC": "اللغة العربية",
+        "ISLAMIC_STUDIES": "الدراسات الإسلامية",
+        "SOCIAL_STUDIES": "الدراسات الاجتماعية",
+        "ART": "الفنون",
+        "MUSIC": "الموسيقى",
+        "OTHER": "أخرى"
+      },
+      "gradeRanges": {
+        "select": "اختر نطاق المستوى الدراسي",
+        "ELEMENTARY": "ابتدائي (روضة-5)",
+        "MIDDLE": "متوسط (6-8)",
+        "HIGH": "ثانوي (9-12)",
+        "MIXED": "مستويات متعددة"
+      }
+    },
+    "referral": {
+      "title": "كود الإحالة الخاص بك",
+      "subtitle": "شاركه مع زملائك المعلمين لكسب المكافآت",
+      "uniqueCode": "كودك الفريد",
+      "copy": "نسخ",
+      "copied": "تم النسخ!",
+      "unableToLoad": "تعذر تحميل كود الإحالة. يرجى المحاولة لاحقاً.",
+      "stats": {
+        "title": "إحصائيات الإحالة",
+        "totalReferrals": "إجمالي الإحالات",
+        "successful": "ناجحة",
+        "pendingRewards": "مكافآت معلقة"
+      },
+      "howItWorks": {
+        "title": "كيف يعمل",
+        "step1Title": "شارك كودك",
+        "step1Desc": "أرسل كود الإحالة لزملائك المعلمين",
+        "step2Title": "يسجلون",
+        "step2Desc": "يحصلون على خصم 30% على الشهر الأول",
+        "step3Title": "تكسب المكافآت",
+        "step3Desc": "احصل على 100 رصيد إضافي عند اشتراكهم"
+      }
+    },
+    "security": {
+      "changePassword": "تغيير كلمة المرور",
+      "changePasswordDesc": "حدّث كلمة مرورك للحفاظ على أمان حسابك",
+      "currentPassword": "كلمة المرور الحالية",
+      "newPassword": "كلمة المرور الجديدة",
+      "confirmNewPassword": "تأكيد كلمة المرور الجديدة",
+      "minCharacters": "8 أحرف على الأقل",
+      "updatePassword": "تحديث كلمة المرور",
+      "updating": "جاري التحديث...",
+      "passwordChanged": "تم تغيير كلمة المرور بنجاح!",
+      "passwordMinLength": "يجب أن تكون كلمة المرور الجديدة 8 أحرف على الأقل",
+      "passwordsNoMatch": "كلمات المرور غير متطابقة",
+      "twoFactor": "المصادقة الثنائية",
+      "twoFactorDesc": "أضف طبقة أمان إضافية لحسابك",
+      "comingSoon": "قريباً"
+    },
+    "notifications": {
+      "title": "إشعارات البريد الإلكتروني",
+      "subtitle": "اختر رسائل البريد التي تريد استلامها",
+      "preferencesSaved": "تم حفظ التفضيلات!",
+      "options": {
+        "productUpdates": {
+          "title": "تحديثات المنتج",
+          "description": "ميزات جديدة وتحسينات على أوربت ليرن"
+        },
+        "tipsAndTutorials": {
+          "title": "نصائح ودروس",
+          "description": "استفد أكثر من مساعد التدريس بالذكاء الاصطناعي"
+        },
+        "usageAlerts": {
+          "title": "تنبيهات الاستخدام",
+          "description": "احصل على إشعار عندما ينخفض رصيدك"
+        },
+        "weeklyDigest": {
+          "title": "الملخص الأسبوعي",
+          "description": "ملخص نشاط إنشاء المحتوى الخاص بك"
+        }
+      }
+    },
+    "account": {
+      "subscription": {
+        "title": "الاشتراك",
+        "subtitle": "إدارة اشتراكك وفواتيرك",
+        "upgrade": "ترقية",
+        "manage": "إدارة",
+        "credits": {
+          "free": "100 ألف رصيد/شهرياً",
+          "basic": "500 ألف رصيد/شهرياً",
+          "professional": "2 مليون رصيد/شهرياً"
+        }
+      },
+      "export": {
+        "title": "تصدير بياناتك",
+        "description": "حمّل نسخة من جميع محتواك وبيانات حسابك",
+        "request": "طلب تصدير البيانات"
+      },
+      "dangerZone": {
+        "title": "منطقة الخطر",
+        "description": "حذف حسابك وجميع البيانات المرتبطة به نهائياً",
+        "deleteAccount": "حذف الحساب",
+        "confirmDelete": "هذا الإجراء نهائي ولا يمكن التراجع عنه. سيتم حذف جميع محتواك وإعداداتك وبياناتك نهائياً.",
+        "typeDelete": "اكتب DELETE للتأكيد:",
+        "permanentlyDelete": "حذف نهائي",
+        "cancel": "إلغاء",
+        "deleting": "جاري الحذف..."
+      }
+    },
+    "tiers": {
+      "FREE": "مجاني",
+      "BASIC": "أساسي",
+      "PROFESSIONAL": "احترافي"
+    }
   },
   "subscription": {
     "currentPlan": "الخطة الحالية",
@@ -172,5 +397,84 @@
     "features": "مميزات الخطة",
     "upgrade": "ترقية",
     "manage": "إدارة الاشتراك"
+  },
+  "sidebar": {
+    "teacherPortal": "بوابة المعلم",
+    "aiCredits": "رصيد الذكاء الاصطناعي",
+    "used": "{{percent}}% مستخدم",
+    "viewDetails": "عرض التفاصيل",
+    "sections": {
+      "main": "الرئيسية",
+      "create": "إنشاء",
+      "teacherTools": "أدوات المعلم",
+      "account": "الحساب"
+    },
+    "badges": {
+      "new": "جديد",
+      "soon": "قريباً"
+    }
+  },
+  "header": {
+    "searchPlaceholder": "البحث في المحتوى..."
+  },
+  "login": {
+    "title": "بوابة المعلم",
+    "subtitle": "سجّل الدخول للوصول إلى أدوات التدريس",
+    "emailLabel": "البريد الإلكتروني",
+    "emailPlaceholder": "teacher@school.edu",
+    "passwordLabel": "كلمة المرور",
+    "passwordPlaceholder": "كلمة المرور",
+    "signIn": "تسجيل الدخول",
+    "signingIn": "جاري تسجيل الدخول...",
+    "or": "أو",
+    "newToOrbit": "جديد في أوربت ليرن؟",
+    "createAccount": "إنشاء حساب",
+    "forgotPassword": "نسيت كلمة المرور؟",
+    "parentPortalLink": "تبحث عن بوابة الطالب/ولي الأمر؟",
+    "signInHere": "سجّل الدخول هنا",
+    "termsAgreement": "بتسجيل الدخول، أنت توافق على",
+    "termsOfService": "شروط الخدمة",
+    "privacyPolicy": "سياسة الخصوصية",
+    "coppaCompliance": "الامتثال لقانون حماية خصوصية الأطفال",
+    "errors": {
+      "emailRequired": "البريد الإلكتروني مطلوب",
+      "emailInvalid": "يرجى إدخال بريد إلكتروني صالح",
+      "passwordRequired": "كلمة المرور مطلوبة",
+      "googleFailed": "فشل تسجيل الدخول بجوجل. يرجى المحاولة مرة أخرى أو استخدام البريد الإلكتروني/كلمة المرور.",
+      "signInFailed": "فشل تسجيل الدخول. يرجى التحقق من بياناتك.",
+      "googleSignInFailed": "فشل تسجيل الدخول بجوجل. يرجى المحاولة مرة أخرى."
+    }
+  },
+  "signup": {
+    "title": "انضم إلى أوربت ليرن",
+    "subtitle": "أنشئ حساب المعلم المجاني",
+    "firstNameLabel": "الاسم الأول",
+    "firstNamePlaceholder": "اسمك الأول",
+    "lastNameLabel": "اسم العائلة",
+    "lastNamePlaceholder": "اسم عائلتك",
+    "emailLabel": "البريد الإلكتروني",
+    "emailPlaceholder": "teacher@school.edu",
+    "passwordLabel": "كلمة المرور",
+    "passwordPlaceholder": "أنشئ كلمة مرور",
+    "passwordHint": "8 أحرف على الأقل",
+    "confirmPasswordLabel": "تأكيد كلمة المرور",
+    "confirmPasswordPlaceholder": "أكد كلمة المرور",
+    "signUp": "إنشاء حساب",
+    "signingUp": "جاري إنشاء الحساب...",
+    "or": "أو",
+    "alreadyHaveAccount": "لديك حساب بالفعل؟",
+    "signIn": "تسجيل الدخول",
+    "signUpHere": "سجّل هنا",
+    "termsAgreement": "بإنشاء حساب، أنت توافق على",
+    "errors": {
+      "firstNameRequired": "الاسم الأول مطلوب",
+      "lastNameRequired": "اسم العائلة مطلوب",
+      "emailRequired": "البريد الإلكتروني مطلوب",
+      "emailInvalid": "يرجى إدخال بريد إلكتروني صالح",
+      "passwordRequired": "كلمة المرور مطلوبة",
+      "passwordWeak": "يجب أن تكون كلمة المرور 8 أحرف على الأقل",
+      "passwordMismatch": "كلمات المرور غير متطابقة",
+      "signUpFailed": "فشل إنشاء الحساب. يرجى المحاولة مرة أخرى."
+    }
   }
 }

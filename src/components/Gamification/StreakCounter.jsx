@@ -1,10 +1,12 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { Flame, Shield } from 'lucide-react';
 import { useGamificationContext } from '../../context/GamificationContext';
 import Tooltip from '../UI/Tooltip';
 
 const StreakCounter = ({ compact = false }) => {
+    const { t } = useTranslation('child');
     const { streak } = useGamificationContext();
 
     const getStreakColor = (days) => {
@@ -27,13 +29,14 @@ const StreakCounter = ({ compact = false }) => {
     };
 
     if (compact) {
+        const daysText = streak.current === 1 ? t('gamification.dayInARow') : t('gamification.daysInARow');
         const streakTooltipContent = streak.freezeAvailable
-            ? `${streak.current} day${streak.current !== 1 ? 's' : ''} in a row! Freeze available`
-            : `${streak.current} day${streak.current !== 1 ? 's' : ''} in a row!`;
+            ? `${streak.current} ${daysText} ${t('gamification.freeze')}`
+            : `${streak.current} ${daysText}`;
 
         return (
             <Tooltip
-                title="Day Streak"
+                title={t('gamification.dayStreak')}
                 content={streakTooltipContent}
                 position="bottom"
             >
@@ -51,8 +54,8 @@ const StreakCounter = ({ compact = false }) => {
                     <span className="font-bold text-sm">{streak.current}</span>
                     {streak.freezeAvailable && (
                         <Tooltip
-                            title="Streak Freeze"
-                            content="Protects your streak if you miss a day"
+                            title={t('gamification.streakFreeze')}
+                            content={t('gamification.streakFreezeDesc')}
                             position="bottom"
                         >
                             <Shield className="w-4 h-4 text-blue-500" />
@@ -68,12 +71,12 @@ const StreakCounter = ({ compact = false }) => {
             <div className="flex items-center justify-between mb-3">
                 <h3 className="font-bold font-comic flex items-center gap-2">
                     <Flame className="w-5 h-5 fill-orange-500 text-orange-600" />
-                    Day Streak
+                    {t('gamification.dayStreak')}
                 </h3>
                 {streak.freezeAvailable && (
                     <div className="flex items-center gap-1 text-xs bg-blue-50 px-2 py-1 rounded-full border-2 border-blue-200">
                         <Shield className="w-3 h-3 text-blue-500" />
-                        <span className="font-bold text-blue-700">Freeze</span>
+                        <span className="font-bold text-blue-700">{t('gamification.freeze')}</span>
                     </div>
                 )}
             </div>
@@ -97,7 +100,7 @@ const StreakCounter = ({ compact = false }) => {
                 </motion.div>
 
                 <p className="text-center text-sm text-gray-600 font-medium mt-1">
-                    {streak.current === 1 ? 'day' : 'days'} in a row!
+                    {streak.current === 1 ? t('gamification.dayInARow') : t('gamification.daysInARow')}
                 </p>
             </div>
 
@@ -105,7 +108,7 @@ const StreakCounter = ({ compact = false }) => {
             {streak.longest > streak.current && (
                 <div className="mt-3 pt-3 border-t-2 border-gray-200 text-center">
                     <p className="text-xs text-gray-500">
-                        <span className="font-bold">Personal Best:</span> {streak.longest} days
+                        <span className="font-bold">{t('gamification.personalBest')}</span> {t('gamification.personalBestDays', { days: streak.longest })}
                     </p>
                 </div>
             )}
@@ -114,12 +117,12 @@ const StreakCounter = ({ compact = false }) => {
             <div className="mt-3 p-2 bg-yellow-50 rounded-xl border-2 border-yellow-200">
                 <p className="text-xs text-yellow-800 text-center font-medium">
                     {streak.current >= 30
-                        ? "Legendary! You're on fire!"
+                        ? t('gamification.streakLegendary')
                         : streak.current >= 7
-                        ? "Wow! You're on fire!"
+                        ? t('gamification.streakOnFire')
                         : streak.current >= 3
-                        ? "Great start! Keep it going!"
-                        : "Keep learning daily to build your streak!"}
+                        ? t('gamification.streakGreatStart')
+                        : t('gamification.streakBuildDaily')}
                 </p>
             </div>
         </div>

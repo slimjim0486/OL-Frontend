@@ -230,3 +230,41 @@
     padding: 16px;
   }
 }
+
+/* RTL Support */
+[dir="rtl"] .parent-sidebar {
+  left: auto;
+  right: 0;
+  border-right: none;
+  border-left: 1px solid #e9ecef;
+}
+
+[dir="rtl"] .parent-main-wrapper {
+  margin-left: 0;
+  margin-right: 260px;
+}
+
+[dir="rtl"] .topbar-left,
+[dir="rtl"] .topbar-right {
+  flex-direction: row-reverse;
+}
+
+@media (max-width: 1024px) {
+  [dir="rtl"] .parent-main-wrapper {
+    margin-right: 240px;
+  }
+}
+
+@media (max-width: 768px) {
+  [dir="rtl"] .parent-sidebar {
+    transform: translateX(100%);
+  }
+
+  [dir="rtl"] .parent-sidebar.open {
+    transform: translateX(0);
+  }
+
+  [dir="rtl"] .parent-main-wrapper {
+    margin-right: 0;
+  }
+}

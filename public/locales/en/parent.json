@@ -2,45 +2,177 @@
   "dashboard": {
     "title": "Parent Dashboard",
     "welcome": "Welcome back, {{name}}!",
+    "welcomeGeneric": "Welcome back!",
+    "subtitle": "Here's how your children are doing this week.",
+    "subtitleNoChildren": "Get started by adding your first child profile.",
+    "loading": "Loading your dashboard...",
+    "error": "Unable to load dashboard",
+    "tryAgain": "Try Again",
     "quickStats": "Quick Stats",
+    "stats": {
+      "totalLessons": "Total Lessons",
+      "completedToday": "Completed Today",
+      "dayStreak": "Day Streak",
+      "weeklyGoal": "Weekly Goal"
+    },
+    "yourChildren": "Your Children",
+    "viewAll": "View All",
+    "yearsOld": "{{age}} years old",
+    "lessons": "Lessons",
+    "streak": "Streak",
+    "level": "Level",
+    "viewDetails": "View Details",
+    "noChildren": "No children added yet.",
+    "addFirstChild": "Add Your First Child",
     "recentActivity": "Recent Activity",
-    "noActivity": "No recent activity"
+    "viewReports": "View Reports",
+    "noActivity": "No recent activity yet. Start learning to see activity here!",
+    "quickActions": "Quick Actions",
+    "actions": {
+      "safetySettings": "Safety Settings",
+      "progressReports": "Progress Reports",
+      "accountSettings": "Account Settings",
+      "getSupport": "Get Support"
+    }
   },
   "children": {
     "title": "My Children",
     "addChild": "Add Child",
+    "loading": "Loading children...",
+    "error": "Unable to load children",
+    "managing": "Managing {{count}} of {{max}} profile",
+    "managing_plural": "Managing {{count}} of {{max}} profiles",
     "noChildren": "You haven't added any children yet",
     "addFirstChild": "Add your first child to get started",
+    "noChildrenYet": "No Children Yet",
+    "startJourney": "Add your first child to start their learning journey with Ollie!",
+    "addAnother": "Add Another Child",
+    "maxReached": "You've reached the maximum of {{max}} child profile for your plan.",
+    "maxReached_plural": "You've reached the maximum of {{max}} child profiles for your plan.",
+    "upgradeToAdd": "Upgrade to add more",
     "childCard": {
       "age": "{{age}} years old",
       "grade": "Grade {{grade}}",
+      "gradePreK": "Pre-K",
       "lessonsCompleted": "{{count}} lessons completed",
       "lastActive": "Last active {{time}}",
+      "activeToday": "Active today",
       "viewProgress": "View Progress",
-      "editProfile": "Edit Profile"
+      "viewDetails": "View Details",
+      "editProfile": "Edit Profile",
+      "lessons": "Lessons",
+      "streak": "Streak",
+      "level": "Level",
+      "xp": "XP",
+      "recentBadges": "Recent badges:",
+      "learningStyles": {
+        "VISUAL": "Visual Learner",
+        "AUDITORY": "Auditory Learner",
+        "READING": "Reading/Writing",
+        "KINESTHETIC": "Hands-on Learner"
+      }
     }
   },
   "addChild": {
     "title": "Add a New Child",
+    "titleStep1": "Add New Child",
+    "titleStep2": "Choose an Avatar",
+    "titleStep3": "Learning Preferences",
     "subtitle": "Set up a profile for your child",
-    "name": "Child's Name",
-    "namePlaceholder": "Enter your child's name",
+    "subtitleStep1": "Enter your child's basic information",
+    "subtitleStep2": "Pick a fun character for your child",
+    "subtitleStep3": "Help us personalize the experience",
+    "name": "Child's First Name",
+    "namePlaceholder": "e.g., Alex",
     "dateOfBirth": "Date of Birth",
-    "grade": "Grade Level",
+    "age": "Age",
+    "selectAge": "Select age",
+    "yearsOld": "{{age}} years old",
+    "grade": "Grade",
     "selectGrade": "Select grade",
+    "gradePreK": "Pre-K",
+    "gradeLevel": "Grade {{level}}",
     "curriculum": "Curriculum",
     "selectCurriculum": "Select curriculum",
+    "curricula": {
+      "american": "American (Common Core)",
+      "british": "British (IGCSE)",
+      "indian": "Indian (CBSE/ICSE)",
+      "ib": "International Baccalaureate"
+    },
     "avatar": "Choose an Avatar",
-    "pin": "Create a 4-digit PIN",
+    "avatars": {
+      "coolCat": "Cool Cat",
+      "happyDog": "Happy Dog",
+      "smartOwl": "Smart Owl",
+      "braveLion": "Brave Lion",
+      "friendlyPanda": "Friendly Panda",
+      "curiousBunny": "Curious Bunny",
+      "playfulPenguin": "Playful Penguin",
+      "mightyElephant": "Mighty Elephant"
+    },
+    "pin": "Parent PIN",
+    "pinHint": "Create a 4-digit PIN to protect parent settings",
+    "createPin": "Create PIN",
+    "confirmPin": "Confirm PIN",
     "pinHelp": "Your child will use this PIN to log in",
-    "submit": "Add Child",
-    "success": "Child profile created successfully!"
+    "learningStyle": "Learning Style",
+    "learningStyles": {
+      "visual": "Visual",
+      "visualDesc": "Pictures and diagrams",
+      "auditory": "Auditory",
+      "auditoryDesc": "Listening and discussion",
+      "kinesthetic": "Hands-on",
+      "kinestheticDesc": "Activities and practice"
+    },
+    "profilePreview": "Profile Preview",
+    "child": "Child",
+    "back": "Back",
+    "continue": "Continue",
+    "submit": "Create Profile",
+    "creating": "Creating...",
+    "success": "Child profile created successfully!",
+    "errors": {
+      "nameRequired": "Name is required",
+      "nameTooLong": "Name must be 50 characters or less",
+      "ageRequired": "Age is required",
+      "ageRange": "Age must be between 4 and 14",
+      "gradeRequired": "Grade is required",
+      "pinRequired": "4-digit PIN required",
+      "pinFormat": "Must be exactly 4 digits",
+      "pinMismatch": "PINs do not match",
+      "createFailed": "Failed to create profile"
+    }
   },
   "editChild": {
     "title": "Edit Profile",
+    "tabs": {
+      "profile": "Profile",
+      "avatar": "Avatar",
+      "learning": "Learning"
+    },
+    "displayName": "Display Name",
+    "displayNamePlaceholder": "Child's name",
+    "displayNameHint": "This is the name Ollie will use",
+    "preferredLanguage": "Preferred Language",
+    "languages": {
+      "english": "English",
+      "arabic": "Arabic"
+    },
+    "ageGradeNote": "Age and grade level cannot be changed after profile creation. Contact support if you need to update these.",
     "deleteProfile": "Delete Profile",
+    "deleteTitle": "Delete {{name}}'s Profile?",
+    "deleteWarning": "This will permanently delete all learning progress, achievements, and data associated with this profile. This action cannot be undone.",
     "deleteConfirm": "Are you sure you want to delete {{name}}'s profile? This action cannot be undone.",
-    "success": "Profile updated successfully!"
+    "cancel": "Cancel",
+    "deleting": "Deleting...",
+    "saving": "Saving...",
+    "saveChanges": "Save Changes",
+    "success": "Profile updated successfully!",
+    "errors": {
+      "updateFailed": "Failed to update profile",
+      "deleteFailed": "Failed to delete profile"
+    }
   },
   "progress": {
     "title": "{{name}}'s Progress",
@@ -98,8 +230,138 @@
   },
   "settings": {
     "title": "Settings",
+    "subtitle": "Manage your account settings and preferences",
+    "loading": "Loading settings...",
+    "error": "Unable to load settings",
+    "tabs": {
+      "profile": "Profile",
+      "security": "Security",
+      "sharing": "Sharing",
+      "notifications": "Notifications"
+    },
+    "profile": {
+      "title": "Account Information",
+      "subtitle": "Update your personal information",
+      "email": "Email",
+      "emailHint": "Email cannot be changed",
+      "memberSince": "Member Since",
+      "firstName": "First Name",
+      "firstNamePlaceholder": "Enter first name",
+      "lastName": "Last Name",
+      "lastNamePlaceholder": "Enter last name",
+      "phone": "Phone Number",
+      "phonePlaceholder": "+971 50 123 4567",
+      "country": "Country",
+      "timezone": "Timezone",
+      "saveChanges": "Save Changes",
+      "saving": "Saving...",
+      "success": "Profile updated successfully"
+    },
+    "security": {
+      "changePassword": {
+        "title": "Change Password",
+        "subtitle": "Update your account password",
+        "currentPassword": "Current Password",
+        "currentPasswordPlaceholder": "Enter current password",
+        "newPassword": "New Password",
+        "newPasswordPlaceholder": "Enter new password",
+        "confirmPassword": "Confirm New Password",
+        "confirmPasswordPlaceholder": "Confirm new password",
+        "minLength": "Minimum 8 characters",
+        "submit": "Change Password",
+        "changing": "Changing...",
+        "success": "Password changed successfully",
+        "errors": {
+          "currentRequired": "Current password is required",
+          "newRequired": "New password is required",
+          "minLength": "Password must be at least 8 characters",
+          "mismatch": "Passwords do not match",
+          "failed": "Failed to change password"
+        }
+      },
+      "pinManagement": {
+        "title": "Child PIN Management",
+        "subtitle": "Reset PINs for your children's profiles",
+        "currentPin": "Current PIN: {{pin}}",
+        "selectChild": "Select Child",
+        "chooseChild": "Choose a child...",
+        "newPin": "New PIN",
+        "newPinPlaceholder": "4 digits",
+        "resetPin": "Reset PIN",
+        "success": "PIN updated successfully",
+        "errors": {
+          "selectChild": "Please select a child and enter a new PIN",
+          "pinFormat": "PIN must be exactly 4 digits"
+        }
+      },
+      "securityQuestions": {
+        "title": "Security Questions",
+        "subtitle": "Manage your security questions for consent verification",
+        "info": "Security questions are used for COPPA parental consent verification. You can reset them if you've forgotten your answers.",
+        "reset": "Reset Security Questions",
+        "success": "Security questions updated successfully"
+      },
+      "session": {
+        "title": "Session Management",
+        "subtitle": "Manage your active sessions",
+        "info": "If you suspect unauthorized access, you can log out from all devices. You will need to log in again on this device.",
+        "logoutAll": "Logout from All Devices",
+        "confirm": "This will log you out from all devices. Continue?",
+        "success": "Logged out from all devices"
+      }
+    },
+    "sharing": {
+      "referral": {
+        "title": "Your Referral Code",
+        "subtitle": "Share this code with friends to earn rewards",
+        "copy": "Copy",
+        "copied": "Copied!",
+        "referralLink": "Referral Link:",
+        "copyLink": "Copy Link",
+        "noCode": "Your referral code will be generated automatically.",
+        "youGet": "You get:",
+        "youGetReward": "1 month free",
+        "friendGets": "Friend gets:",
+        "friendGetsReward": "30% off first month",
+        "stats": {
+          "totalReferrals": "Total Referrals",
+          "successful": "Successful",
+          "pendingRewards": "Pending Rewards"
+        }
+      },
+      "preferences": {
+        "title": "Sharing Preferences",
+        "subtitle": "Control how achievements are shared",
+        "enableSharing": "Enable Sharing",
+        "enableSharingDesc": "Allow sharing of your children's achievements",
+        "success": "Sharing preference updated",
+        "error": "Failed to update preference"
+      },
+      "childSettings": {
+        "title": "Child Sharing Settings",
+        "subtitle": "Control what information is included when sharing each child's achievements",
+        "showName": "Show Name",
+        "showNameDesc": "Include display name in shared content",
+        "showAvatar": "Show Avatar",
+        "showAvatarDesc": "Include profile picture in shared content",
+        "sharePrompts": "Share Prompts",
+        "sharePromptsDesc": "Show share button after achievements",
+        "success": "Child sharing settings updated"
+      },
+      "privacy": "Shared content uses anonymous links. No personal information like email addresses or birthdates is ever included in shares."
+    },
+    "notifications": {
+      "title": "Email Notifications",
+      "subtitle": "Choose what emails you receive",
+      "safetyAlerts": "Safety Alerts",
+      "safetyAlertsDesc": "Receive emails when safety incidents occur",
+      "weeklyDigest": "Weekly Digest",
+      "weeklyDigestDesc": "Summary of your children's learning progress",
+      "productUpdates": "Product Updates",
+      "productUpdatesDesc": "News about new features and improvements",
+      "info": "Notification preferences are saved automatically. Critical security notifications cannot be disabled."
+    },
     "account": "Account Settings",
-    "notifications": "Notifications",
     "language": "Language",
     "email": "Email Address",
     "changePassword": "Change Password",
@@ -113,5 +375,191 @@
     "progress": "Progress",
     "subscription": "Subscription",
     "settings": "Settings"
+  },
+  "pinVerification": {
+    "enterPin": "Enter Parent PIN",
+    "setPin": "Set Parent PIN",
+    "enterDescription": "Enter your 4-digit PIN to access parent controls",
+    "setDescription": "Create a 4-digit PIN to protect parent settings",
+    "tooManyAttempts": "Too many attempts. Try again in {{minutes}} minutes.",
+    "incorrectPin": "Incorrect PIN. {{attempts}} attempt{{plural}} remaining.",
+    "pinFormat": "PIN must be 4 digits.",
+    "verifyFailed": "Failed to verify PIN. Please try again.",
+    "verifying": "Verifying...",
+    "backToLearning": "Back to Learning",
+    "lockout": {
+      "title": "Too many failed attempts",
+      "message": "Try again in {{minutes}} minutes"
+    },
+    "setupNotice": {
+      "title": "Remember your PIN!",
+      "description": "You'll need it to access parent settings, billing, and reports."
+    },
+    "securityNotice": "Your PIN is stored securely and never shared with your child."
+  },
+  "usageWarning": {
+    "limitReached": {
+      "title": "Monthly Lesson Limit Reached",
+      "description": "You've used all {{limit}} lessons this month. Upgrade to continue learning!",
+      "cta": "Upgrade Now"
+    },
+    "urgent": {
+      "title": "Only {{remaining}} Lesson{{plural}} Remaining!",
+      "description": "You've used {{used}} of {{limit}} lessons. Upgrade for unlimited access.",
+      "cta": "Upgrade for Unlimited"
+    },
+    "warning": {
+      "title": "{{percent}}% of Monthly Lessons Used",
+      "description": "{{remaining}} lesson{{plural}} remaining this month.",
+      "cta": "See Plans"
+    }
+  },
+  "lessonLimit": {
+    "limitReached": "Monthly Lesson Limit Reached",
+    "runningLow": "Running Low on Lessons",
+    "onlyLeft": "Only {{count}} Lesson{{plural}} Left!",
+    "usedAll": "You've used all <strong>{{limit}} lessons</strong> included in your free plan this month. Upgrade for unlimited lessons!",
+    "remaining": "You have <strong>{{remaining}}</strong> of <strong>{{limit}}</strong> lessons remaining this month.",
+    "upgradeNow": "Upgrade now to keep learning!",
+    "considerUpgrade": "Consider upgrading for unlimited access.",
+    "used": "{{used}} used",
+    "remainingLabel": "{{remaining}} remaining",
+    "upgradeBenefits": "Upgrade Benefits:",
+    "benefit1": "Unlimited lessons every month",
+    "benefit2": "Add more child profiles",
+    "benefit3": "Priority support",
+    "upgradeNowBtn": "Upgrade Now",
+    "trialBadge": "7-day free trial",
+    "continueAnyway": "Continue Anyway ({{remaining}} left)",
+    "close": "Close",
+    "cancel": "Cancel"
+  },
+  "resetPin": {
+    "title": "PIN Management",
+    "subtitle": "Manage the PIN for {{name}}'s profile",
+    "pinLocked": "PIN is locked",
+    "lockedMessage": "Too many failed attempts. Locked for {{minutes}} more minutes.",
+    "resetPinOption": "Reset PIN",
+    "resetPinDesc": "Set a new 4-digit PIN for this child",
+    "unlockOption": "Unlock PIN",
+    "unlockDesc": "Clear the lockout without changing the PIN",
+    "securityNote": "For security, you'll need to confirm your password before making changes.",
+    "resetPinTitle": "Reset PIN",
+    "createNewPin": "Create a new PIN for {{name}}",
+    "yourPassword": "Your Password",
+    "passwordPlaceholder": "Enter your account password",
+    "passwordHint": "Required to confirm your identity",
+    "newPin": "New PIN",
+    "newPinPlaceholder": "Enter 4-digit PIN",
+    "confirmPin": "Confirm PIN",
+    "confirmPinPlaceholder": "Confirm 4-digit PIN",
+    "back": "Back",
+    "resetting": "Resetting...",
+    "resetPinBtn": "Reset PIN",
+    "unlockTitle": "Unlock PIN",
+    "unlockSubtitle": "Clear the lockout for {{name}}'s PIN",
+    "unlockInfo": "This will clear the lockout so the current PIN can be used again. The PIN itself will not change.",
+    "unlocking": "Unlocking...",
+    "unlockBtn": "Unlock PIN",
+    "success": "Success!",
+    "pinResetSuccess": "PIN has been reset for {{name}}.",
+    "pinUnlockSuccess": "PIN has been unlocked for {{name}}.",
+    "done": "Done",
+    "errors": {
+      "passwordRequired": "Please enter your password",
+      "pinFormat": "PIN must be exactly 4 digits",
+      "pinMismatch": "PINs do not match",
+      "resetFailed": "Failed to reset PIN. Please check your password.",
+      "unlockFailed": "Failed to unlock PIN. Please check your password."
+    }
+  },
+  "billing": {
+    "title": "Subscription & Billing",
+    "subtitle": "Manage your family's learning journey",
+    "loading": "Loading subscription details...",
+    "error": "Unable to load subscription",
+    "tryAgain": "Try Again",
+    "currentPlan": {
+      "free": "Free Plan",
+      "family": "Family Plan",
+      "familyPlus": "Family Plus"
+    },
+    "trial": {
+      "daysLeft": "{{days}} day{{plural}} left in trial",
+      "endsTomorrow": "Trial ends tomorrow",
+      "ended": "Trial ended",
+      "endsIn": "{{days}} days remaining in trial"
+    },
+    "cancels": "Cancels {{date}}",
+    "manageBilling": "Manage Billing",
+    "resumePlan": "Resume Plan",
+    "cancelPlan": "Cancel Plan",
+    "cancelConfirm": "Are you sure you want to cancel your subscription? You will retain access until the end of your billing period.",
+    "cancelSuccess": "Your subscription will be cancelled at the end of the billing period.",
+    "resumeSuccess": "Your subscription has been resumed!",
+    "checkoutSuccess": "Welcome to your new plan! Your subscription is now active.",
+    "checkoutCancelled": "Checkout was cancelled. No changes were made.",
+    "usage": {
+      "title": "Lesson Usage",
+      "unlimited": "Unlimited Lessons",
+      "used": "{{used}} / {{limit}} lessons used",
+      "remaining": "{{remaining}} remaining",
+      "warningHigh": "You're almost out of lessons! Upgrade for unlimited access.",
+      "warningMedium": "You've used most of your monthly lessons.",
+      "resetsOn": "Resets on {{date}}",
+      "renewsOn": "Renews on {{date}}"
+    },
+    "children": {
+      "title": "Child Profiles",
+      "used": "{{used}} of {{limit}} profiles used",
+      "upgradeHint": "Upgrade to add more children!"
+    },
+    "nextBilling": {
+      "title": "Next Billing Date",
+      "trialPeriod": "Trial Period"
+    },
+    "pricing": {
+      "title": "Choose Your Plan",
+      "subtitle": "Unlock unlimited learning for your family",
+      "monthly": "Monthly",
+      "annual": "Annual",
+      "savePercent": "Save {{percent}}%",
+      "free": "Free",
+      "perMonth": "/month",
+      "billedAnnually": "Billed ${{amount}}/year",
+      "childProfiles": "{{count}} child profile{{plural}}",
+      "lessonsPerMonth": "{{count}} lessons/month",
+      "unlimitedLessons": "Unlimited lessons",
+      "mostPopular": "Most Popular",
+      "currentPlan": "Current Plan",
+      "included": "Included",
+      "startFreeTrial": "Start Free Trial",
+      "trialDays": "7 days free",
+      "upgradeNow": "Upgrade Now",
+      "processing": "Processing..."
+    },
+    "trust": {
+      "securePayment": "Secure Payment",
+      "freeTrial": "7-Day Free Trial",
+      "cancelAnytime": "Cancel Anytime",
+      "poweredByStripe": "Powered by Stripe"
+    },
+    "faq": {
+      "title": "Frequently Asked Questions",
+      "q1": "What happens when I upgrade?",
+      "a1": "You'll get immediate access to your new plan's features. Your trial starts right away, and you won't be charged until it ends.",
+      "q2": "Can I cancel anytime?",
+      "a2": "Yes! You can cancel your subscription at any time. You'll keep access until the end of your billing period.",
+      "q3": "What happens to my lessons if I downgrade?",
+      "a3": "All your completed lessons and progress are saved forever. You'll just have monthly lesson limits on the Free plan.",
+      "q4": "Is my payment information secure?",
+      "a4": "Absolutely! We use Stripe for payment processing. We never store your card details on our servers."
+    },
+    "errors": {
+      "checkoutFailed": "Failed to start checkout. Please try again.",
+      "portalFailed": "Failed to open billing portal. Please try again.",
+      "cancelFailed": "Failed to cancel subscription. Please try again.",
+      "resumeFailed": "Failed to resume subscription. Please try again."
+    }
   }
 }

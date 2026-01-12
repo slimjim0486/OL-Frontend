@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy } from 'lucide-react';
 import { useGamificationContext } from '../../context/GamificationContext';
@@ -6,6 +7,7 @@ import BadgeCard from './BadgeCard';
 import { ALL_BADGES, getBadgeProgress } from '../../utils/achievementDefinitions';
 
 const BadgeDisplay = ({ limit = null, category = null, showHeader = true }) => {
+    const { t } = useTranslation('child');
     const { badges, statistics, streak, currentLevel } = useGamificationContext();
 
     // Get all possible badges
@@ -48,7 +50,7 @@ const BadgeDisplay = ({ limit = null, category = null, showHeader = true }) => {
                 <div className="flex items-center justify-between mb-4">
                     <h3 className="font-bold font-comic flex items-center gap-2">
                         <Trophy className="w-5 h-5 fill-nanobanana-yellow text-black" />
-                        Achievements
+                        {t('gamification.achievements')}
                     </h3>
                     <div className="text-sm font-bold bg-gray-100 px-3 py-1 rounded-full border-2 border-black">
                         {unlockedCount}/{totalCount}
@@ -76,7 +78,7 @@ const BadgeDisplay = ({ limit = null, category = null, showHeader = true }) => {
             {limit && totalCount > limit && (
                 <div className="mt-4 text-center">
                     <span className="text-sm text-nanobanana-blue font-bold">
-                        +{totalCount - limit} more badges to unlock
+                        {t('gamification.moreBadgesToUnlock', { count: totalCount - limit })}
                     </span>
                 </div>
             )}

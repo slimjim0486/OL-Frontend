@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { LayoutDashboard, TrendingUp } from 'lucide-react';
 import MainLayout from '../components/Layout/MainLayout';
 import './StudyPage.css';
@@ -14,11 +15,14 @@ import { useLessonContext } from '../context/LessonContext';
 import { useLessonActions } from '../hooks/useLessonActions';
 import { useGameProgress } from '../hooks/useGameProgress';
 import { useFlashcardContext } from '../context/FlashcardContext';
+import { useLocalizedPath } from '../hooks/useLocalizedPath';
 import { makeAuthenticatedRequest } from '../services/api/apiUtils';
 
 const StudyPage = () => {
+    const { t } = useTranslation('child');
     const { lessonId } = useParams();
     const navigate = useNavigate();
+    const { buildPath } = useLocalizedPath();
     const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
     const [studyStartTime, setStudyStartTime] = useState(null);
     const [chatInput, setChatInput] = useState('');
@@ -210,18 +214,18 @@ const StudyPage = () => {
                     </div>
                     <div className="flex items-center gap-1.5 md:gap-2 flex-shrink-0">
                         <Link
-                            to="/learn"
+                            to={buildPath('/learn')}
                             className="flex items-center gap-1.5 md:gap-2 px-2.5 md:px-3 py-1.5 md:py-2 bg-nanobanana-blue rounded-full border-2 border-black font-bold text-xs md:text-sm text-white hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-shadow"
                         >
                             <LayoutDashboard className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                            <span className="hidden sm:inline">Dashboard</span>
+                            <span className="hidden sm:inline">{t('study.dashboard')}</span>
                         </Link>
                         <Link
-                            to="/learn/achievements"
+                            to={buildPath('/learn/achievements')}
                             className="flex items-center gap-1.5 md:gap-2 px-2.5 md:px-3 py-1.5 md:py-2 bg-nanobanana-yellow rounded-full border-2 border-black font-bold text-xs md:text-sm hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-shadow"
                         >
                             <TrendingUp className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                            <span className="hidden sm:inline">Progress</span>
+                            <span className="hidden sm:inline">{t('study.progress')}</span>
                         </Link>
                     </div>
                 </div>
@@ -234,7 +238,7 @@ const StudyPage = () => {
                     <div className="flex-1 flex items-center justify-center">
                         <div className="text-center">
                             <div className="animate-spin rounded-full h-12 w-12 border-4 border-nanobanana-blue border-t-transparent mx-auto mb-4"></div>
-                            <p className="text-lg font-medium text-gray-600">Loading lesson...</p>
+                            <p className="text-lg font-medium text-gray-600">{t('study.loadingLesson')}</p>
                         </div>
                     </div>
                 ) : currentLesson ? (

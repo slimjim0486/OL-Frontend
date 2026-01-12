@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Star, Trophy, Flame, Gift, Share2, Users } from 'lucide-react';
 import { useGamificationContext } from '../../context/GamificationContext';
@@ -11,6 +12,7 @@ import { shareAPI } from '../../services/api/shareAPI';
 const getBadgeImagePath = (badgeCode) => `/assets/badges/${badgeCode}.png`;
 
 const RewardPopup = () => {
+    const { t } = useTranslation('child');
     const { pendingCelebration, clearCelebration } = useGamificationContext();
     const { currentProfile, isChildMode } = useAuth();
 
@@ -150,13 +152,13 @@ const RewardPopup = () => {
                             <Star className="w-12 h-12 fill-white text-black" />
                         </motion.div>
                         <h2 className="text-4xl font-black font-comic mb-2">
-                            Level Up!
+                            {t('gamification.levelUp')}
                         </h2>
                         <p className="text-xl font-bold text-gray-700 mb-2">
-                            You're now Level {pendingCelebration.level}!
+                            {t('gamification.nowLevel', { level: pendingCelebration.level })}
                         </p>
                         <p className="text-sm text-gray-600">
-                            +{pendingCelebration.xpEarned} XP earned
+                            {t('gamification.xpEarned', { xp: pendingCelebration.xpEarned })}
                         </p>
                     </>
                 );
@@ -198,7 +200,7 @@ const RewardPopup = () => {
                             />
                         </motion.div>
                         <h2 className="text-4xl font-black font-comic mb-2">
-                            New Badge!
+                            {t('gamification.newBadge')}
                         </h2>
                         <p className="text-xl font-bold text-gray-700 mb-2">
                             {pendingCelebration.badge.name}
@@ -227,13 +229,13 @@ const RewardPopup = () => {
                             <Flame className="w-12 h-12 fill-white text-orange-600" />
                         </motion.div>
                         <h2 className="text-4xl font-black font-comic mb-2">
-                            Amazing Streak!
+                            {t('gamification.amazingStreak')}
                         </h2>
                         <p className="text-xl font-bold text-gray-700 mb-2">
-                            {pendingCelebration.streak} days in a row!
+                            {t('gamification.streakDaysInRow', { days: pendingCelebration.streak })}
                         </p>
                         <p className="text-sm text-gray-600">
-                            You're unstoppable! Keep it up!
+                            {t('gamification.unstoppable')}
                         </p>
                     </>
                 );
@@ -254,13 +256,13 @@ const RewardPopup = () => {
                             <Gift className="w-12 h-12 text-white" />
                         </motion.div>
                         <h2 className="text-4xl font-black font-comic mb-2">
-                            Challenge Complete!
+                            {t('gamification.challengeCompleteTitle')}
                         </h2>
                         <p className="text-xl font-bold text-gray-700 mb-2">
-                            Daily Goal Achieved!
+                            {t('gamification.dailyGoalAchieved')}
                         </p>
                         <p className="text-sm text-gray-600">
-                            +{pendingCelebration.xpReward} XP bonus earned!
+                            {t('gamification.xpBonusEarned', { xp: pendingCelebration.xpReward })}
                         </p>
                     </>
                 );
@@ -281,10 +283,10 @@ const RewardPopup = () => {
                             <Trophy className="w-12 h-12 text-white" />
                         </motion.div>
                         <h2 className="text-4xl font-black font-comic mb-2">
-                            Awesome Work!
+                            {t('gamification.awesomeWork')}
                         </h2>
                         <p className="text-xl font-bold text-gray-700 mb-2">
-                            +{pendingCelebration.xpEarned} XP!
+                            {t('gamification.xpEarned', { xp: pendingCelebration.xpEarned })}
                         </p>
                         <p className="text-sm text-gray-600">
                             {pendingCelebration.reason}
@@ -344,7 +346,7 @@ const RewardPopup = () => {
                                         className="mt-4 bg-nanobanana-yellow/20 border-2 border-nanobanana-yellow rounded-xl p-3"
                                     >
                                         <p className="text-sm font-medium text-gray-700">
-                                            Ask your parent to share this with family!
+                                            {t('gamification.askParentShare')}
                                         </p>
                                     </motion.div>
                                 )}
@@ -364,12 +366,12 @@ const RewardPopup = () => {
                                         {isChildMode ? (
                                             <>
                                                 <Users className="w-5 h-5" />
-                                                Show Mom or Dad!
+                                                {t('gamification.showMomDad')}
                                             </>
                                         ) : (
                                             <>
                                                 <Share2 className="w-5 h-5" />
-                                                {isCreatingShare ? 'Creating...' : 'Share'}
+                                                {isCreatingShare ? t('gamification.creating') : t('gamification.share')}
                                             </>
                                         )}
                                     </motion.button>
@@ -382,7 +384,7 @@ const RewardPopup = () => {
                                     onClick={clearCelebration}
                                     className="px-8 py-3 bg-nanobanana-green text-white font-bold rounded-xl border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:shadow-none transition-all"
                                 >
-                                    {isShareable() ? "Continue" : "Awesome! Let's Continue"}
+                                    {isShareable() ? t('gamification.continue') : t('gamification.awesomeContinue')}
                                 </motion.button>
                             </div>
                         </motion.div>

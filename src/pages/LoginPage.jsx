@@ -1,13 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import ForgotPasswordModal from '../components/Onboarding/ForgotPasswordModal';
 import GoogleSignInButton from '../components/Onboarding/GoogleSignInButton';
 import { ExitIntentPopup } from '../components/Landing';
 
 const LoginPage = () => {
+  const { t } = useTranslation('auth');
+  const { lang } = useParams();
   const navigate = useNavigate();
   const {
     signIn,
@@ -73,14 +76,14 @@ const LoginPage = () => {
     // Email validation
     const emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
     if (!formData.email) {
-      newErrors.email = 'Email is required';
+      newErrors.email = t('errors.requiredField');
     } else if (!emailRegex.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email address';
+      newErrors.email = t('errors.invalidEmail');
     }
 
     // Password validation
     if (!formData.password) {
-      newErrors.password = 'Password is required';
+      newErrors.password = t('errors.requiredField');
     }
 
     setErrors(newErrors);
@@ -153,7 +156,7 @@ const LoginPage = () => {
 
       {/* Header */}
       <header className="p-6">
-        <Link to="/" className="flex items-center w-fit">
+        <Link to={`/${lang || 'en'}`} className="flex items-center w-fit">
           <picture>
             <source srcSet="/assets/images/optimized/logo-160.webp" type="image/webp" />
             <img
@@ -192,8 +195,8 @@ const LoginPage = () => {
 
             {/* Title */}
             <div className="text-center mb-8">
-              <h1 className="text-3xl font-black font-comic mb-2">Welcome Back!</h1>
-              <p className="text-gray-600">Sign in to continue learning with Ollie</p>
+              <h1 className="text-3xl font-black font-comic mb-2">{t('login.title')}</h1>
+              <p className="text-gray-600">{t('login.subtitle')}</p>
             </div>
 
             {/* Error Message */}
@@ -206,7 +209,7 @@ const LoginPage = () => {
             {/* Form */}
             <form onSubmit={handleSubmit} noValidate>
               <div className="mb-4">
-                <label className="block text-sm font-bold mb-2">Email Address</label>
+                <label className="block text-sm font-bold mb-2">{t('login.email')}</label>
                 <input
                   type="email"
                   name="email"
@@ -220,12 +223,12 @@ const LoginPage = () => {
               </div>
 
               <div className="mb-6">
-                <label className="block text-sm font-bold mb-2">Password</label>
+                <label className="block text-sm font-bold mb-2">{t('login.password')}</label>
                 <input
                   type="password"
                   name="password"
                   className={`w-full px-4 py-3 rounded-xl border-2 ${errors.password ? 'border-red-400' : 'border-gray-200'} focus:border-nanobanana-blue focus:outline-none transition-colors`}
-                  placeholder="Your password"
+                  placeholder="••••••••"
                   value={formData.password}
                   onChange={handleChange}
                   autoComplete="current-password"
@@ -244,10 +247,10 @@ const LoginPage = () => {
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                     </svg>
-                    Signing in...
+                    {t('login.submit')}...
                   </span>
                 ) : (
-                  'Sign In'
+                  t('login.submit')
                 )}
               </button>
             </form>
@@ -255,7 +258,7 @@ const LoginPage = () => {
             {/* Divider */}
             <div className="flex items-center my-6">
               <div className="flex-1 border-t-2 border-gray-200"></div>
-              <span className="px-4 text-gray-400 text-sm">or</span>
+              <span className="px-4 text-gray-400 text-sm">{t('login.or')}</span>
               <div className="flex-1 border-t-2 border-gray-200"></div>
             </div>
 
@@ -280,9 +283,9 @@ const LoginPage = () => {
 
             {/* Sign Up Link */}
             <p className="text-center text-gray-600">
-              Don't have an account?{' '}
-              <Link to="/onboarding" className="text-nanobanana-blue font-bold hover:underline">
-                Sign up
+              {t('login.noAccount')}{' '}
+              <Link to={`/${lang || 'en'}/onboarding`} className="text-nanobanana-blue font-bold hover:underline">
+                {t('login.signUp')}
               </Link>
             </p>
 
@@ -293,7 +296,7 @@ const LoginPage = () => {
                 className="text-nanobanana-blue font-medium hover:underline"
                 onClick={() => setShowForgotPassword(true)}
               >
-                Forgot your password?
+                {t('login.forgotPassword')}
               </button>
             </div>
           </div>
@@ -301,14 +304,10 @@ const LoginPage = () => {
           {/* Footer */}
           <div className="text-center mt-6 text-sm text-gray-500">
             <p>
-              By creating an account, you agree to our{' '}
-              <a href="/terms" className="text-nanobanana-blue hover:underline">Terms of Service</a>
-              {' '}and{' '}
-              <a href="/privacy-policy" className="text-nanobanana-blue hover:underline">Privacy Policy</a>.
-            </p>
-            <p className="mt-2">
-              We take your child's privacy seriously.{' '}
-              <a href="/coppa" className="text-nanobanana-blue hover:underline">Learn about our COPPA compliance</a>.
+              {t('signup.agreeToTerms')}{' '}
+              <Link to={`/${lang || 'en'}/terms`} className="text-nanobanana-blue hover:underline">{t('signup.termsOfService')}</Link>
+              {' '}{t('signup.and')}{' '}
+              <Link to={`/${lang || 'en'}/privacy-policy`} className="text-nanobanana-blue hover:underline">{t('signup.privacyPolicy')}</Link>.
             </p>
           </div>
         </motion.div>

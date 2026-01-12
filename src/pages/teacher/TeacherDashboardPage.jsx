@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
@@ -21,6 +22,7 @@ import {
 import { SuggestionBox } from '../../components/SuggestionBox';
 
 const TeacherDashboardPage = () => {
+  const { t } = useTranslation('teacher');
   const navigate = useNavigate();
   const { teacher, quota, needsEmailVerification, resendVerificationLink } = useTeacherAuth();
   const [contentStats, setContentStats] = useState(null);
@@ -93,17 +95,17 @@ const TeacherDashboardPage = () => {
   // Get greeting based on time of day
   const getGreeting = () => {
     const hour = new Date().getHours();
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
+    if (hour < 12) return t('dashboard.goodMorning');
+    if (hour < 17) return t('dashboard.goodAfternoon');
+    return t('dashboard.goodEvening');
   };
 
   // Content type configs
   const contentTypeConfig = {
-    LESSON: { icon: BookOpen, label: 'Lesson', colorClass: 'lesson' },
-    QUIZ: { icon: FileQuestion, label: 'Quiz', colorClass: 'quiz' },
-    FLASHCARD_DECK: { icon: Layers, label: 'Flashcards', colorClass: 'flashcard' },
-    STUDY_GUIDE: { icon: FileText, label: 'Study Guide', colorClass: 'guide' },
+    LESSON: { icon: BookOpen, colorClass: 'lesson' },
+    QUIZ: { icon: FileQuestion, colorClass: 'quiz' },
+    FLASHCARD_DECK: { icon: Layers, colorClass: 'flashcard' },
+    STUDY_GUIDE: { icon: FileText, colorClass: 'guide' },
   };
 
   const getTierIcon = (tier) => {
@@ -119,14 +121,14 @@ const TeacherDashboardPage = () => {
   return (
     <TeacherLayout
       title={`${getGreeting()}, ${teacher?.firstName || 'Teacher'}!`}
-      subtitle="Here's what's happening with your content today"
+      subtitle={t('dashboard.subtitle')}
       headerActions={
         <Link
           to="/teacher/content/create"
           className="teacher-btn-primary inline-flex items-center gap-2 text-sm"
         >
           <Plus className="w-4 h-4" />
-          Create Content
+          {t('dashboard.createContent')}
         </Link>
       }
     >
@@ -146,9 +148,9 @@ const TeacherDashboardPage = () => {
                 </svg>
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="font-semibold text-amber-800 text-sm">Verify your email to unlock all features</h4>
+                <h4 className="font-semibold text-amber-800 text-sm">{t('dashboard.emailVerification.title')}</h4>
                 <p className="text-sm text-amber-700 mt-1">
-                  Check your inbox for a verification link. Verified emails unlock subscription upgrades and credit pack purchases.
+                  {t('dashboard.emailVerification.description')}
                 </p>
                 <div className="flex flex-wrap items-center gap-3 mt-3">
                   <button
@@ -162,21 +164,21 @@ const TeacherDashboardPage = () => {
                           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                         </svg>
-                        Sending...
+                        {t('dashboard.emailVerification.sending')}
                       </>
                     ) : emailResent ? (
                       <>
                         <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                         </svg>
-                        <span className="text-green-700">Email sent!</span>
+                        <span className="text-green-700">{t('dashboard.emailVerification.sent')}</span>
                       </>
                     ) : (
                       <>
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                         </svg>
-                        Resend verification email
+                        {t('dashboard.emailVerification.resend')}
                       </>
                     )}
                   </button>
@@ -207,7 +209,7 @@ const TeacherDashboardPage = () => {
         >
           <div className="flex items-start justify-between mb-4">
             <div>
-              <p className="text-base font-medium text-teacher-inkLight">AI Credits</p>
+              <p className="text-base font-medium text-teacher-inkLight">{t('dashboard.aiCredits')}</p>
               <p className="text-3xl font-display font-bold text-teacher-ink mt-1">
                 {creditsUsed}
                 <span className="text-lg text-teacher-inkLight font-normal"> / {creditsTotal}</span>
@@ -227,8 +229,8 @@ const TeacherDashboardPage = () => {
           </div>
           <p className="text-sm text-teacher-inkLight">
             {quotaResetDate
-              ? `Resets ${new Date(quotaResetDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
-              : 'Monthly quota'}
+              ? t('dashboard.resetsOn', { date: new Date(quotaResetDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) })
+              : t('dashboard.monthlyQuota')}
           </p>
         </motion.div>
 
@@ -242,7 +244,7 @@ const TeacherDashboardPage = () => {
             <div className="teacher-stat-card chalk group cursor-pointer h-full">
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <p className="text-base font-medium text-teacher-inkLight">Total Content</p>
+                  <p className="text-base font-medium text-teacher-inkLight">{t('dashboard.totalContent')}</p>
                   <p className="text-3xl font-display font-bold text-teacher-ink mt-1">
                     {loadingStats ? '...' : totalContent}
                   </p>
@@ -252,9 +254,9 @@ const TeacherDashboardPage = () => {
                 </div>
               </div>
               <div className="flex items-center gap-4 text-sm text-teacher-inkLight">
-                <span>{contentStats?.byType?.LESSON || 0} lessons</span>
-                <span>{contentStats?.byType?.QUIZ || 0} quizzes</span>
-                <span>{contentStats?.byType?.FLASHCARD_DECK || 0} decks</span>
+                <span>{contentStats?.byType?.LESSON || 0} {t('dashboard.lessons')}</span>
+                <span>{contentStats?.byType?.QUIZ || 0} {t('dashboard.quizzes')}</span>
+                <span>{contentStats?.byType?.FLASHCARD_DECK || 0} {t('dashboard.decks')}</span>
               </div>
             </div>
           </Link>
@@ -269,11 +271,11 @@ const TeacherDashboardPage = () => {
       >
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-display text-xl font-semibold text-teacher-ink">
-            Recent Content
+            {t('dashboard.recentContent')}
           </h2>
           {recentContent.length > 0 && (
             <Link to="/teacher/content" className="teacher-link text-sm">
-              View all
+              {t('dashboard.viewAll')}
             </Link>
           )}
         </div>
@@ -302,7 +304,7 @@ const TeacherDashboardPage = () => {
                         {item.subject && (
                           <span className="inline-flex items-center gap-1">
                             <Target className="w-3 h-3" />
-                            {item.subject}
+                            {t(`content.subjects.${item.subject}`, { defaultValue: item.subject })}
                           </span>
                         )}
                         <span className="inline-flex items-center gap-1">
@@ -321,7 +323,7 @@ const TeacherDashboardPage = () => {
                         : 'bg-teacher-ink/5 text-teacher-inkLight'
                       }
                     `}>
-                      {item.status}
+                      {t(`content.status.${item.status}`)}
                     </span>
                     <ChevronRight className="w-5 h-5 text-teacher-inkLight opacity-0 group-hover:opacity-100 transition-opacity" />
                   </Link>
@@ -339,17 +341,17 @@ const TeacherDashboardPage = () => {
               />
             </div>
             <h3 className="font-display text-lg font-semibold text-teacher-ink mb-2">
-              Ready to create your first content?
+              {t('dashboard.readyToCreate')}
             </h3>
             <p className="text-teacher-inkLight mb-6 max-w-md mx-auto">
-              Upload a PDF or paste your lesson materials. I'll help you generate engaging lessons, quizzes, and flashcards in seconds.
+              {t('dashboard.createFirstDesc')}
             </p>
             <Link
               to="/teacher/content/create"
               className="teacher-btn-primary inline-flex items-center gap-2"
             >
               <Plus className="w-4 h-4" />
-              Create Your First Content
+              {t('dashboard.createFirstContent')}
             </Link>
           </div>
         )}
@@ -375,11 +377,12 @@ const TeacherDashboardPage = () => {
               <div>
                 <h4 className="font-semibold text-teacher-ink text-base mb-1 flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-teacher-gold" />
-                  Ollie's Tip
+                  {t('dashboard.ollieTip')}
                 </h4>
                 <p className="text-sm text-teacher-inkLight leading-relaxed">
-                  Try the new <Link to="/teacher/audio-updates" className="text-teacher-chalk hover:underline font-medium">Audio Updates</Link> feature!
-                  Create podcast-style summaries of your lessons to share with parents.
+                  {t('dashboard.tryAudioUpdates').split('Audio Updates')[0]}
+                  <Link to="/teacher/audio-updates" className="text-teacher-chalk hover:underline font-medium">Audio Updates</Link>
+                  {t('dashboard.tryAudioUpdates').split('Audio Updates')[1]}
                 </p>
               </div>
             </div>

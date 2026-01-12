@@ -1,7 +1,9 @@
 import React, { useLayoutEffect, useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
+import { useTranslation } from 'react-i18next';
+import LanguageSwitcher from '../components/LanguageSwitcher';
 
 import {
   HeroSection,
@@ -95,6 +97,8 @@ const faqSchema = {
 
 const HomePage = () => {
   const [scrolled, setScrolled] = useState(false);
+  const { t } = useTranslation(['landing', 'common']);
+  const { lang } = useParams();
 
   // Ensure page starts at top when navigating here
   useLayoutEffect(() => {
@@ -170,7 +174,7 @@ const HomePage = () => {
           `}
         >
           {/* Logo */}
-          <Link to="/" className="flex items-center">
+          <Link to={`/${lang || 'en'}`} className="flex items-center">
             <picture>
               <source srcSet="/assets/images/optimized/logo-160.webp" type="image/webp" />
               <img
@@ -187,25 +191,28 @@ const HomePage = () => {
 
           {/* Right side - Minimal CTAs */}
           <div className="flex items-center gap-2 md:gap-3">
+            {/* Language Switcher */}
+            <LanguageSwitcher variant="icon" className="hidden sm:flex" />
+
             <Link
-              to="/teacher"
+              to={`/${lang || 'en'}/teacher`}
               className="hidden sm:inline-flex items-center justify-center px-3 md:px-4 py-2 md:py-2.5 font-bold text-gray-500 hover:text-[#2D5A4A] transition-colors rounded-xl hover:bg-[#2D5A4A]/5 text-sm"
             >
-              For Teachers
+              {t('common:nav.teachers', 'For Teachers')}
             </Link>
             <Link
-              to="/login"
+              to={`/${lang || 'en'}/login`}
               reloadDocument
               className="inline-flex items-center justify-center px-3 md:px-4 py-2 md:py-2.5 font-bold text-gray-700 hover:text-nanobanana-blue transition-colors rounded-xl hover:bg-black/5 text-sm md:text-base"
             >
-              Sign In
+              {t('common:nav.login', 'Sign In')}
             </Link>
             <Link
-              to="/onboarding"
+              to={`/${lang || 'en'}/onboarding`}
               reloadDocument
               className="inline-flex items-center justify-center bg-nanobanana-blue text-white px-4 md:px-6 py-2 md:py-3 rounded-xl md:rounded-2xl font-bold text-sm md:text-base border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-1px] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all active:translate-y-[1px] active:shadow-none"
             >
-              Get Started
+              {t('hero.cta', 'Get Started')}
             </Link>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import './UsageWarningBanner.css';
 
 /**
@@ -12,6 +13,7 @@ import './UsageWarningBanner.css';
  * - 100%: Red limit reached
  */
 const UsageWarningBanner = ({ usage, onDismiss }) => {
+  const { t } = useTranslation('parent');
   const navigate = useNavigate();
 
   // Don't show if no usage data or if unlimited
@@ -36,24 +38,24 @@ const UsageWarningBanner = ({ usage, onDismiss }) => {
     if (isLimitReached) {
       return {
         icon: '🚫',
-        title: 'Monthly Lesson Limit Reached',
-        description: `You've used all ${lessonsLimit} lessons this month. Upgrade to continue learning!`,
-        cta: 'Upgrade Now',
+        title: t('usageWarning.limitReached.title'),
+        description: t('usageWarning.limitReached.description', { limit: lessonsLimit }),
+        cta: t('usageWarning.limitReached.cta'),
       };
     }
     if (isUrgent) {
       return {
         icon: '⚠️',
-        title: `Only ${lessonsRemaining} Lesson${lessonsRemaining === 1 ? '' : 's'} Remaining!`,
-        description: `You've used ${lessonsThisMonth} of ${lessonsLimit} lessons. Upgrade for unlimited access.`,
-        cta: 'Upgrade for Unlimited',
+        title: t('usageWarning.urgent.title', { remaining: lessonsRemaining, plural: lessonsRemaining === 1 ? '' : 's' }),
+        description: t('usageWarning.urgent.description', { used: lessonsThisMonth, limit: lessonsLimit }),
+        cta: t('usageWarning.urgent.cta'),
       };
     }
     return {
       icon: '📊',
-      title: `${percentUsed}% of Monthly Lessons Used`,
-      description: `${lessonsRemaining} lesson${lessonsRemaining === 1 ? '' : 's'} remaining this month.`,
-      cta: 'See Plans',
+      title: t('usageWarning.warning.title', { percent: percentUsed }),
+      description: t('usageWarning.warning.description', { remaining: lessonsRemaining, plural: lessonsRemaining === 1 ? '' : 's' }),
+      cta: t('usageWarning.warning.cta'),
     };
   };
 

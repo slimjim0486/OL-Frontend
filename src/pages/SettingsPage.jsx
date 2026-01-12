@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { settingsAPI } from '../services/api/settingsAPI';
 import { shareAPI } from '../services/api/shareAPI';
 import { useAuth } from '../context/AuthContext';
@@ -32,6 +33,7 @@ const COUNTRIES = [
 ];
 
 const SettingsPage = () => {
+  const { t } = useTranslation('parent');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState('profile');
@@ -153,7 +155,7 @@ const SettingsPage = () => {
 
       const response = await settingsAPI.updateProfile(profileForm);
       if (response.success) {
-        setSuccessMessage('Profile updated successfully');
+        setSuccessMessage(t('settings.profile.success'));
         // Update settings state
         setSettings(prev => ({
           ...prev,
@@ -176,15 +178,15 @@ const SettingsPage = () => {
     // Validate
     const errors = {};
     if (!passwordForm.currentPassword) {
-      errors.currentPassword = 'Current password is required';
+      errors.currentPassword = t('settings.security.changePassword.errors.currentRequired');
     }
     if (!passwordForm.newPassword) {
-      errors.newPassword = 'New password is required';
+      errors.newPassword = t('settings.security.changePassword.errors.newRequired');
     } else if (passwordForm.newPassword.length < 8) {
-      errors.newPassword = 'Password must be at least 8 characters';
+      errors.newPassword = t('settings.security.changePassword.errors.minLength');
     }
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      errors.confirmPassword = 'Passwords do not match';
+      errors.confirmPassword = t('settings.security.changePassword.errors.mismatch');
     }
 
     if (Object.keys(errors).length > 0) {
@@ -202,11 +204,11 @@ const SettingsPage = () => {
       );
 
       if (response.success) {
-        setSuccessMessage('Password changed successfully');
+        setSuccessMessage(t('settings.security.changePassword.success'));
         setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
       }
     } catch (err) {
-      setFormErrors({ password: err.message || 'Failed to change password' });
+      setFormErrors({ password: err.message || t('settings.security.changePassword.errors.failed') });
     } finally {
       setIsSaving(false);
     }
@@ -214,7 +216,7 @@ const SettingsPage = () => {
 
   // Logout all devices
   const handleLogoutAll = async () => {
-    if (!window.confirm('This will log you out from all devices. Continue?')) {
+    if (!window.confirm(t('settings.security.session.confirm'))) {
       return;
     }
 
@@ -222,7 +224,7 @@ const SettingsPage = () => {
       setIsSaving(true);
       const response = await settingsAPI.logoutAll();
       if (response.success) {
-        setSuccessMessage('Logged out from all devices');
+        setSuccessMessage(t('settings.security.session.success'));
         // In production, would redirect to login
       }
     } catch (err) {
@@ -235,11 +237,11 @@ const SettingsPage = () => {
   // Reset child PIN
   const handleResetPin = async () => {
     if (!pinForm.childId || !pinForm.newPin) {
-      setFormErrors({ pin: 'Please select a child and enter a new PIN' });
+      setFormErrors({ pin: t('settings.security.pinManagement.errors.selectChild') });
       return;
     }
     if (!/^\d{4}$/.test(pinForm.newPin)) {
-      setFormErrors({ pin: 'PIN must be exactly 4 digits' });
+      setFormErrors({ pin: t('settings.security.pinManagement.errors.pinFormat') });
       return;
     }
 
@@ -249,7 +251,7 @@ const SettingsPage = () => {
 
       const response = await settingsAPI.resetChildPin(pinForm.childId, pinForm.newPin);
       if (response.success) {
-        setSuccessMessage('PIN updated successfully');
+        setSuccessMessage(t('settings.security.pinManagement.success'));
         setPinForm({ childId: '', newPin: '' });
         // Refresh children list
         const childrenResponse = await settingsAPI.getChildrenPins();
@@ -320,10 +322,10 @@ const SettingsPage = () => {
 
       if (response.success) {
         setSharingPrefs(prev => ({ ...prev, enableSharing: newValue }));
-        setSuccessMessage('Sharing preference updated');
+        setSuccessMessage(t('settings.sharing.preferences.success'));
       }
     } catch (err) {
-      setFormErrors({ sharing: err.message || 'Failed to update preference' });
+      setFormErrors({ sharing: err.message || t('settings.sharing.preferences.error') });
     } finally {
       setIsSaving(false);
     }
@@ -351,10 +353,10 @@ const SettingsPage = () => {
             },
           },
         }));
-        setSuccessMessage('Child sharing settings updated');
+        setSuccessMessage(t('settings.sharing.childSettings.success'));
       }
     } catch (err) {
-      setFormErrors({ sharing: err.message || 'Failed to update preference' });
+      setFormErrors({ sharing: err.message || t('settings.sharing.preferences.error') });
     } finally {
       setIsSaving(false);
     }
@@ -393,7 +395,7 @@ const SettingsPage = () => {
       <div className="settings-page">
         <div className="page-loading">
           <div className="loading-spinner"></div>
-          <p>Loading settings...</p>
+          <p>{t('settings.loading')}</p>
         </div>
       </div>
     );
@@ -404,9 +406,9 @@ const SettingsPage = () => {
     return (
       <div className="settings-page">
         <div className="page-error">
-          <p>Unable to load settings</p>
+          <p>{t('settings.error')}</p>
           <p className="error-message">{error}</p>
-          <button onClick={() => window.location.reload()}>Try Again</button>
+          <button onClick={() => window.location.reload()}>{t('dashboard.tryAgain')}</button>
         </div>
       </div>
     );
@@ -416,8 +418,8 @@ const SettingsPage = () => {
     <div className="settings-page">
       {/* Page header */}
       <div className="page-header">
-        <h1>Settings</h1>
-        <p>Manage your account settings and preferences</p>
+        <h1>{t('settings.title')}</h1>
+        <p>{t('settings.subtitle')}</p>
       </div>
 
       {/* Success message */}
@@ -434,25 +436,25 @@ const SettingsPage = () => {
           className={`tab-btn ${activeTab === 'profile' ? 'active' : ''}`}
           onClick={() => setActiveTab('profile')}
         >
-          Profile
+          {t('settings.tabs.profile')}
         </button>
         <button
           className={`tab-btn ${activeTab === 'security' ? 'active' : ''}`}
           onClick={() => setActiveTab('security')}
         >
-          Security
+          {t('settings.tabs.security')}
         </button>
         <button
           className={`tab-btn ${activeTab === 'sharing' ? 'active' : ''}`}
           onClick={() => setActiveTab('sharing')}
         >
-          Sharing
+          {t('settings.tabs.sharing')}
         </button>
         <button
           className={`tab-btn ${activeTab === 'notifications' ? 'active' : ''}`}
           onClick={() => setActiveTab('notifications')}
         >
-          Notifications
+          {t('settings.tabs.notifications')}
         </button>
       </div>
 
@@ -462,8 +464,8 @@ const SettingsPage = () => {
         {activeTab === 'profile' && (
           <div className="settings-section">
             <div className="section-card">
-              <h2>Account Information</h2>
-              <p className="section-desc">Update your personal information</p>
+              <h2>{t('settings.profile.title')}</h2>
+              <p className="section-desc">{t('settings.profile.subtitle')}</p>
 
               {formErrors.profile && (
                 <div className="form-error-banner">{formErrors.profile}</div>
@@ -471,18 +473,18 @@ const SettingsPage = () => {
 
               <div className="form-grid">
                 <div className="form-group">
-                  <label>Email</label>
+                  <label>{t('settings.profile.email')}</label>
                   <input
                     type="email"
                     value={settings?.profile?.email || ''}
                     disabled
                     className="disabled"
                   />
-                  <span className="field-hint">Email cannot be changed</span>
+                  <span className="field-hint">{t('settings.profile.emailHint')}</span>
                 </div>
 
                 <div className="form-group">
-                  <label>Member Since</label>
+                  <label>{t('settings.profile.memberSince')}</label>
                   <input
                     type="text"
                     value={formatDate(settings?.profile?.memberSince)}
@@ -492,40 +494,40 @@ const SettingsPage = () => {
                 </div>
 
                 <div className="form-group">
-                  <label>First Name</label>
+                  <label>{t('settings.profile.firstName')}</label>
                   <input
                     type="text"
                     name="firstName"
                     value={profileForm.firstName}
                     onChange={handleProfileChange}
-                    placeholder="Enter first name"
+                    placeholder={t('settings.profile.firstNamePlaceholder')}
                   />
                 </div>
 
                 <div className="form-group">
-                  <label>Last Name</label>
+                  <label>{t('settings.profile.lastName')}</label>
                   <input
                     type="text"
                     name="lastName"
                     value={profileForm.lastName}
                     onChange={handleProfileChange}
-                    placeholder="Enter last name"
+                    placeholder={t('settings.profile.lastNamePlaceholder')}
                   />
                 </div>
 
                 <div className="form-group">
-                  <label>Phone Number</label>
+                  <label>{t('settings.profile.phone')}</label>
                   <input
                     type="tel"
                     name="phone"
                     value={profileForm.phone}
                     onChange={handleProfileChange}
-                    placeholder="+971 50 123 4567"
+                    placeholder={t('settings.profile.phonePlaceholder')}
                   />
                 </div>
 
                 <div className="form-group">
-                  <label>Country</label>
+                  <label>{t('settings.profile.country')}</label>
                   <select
                     name="country"
                     value={profileForm.country}
@@ -538,7 +540,7 @@ const SettingsPage = () => {
                 </div>
 
                 <div className="form-group full-width">
-                  <label>Timezone</label>
+                  <label>{t('settings.profile.timezone')}</label>
                   <select
                     name="timezone"
                     value={profileForm.timezone}
@@ -557,7 +559,7 @@ const SettingsPage = () => {
                   onClick={handleSaveProfile}
                   disabled={isSaving}
                 >
-                  {isSaving ? 'Saving...' : 'Save Changes'}
+                  {isSaving ? t('settings.profile.saving') : t('settings.profile.saveChanges')}
                 </button>
               </div>
             </div>
@@ -569,8 +571,8 @@ const SettingsPage = () => {
           <div className="settings-section">
             {/* Change Password */}
             <div className="section-card">
-              <h2>Change Password</h2>
-              <p className="section-desc">Update your account password</p>
+              <h2>{t('settings.security.changePassword.title')}</h2>
+              <p className="section-desc">{t('settings.security.changePassword.subtitle')}</p>
 
               {formErrors.password && (
                 <div className="form-error-banner">{formErrors.password}</div>
@@ -578,13 +580,13 @@ const SettingsPage = () => {
 
               <div className="form-stack">
                 <div className="form-group">
-                  <label>Current Password</label>
+                  <label>{t('settings.security.changePassword.currentPassword')}</label>
                   <input
                     type="password"
                     name="currentPassword"
                     value={passwordForm.currentPassword}
                     onChange={handlePasswordChange}
-                    placeholder="Enter current password"
+                    placeholder={t('settings.security.changePassword.currentPasswordPlaceholder')}
                   />
                   {formErrors.currentPassword && (
                     <span className="field-error">{formErrors.currentPassword}</span>
@@ -592,28 +594,28 @@ const SettingsPage = () => {
                 </div>
 
                 <div className="form-group">
-                  <label>New Password</label>
+                  <label>{t('settings.security.changePassword.newPassword')}</label>
                   <input
                     type="password"
                     name="newPassword"
                     value={passwordForm.newPassword}
                     onChange={handlePasswordChange}
-                    placeholder="Enter new password"
+                    placeholder={t('settings.security.changePassword.newPasswordPlaceholder')}
                   />
                   {formErrors.newPassword && (
                     <span className="field-error">{formErrors.newPassword}</span>
                   )}
-                  <span className="field-hint">Minimum 8 characters</span>
+                  <span className="field-hint">{t('settings.security.changePassword.minLength')}</span>
                 </div>
 
                 <div className="form-group">
-                  <label>Confirm New Password</label>
+                  <label>{t('settings.security.changePassword.confirmPassword')}</label>
                   <input
                     type="password"
                     name="confirmPassword"
                     value={passwordForm.confirmPassword}
                     onChange={handlePasswordChange}
-                    placeholder="Confirm new password"
+                    placeholder={t('settings.security.changePassword.confirmPasswordPlaceholder')}
                   />
                   {formErrors.confirmPassword && (
                     <span className="field-error">{formErrors.confirmPassword}</span>
@@ -627,7 +629,7 @@ const SettingsPage = () => {
                   onClick={handleChangePassword}
                   disabled={isSaving}
                 >
-                  {isSaving ? 'Changing...' : 'Change Password'}
+                  {isSaving ? t('settings.security.changePassword.changing') : t('settings.security.changePassword.submit')}
                 </button>
               </div>
             </div>
@@ -635,8 +637,8 @@ const SettingsPage = () => {
             {/* Child PIN Management */}
             {children.length > 0 && (
               <div className="section-card">
-                <h2>Child PIN Management</h2>
-                <p className="section-desc">Reset PINs for your children's profiles</p>
+                <h2>{t('settings.security.pinManagement.title')}</h2>
+                <p className="section-desc">{t('settings.security.pinManagement.subtitle')}</p>
 
                 {formErrors.pin && (
                   <div className="form-error-banner">{formErrors.pin}</div>
@@ -646,19 +648,19 @@ const SettingsPage = () => {
                   {children.map(child => (
                     <div key={child.id} className="pin-item">
                       <span className="pin-child-name">{child.displayName}</span>
-                      <span className="pin-current">Current PIN: {child.pin}</span>
+                      <span className="pin-current">{t('settings.security.pinManagement.currentPin', { pin: child.pin })}</span>
                     </div>
                   ))}
                 </div>
 
                 <div className="form-row">
                   <div className="form-group">
-                    <label>Select Child</label>
+                    <label>{t('settings.security.pinManagement.selectChild')}</label>
                     <select
                       value={pinForm.childId}
                       onChange={(e) => setPinForm(prev => ({ ...prev, childId: e.target.value }))}
                     >
-                      <option value="">Choose a child...</option>
+                      <option value="">{t('settings.security.pinManagement.chooseChild')}</option>
                       {children.map(child => (
                         <option key={child.id} value={child.id}>{child.displayName}</option>
                       ))}
@@ -666,7 +668,7 @@ const SettingsPage = () => {
                   </div>
 
                   <div className="form-group">
-                    <label>New PIN</label>
+                    <label>{t('settings.security.pinManagement.newPin')}</label>
                     <input
                       type="text"
                       value={pinForm.newPin}
@@ -674,7 +676,7 @@ const SettingsPage = () => {
                         const val = e.target.value.replace(/\D/g, '').slice(0, 4);
                         setPinForm(prev => ({ ...prev, newPin: val }));
                       }}
-                      placeholder="4 digits"
+                      placeholder={t('settings.security.pinManagement.newPinPlaceholder')}
                       maxLength={4}
                     />
                   </div>
@@ -686,7 +688,7 @@ const SettingsPage = () => {
                     onClick={handleResetPin}
                     disabled={isSaving || !pinForm.childId || !pinForm.newPin}
                   >
-                    Reset PIN
+                    {t('settings.security.pinManagement.resetPin')}
                   </button>
                 </div>
               </div>
@@ -694,16 +696,13 @@ const SettingsPage = () => {
 
             {/* Security Questions */}
             <div className="section-card">
-              <h2>Security Questions</h2>
-              <p className="section-desc">Manage your security questions for consent verification</p>
+              <h2>{t('settings.security.securityQuestions.title')}</h2>
+              <p className="section-desc">{t('settings.security.securityQuestions.subtitle')}</p>
 
               <div className="security-questions-info">
                 <div className="info-box">
                   <span className="info-icon">🔐</span>
-                  <p>
-                    Security questions are used for COPPA parental consent verification.
-                    You can reset them if you've forgotten your answers.
-                  </p>
+                  <p>{t('settings.security.securityQuestions.info')}</p>
                 </div>
               </div>
 
@@ -712,25 +711,22 @@ const SettingsPage = () => {
                   className="btn-secondary"
                   onClick={() => setShowKBQModal(true)}
                 >
-                  Reset Security Questions
+                  {t('settings.security.securityQuestions.reset')}
                 </button>
               </div>
             </div>
 
             {/* Session Management */}
             <div className="section-card">
-              <h2>Session Management</h2>
-              <p className="section-desc">Manage your active sessions</p>
+              <h2>{t('settings.security.session.title')}</h2>
+              <p className="section-desc">{t('settings.security.session.subtitle')}</p>
 
               {formErrors.logout && (
                 <div className="form-error-banner">{formErrors.logout}</div>
               )}
 
               <div className="session-info">
-                <p>
-                  If you suspect unauthorized access, you can log out from all devices.
-                  You will need to log in again on this device.
-                </p>
+                <p>{t('settings.security.session.info')}</p>
               </div>
 
               <div className="section-actions">
@@ -739,7 +735,7 @@ const SettingsPage = () => {
                   onClick={handleLogoutAll}
                   disabled={isSaving}
                 >
-                  Logout from All Devices
+                  {t('settings.security.session.logoutAll')}
                 </button>
               </div>
             </div>
@@ -753,14 +749,14 @@ const SettingsPage = () => {
             {isLoadingSharing ? (
               <div className="section-card">
                 <div className="loading-spinner" style={{ margin: '2rem auto' }}></div>
-                <p style={{ textAlign: 'center', color: '#666' }}>Loading sharing settings...</p>
+                <p style={{ textAlign: 'center', color: '#666' }}>{t('settings.loading')}</p>
               </div>
             ) : (
               <>
                 {/* Referral Code */}
                 <div className="section-card">
-                  <h2>Your Referral Code</h2>
-                  <p className="section-desc">Share this code with friends to earn rewards</p>
+                  <h2>{t('settings.sharing.referral.title')}</h2>
+                  <p className="section-desc">{t('settings.sharing.referral.subtitle')}</p>
 
                   {referralCode ? (
                     <div className="referral-code-display">
@@ -770,19 +766,19 @@ const SettingsPage = () => {
                           className="btn-copy"
                           onClick={handleCopyReferralCode}
                         >
-                          {copiedCode ? '✓ Copied!' : 'Copy'}
+                          {copiedCode ? t('settings.sharing.referral.copied') : t('settings.sharing.referral.copy')}
                         </button>
                       </div>
 
                       <div className="referral-link-box">
-                        <span className="link-label">Referral Link:</span>
+                        <span className="link-label">{t('settings.sharing.referral.referralLink')}</span>
                         <div className="link-row">
                           <span className="link-text">orbitlearn.com/signup?ref={referralCode.code}</span>
                           <button
                             className="btn-copy-small"
                             onClick={handleCopyReferralLink}
                           >
-                            Copy Link
+                            {t('settings.sharing.referral.copyLink')}
                           </button>
                         </div>
                       </div>
@@ -791,21 +787,19 @@ const SettingsPage = () => {
                         <div className="reward-item">
                           <span className="reward-icon">🎁</span>
                           <div>
-                            <strong>You get:</strong> 1 month free
+                            <strong>{t('settings.sharing.referral.youGet')}</strong> {t('settings.sharing.referral.youGetReward')}
                           </div>
                         </div>
                         <div className="reward-item">
                           <span className="reward-icon">💝</span>
                           <div>
-                            <strong>Friend gets:</strong> 30% off first month
+                            <strong>{t('settings.sharing.referral.friendGets')}</strong> {t('settings.sharing.referral.friendGetsReward')}
                           </div>
                         </div>
                       </div>
                     </div>
                   ) : (
-                    <p className="no-code-message">
-                      Your referral code will be generated automatically.
-                    </p>
+                    <p className="no-code-message">{t('settings.sharing.referral.noCode')}</p>
                   )}
 
                   {/* Referral Stats */}
@@ -813,15 +807,15 @@ const SettingsPage = () => {
                     <div className="referral-stats">
                       <div className="stat-item">
                         <span className="stat-value">{referralStats.totalReferrals || 0}</span>
-                        <span className="stat-label">Total Referrals</span>
+                        <span className="stat-label">{t('settings.sharing.referral.stats.totalReferrals')}</span>
                       </div>
                       <div className="stat-item">
                         <span className="stat-value">{referralStats.successfulReferrals || 0}</span>
-                        <span className="stat-label">Successful</span>
+                        <span className="stat-label">{t('settings.sharing.referral.stats.successful')}</span>
                       </div>
                       <div className="stat-item">
                         <span className="stat-value">{referralStats.pendingRewards || 0}</span>
-                        <span className="stat-label">Pending Rewards</span>
+                        <span className="stat-label">{t('settings.sharing.referral.stats.pendingRewards')}</span>
                       </div>
                     </div>
                   )}
@@ -829,8 +823,8 @@ const SettingsPage = () => {
 
                 {/* Global Sharing Toggle */}
                 <div className="section-card">
-                  <h2>Sharing Preferences</h2>
-                  <p className="section-desc">Control how achievements are shared</p>
+                  <h2>{t('settings.sharing.preferences.title')}</h2>
+                  <p className="section-desc">{t('settings.sharing.preferences.subtitle')}</p>
 
                   {formErrors.sharing && (
                     <div className="form-error-banner">{formErrors.sharing}</div>
@@ -839,10 +833,8 @@ const SettingsPage = () => {
                   <div className="notification-list">
                     <div className="notification-item">
                       <div className="notification-info">
-                        <span className="notification-title">Enable Sharing</span>
-                        <span className="notification-desc">
-                          Allow sharing of your children's achievements
-                        </span>
+                        <span className="notification-title">{t('settings.sharing.preferences.enableSharing')}</span>
+                        <span className="notification-desc">{t('settings.sharing.preferences.enableSharingDesc')}</span>
                       </div>
                       <label className="toggle">
                         <input
@@ -860,8 +852,8 @@ const SettingsPage = () => {
                 {/* Per-Child Settings */}
                 {sharingPrefs.children && sharingPrefs.children.length > 0 && (
                   <div className="section-card">
-                    <h2>Child Sharing Settings</h2>
-                    <p className="section-desc">Control what information is included when sharing each child's achievements</p>
+                    <h2>{t('settings.sharing.childSettings.title')}</h2>
+                    <p className="section-desc">{t('settings.sharing.childSettings.subtitle')}</p>
 
                     {sharingPrefs.children.map(child => (
                       <div key={child.id} className="child-sharing-card">
@@ -879,10 +871,8 @@ const SettingsPage = () => {
                         <div className="notification-list child-settings">
                           <div className="notification-item">
                             <div className="notification-info">
-                              <span className="notification-title">Show Name</span>
-                              <span className="notification-desc">
-                                Include display name in shared content
-                              </span>
+                              <span className="notification-title">{t('settings.sharing.childSettings.showName')}</span>
+                              <span className="notification-desc">{t('settings.sharing.childSettings.showNameDesc')}</span>
                             </div>
                             <label className="toggle">
                               <input
@@ -897,10 +887,8 @@ const SettingsPage = () => {
 
                           <div className="notification-item">
                             <div className="notification-info">
-                              <span className="notification-title">Show Avatar</span>
-                              <span className="notification-desc">
-                                Include profile picture in shared content
-                              </span>
+                              <span className="notification-title">{t('settings.sharing.childSettings.showAvatar')}</span>
+                              <span className="notification-desc">{t('settings.sharing.childSettings.showAvatarDesc')}</span>
                             </div>
                             <label className="toggle">
                               <input
@@ -915,10 +903,8 @@ const SettingsPage = () => {
 
                           <div className="notification-item">
                             <div className="notification-info">
-                              <span className="notification-title">Share Prompts</span>
-                              <span className="notification-desc">
-                                Show share button after achievements
-                              </span>
+                              <span className="notification-title">{t('settings.sharing.childSettings.sharePrompts')}</span>
+                              <span className="notification-desc">{t('settings.sharing.childSettings.sharePromptsDesc')}</span>
                             </div>
                             <label className="toggle">
                               <input
@@ -939,10 +925,7 @@ const SettingsPage = () => {
                 {/* Privacy Note */}
                 <div className="info-box" style={{ marginTop: '1rem' }}>
                   <span className="info-icon">🔒</span>
-                  <p>
-                    Shared content uses anonymous links. No personal information like
-                    email addresses or birthdates is ever included in shares.
-                  </p>
+                  <p>{t('settings.sharing.privacy')}</p>
                 </div>
               </>
             )}
@@ -953,16 +936,14 @@ const SettingsPage = () => {
         {activeTab === 'notifications' && (
           <div className="settings-section">
             <div className="section-card">
-              <h2>Email Notifications</h2>
-              <p className="section-desc">Choose what emails you receive</p>
+              <h2>{t('settings.notifications.title')}</h2>
+              <p className="section-desc">{t('settings.notifications.subtitle')}</p>
 
               <div className="notification-list">
                 <div className="notification-item">
                   <div className="notification-info">
-                    <span className="notification-title">Safety Alerts</span>
-                    <span className="notification-desc">
-                      Receive emails when safety incidents occur
-                    </span>
+                    <span className="notification-title">{t('settings.notifications.safetyAlerts')}</span>
+                    <span className="notification-desc">{t('settings.notifications.safetyAlertsDesc')}</span>
                   </div>
                   <label className="toggle">
                     <input type="checkbox" defaultChecked />
@@ -972,10 +953,8 @@ const SettingsPage = () => {
 
                 <div className="notification-item">
                   <div className="notification-info">
-                    <span className="notification-title">Weekly Digest</span>
-                    <span className="notification-desc">
-                      Summary of your children's learning progress
-                    </span>
+                    <span className="notification-title">{t('settings.notifications.weeklyDigest')}</span>
+                    <span className="notification-desc">{t('settings.notifications.weeklyDigestDesc')}</span>
                   </div>
                   <label className="toggle">
                     <input type="checkbox" defaultChecked />
@@ -985,10 +964,8 @@ const SettingsPage = () => {
 
                 <div className="notification-item">
                   <div className="notification-info">
-                    <span className="notification-title">Product Updates</span>
-                    <span className="notification-desc">
-                      News about new features and improvements
-                    </span>
+                    <span className="notification-title">{t('settings.notifications.productUpdates')}</span>
+                    <span className="notification-desc">{t('settings.notifications.productUpdatesDesc')}</span>
                   </div>
                   <label className="toggle">
                     <input type="checkbox" />
@@ -999,10 +976,7 @@ const SettingsPage = () => {
 
               <div className="info-box">
                 <span className="info-icon">ℹ️</span>
-                <p>
-                  Notification preferences are saved automatically.
-                  Critical security notifications cannot be disabled.
-                </p>
+                <p>{t('settings.notifications.info')}</p>
               </div>
             </div>
           </div>
@@ -1014,7 +988,7 @@ const SettingsPage = () => {
         <ResetKBQModal
           onClose={() => setShowKBQModal(false)}
           onSuccess={() => {
-            setSuccessMessage('Security questions updated successfully');
+            setSuccessMessage(t('settings.security.securityQuestions.success'));
           }}
         />
       )}

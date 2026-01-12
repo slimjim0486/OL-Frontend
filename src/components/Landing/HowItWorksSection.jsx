@@ -1,30 +1,33 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { Upload, Wand2, MessageCircle } from 'lucide-react';
 
 const HowItWorksSection = () => {
+  const { t } = useTranslation('landing');
+
   const steps = [
     {
       number: 1,
       icon: Upload,
-      title: 'Upload Any Lesson',
-      description: 'Snap a photo or upload a PDF. We handle it all!',
+      titleKey: 'howItWorks.step1.title',
+      descriptionKey: 'howItWorks.step1.description',
       color: '#FF69B4',
       image: '/assets/images/landing/how-it-works-upload.png',
     },
     {
       number: 2,
       icon: Wand2,
-      title: 'AI Magic Happens',
-      description: 'Our AI instantly analyzes and structures the content for optimal learning.',
+      titleKey: 'howItWorks.step2.title',
+      descriptionKey: 'howItWorks.step2.description',
       color: '#4169E1',
       image: '/assets/images/landing/how-it-works-ai-magic.png',
     },
     {
       number: 3,
       icon: MessageCircle,
-      title: 'Learn with Ollie',
-      description: 'Chat, ask questions, create flashcards, and master the material!',
+      titleKey: 'howItWorks.step3.title',
+      descriptionKey: 'howItWorks.step3.description',
       color: '#32CD32',
       image: '/assets/images/landing/how-it-works-learn.png',
     },
@@ -56,10 +59,10 @@ const HowItWorksSection = () => {
           className="text-center mb-16"
         >
           <h2 className="text-4xl md:text-5xl font-black font-comic mb-4">
-            How It <span className="text-nanobanana-blue">Works</span>
+            {t('howItWorks.title')} <span className="text-nanobanana-blue">{t('howItWorks.titleHighlight')}</span>
           </h2>
           <p className="text-xl text-gray-600 font-medium">
-            Getting started is as easy as 1, 2, 3!
+            {t('howItWorks.subtitle')}
           </p>
         </motion.div>
 
@@ -94,7 +97,7 @@ const HowItWorksSection = () => {
                   <div className="mt-6 mb-4">
                     <img
                       src={step.image}
-                      alt={step.title}
+                      alt={t(step.titleKey)}
                       className="w-full rounded-xl border-4 border-black aspect-video object-cover"
                     />
                   </div>
@@ -107,8 +110,8 @@ const HowItWorksSection = () => {
                     >
                       <step.icon className="w-6 h-6" style={{ color: step.color }} />
                     </div>
-                    <h3 className="text-xl font-bold font-comic mb-2">{step.title}</h3>
-                    <p className="text-gray-600 font-medium text-sm">{step.description}</p>
+                    <h3 className="text-xl font-bold font-comic mb-2">{t(step.titleKey)}</h3>
+                    <p className="text-gray-600 font-medium text-sm">{t(step.descriptionKey)}</p>
                   </div>
                 </motion.div>
 

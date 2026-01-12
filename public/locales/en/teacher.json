@@ -4,7 +4,32 @@
     "welcome": "Welcome back, {{name}}!",
     "quickActions": "Quick Actions",
     "recentContent": "Recent Content",
-    "usageOverview": "Usage Overview"
+    "usageOverview": "Usage Overview",
+    "goodMorning": "Good morning",
+    "goodAfternoon": "Good afternoon",
+    "goodEvening": "Good evening",
+    "subtitle": "Here's what's happening with your content today",
+    "createContent": "Create Content",
+    "aiCredits": "AI Credits",
+    "totalContent": "Total Content",
+    "monthlyQuota": "Monthly quota",
+    "resetsOn": "Resets {{date}}",
+    "lessons": "lessons",
+    "quizzes": "quizzes",
+    "decks": "decks",
+    "viewAll": "View all",
+    "readyToCreate": "Ready to create your first content?",
+    "createFirstDesc": "Upload a PDF or paste your lesson materials. I'll help you generate engaging lessons, quizzes, and flashcards in seconds.",
+    "createFirstContent": "Create Your First Content",
+    "ollieTip": "Ollie's Tip",
+    "tryAudioUpdates": "Try the new Audio Updates feature! Create podcast-style summaries of your lessons to share with parents.",
+    "emailVerification": {
+      "title": "Verify your email to unlock all features",
+      "description": "Check your inbox for a verification link. Verified emails unlock subscription upgrades and credit pack purchases.",
+      "sending": "Sending...",
+      "sent": "Email sent!",
+      "resend": "Resend verification email"
+    }
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -18,15 +43,69 @@
   },
   "content": {
     "title": "My Content",
+    "subtitle": "Create and manage your lessons, quizzes, and study materials",
     "create": "Create New",
+    "createContent": "Create Content",
+    "totalContent": "Total Content",
     "filter": {
       "all": "All",
+      "allTypes": "All Types",
+      "allSubjects": "All Subjects",
+      "allStatus": "All Status",
       "lessons": "Lessons",
       "quizzes": "Quizzes",
       "flashcards": "Flashcards"
     },
+    "searchPlaceholder": "Search content...",
     "empty": "No content yet",
+    "emptyDescription": "Create your first piece of content to get started. I can help you build lessons, quizzes, flashcards, and more!",
     "createFirst": "Create your first content",
+    "updated": "Updated {{date}}",
+    "types": {
+      "LESSON": "Lesson",
+      "QUIZ": "Quiz",
+      "FLASHCARD_DECK": "Flashcards",
+      "STUDY_GUIDE": "Study Guide",
+      "WORKSHEET": "Worksheet",
+      "INFOGRAPHIC": "Infographic"
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "REVIEW": "Review",
+      "PUBLISHED": "Published",
+      "ARCHIVED": "Archived"
+    },
+    "subjects": {
+      "MATH": "Math",
+      "SCIENCE": "Science",
+      "ENGLISH": "English",
+      "SOCIAL_STUDIES": "Social Studies",
+      "ART": "Art",
+      "MUSIC": "Music",
+      "OTHER": "Other"
+    },
+    "pages": {
+      "lessons": {
+        "title": "My Lessons",
+        "subtitle": "Create and manage your lesson plans",
+        "createLabel": "Create Lesson"
+      },
+      "quizzes": {
+        "title": "My Quizzes",
+        "subtitle": "Create and manage your quizzes and assessments",
+        "createLabel": "Generate Quiz"
+      },
+      "flashcards": {
+        "title": "My Flashcards",
+        "subtitle": "Create and manage your flashcard decks",
+        "createLabel": "Generate Flashcards"
+      },
+      "studyGuides": {
+        "title": "My Study Guides",
+        "subtitle": "Create and manage your study guides",
+        "createLabel": "Create Study Guide"
+      }
+    },
     "card": {
       "lesson": "Lesson",
       "quiz": "Quiz",
@@ -34,7 +113,20 @@
       "created": "Created {{date}}",
       "edit": "Edit",
       "delete": "Delete",
-      "share": "Share"
+      "share": "Share",
+      "duplicate": "Duplicate"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{totalPages}}"
+    },
+    "deleteModal": {
+      "title": "Delete Content",
+      "message": "Are you sure you want to delete \"{{title}}\"? This action cannot be undone.",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "deleting": "Deleting..."
     }
   },
   "create": {
@@ -158,11 +250,144 @@
   },
   "settings": {
     "title": "Settings",
-    "profile": "Profile",
-    "school": "School/Organization",
-    "notifications": "Notifications",
-    "subscription": "Subscription",
-    "billing": "Billing"
+    "subtitle": "Manage your account and preferences",
+    "backToDashboard": "Back to Dashboard",
+    "tabs": {
+      "profile": "Profile",
+      "referral": "Referral",
+      "security": "Security",
+      "notifications": "Notifications",
+      "account": "Account"
+    },
+    "profile": {
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "school": "School/Organization",
+      "schoolPlaceholder": "Enter your school name",
+      "primarySubject": "Primary Subject",
+      "gradeRange": "Grade Level Range",
+      "email": "Email Address",
+      "emailNote": "Contact support to change your email address",
+      "plan": "Plan",
+      "verified": "Verified",
+      "saveChanges": "Save Changes",
+      "saving": "Saving...",
+      "profileUpdated": "Profile updated successfully!",
+      "subjects": {
+        "select": "Select your primary subject",
+        "MATH": "Mathematics",
+        "SCIENCE": "Science",
+        "ENGLISH": "English Language Arts",
+        "ARABIC": "Arabic",
+        "ISLAMIC_STUDIES": "Islamic Studies",
+        "SOCIAL_STUDIES": "Social Studies",
+        "ART": "Art",
+        "MUSIC": "Music",
+        "OTHER": "Other"
+      },
+      "gradeRanges": {
+        "select": "Select grade level range",
+        "ELEMENTARY": "Elementary (K-5)",
+        "MIDDLE": "Middle School (6-8)",
+        "HIGH": "High School (9-12)",
+        "MIXED": "Mixed Grades"
+      }
+    },
+    "referral": {
+      "title": "Your Referral Code",
+      "subtitle": "Share with fellow teachers to earn rewards",
+      "uniqueCode": "Your unique code",
+      "copy": "Copy",
+      "copied": "Copied!",
+      "unableToLoad": "Unable to load referral code. Please try again later.",
+      "stats": {
+        "title": "Referral Stats",
+        "totalReferrals": "Total Referrals",
+        "successful": "Successful",
+        "pendingRewards": "Pending Rewards"
+      },
+      "howItWorks": {
+        "title": "How It Works",
+        "step1Title": "Share your code",
+        "step1Desc": "Send your referral code to fellow teachers",
+        "step2Title": "They sign up",
+        "step2Desc": "They get 30% off their first month",
+        "step3Title": "You earn rewards",
+        "step3Desc": "Get 100 bonus credits when they subscribe"
+      }
+    },
+    "security": {
+      "changePassword": "Change Password",
+      "changePasswordDesc": "Update your password to keep your account secure",
+      "currentPassword": "Current Password",
+      "newPassword": "New Password",
+      "confirmNewPassword": "Confirm New Password",
+      "minCharacters": "Minimum 8 characters",
+      "updatePassword": "Update Password",
+      "updating": "Updating...",
+      "passwordChanged": "Password changed successfully!",
+      "passwordMinLength": "New password must be at least 8 characters",
+      "passwordsNoMatch": "Passwords do not match",
+      "twoFactor": "Two-Factor Authentication",
+      "twoFactorDesc": "Add an extra layer of security to your account",
+      "comingSoon": "Coming Soon"
+    },
+    "notifications": {
+      "title": "Email Notifications",
+      "subtitle": "Choose what emails you'd like to receive",
+      "preferencesSaved": "Preferences saved!",
+      "options": {
+        "productUpdates": {
+          "title": "Product Updates",
+          "description": "New features and improvements to Orbit Learn"
+        },
+        "tipsAndTutorials": {
+          "title": "Tips & Tutorials",
+          "description": "Get the most out of your AI teaching assistant"
+        },
+        "usageAlerts": {
+          "title": "Usage Alerts",
+          "description": "Get notified when you're running low on credits"
+        },
+        "weeklyDigest": {
+          "title": "Weekly Digest",
+          "description": "Summary of your content creation activity"
+        }
+      }
+    },
+    "account": {
+      "subscription": {
+        "title": "Subscription",
+        "subtitle": "Manage your subscription and billing",
+        "upgrade": "Upgrade",
+        "manage": "Manage",
+        "credits": {
+          "free": "100K credits/month",
+          "basic": "500K credits/month",
+          "professional": "2M credits/month"
+        }
+      },
+      "export": {
+        "title": "Export Your Data",
+        "description": "Download a copy of all your content and account data",
+        "request": "Request Data Export"
+      },
+      "dangerZone": {
+        "title": "Danger Zone",
+        "description": "Permanently delete your account and all associated data",
+        "deleteAccount": "Delete Account",
+        "confirmDelete": "This action is permanent and cannot be undone. All your content, settings, and data will be permanently deleted.",
+        "typeDelete": "Type DELETE to confirm:",
+        "permanentlyDelete": "Permanently Delete",
+        "cancel": "Cancel",
+        "deleting": "Deleting..."
+      }
+    },
+    "tiers": {
+      "FREE": "Free",
+      "BASIC": "Basic",
+      "PROFESSIONAL": "Professional"
+    }
   },
   "subscription": {
     "currentPlan": "Current Plan",
@@ -172,5 +397,84 @@
     "features": "Plan Features",
     "upgrade": "Upgrade",
     "manage": "Manage Subscription"
+  },
+  "sidebar": {
+    "teacherPortal": "Teacher Portal",
+    "aiCredits": "AI Credits",
+    "used": "{{percent}}% used",
+    "viewDetails": "View details",
+    "sections": {
+      "main": "Main",
+      "create": "Create",
+      "teacherTools": "Teacher Tools",
+      "account": "Account"
+    },
+    "badges": {
+      "new": "New",
+      "soon": "Soon"
+    }
+  },
+  "header": {
+    "searchPlaceholder": "Search content..."
+  },
+  "login": {
+    "title": "Teacher Portal",
+    "subtitle": "Sign in to access your teaching tools",
+    "emailLabel": "Email Address",
+    "emailPlaceholder": "teacher@school.edu",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Your password",
+    "signIn": "Sign In",
+    "signingIn": "Signing in...",
+    "or": "or",
+    "newToOrbit": "New to Orbit Learn?",
+    "createAccount": "Create account",
+    "forgotPassword": "Forgot your password?",
+    "parentPortalLink": "Looking for the student/parent portal?",
+    "signInHere": "Sign in here",
+    "termsAgreement": "By signing in, you agree to our",
+    "termsOfService": "Terms of Service",
+    "privacyPolicy": "Privacy Policy",
+    "coppaCompliance": "COPPA Compliance",
+    "errors": {
+      "emailRequired": "Email is required",
+      "emailInvalid": "Please enter a valid email address",
+      "passwordRequired": "Password is required",
+      "googleFailed": "Google Sign-In failed. Please try again or use email/password.",
+      "signInFailed": "Failed to sign in. Please check your credentials.",
+      "googleSignInFailed": "Failed to sign in with Google. Please try again."
+    }
+  },
+  "signup": {
+    "title": "Join Orbit Learn",
+    "subtitle": "Create your free teacher account",
+    "firstNameLabel": "First Name",
+    "firstNamePlaceholder": "Your first name",
+    "lastNameLabel": "Last Name",
+    "lastNamePlaceholder": "Your last name",
+    "emailLabel": "Email Address",
+    "emailPlaceholder": "teacher@school.edu",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Create a password",
+    "passwordHint": "At least 8 characters",
+    "confirmPasswordLabel": "Confirm Password",
+    "confirmPasswordPlaceholder": "Confirm your password",
+    "signUp": "Create Account",
+    "signingUp": "Creating account...",
+    "or": "or",
+    "alreadyHaveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "signUpHere": "Sign up here",
+    "termsAgreement": "By creating an account, you agree to our",
+    "errors": {
+      "firstNameRequired": "First name is required",
+      "lastNameRequired": "Last name is required",
+      "emailRequired": "Email is required",
+      "emailInvalid": "Please enter a valid email address",
+      "passwordRequired": "Password is required",
+      "passwordWeak": "Password must be at least 8 characters",
+      "passwordMismatch": "Passwords do not match",
+      "signUpFailed": "Failed to create account. Please try again."
+    }
   }
 }

@@ -3,13 +3,15 @@
     "home": "Home",
     "about": "About",
     "pricing": "Pricing",
-    "login": "Log In",
+    "login": "Sign In",
     "signup": "Sign Up",
     "logout": "Log Out",
     "dashboard": "Dashboard",
     "settings": "Settings",
     "profile": "Profile",
-    "help": "Help"
+    "help": "Help",
+    "teachers": "For Teachers",
+    "getStarted": "Get Started"
   },
   "buttons": {
     "submit": "Submit",

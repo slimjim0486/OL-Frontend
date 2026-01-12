@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     ArrowLeft,
@@ -16,6 +17,7 @@ import { useFlashcards } from '../hooks/useFlashcards';
 import { DECK_CATEGORIES } from '../constants/flashcardConstants';
 
 const FlashcardsPage = () => {
+    const { t } = useTranslation('child');
     const [isCreatorOpen, setIsCreatorOpen] = useState(false);
     const [studyingDeckId, setStudyingDeckId] = useState(null);
     const [selectedCategory, setSelectedCategory] = useState('all');
@@ -42,7 +44,7 @@ const FlashcardsPage = () => {
     };
 
     const handleDeleteDeck = (deckId) => {
-        if (window.confirm('Are you sure you want to delete this deck? All cards will be lost.')) {
+        if (window.confirm(t('flashcards.confirmDelete'))) {
             deleteDeck(deckId);
         }
     };
@@ -61,17 +63,17 @@ const FlashcardsPage = () => {
                             to="/study"
                             className="inline-flex items-center gap-2 text-nanobanana-blue font-bold hover:underline mb-4"
                         >
-                            <ArrowLeft className="w-5 h-5" />
-                            Back to Study
+                            <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
+                            {t('flashcards.backToStudy')}
                         </Link>
 
                         <div className="flex items-center justify-between">
                             <div>
                                 <h1 className="text-4xl font-black font-comic mb-2">
-                                    Flashcards
+                                    {t('flashcards.title')}
                                 </h1>
                                 <p className="text-gray-600">
-                                    Master your lessons with spaced repetition!
+                                    {t('flashcards.subtitle')}
                                 </p>
                             </div>
 
@@ -82,7 +84,7 @@ const FlashcardsPage = () => {
                                 className="px-4 py-2 bg-nanobanana-yellow font-bold rounded-xl border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex items-center gap-2"
                             >
                                 <Plus className="w-5 h-5" />
-                                New Deck
+                                {t('flashcards.newDeck')}
                             </motion.button>
                         </div>
                     </div>
@@ -103,7 +105,7 @@ const FlashcardsPage = () => {
                                 </div>
                                 <div>
                                     <div className="text-2xl font-black">{overallStats.totalCards}</div>
-                                    <div className="text-xs text-gray-500">Total Cards</div>
+                                    <div className="text-xs text-gray-500">{t('flashcards.totalCards')}</div>
                                 </div>
                             </div>
                         </motion.div>
@@ -120,7 +122,7 @@ const FlashcardsPage = () => {
                                 </div>
                                 <div>
                                     <div className="text-2xl font-black">{totalDueCards}</div>
-                                    <div className="text-xs text-gray-500">Due Today</div>
+                                    <div className="text-xs text-gray-500">{t('flashcards.dueToday')}</div>
                                 </div>
                             </div>
                         </motion.div>
@@ -137,7 +139,7 @@ const FlashcardsPage = () => {
                                 </div>
                                 <div>
                                     <div className="text-2xl font-black">{overallStats.overallAccuracy}%</div>
-                                    <div className="text-xs text-gray-500">Accuracy</div>
+                                    <div className="text-xs text-gray-500">{t('flashcards.accuracy')}</div>
                                 </div>
                             </div>
                         </motion.div>
@@ -154,7 +156,7 @@ const FlashcardsPage = () => {
                                 </div>
                                 <div>
                                     <div className="text-2xl font-black">{overallStats.masteredCards}</div>
-                                    <div className="text-xs text-gray-500">Mastered</div>
+                                    <div className="text-xs text-gray-500">{t('flashcards.mastered')}</div>
                                 </div>
                             </div>
                         </motion.div>
@@ -171,10 +173,10 @@ const FlashcardsPage = () => {
                             <div className="flex items-center justify-between">
                                 <div className="text-white">
                                     <h3 className="font-bold font-comic text-xl mb-1">
-                                        Ready to Study?
+                                        {t('flashcards.readyToStudy')}
                                     </h3>
                                     <p className="text-white/80 text-sm">
-                                        You have {totalDueCards} cards waiting for review!
+                                        {t('flashcards.cardsWaiting', { count: totalDueCards })}
                                     </p>
                                 </div>
                                 <motion.button
@@ -184,7 +186,7 @@ const FlashcardsPage = () => {
                                     className="px-6 py-3 bg-white font-bold rounded-xl border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex items-center gap-2"
                                 >
                                     <Zap className="w-5 h-5 text-nanobanana-yellow" />
-                                    Quick Study
+                                    {t('flashcards.quickStudy')}
                                 </motion.button>
                             </div>
                         </motion.div>
@@ -203,7 +205,7 @@ const FlashcardsPage = () => {
                                 }
                             `}
                         >
-                            All Decks
+                            {t('flashcards.allDecks')}
                         </button>
                         {DECK_CATEGORIES.map((cat) => (
                             <button
@@ -256,10 +258,10 @@ const FlashcardsPage = () => {
                                 <Layers className="w-12 h-12 text-gray-400" />
                             </div>
                             <h3 className="font-bold font-comic text-xl mb-2 text-gray-700">
-                                No Flashcard Decks Yet
+                                {t('flashcards.noDecks')}
                             </h3>
                             <p className="text-gray-500 mb-4">
-                                Create your first deck or generate cards from a lesson!
+                                {t('flashcards.noDecksDescription')}
                             </p>
                             <motion.button
                                 whileHover={{ scale: 1.05 }}
@@ -268,7 +270,7 @@ const FlashcardsPage = () => {
                                 className="px-6 py-3 bg-nanobanana-yellow font-bold rounded-xl border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] inline-flex items-center gap-2"
                             >
                                 <Plus className="w-5 h-5" />
-                                Create Deck
+                                {t('flashcards.createDeck')}
                             </motion.button>
                         </motion.div>
                     )}

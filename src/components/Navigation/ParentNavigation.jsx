@@ -1,9 +1,14 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import './ParentNavigation.css';
 
 const ParentNavigation = () => {
+  const { t } = useTranslation('parent');
+  const { buildPath } = useLocalizedPath();
+
   // Try to get auth context
   let childCount = 0;
   try {
@@ -15,31 +20,31 @@ const ParentNavigation = () => {
 
   const navSections = [
     {
-      title: 'Overview',
+      title: t('nav.sections.overview', 'Overview'),
       items: [
-        { to: '/parent/dashboard', label: 'Dashboard', icon: '📊' },
-        { to: '/parent/children', label: 'My Children', icon: '👧', badge: childCount },
+        { to: buildPath('/parent/dashboard'), label: t('nav.dashboard', 'Dashboard'), icon: '📊' },
+        { to: buildPath('/parent/children'), label: t('nav.children', 'My Children'), icon: '👧', badge: childCount },
       ]
     },
     {
-      title: 'Learning',
+      title: t('nav.sections.learning', 'Learning'),
       items: [
-        { to: '/parent/reports', label: 'Progress Reports', icon: '📈' },
-        { to: '/parent/safety', label: 'Safety Logs', icon: '🛡️' },
+        { to: buildPath('/parent/reports'), label: t('nav.reports', 'Progress Reports'), icon: '📈' },
+        { to: buildPath('/parent/safety'), label: t('nav.safety', 'Safety Logs'), icon: '🛡️' },
       ]
     },
     {
-      title: 'Account',
+      title: t('nav.sections.account', 'Account'),
       items: [
-        { to: '/parent/settings', label: 'Settings', icon: '⚙️' },
-        { to: '/parent/privacy', label: 'Privacy Controls', icon: '🔒' },
-        { to: '/parent/billing', label: 'Subscription', icon: '💳' },
+        { to: buildPath('/parent/settings'), label: t('nav.settings', 'Settings'), icon: '⚙️' },
+        { to: buildPath('/parent/privacy'), label: t('nav.privacy', 'Privacy Controls'), icon: '🔒' },
+        { to: buildPath('/parent/billing'), label: t('nav.billing', 'Subscription'), icon: '💳' },
       ]
     },
     {
-      title: 'Help',
+      title: t('nav.sections.help', 'Help'),
       items: [
-        { to: '/parent/support', label: 'Support', icon: '💬' },
+        { to: buildPath('/parent/support'), label: t('nav.support', 'Support'), icon: '💬' },
       ]
     }
   ];

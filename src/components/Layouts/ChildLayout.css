@@ -343,3 +343,38 @@
     padding: 6px 12px;
   }
 }
+
+/* RTL Support */
+[dir="rtl"] .child-header-left,
+[dir="rtl"] .child-header-right {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .ollie-helper,
+[dir="rtl"] .jeffrey-helper {
+  right: auto;
+  left: 24px;
+}
+
+[dir="rtl"] .cloud-float-1 {
+  left: auto;
+  right: -32px;
+}
+
+[dir="rtl"] .cloud-float-2 {
+  right: auto;
+  left: -48px;
+}
+
+[dir="rtl"] .cloud-float-3 {
+  right: auto;
+  left: 32px;
+}
+
+@media (max-width: 768px) {
+  [dir="rtl"] .ollie-helper,
+  [dir="rtl"] .jeffrey-helper {
+    left: 16px;
+    right: auto;
+  }
+}

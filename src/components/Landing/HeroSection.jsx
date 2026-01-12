@@ -1,10 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowRight, Sparkles, Play, Pause, Volume2, VolumeX, RotateCcw } from 'lucide-react';
 
 const HeroSection = () => {
   const navigate = useNavigate();
+  const { lang } = useParams();
+  const { t } = useTranslation('landing');
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [showControls, setShowControls] = useState(true);
@@ -130,9 +133,9 @@ const HeroSection = () => {
             transition={{ duration: 0.5 }}
             className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black font-comic mb-5 leading-[1.1]"
           >
-            <span className="text-gray-900">Your Child's </span>
+            <span className="text-gray-900">{t('hero.title1')} </span>
             <span className="relative inline-block">
-              <span className="text-nanobanana-blue">AI Tutor</span>
+              <span className="text-nanobanana-blue">{t('hero.title2')}</span>
               <motion.div
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
@@ -149,7 +152,7 @@ const HeroSection = () => {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-lg sm:text-xl md:text-2xl text-gray-600 mb-6 font-medium max-w-2xl mx-auto"
           >
-            Upload any lesson. Ollie creates flashcards, quizzes, and study guides instantly.
+            {t('hero.subtitle')}
           </motion.p>
 
           {/* CTA Buttons */}
@@ -160,11 +163,11 @@ const HeroSection = () => {
             className="flex flex-col sm:flex-row items-center justify-center gap-4"
           >
             <button
-              onClick={() => navigate('/onboarding')}
+              onClick={() => navigate(`/${lang || 'en'}/onboarding`)}
               className="group inline-flex items-center justify-center gap-3 bg-nanobanana-green text-white text-lg md:text-xl font-bold px-8 py-4 rounded-2xl border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-2px] hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] transition-all active:translate-y-[2px] active:shadow-none"
             >
               <Sparkles className="w-5 h-5" />
-              Start Free — No Credit Card
+              {t('hero.cta')}
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </button>
           </motion.div>
@@ -299,12 +302,12 @@ const HeroSection = () => {
                           {hasEnded ? (
                             <>
                               <RotateCcw className="w-4 h-4" />
-                              Watch again
+                              {t('hero.watchAgain')}
                             </>
                           ) : (
                             <>
                               <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
-                              Watch how it works
+                              {t('hero.watchHowItWorks')}
                             </>
                           )}
                         </span>
@@ -375,9 +378,9 @@ const HeroSection = () => {
           className="mt-8 md:mt-12 text-center"
         >
           <p className="text-sm md:text-base text-gray-500 font-medium">
-            Trusted by <span className="text-gray-900 font-bold">10,000+</span> families •
-            <span className="text-nanobanana-green font-bold"> Safe for kids</span> •
-            Works with <span className="text-nanobanana-blue font-bold">any curriculum</span>
+            {t('hero.trustedBy')} <span className="text-gray-900 font-bold">10,000+</span> {t('hero.families')} •
+            <span className="text-nanobanana-green font-bold"> {t('hero.safeForKids')}</span> •
+            {t('hero.worksWith')} <span className="text-nanobanana-blue font-bold">{t('hero.anyCurriculum')}</span>
           </p>
         </motion.div>
       </div>

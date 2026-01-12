@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { subscriptionAPI } from '../services/api/subscriptionAPI';
 import './BillingPage.css';
@@ -22,6 +23,7 @@ const TIER_COLORS = {
 };
 
 const BillingPage = () => {
+  const { t } = useTranslation('parent');
   const { user } = useAuth();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -86,7 +88,7 @@ const BillingPage = () => {
       console.error('Checkout error:', err);
       setActionMessage({
         type: 'error',
-        text: err.message || 'Failed to start checkout. Please try again.',
+        text: err.message || t('billing.errors.checkoutFailed'),
       });
     } finally {
       setIsProcessing(false);
@@ -112,7 +114,7 @@ const BillingPage = () => {
       console.error('Portal error:', err);
       setActionMessage({
         type: 'error',
-        text: err.message || 'Failed to open billing portal. Please try again.',
+        text: err.message || t('billing.errors.portalFailed'),
       });
     } finally {
       setIsProcessing(false);
@@ -121,7 +123,7 @@ const BillingPage = () => {
 
   // Handle cancel subscription
   const handleCancelSubscription = async () => {
-    if (!window.confirm('Are you sure you want to cancel your subscription? You will retain access until the end of your billing period.')) {
+    if (!window.confirm(t('billing.cancelConfirm'))) {
       return;
     }
 
@@ -134,7 +136,7 @@ const BillingPage = () => {
       if (response.success) {
         setActionMessage({
           type: 'success',
-          text: 'Your subscription will be cancelled at the end of the billing period.',
+          text: t('billing.cancelSuccess'),
         });
         fetchSubscriptionData();
       }
@@ -142,7 +144,7 @@ const BillingPage = () => {
       console.error('Cancel error:', err);
       setActionMessage({
         type: 'error',
-        text: err.message || 'Failed to cancel subscription. Please try again.',
+        text: err.message || t('billing.errors.cancelFailed'),
       });
     } finally {
       setIsProcessing(false);
@@ -160,7 +162,7 @@ const BillingPage = () => {
       if (response.success) {
         setActionMessage({
           type: 'success',
-          text: 'Your subscription has been resumed!',
+          text: t('billing.resumeSuccess'),
         });
         fetchSubscriptionData();
       }
@@ -168,7 +170,7 @@ const BillingPage = () => {
       console.error('Resume error:', err);
       setActionMessage({
         type: 'error',
-        text: err.message || 'Failed to resume subscription. Please try again.',
+        text: err.message || t('billing.errors.resumeFailed'),
       });
     } finally {
       setIsProcessing(false);
@@ -181,7 +183,7 @@ const BillingPage = () => {
     if (params.get('success') === 'true') {
       setActionMessage({
         type: 'success',
-        text: 'Welcome to your new plan! Your subscription is now active.',
+        text: t('billing.checkoutSuccess'),
       });
       // Clear the URL params
       window.history.replaceState({}, '', '/parent/billing');
@@ -189,11 +191,11 @@ const BillingPage = () => {
     } else if (params.get('cancelled') === 'true') {
       setActionMessage({
         type: 'info',
-        text: 'Checkout was cancelled. No changes were made.',
+        text: t('billing.checkoutCancelled'),
       });
       window.history.replaceState({}, '', '/parent/billing');
     }
-  }, [fetchSubscriptionData]);
+  }, [fetchSubscriptionData, t]);
 
   // Loading state
   if (isLoading) {
@@ -201,7 +203,7 @@ const BillingPage = () => {
       <div className="billing-page">
         <div className="billing-loading">
           <div className="loading-spinner"></div>
-          <p>Loading subscription details...</p>
+          <p>{t('billing.loading')}</p>
         </div>
       </div>
     );
@@ -213,10 +215,10 @@ const BillingPage = () => {
       <div className="billing-page">
         <div className="billing-error">
           <div className="error-icon">⚠️</div>
-          <h2>Unable to load subscription</h2>
+          <h2>{t('billing.error')}</h2>
           <p>{error}</p>
           <button onClick={fetchSubscriptionData} className="retry-btn">
-            Try Again
+            {t('billing.tryAgain')}
           </button>
         </div>
       </div>
@@ -241,21 +243,21 @@ const BillingPage = () => {
   // Format reset/renewal date text
   const getResetDateText = () => {
     if (isInTrial && trialEndsAt && daysUntilTrialEnd !== null) {
-      if (daysUntilTrialEnd <= 0) return 'Trial ended';
-      if (daysUntilTrialEnd === 1) return 'Trial ends tomorrow';
-      return `Trial ends in ${daysUntilTrialEnd} days (${trialEndsAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`;
+      if (daysUntilTrialEnd <= 0) return t('billing.trial.ended');
+      if (daysUntilTrialEnd === 1) return t('billing.trial.endsTomorrow');
+      return t('billing.trial.daysLeft', { days: daysUntilTrialEnd, plural: daysUntilTrialEnd !== 1 ? 's' : '' }) + ` (${trialEndsAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`;
     }
     if (currentPeriodEnd && currentTier !== 'FREE') {
-      return `Renews on ${currentPeriodEnd.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}`;
+      return t('billing.usage.renewsOn', { date: currentPeriodEnd.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) });
     }
     // Fallback for FREE tier - monthly reset
     if (usage?.resetDate) {
-      return `Resets on ${new Date(usage.resetDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}`;
+      return t('billing.usage.resetsOn', { date: new Date(usage.resetDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) });
     }
     const nextMonth = new Date();
     nextMonth.setMonth(nextMonth.getMonth() + 1);
     nextMonth.setDate(1);
-    return `Resets on ${nextMonth.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}`;
+    return t('billing.usage.resetsOn', { date: nextMonth.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) });
   };
 
   // Calculate usage percentage
@@ -268,8 +270,8 @@ const BillingPage = () => {
       {/* Page Header */}
       <header className="billing-header">
         <div className="header-content">
-          <h1>Subscription & Billing</h1>
-          <p>Manage your family's learning journey</p>
+          <h1>{t('billing.title')}</h1>
+          <p>{t('billing.subtitle')}</p>
         </div>
         <div className="header-decoration">
           <span className="deco-star">✨</span>
@@ -302,17 +304,17 @@ const BillingPage = () => {
                   borderColor: TIER_COLORS[currentTier]?.border,
                 }}
               >
-                {currentTier === 'FREE' ? 'Free Plan' : currentTier === 'FAMILY' ? 'Family Plan' : 'Family Plus'}
+                {currentTier === 'FREE' ? t('billing.currentPlan.free') : currentTier === 'FAMILY' ? t('billing.currentPlan.family') : t('billing.currentPlan.familyPlus')}
               </span>
               {isInTrial && daysUntilTrialEnd > 0 && (
                 <span className="trial-badge">
                   <span className="trial-icon">🎁</span>
-                  {daysUntilTrialEnd} day{daysUntilTrialEnd !== 1 ? 's' : ''} left in trial
+                  {t('billing.trial.daysLeft', { days: daysUntilTrialEnd, plural: daysUntilTrialEnd !== 1 ? 's' : '' })}
                 </span>
               )}
               {isCancelled && (
                 <span className="cancelled-badge">
-                  Cancels {new Date(subscription?.currentPeriodEnd).toLocaleDateString()}
+                  {t('billing.cancels', { date: new Date(subscription?.currentPeriodEnd).toLocaleDateString() })}
                 </span>
               )}
             </div>
@@ -325,7 +327,7 @@ const BillingPage = () => {
                     disabled={isProcessing}
                   >
                     <span className="btn-icon">⚙️</span>
-                    Manage Billing
+                    {t('billing.manageBilling')}
                   </button>
                   {isCancelled ? (
                     <button
@@ -333,7 +335,7 @@ const BillingPage = () => {
                       className="resume-btn"
                       disabled={isProcessing}
                     >
-                      Resume Plan
+                      {t('billing.resumePlan')}
                     </button>
                   ) : (
                     <button
@@ -341,7 +343,7 @@ const BillingPage = () => {
                       className="cancel-sub-btn"
                       disabled={isProcessing}
                     >
-                      Cancel Plan
+                      {t('billing.cancelPlan')}
                     </button>
                   )}
                 </>
@@ -354,12 +356,12 @@ const BillingPage = () => {
             <div className="usage-card">
               <div className="usage-header">
                 <span className="usage-icon">📖</span>
-                <h3>Lesson Usage</h3>
+                <h3>{t('billing.usage.title')}</h3>
               </div>
               {isUnlimited ? (
                 <div className="unlimited-badge">
                   <span className="infinity">∞</span>
-                  <span>Unlimited Lessons</span>
+                  <span>{t('billing.usage.unlimited')}</span>
                 </div>
               ) : (
                 <>
@@ -374,17 +376,17 @@ const BillingPage = () => {
                   </div>
                   <div className="usage-stats">
                     <span className="usage-count">
-                      <strong>{usage?.lessonsThisMonth || 0}</strong> / {usage?.lessonsLimit || 10} lessons used
+                      {t('billing.usage.used', { used: usage?.lessonsThisMonth || 0, limit: usage?.lessonsLimit || 10 })}
                     </span>
                     <span className="usage-remaining">
-                      {lessonsRemaining} remaining
+                      {t('billing.usage.remaining', { remaining: lessonsRemaining })}
                     </span>
                   </div>
                   {usagePercent >= 75 && (
                     <div className="usage-warning">
                       {usagePercent >= 90
-                        ? "You're almost out of lessons! Upgrade for unlimited access."
-                        : "You've used most of your monthly lessons."}
+                        ? t('billing.usage.warningHigh')
+                        : t('billing.usage.warningMedium')}
                     </div>
                   )}
                 </>
@@ -398,7 +400,7 @@ const BillingPage = () => {
             <div className="limits-card">
               <div className="limits-header">
                 <span className="limits-icon">👨‍👩‍👧‍👦</span>
-                <h3>Child Profiles</h3>
+                <h3>{t('billing.children.title')}</h3>
               </div>
               <div className="limits-visual">
                 <div className="child-slots">
@@ -412,12 +414,12 @@ const BillingPage = () => {
                   ))}
                 </div>
                 <span className="limits-count">
-                  {limits?.childrenUsed || 0} of {limits?.childLimit || 1} profiles used
+                  {t('billing.children.used', { used: limits?.childrenUsed || 0, limit: limits?.childLimit || 1 })}
                 </span>
               </div>
               {!limits?.canAddChild && currentTier === 'FREE' && (
                 <div className="upgrade-hint">
-                  Upgrade to add more children!
+                  {t('billing.children.upgradeHint')}
                 </div>
               )}
             </div>
@@ -427,7 +429,7 @@ const BillingPage = () => {
               <div className="billing-info-card">
                 <div className="billing-info-header">
                   <span className="billing-icon">📅</span>
-                  <h3>{isInTrial ? 'Trial Period' : 'Next Billing Date'}</h3>
+                  <h3>{isInTrial ? t('billing.nextBilling.trialPeriod') : t('billing.nextBilling.title')}</h3>
                 </div>
                 {isInTrial && trialEndsAt ? (
                   <>
@@ -440,10 +442,10 @@ const BillingPage = () => {
                     </div>
                     <div className="trial-info">
                       {daysUntilTrialEnd <= 0
-                        ? 'Trial ended'
+                        ? t('billing.trial.ended')
                         : daysUntilTrialEnd === 1
-                          ? 'Trial ends tomorrow'
-                          : `${daysUntilTrialEnd} days remaining in trial`}
+                          ? t('billing.trial.endsTomorrow')
+                          : t('billing.trial.endsIn', { days: daysUntilTrialEnd })}
                     </div>
                   </>
                 ) : (
@@ -464,8 +466,8 @@ const BillingPage = () => {
       {/* Pricing Toggle */}
       <section className="pricing-section">
         <div className="pricing-header">
-          <h2>Choose Your Plan</h2>
-          <p>Unlock unlimited learning for your family</p>
+          <h2>{t('billing.pricing.title')}</h2>
+          <p>{t('billing.pricing.subtitle')}</p>
         </div>
 
         <div className="billing-toggle">
@@ -473,14 +475,14 @@ const BillingPage = () => {
             className={`toggle-btn ${billingCycle === 'monthly' ? 'active' : ''}`}
             onClick={() => setBillingCycle('monthly')}
           >
-            Monthly
+            {t('billing.pricing.monthly')}
           </button>
           <button
             className={`toggle-btn ${billingCycle === 'annual' ? 'active' : ''}`}
             onClick={() => setBillingCycle('annual')}
           >
-            Annual
-            <span className="save-badge">Save 20%</span>
+            {t('billing.pricing.annual')}
+            <span className="save-badge">{t('billing.pricing.savePercent', { percent: 20 })}</span>
           </button>
         </div>
 
@@ -498,27 +500,27 @@ const BillingPage = () => {
                 key={plan.tier}
                 className={`pricing-card ${isCurrentPlan ? 'current' : ''} ${isPopular ? 'popular' : ''} ${plan.tier.toLowerCase()}`}
               >
-                {isPopular && <div className="popular-tag">Most Popular</div>}
-                {isCurrentPlan && <div className="current-tag">Current Plan</div>}
+                {isPopular && <div className="popular-tag">{t('billing.pricing.mostPopular')}</div>}
+                {isCurrentPlan && <div className="current-tag">{t('billing.pricing.currentPlan')}</div>}
 
                 <div className="card-header">
                   <h3 className="plan-name">{plan.name}</h3>
                   <div className="plan-price">
                     {isFree ? (
-                      <span className="price-amount">Free</span>
+                      <span className="price-amount">{t('billing.pricing.free')}</span>
                     ) : (
                       <>
                         <span className="currency">$</span>
                         <span className="price-amount">
                           {billingCycle === 'annual' ? monthlyEquivalent : price.toFixed(2)}
                         </span>
-                        <span className="price-period">/month</span>
+                        <span className="price-period">{t('billing.pricing.perMonth')}</span>
                       </>
                     )}
                   </div>
                   {billingCycle === 'annual' && !isFree && (
                     <div className="annual-total">
-                      Billed ${price.toFixed(2)}/year
+                      {t('billing.pricing.billedAnnually', { amount: price.toFixed(2) })}
                     </div>
                   )}
                 </div>
@@ -526,11 +528,11 @@ const BillingPage = () => {
                 <ul className="plan-features">
                   <li>
                     <span className="feature-icon">{FEATURE_ICONS.children}</span>
-                    <span>{plan.childLimit} child profile{plan.childLimit > 1 ? 's' : ''}</span>
+                    <span>{t('billing.pricing.childProfiles', { count: plan.childLimit, plural: plan.childLimit > 1 ? 's' : '' })}</span>
                   </li>
                   <li>
                     <span className="feature-icon">{FEATURE_ICONS.lessons}</span>
-                    <span>{plan.lessonsPerMonth === null ? 'Unlimited lessons' : `${plan.lessonsPerMonth} lessons/month`}</span>
+                    <span>{plan.lessonsPerMonth === null ? t('billing.pricing.unlimitedLessons') : t('billing.pricing.lessonsPerMonth', { count: plan.lessonsPerMonth })}</span>
                   </li>
                   {plan.features?.slice(2).map((feature, idx) => (
                     <li key={idx}>
@@ -544,11 +546,11 @@ const BillingPage = () => {
                   {isCurrentPlan ? (
                     <button className="plan-btn current-btn" disabled>
                       <span className="check-icon">✓</span>
-                      Current Plan
+                      {t('billing.pricing.currentPlan')}
                     </button>
                   ) : isFree ? (
                     <button className="plan-btn free-btn" disabled>
-                      Included
+                      {t('billing.pricing.included')}
                     </button>
                   ) : (
                     <button
@@ -557,14 +559,14 @@ const BillingPage = () => {
                       disabled={isProcessing}
                     >
                       {isProcessing ? (
-                        <span className="btn-loading">Processing...</span>
+                        <span className="btn-loading">{t('billing.pricing.processing')}</span>
                       ) : currentTier === 'FREE' ? (
                         <>
-                          Start Free Trial
-                          <span className="trial-note">7 days free</span>
+                          {t('billing.pricing.startFreeTrial')}
+                          <span className="trial-note">{t('billing.pricing.trialDays')}</span>
                         </>
                       ) : (
-                        'Upgrade Now'
+                        t('billing.pricing.upgradeNow')
                       )}
                     </button>
                   )}
@@ -580,42 +582,42 @@ const BillingPage = () => {
         <div className="trust-items">
           <div className="trust-item">
             <span className="trust-icon">🔒</span>
-            <span>Secure Payment</span>
+            <span>{t('billing.trust.securePayment')}</span>
           </div>
           <div className="trust-item">
             <span className="trust-icon">🎁</span>
-            <span>7-Day Free Trial</span>
+            <span>{t('billing.trust.freeTrial')}</span>
           </div>
           <div className="trust-item">
             <span className="trust-icon">❌</span>
-            <span>Cancel Anytime</span>
+            <span>{t('billing.trust.cancelAnytime')}</span>
           </div>
           <div className="trust-item">
             <span className="trust-icon">💳</span>
-            <span>Powered by Stripe</span>
+            <span>{t('billing.trust.poweredByStripe')}</span>
           </div>
         </div>
       </section>
 
       {/* FAQ Section */}
       <section className="faq-section">
-        <h2>Frequently Asked Questions</h2>
+        <h2>{t('billing.faq.title')}</h2>
         <div className="faq-grid">
           <div className="faq-item">
-            <h4>What happens when I upgrade?</h4>
-            <p>You'll get immediate access to your new plan's features. Your trial starts right away, and you won't be charged until it ends.</p>
+            <h4>{t('billing.faq.q1')}</h4>
+            <p>{t('billing.faq.a1')}</p>
           </div>
           <div className="faq-item">
-            <h4>Can I cancel anytime?</h4>
-            <p>Yes! You can cancel your subscription at any time. You'll keep access until the end of your billing period.</p>
+            <h4>{t('billing.faq.q2')}</h4>
+            <p>{t('billing.faq.a2')}</p>
           </div>
           <div className="faq-item">
-            <h4>What happens to my lessons if I downgrade?</h4>
-            <p>All your completed lessons and progress are saved forever. You'll just have monthly lesson limits on the Free plan.</p>
+            <h4>{t('billing.faq.q3')}</h4>
+            <p>{t('billing.faq.a3')}</p>
           </div>
           <div className="faq-item">
-            <h4>Is my payment information secure?</h4>
-            <p>Absolutely! We use Stripe for payment processing. We never store your card details on our servers.</p>
+            <h4>{t('billing.faq.q4')}</h4>
+            <p>{t('billing.faq.a4')}</p>
           </div>
         </div>
       </section>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Trophy, Star, Flame, BookOpen, Target } from 'lucide-react';
 import { XPBar, StreakCounter, BadgeDisplay, DailyChallenge } from '../components/Gamification';
@@ -7,6 +8,7 @@ import { useGamificationContext } from '../context/GamificationContext';
 import { useAchievements } from '../hooks/useAchievements';
 
 const AchievementsPage = () => {
+    const { t } = useTranslation('child');
     // Debug: Log when component mounts/unmounts
     useEffect(() => {
         console.log('[AchievementsPage] MOUNTED');
@@ -17,11 +19,11 @@ const AchievementsPage = () => {
     const { unlockedCount, totalCount, getNextBadgeSuggestion } = useAchievements();
 
     const categories = [
-        { id: 'all', label: 'All', icon: Trophy },
-        { id: 'learning', label: 'Learning', icon: BookOpen },
-        { id: 'streak', label: 'Streaks', icon: Flame },
-        { id: 'mastery', label: 'Mastery', icon: Star },
-        { id: 'special', label: 'Special', icon: Target },
+        { id: 'all', labelKey: 'achievements.categories.all', icon: Trophy },
+        { id: 'learning', labelKey: 'achievements.categories.learning', icon: BookOpen },
+        { id: 'streak', labelKey: 'achievements.categories.streaks', icon: Flame },
+        { id: 'mastery', labelKey: 'achievements.categories.mastery', icon: Star },
+        { id: 'special', labelKey: 'achievements.categories.special', icon: Target },
     ];
 
     const nextBadge = getNextBadgeSuggestion();
@@ -35,15 +37,15 @@ const AchievementsPage = () => {
                         to="/study"
                         className="inline-flex items-center gap-2 text-nanobanana-blue font-bold hover:underline mb-4"
                     >
-                        <ArrowLeft className="w-5 h-5" />
-                        Back to Study
+                        <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
+                        {t('achievements.backToStudy')}
                     </Link>
 
                     <h1 className="text-4xl font-black font-comic mb-2">
-                        Your Progress
+                        {t('achievements.yourProgress')}
                     </h1>
                     <p className="text-gray-600">
-                        Keep learning to unlock more achievements!
+                        {t('achievements.subtitle')}
                     </p>
                 </div>
             </div>
@@ -83,23 +85,23 @@ const AchievementsPage = () => {
                     transition={{ delay: 0.4 }}
                     className="bg-white p-6 rounded-2xl border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
                 >
-                    <h2 className="text-xl font-bold font-comic mb-4">Your Stats</h2>
+                    <h2 className="text-xl font-bold font-comic mb-4">{t('achievements.yourStats')}</h2>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <div className="text-center p-3 bg-blue-50 rounded-xl border-2 border-blue-200">
                             <div className="text-3xl font-black text-nanobanana-blue">{statistics.lessonsCompleted}</div>
-                            <div className="text-sm text-gray-600 font-medium">Lessons</div>
+                            <div className="text-sm text-gray-600 font-medium">{t('achievements.lessons')}</div>
                         </div>
                         <div className="text-center p-3 bg-green-50 rounded-xl border-2 border-green-200">
                             <div className="text-3xl font-black text-nanobanana-green">{statistics.questionsAnswered}</div>
-                            <div className="text-sm text-gray-600 font-medium">Questions</div>
+                            <div className="text-sm text-gray-600 font-medium">{t('achievements.questions')}</div>
                         </div>
                         <div className="text-center p-3 bg-purple-50 rounded-xl border-2 border-purple-200">
                             <div className="text-3xl font-black text-purple-600">{statistics.flashcardsReviewed}</div>
-                            <div className="text-sm text-gray-600 font-medium">Flashcards</div>
+                            <div className="text-sm text-gray-600 font-medium">{t('achievements.flashcardsLabel')}</div>
                         </div>
                         <div className="text-center p-3 bg-yellow-50 rounded-xl border-2 border-yellow-200">
                             <div className="text-3xl font-black text-yellow-600">{Math.round(statistics.totalStudyTime)}</div>
-                            <div className="text-sm text-gray-600 font-medium">Minutes</div>
+                            <div className="text-sm text-gray-600 font-medium">{t('achievements.minutes')}</div>
                         </div>
                     </div>
                 </motion.div>
@@ -115,7 +117,7 @@ const AchievementsPage = () => {
                         <div className="flex items-center gap-4">
                             <div className="text-4xl">{nextBadge.badge.icon}</div>
                             <div className="flex-1">
-                                <h3 className="font-bold font-comic">Next up: {nextBadge.badge.name}</h3>
+                                <h3 className="font-bold font-comic">{t('achievements.nextUp', { name: nextBadge.badge.name })}</h3>
                                 <p className="text-sm text-gray-700">{nextBadge.message}</p>
                                 <div className="mt-2 h-2 bg-gray-200 rounded-full overflow-hidden">
                                     <div
@@ -154,7 +156,7 @@ const AchievementsPage = () => {
                                     `}
                                 >
                                     <Icon className="w-4 h-4" />
-                                    {cat.label}
+                                    {t(cat.labelKey)}
                                 </button>
                             );
                         })}
@@ -174,11 +176,13 @@ const AchievementsPage = () => {
                     transition={{ delay: 0.7 }}
                     className="text-center py-4"
                 >
-                    <p className="text-gray-500 font-medium">
-                        You've unlocked <span className="font-bold text-nanobanana-blue">{unlockedCount}</span> of <span className="font-bold">{totalCount}</span> badges
-                    </p>
+                    <p className="text-gray-500 font-medium"
+                        dangerouslySetInnerHTML={{
+                            __html: t('achievements.unlockedCount', { unlocked: unlockedCount, total: totalCount })
+                        }}
+                    />
                     <p className="text-sm text-gray-400 mt-1">
-                        Total XP: {totalXP.toLocaleString()} | Level {currentLevel}
+                        {t('achievements.totalXP', { xp: totalXP.toLocaleString(), level: currentLevel })}
                     </p>
                 </motion.div>
             </div>

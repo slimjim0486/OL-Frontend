@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { consentAPI } from '../../services/api/consentAPI';
 
 const KBQVerificationStep = ({ consentId, onVerified, onBack }) => {
+  const { t } = useTranslation('auth');
   const { updateConsentStatus } = useAuth();
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState({});
@@ -27,10 +29,10 @@ const KBQVerificationStep = ({ consentId, onVerified, onBack }) => {
         setQuestions(response.data.questions);
         setIsSetupMode(response.data.isSetup || false);
       } else {
-        setError('Failed to load questions');
+        setError(t('consent.kbq.errors.loadFailed'));
       }
     } catch (err) {
-      setError(err.message || 'Failed to load questions');
+      setError(err.message || t('consent.kbq.errors.loadFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -67,7 +69,7 @@ const KBQVerificationStep = ({ consentId, onVerified, onBack }) => {
 
   const handleSubmit = async () => {
     if (!isAllAnswered()) {
-      setError('Please answer all questions');
+      setError(t('consent.kbq.errors.answerAll'));
       return;
     }
 
@@ -98,7 +100,7 @@ const KBQVerificationStep = ({ consentId, onVerified, onBack }) => {
         if (attemptsRemaining <= 1) {
           setStep('failed');
         } else {
-          setError(result.error || 'Verification failed. Please try again.');
+          setError(result.error || t('consent.kbq.errors.verificationFailed'));
         }
       }
     } catch (err) {
@@ -106,7 +108,7 @@ const KBQVerificationStep = ({ consentId, onVerified, onBack }) => {
       if (attemptsRemaining <= 1) {
         setStep('failed');
       } else {
-        setError(err.message || 'Verification failed. Please check your answers.');
+        setError(err.message || t('consent.kbq.errors.checkAnswers'));
       }
     } finally {
       setIsSubmitting(false);
@@ -119,7 +121,7 @@ const KBQVerificationStep = ({ consentId, onVerified, onBack }) => {
         <div className="loading-animation">
           <span className="loading-spinner" />
         </div>
-        <p>Loading questions...</p>
+        <p>{t('consent.kbq.loadingQuestions')}</p>
       </div>
     );
   }
@@ -146,11 +148,11 @@ const KBQVerificationStep = ({ consentId, onVerified, onBack }) => {
             />
           </svg>
         </div>
-        <h2>Verification Successful!</h2>
+        <h2>{t('consent.kbq.successTitle')}</h2>
         <p className="success-text">
-          Your parental consent has been verified through knowledge-based questions.
+          {t('consent.kbq.successText')}
         </p>
-        <p className="redirect-text">Continuing to profile setup...</p>
+        <p className="redirect-text">{t('consent.kbq.continuingToSetup')}</p>
       </div>
     );
   }
@@ -175,12 +177,12 @@ const KBQVerificationStep = ({ consentId, onVerified, onBack }) => {
             />
           </svg>
         </div>
-        <h2>Verification Failed</h2>
+        <h2>{t('consent.kbq.failedTitle')}</h2>
         <p className="failed-text">
-          You've used all 3 attempts. Please try credit card verification instead.
+          {t('consent.kbq.failedText')}
         </p>
         <button type="button" className="btn btn-primary" onClick={onBack}>
-          Try Credit Card Verification
+          {t('consent.kbq.tryCreditCard')}
         </button>
       </div>
     );
@@ -192,11 +194,11 @@ const KBQVerificationStep = ({ consentId, onVerified, onBack }) => {
   return (
     <div className="kbq-step kbq-questions">
       <div className="step-header">
-        <h2>{isSetupMode ? 'Set Up Security Questions' : 'Knowledge-Based Verification'}</h2>
+        <h2>{isSetupMode ? t('consent.kbq.setupTitle') : t('consent.kbq.verificationTitle')}</h2>
         <p className="subtitle">
           {isSetupMode
-            ? 'Answer these security questions. You\'ll need to remember these answers for future verification.'
-            : 'Answer your security questions to verify your identity.'}
+            ? t('consent.kbq.setupSubtitle')
+            : t('consent.kbq.verificationSubtitle')}
         </p>
       </div>
 
@@ -205,14 +207,14 @@ const KBQVerificationStep = ({ consentId, onVerified, onBack }) => {
           <div className="progress-fill" style={{ width: `${progress}%` }} />
         </div>
         <span className="progress-text">
-          Question {currentQuestion + 1} of {questions.length}
+          {t('consent.kbq.questionOf', { current: currentQuestion + 1, total: questions.length })}
         </span>
       </div>
 
       {attemptsRemaining < 3 && (
         <div className="attempts-warning">
           <span className="warning-icon">!</span>
-          {attemptsRemaining} attempt{attemptsRemaining !== 1 ? 's' : ''} remaining
+          {t('consent.kbq.attemptsRemaining', { count: attemptsRemaining })}
         </div>
       )}
 
@@ -226,7 +228,7 @@ const KBQVerificationStep = ({ consentId, onVerified, onBack }) => {
             <input
               type="text"
               className="form-input"
-              placeholder="Enter your answer"
+              placeholder={t('consent.kbq.enterAnswer')}
               value={answers[question.id] || ''}
               onChange={(e) => handleAnswerChange(question.id, e.target.value)}
             />
@@ -262,11 +264,11 @@ const KBQVerificationStep = ({ consentId, onVerified, onBack }) => {
       <div className="form-actions">
         {currentQuestion === 0 ? (
           <button type="button" className="btn btn-secondary" onClick={onBack}>
-            Back
+            {t('profile.back')}
           </button>
         ) : (
           <button type="button" className="btn btn-secondary" onClick={handlePrev}>
-            Previous
+            {t('consent.kbq.previous')}
           </button>
         )}
 
@@ -277,7 +279,7 @@ const KBQVerificationStep = ({ consentId, onVerified, onBack }) => {
             onClick={handleNext}
             disabled={!answers[question?.id]}
           >
-            Next
+            {t('consent.kbq.next')}
           </button>
         ) : (
           <button
@@ -289,10 +291,10 @@ const KBQVerificationStep = ({ consentId, onVerified, onBack }) => {
             {isSubmitting ? (
               <>
                 <span className="loading-spinner" />
-                Verifying...
+                {t('consent.kbq.verifying')}
               </>
             ) : (
-              'Submit Answers'
+              t('consent.kbq.submitAnswers')
             )}
           </button>
         )}

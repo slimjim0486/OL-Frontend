@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { Star, Sparkles } from 'lucide-react';
 import { useGamificationContext } from '../../context/GamificationContext';
@@ -6,6 +7,7 @@ import { calculateXPForLevel } from '../../utils/xpCalculations';
 import Tooltip from '../UI/Tooltip';
 
 const XPBar = ({ compact = false, showLabel = true }) => {
+    const { t } = useTranslation('child');
     const { currentXP, currentLevel } = useGamificationContext();
 
     // Calculate XP progress within current level
@@ -21,8 +23,8 @@ const XPBar = ({ compact = false, showLabel = true }) => {
     if (compact) {
         return (
             <Tooltip
-                title={`Level ${currentLevel}`}
-                content={`${xpIntoCurrentLevel}/${xpNeededForLevel} XP (${xpRemaining} to next level)`}
+                title={t('gamification.level', { level: currentLevel })}
+                content={t('gamification.xpProgress', { current: xpIntoCurrentLevel, total: xpNeededForLevel, remaining: xpRemaining })}
                 position="bottom"
             >
                 <div className="flex items-center gap-2 cursor-default">
@@ -49,7 +51,7 @@ const XPBar = ({ compact = false, showLabel = true }) => {
                 <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                         <Star className="w-5 h-5 fill-nanobanana-yellow text-black" />
-                        <span className="font-bold font-comic">Level {currentLevel}</span>
+                        <span className="font-bold font-comic">{t('gamification.level', { level: currentLevel })}</span>
                     </div>
                     <span className="text-sm font-medium text-gray-600">
                         {xpIntoCurrentLevel} / {xpNeededForLevel} XP
@@ -101,7 +103,7 @@ const XPBar = ({ compact = false, showLabel = true }) => {
             {/* Next level preview */}
             {showLabel && (
                 <p className="text-xs text-gray-500 mt-2 text-center">
-                    {xpRemaining} XP to Level {currentLevel + 1}!
+                    {t('gamification.xpToNextLevel', { xp: xpRemaining, level: currentLevel + 1 })}
                 </p>
             )}
         </div>

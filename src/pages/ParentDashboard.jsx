@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import {
   Plus,
@@ -41,15 +42,16 @@ function getAvatarEmoji(avatarId) {
   return '🧒'; // Default fallback
 }
 
-// Stat card colors matching brand
-const statConfig = [
-  { icon: BookOpen, label: 'Total Lessons', color: 'nanobanana-blue', bgColor: 'bg-blue-50' },
-  { icon: CheckCircle, label: 'Completed Today', color: 'nanobanana-green', bgColor: 'bg-green-50' },
-  { icon: Flame, label: 'Day Streak', color: 'nanobanana-yellow', bgColor: 'bg-yellow-50' },
-  { icon: TrendingUp, label: 'Weekly Goal', color: 'nanobanana-blue', bgColor: 'bg-purple-50', suffix: '%' },
+// Stat card colors matching brand (labels will be translated)
+const statConfigBase = [
+  { icon: BookOpen, labelKey: 'totalLessons', color: 'nanobanana-blue', bgColor: 'bg-blue-50' },
+  { icon: CheckCircle, labelKey: 'completedToday', color: 'nanobanana-green', bgColor: 'bg-green-50' },
+  { icon: Flame, labelKey: 'dayStreak', color: 'nanobanana-yellow', bgColor: 'bg-yellow-50' },
+  { icon: TrendingUp, labelKey: 'weeklyGoal', color: 'nanobanana-blue', bgColor: 'bg-purple-50', suffix: '%' },
 ];
 
 const ParentDashboard = () => {
+  const { t } = useTranslation('parent');
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -108,7 +110,7 @@ const ParentDashboard = () => {
             transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
             className="w-12 h-12 border-4 border-gray-200 border-t-nanobanana-blue rounded-full"
           />
-          <p className="text-gray-600 font-medium">Loading your dashboard...</p>
+          <p className="text-gray-600 font-medium">{t('dashboard.loading')}</p>
         </div>
       </div>
     );
@@ -122,13 +124,13 @@ const ParentDashboard = () => {
           <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
             <span className="text-3xl">😕</span>
           </div>
-          <p className="text-gray-900 font-bold text-lg">Unable to load dashboard</p>
+          <p className="text-gray-900 font-bold text-lg">{t('dashboard.error')}</p>
           <p className="text-red-600 text-sm">{error}</p>
           <button
             onClick={() => window.location.reload()}
             className="mt-2 px-6 py-3 bg-nanobanana-blue text-white font-bold rounded-xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-2px] active:translate-y-[1px] active:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] transition-all"
           >
-            Try Again
+            {t('dashboard.tryAgain')}
           </button>
         </div>
       </div>
@@ -164,19 +166,21 @@ const ParentDashboard = () => {
       >
         <div>
           <h1 className="text-2xl md:text-3xl font-black font-comic text-gray-900">
-            Welcome back{currentUser?.firstName ? `, ${currentUser.firstName}` : ''}!
+            {currentUser?.firstName
+              ? t('dashboard.welcome', { name: currentUser.firstName })
+              : t('dashboard.welcomeGeneric')}
             <motion.span
               animate={{ rotate: [0, 14, -8, 14, 0] }}
               transition={{ duration: 0.5, delay: 0.5 }}
-              className="inline-block ml-2"
+              className="inline-block ltr:ml-2 rtl:mr-2"
             >
               👋
             </motion.span>
           </h1>
           <p className="text-gray-600 mt-1">
             {hasChildren
-              ? "Here's how your children are doing this week."
-              : 'Get started by adding your first child profile.'}
+              ? t('dashboard.subtitle')
+              : t('dashboard.subtitleNoChildren')}
           </p>
         </div>
         <motion.button
@@ -186,7 +190,7 @@ const ParentDashboard = () => {
           className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-nanobanana-blue text-white font-bold rounded-xl border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all"
         >
           <Plus className="w-5 h-5" />
-          Add Child
+          {t('children.addChild')}
         </motion.button>
       </motion.section>
 
@@ -205,9 +209,9 @@ const ParentDashboard = () => {
         transition={{ delay: 0.1 }}
         className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-8"
       >
-        {statConfig.map((stat, index) => (
+        {statConfigBase.map((stat, index) => (
           <motion.div
-            key={stat.label}
+            key={stat.labelKey}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 + index * 0.05 }}
@@ -223,7 +227,7 @@ const ParentDashboard = () => {
                   {statValues[index]}{stat.suffix || ''}
                 </p>
                 <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">
-                  {stat.label}
+                  {t(`dashboard.stats.${stat.labelKey}`)}
                 </p>
               </div>
             </div>
@@ -241,14 +245,14 @@ const ParentDashboard = () => {
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-black font-comic text-gray-900 flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-nanobanana-yellow" />
-            Your Children
+            {t('dashboard.yourChildren')}
           </h2>
           <button
             onClick={() => navigate('/parent/children')}
             className="text-sm font-bold text-nanobanana-blue hover:text-blue-700 flex items-center gap-1 transition-colors"
           >
-            View All
-            <ChevronRight className="w-4 h-4" />
+            {t('dashboard.viewAll')}
+            <ChevronRight className="w-4 h-4 rtl:rotate-180" />
           </button>
         </div>
 
@@ -271,7 +275,7 @@ const ParentDashboard = () => {
                     </div>
                     <div className="flex-1">
                       <h3 className="font-bold text-lg text-gray-900">{child.displayName}</h3>
-                      <p className="text-sm text-gray-600">{child.age} years old</p>
+                      <p className="text-sm text-gray-600">{t('dashboard.yearsOld', { age: child.age })}</p>
                     </div>
                     <span className={`text-xs font-bold px-3 py-1.5 rounded-full border-2 border-black ${
                       child.wasActiveToday
@@ -288,15 +292,15 @@ const ParentDashboard = () => {
                   <div className="flex justify-between gap-2 mb-4">
                     <div className="flex-1 bg-blue-50 rounded-xl p-3 text-center border-2 border-blue-200">
                       <p className="text-xl font-black text-nanobanana-blue">{child.lessonsCompleted}</p>
-                      <p className="text-xs font-medium text-gray-600">Lessons</p>
+                      <p className="text-xs font-medium text-gray-600">{t('dashboard.lessons')}</p>
                     </div>
                     <div className="flex-1 bg-orange-50 rounded-xl p-3 text-center border-2 border-orange-200">
                       <p className="text-xl font-black text-orange-500">{child.currentStreak}</p>
-                      <p className="text-xs font-medium text-gray-600">Streak</p>
+                      <p className="text-xs font-medium text-gray-600">{t('dashboard.streak')}</p>
                     </div>
                     <div className="flex-1 bg-yellow-50 rounded-xl p-3 text-center border-2 border-yellow-200">
                       <p className="text-xl font-black text-nanobanana-yellow">{child.level}</p>
-                      <p className="text-xs font-medium text-gray-600">Level</p>
+                      <p className="text-xs font-medium text-gray-600">{t('dashboard.level')}</p>
                     </div>
                   </div>
 
@@ -304,8 +308,8 @@ const ParentDashboard = () => {
                     onClick={() => navigate(`/parent/children/${child.id}`)}
                     className="w-full py-3 bg-nanobanana-yellow text-black font-bold rounded-xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-2px] active:translate-y-[1px] active:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] transition-all flex items-center justify-center gap-2"
                   >
-                    View Details
-                    <ChevronRight className="w-4 h-4" />
+                    {t('dashboard.viewDetails')}
+                    <ChevronRight className="w-4 h-4 rtl:rotate-180" />
                   </button>
                 </div>
               </motion.div>
@@ -320,13 +324,13 @@ const ParentDashboard = () => {
             <div className="w-20 h-20 bg-white rounded-full border-3 border-black flex items-center justify-center text-4xl mx-auto mb-4 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
               🎒
             </div>
-            <p className="text-gray-700 font-medium mb-4">No children added yet.</p>
+            <p className="text-gray-700 font-medium mb-4">{t('dashboard.noChildren')}</p>
             <button
               onClick={() => navigate('/parent/children')}
               className="inline-flex items-center gap-2 px-6 py-3 bg-nanobanana-blue text-white font-bold rounded-xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-2px] transition-all"
             >
               <Plus className="w-5 h-5" />
-              Add Your First Child
+              {t('dashboard.addFirstChild')}
             </button>
           </motion.div>
         )}
@@ -342,14 +346,14 @@ const ParentDashboard = () => {
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-black font-comic text-gray-900 flex items-center gap-2">
             <Zap className="w-5 h-5 text-nanobanana-green" />
-            Recent Activity
+            {t('dashboard.recentActivity')}
           </h2>
           <button
             onClick={() => navigate('/parent/reports')}
             className="text-sm font-bold text-nanobanana-blue hover:text-blue-700 flex items-center gap-1 transition-colors"
           >
-            View Reports
-            <ChevronRight className="w-4 h-4" />
+            {t('dashboard.viewReports')}
+            <ChevronRight className="w-4 h-4 rtl:rotate-180" />
           </button>
         </div>
 
@@ -383,7 +387,7 @@ const ParentDashboard = () => {
             <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-3xl mx-auto mb-3">
               📝
             </div>
-            <p className="text-gray-600">No recent activity yet. Start learning to see activity here!</p>
+            <p className="text-gray-600">{t('dashboard.noActivity')}</p>
           </div>
         )}
       </motion.section>
@@ -396,17 +400,17 @@ const ParentDashboard = () => {
       >
         <h2 className="text-xl font-black font-comic text-gray-900 mb-4 flex items-center gap-2">
           <Star className="w-5 h-5 text-purple-500" />
-          Quick Actions
+          {t('dashboard.quickActions')}
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           {[
-            { icon: Shield, label: 'Safety Settings', path: '/parent/safety', color: 'bg-green-50', borderColor: 'border-green-200', iconColor: 'text-nanobanana-green' },
-            { icon: BarChart3, label: 'Progress Reports', path: '/parent/reports', color: 'bg-blue-50', borderColor: 'border-blue-200', iconColor: 'text-nanobanana-blue' },
-            { icon: Settings, label: 'Account Settings', path: '/parent/settings', color: 'bg-purple-50', borderColor: 'border-purple-200', iconColor: 'text-purple-500' },
-            { icon: MessageCircle, label: 'Get Support', path: '/parent/support', color: 'bg-yellow-50', borderColor: 'border-yellow-200', iconColor: 'text-nanobanana-yellow' },
+            { icon: Shield, labelKey: 'safetySettings', path: '/parent/safety', color: 'bg-green-50', borderColor: 'border-green-200', iconColor: 'text-nanobanana-green' },
+            { icon: BarChart3, labelKey: 'progressReports', path: '/parent/reports', color: 'bg-blue-50', borderColor: 'border-blue-200', iconColor: 'text-nanobanana-blue' },
+            { icon: Settings, labelKey: 'accountSettings', path: '/parent/settings', color: 'bg-purple-50', borderColor: 'border-purple-200', iconColor: 'text-purple-500' },
+            { icon: MessageCircle, labelKey: 'getSupport', path: '/parent/support', color: 'bg-yellow-50', borderColor: 'border-yellow-200', iconColor: 'text-nanobanana-yellow' },
           ].map((action, index) => (
             <motion.button
-              key={action.label}
+              key={action.labelKey}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.45 + index * 0.05 }}
@@ -419,7 +423,7 @@ const ParentDashboard = () => {
                 <action.icon className={`w-6 h-6 ${action.iconColor}`} />
               </div>
               <span className="text-sm font-bold text-gray-800 text-center">
-                {action.label}
+                {t(`dashboard.actions.${action.labelKey}`)}
               </span>
             </motion.button>
           ))}

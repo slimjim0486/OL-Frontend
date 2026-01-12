@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { consentAPI } from '../../services/api/consentAPI';
 
 const ConsentMethodStep = ({ onMethodSelected }) => {
+  const { t } = useTranslation('auth');
   const { user } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [selectedMethod, setSelectedMethod] = useState(null);
@@ -22,14 +24,14 @@ const ConsentMethodStep = ({ onMethodSelected }) => {
         if (response.success && response.data?.clientSecret) {
           onMethodSelected?.(method, response.data.clientSecret);
         } else {
-          setError(response.error || 'Failed to initiate verification');
+          setError(response.error || t('consent.error.initFailed'));
         }
       } else {
         // For KBQ, just proceed to the questions step
         onMethodSelected?.(method, null);
       }
     } catch (err) {
-      setError(err.message || 'An error occurred');
+      setError(err.message || t('consent.error.generic'));
     } finally {
       setIsLoading(false);
       setSelectedMethod(null);
@@ -59,10 +61,9 @@ const ConsentMethodStep = ({ onMethodSelected }) => {
             <path d="M32 46V50" stroke="white" strokeWidth="2" />
           </svg>
         </div>
-        <h2>Verify Parental Consent</h2>
+        <h2>{t('consent.title')}</h2>
         <p className="subtitle">
-          To comply with COPPA and ensure child safety, we need to verify that you're
-          an adult parent or guardian.
+          {t('consent.subtitle')}
         </p>
       </div>
 
@@ -91,19 +92,18 @@ const ConsentMethodStep = ({ onMethodSelected }) => {
             </svg>
           </div>
           <div className="method-content">
-            <h3>Credit Card Verification</h3>
+            <h3>{t('consent.creditCard.title')}</h3>
             <p className="method-description">
-              We'll charge $1.00 to your card and immediately refund it. This verifies
-              you have a valid payment method.
+              {t('consent.creditCard.description')}
             </p>
             <ul className="method-benefits">
-              <li>Instant verification</li>
-              <li>Immediate platform access</li>
-              <li>Full refund within 5-7 days</li>
-              <li>Secure payment via Stripe</li>
+              <li>{t('consent.creditCard.benefits.instant')}</li>
+              <li>{t('consent.creditCard.benefits.immediate')}</li>
+              <li>{t('consent.creditCard.benefits.refund')}</li>
+              <li>{t('consent.creditCard.benefits.secure')}</li>
             </ul>
           </div>
-          <div className="method-badge recommended">Recommended</div>
+          <div className="method-badge recommended">{t('consent.creditCard.badge')}</div>
           {isLoading && selectedMethod === 'credit_card' && (
             <div className="method-loading">
               <span className="loading-spinner" />
@@ -131,18 +131,18 @@ const ConsentMethodStep = ({ onMethodSelected }) => {
             </svg>
           </div>
           <div className="method-content">
-            <h3>Knowledge-Based Questions</h3>
+            <h3>{t('consent.kbq.title')}</h3>
             <p className="method-description">
-              Answer 5 questions that only an adult would know. Takes about 2 minutes.
+              {t('consent.kbq.description')}
             </p>
             <ul className="method-benefits">
-              <li>No payment required</li>
-              <li>Quick and simple</li>
-              <li>3 attempts allowed</li>
-              <li>Privacy-focused</li>
+              <li>{t('consent.kbq.benefits.noPayment')}</li>
+              <li>{t('consent.kbq.benefits.quick')}</li>
+              <li>{t('consent.kbq.benefits.attempts')}</li>
+              <li>{t('consent.kbq.benefits.privacy')}</li>
             </ul>
           </div>
-          <div className="method-badge">Free Option</div>
+          <div className="method-badge">{t('consent.kbq.badge')}</div>
           {isLoading && selectedMethod === 'kbq' && (
             <div className="method-loading">
               <span className="loading-spinner" />
@@ -160,11 +160,9 @@ const ConsentMethodStep = ({ onMethodSelected }) => {
           </svg>
         </div>
         <div className="info-content">
-          <strong>Why do we need this?</strong>
+          <strong>{t('consent.whyNeeded.title')}</strong>
           <p>
-            Under the Children's Online Privacy Protection Act (COPPA), we must obtain
-            verifiable parental consent before collecting information from children under 13.
-            Your information is encrypted and secure.
+            {t('consent.whyNeeded.description')}
           </p>
         </div>
       </div>

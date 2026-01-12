@@ -1,34 +1,19 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { Layers, ClipboardCheck, BookOpen, Image } from 'lucide-react';
 
 const LearningToolsSection = () => {
-  const tools = [
-    {
-      icon: Layers,
-      title: 'Flashcards',
-      description: 'Auto-generated study decks from any lesson',
-      color: '#4169E1',
-    },
-    {
-      icon: ClipboardCheck,
-      title: 'Quizzes',
-      description: 'Adaptive tests that match your child\'s level',
-      color: '#32CD32',
-    },
-    {
-      icon: BookOpen,
-      title: 'Study Guides',
-      description: 'Key points organized for easy review',
-      color: '#FFD700',
-    },
-    {
-      icon: Image,
-      title: 'Infographics',
-      description: 'Visual explanations kids actually understand',
-      color: '#FF69B4',
-    },
-  ];
+  const { t } = useTranslation('landing');
+
+  const toolIcons = [Layers, ClipboardCheck, BookOpen, Image];
+  const toolColors = ['#4169E1', '#32CD32', '#FFD700', '#FF69B4'];
+  const toolsData = t('learningTools.tools', { returnObjects: true }) || [];
+  const tools = toolsData.map((tool, index) => ({
+    ...tool,
+    icon: toolIcons[index] || Layers,
+    color: toolColors[index] || '#4169E1',
+  }));
 
   return (
     <section id="features" className="py-16 lg:py-20 bg-gradient-to-b from-white to-blue-50/50 relative overflow-hidden">
@@ -45,11 +30,11 @@ const LearningToolsSection = () => {
           className="text-center mb-12"
         >
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-black font-comic mb-3">
-            <span className="text-gray-900">Four tools. </span>
-            <span className="text-nanobanana-green">Instant results.</span>
+            <span className="text-gray-900">{t('learningTools.title')} </span>
+            <span className="text-nanobanana-green">{t('learningTools.titleHighlight')}</span>
           </h2>
           <p className="text-base md:text-lg text-gray-600 max-w-xl mx-auto">
-            Upload any lesson and Ollie creates everything your child needs to learn.
+            {t('learningTools.subtitle')}
           </p>
         </motion.div>
 
@@ -87,19 +72,19 @@ const LearningToolsSection = () => {
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-nanobanana-green animate-pulse" />
             <span className="text-sm text-gray-600">
-              <span className="font-bold text-gray-900">AI-powered</span> — instant generation
+              <span className="font-bold text-gray-900">{t('learningTools.stats.aiPowered')}</span> — {t('learningTools.stats.instantGeneration')}
             </span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-nanobanana-blue animate-pulse" />
             <span className="text-sm text-gray-600">
-              <span className="font-bold text-gray-900">Grade-appropriate</span> — K-8
+              <span className="font-bold text-gray-900">{t('learningTools.stats.gradeAppropriate')}</span> — {t('learningTools.stats.k8')}
             </span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-nanobanana-yellow animate-pulse" />
             <span className="text-sm text-gray-600">
-              <span className="font-bold text-gray-900">Any subject</span> — any curriculum
+              <span className="font-bold text-gray-900">{t('learningTools.stats.anySubject')}</span> — {t('learningTools.stats.anyCurriculum')}
             </span>
           </div>
         </motion.div>

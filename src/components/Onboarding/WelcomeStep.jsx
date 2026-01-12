@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { motion } from 'framer-motion';
 
-// Helper to format grade level for display
-const formatGrade = (grade) => {
-  if (grade === undefined || grade === null) return 'Grade ?';
-  if (grade === 0) return 'Pre-K';
-  return `Grade ${grade}`;
-};
-
 const WelcomeStep = ({ onComplete }) => {
+  const { t } = useTranslation('auth');
   const { currentProfile, children } = useAuth();
+
+  // Helper to format grade level for display
+  const formatGrade = (grade) => {
+    if (grade === undefined || grade === null) return t('welcome.grade', { level: '?' });
+    if (grade === 0) return t('welcome.gradePreK');
+    return t('welcome.grade', { level: grade });
+  };
   const [showConfetti, setShowConfetti] = useState(true);
 
   useEffect(() => {
@@ -61,11 +63,10 @@ const WelcomeStep = ({ onComplete }) => {
           <span className="party-emoji">🎉</span>
         </div>
 
-        <h2>Welcome to Orbit Learn!</h2>
+        <h2>{t('welcome.title')}</h2>
 
         <p className="welcome-text">
-          You're all set! {profile?.displayName || 'Your child'} is ready to start
-          an amazing learning adventure with Ollie, our friendly AI tutor.
+          {t('welcome.text', { name: profile?.displayName || t('welcome.defaultName') })}
         </p>
 
         <div className="profile-card">
@@ -81,9 +82,9 @@ const WelcomeStep = ({ onComplete }) => {
             {!(profile?.avatarUrl || profile?.avatarId) && '🐱'}
           </div>
           <div className="profile-details">
-            <span className="profile-name">{profile?.displayName || 'Young Learner'}</span>
+            <span className="profile-name">{profile?.displayName || t('welcome.youngLearner')}</span>
             <span className="profile-info">
-              {profile?.ageGroup === 'YOUNG' ? 'Ages 4-7' : profile?.ageGroup === 'OLDER' ? 'Ages 8-12' : ''} • {formatGrade(profile?.gradeLevel ?? profile?.grade)}
+              {profile?.ageGroup === 'YOUNG' ? t('welcome.agesYoung') : profile?.ageGroup === 'OLDER' ? t('welcome.agesOlder') : ''} • {formatGrade(profile?.gradeLevel ?? profile?.grade)}
             </span>
           </div>
         </div>
@@ -91,30 +92,30 @@ const WelcomeStep = ({ onComplete }) => {
         <div className="features-preview">
           <div className="feature">
             <span className="feature-icon">📚</span>
-            <span className="feature-text">Upload lessons</span>
+            <span className="feature-text">{t('welcome.features.uploadLessons')}</span>
           </div>
           <div className="feature">
             <span className="feature-icon">💬</span>
-            <span className="feature-text">Chat with Ollie</span>
+            <span className="feature-text">{t('welcome.features.chatWithOllie')}</span>
           </div>
           <div className="feature">
             <span className="feature-icon">🎮</span>
-            <span className="feature-text">Earn XP & badges</span>
+            <span className="feature-text">{t('welcome.features.earnXP')}</span>
           </div>
           <div className="feature">
             <span className="feature-icon">📝</span>
-            <span className="feature-text">Create flashcards</span>
+            <span className="feature-text">{t('welcome.features.createFlashcards')}</span>
           </div>
         </div>
 
         <button type="button" className="btn btn-primary start-btn" onClick={onComplete}>
-          <span>Start Learning!</span>
+          <span>{t('welcome.startLearning')}</span>
           <span className="btn-arrow">→</span>
         </button>
 
         <p className="safety-note">
           <span className="shield-icon">🛡️</span>
-          All conversations are monitored for safety. Parents can view activity anytime.
+          {t('welcome.safetyNote')}
         </p>
       </motion.div>
 

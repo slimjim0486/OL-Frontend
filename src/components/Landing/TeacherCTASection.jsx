@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Sparkles,
   BookOpen,
@@ -12,28 +13,15 @@ import {
 } from 'lucide-react';
 
 const TeacherCTASection = () => {
-  const features = [
-    {
-      icon: Sparkles,
-      title: 'AI Lesson Creator',
-      description: 'Generate complete lesson plans in minutes',
-    },
-    {
-      icon: ClipboardCheck,
-      title: 'Quiz Generator',
-      description: 'Create assessments aligned to your content',
-    },
-    {
-      icon: Layers,
-      title: 'Flashcard Maker',
-      description: 'Build study materials automatically',
-    },
-    {
-      icon: Clock,
-      title: 'Save Hours',
-      description: 'Reduce prep time by up to 80%',
-    },
-  ];
+  const { t } = useTranslation('landing');
+  const { lang } = useParams();
+
+  const featureIcons = [Sparkles, ClipboardCheck, Layers, Clock];
+  const featuresData = t('teacherCTA.features', { returnObjects: true }) || [];
+  const features = featuresData.map((feature, index) => ({
+    ...feature,
+    icon: featureIcons[index] || Sparkles,
+  }));
 
   return (
     <section className="py-16 md:py-20 bg-gradient-to-br from-slate-50 to-slate-100 relative overflow-hidden">
@@ -80,17 +68,16 @@ const TeacherCTASection = () => {
               className="inline-flex items-center gap-2 bg-[#2D5A4A]/10 text-[#2D5A4A] px-4 py-2 rounded-full font-bold text-sm mb-6 border border-[#2D5A4A]/20"
             >
               <BookOpen className="w-4 h-4" />
-              For Educators
+              {t('teacherCTA.badge')}
             </motion.div>
 
             <h2 className="text-3xl md:text-4xl lg:text-5xl font-black font-comic mb-4 leading-tight text-gray-900">
-              Are You a{' '}
-              <span className="text-[#2D5A4A]">Teacher?</span>
+              {t('teacherCTA.title')}{' '}
+              <span className="text-[#2D5A4A]">{t('teacherCTA.titleHighlight')}</span>
             </h2>
 
             <p className="text-lg md:text-xl text-gray-600 mb-8 max-w-xl leading-relaxed">
-              Create lessons, quizzes, and study materials in minutes with our AI-powered Teacher Portal.
-              Let Ollie help you spend less time on prep and more time inspiring students.
+              {t('teacherCTA.subtitle')}
             </p>
 
             {/* Features grid */}
@@ -121,25 +108,25 @@ const TeacherCTASection = () => {
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-3">
               <Link
-                to="/teacher/signup"
+                to={`/${lang || 'en'}/teacher/signup`}
                 className="inline-flex items-center justify-center gap-2 bg-[#2D5A4A] text-white text-base font-bold px-6 py-3.5 rounded-xl border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transition-all active:translate-y-[1px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
               >
                 <Zap className="w-5 h-5" />
-                Start Creating Free
+                {t('teacherCTA.cta')}
                 <ArrowRight className="w-5 h-5" />
               </Link>
               <Link
-                to="/teacher/login"
+                to={`/${lang || 'en'}/teacher/login`}
                 className="inline-flex items-center justify-center gap-2 bg-white text-gray-700 text-base font-bold px-6 py-3.5 rounded-xl border-2 border-gray-300 hover:border-[#2D5A4A] hover:text-[#2D5A4A] transition-all"
               >
-                Sign In
+                {t('teacherCTA.signIn')}
               </Link>
             </div>
 
             {/* Trust note */}
             <p className="mt-6 text-sm text-gray-500 flex items-center gap-2">
               <span className="text-[#2D5A4A]">✓</span>
-              Free tier available • No credit card required
+              {t('teacherCTA.note')}
             </p>
           </motion.div>
 

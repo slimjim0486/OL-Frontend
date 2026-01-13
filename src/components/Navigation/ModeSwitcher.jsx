@@ -1,15 +1,17 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMode } from '../../context/ModeContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import './ModeSwitcher.css';
 
 const ModeSwitcher = () => {
   const { currentMode, switchToChildMode } = useMode();
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const [showConfirm, setShowConfirm] = useState(false);
 
   const handleSwitchToParent = () => {
-    navigate('/parent/verify-pin');
+    navigate(buildPath('/parent/verify-pin'));
   };
 
   const handleSwitchToChild = () => {

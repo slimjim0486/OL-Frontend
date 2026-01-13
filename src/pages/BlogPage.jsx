@@ -286,17 +286,17 @@ const BlogPage = () => {
 
               <h1 className="font-editorial text-6xl md:text-7xl lg:text-8xl leading-none mb-8"
                   style={{ color: 'var(--color-charcoal)' }}>
-                Stories for
+                Where Learning
                 <br />
                 <span className="font-editorial-italic" style={{ color: 'var(--color-teal)' }}>
-                  Growing Minds
+                  Comes Alive
                 </span>
               </h1>
 
               <p className="text-xl md:text-2xl max-w-2xl leading-relaxed"
                  style={{ color: 'var(--color-charcoal)', opacity: 0.7 }}>
-                Thoughtful perspectives on AI-powered learning, child development,
-                and the art of nurturing curiosity in the digital age.
+                Insights for educators and families on AI-powered education,
+                innovative teaching strategies, and helping every child thrive.
               </p>
             </motion.div>
           </div>

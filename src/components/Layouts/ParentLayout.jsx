@@ -3,6 +3,7 @@ import { Outlet, useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { useMode } from '../../context/ModeContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { ParentNavigation, ModeSwitcher } from '../Navigation';
 import DashboardFooter from '../common/DashboardFooter';
 import LanguageSwitcher from '../LanguageSwitcher';
@@ -13,6 +14,7 @@ const ParentLayout = () => {
   const location = useLocation();
   const { lang } = useParams();
   const { t } = useTranslation(['parent', 'common']);
+  const { buildPath } = useLocalizedPath();
 
   // Try to get auth context
   let currentUser = null;
@@ -35,7 +37,7 @@ const ParentLayout = () => {
   }
 
   const handleLogoClick = () => {
-    navigate('/parent/dashboard');
+    navigate(buildPath('/parent/dashboard'));
   };
 
   const handleSwitchToChild = () => {
@@ -45,7 +47,7 @@ const ParentLayout = () => {
       switchToChildMode();
     } else {
       // Fallback if mode context not available
-      navigate('/learn');
+      navigate(buildPath('/learn'));
     }
   };
 

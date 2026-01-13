@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { authAPI } from '../services/api/authAPI';
 import { tokenManager } from '../services/api/tokenManager';
@@ -22,6 +22,13 @@ const ModeContext = createContext(null);
  */
 export function ModeProvider({ children }) {
   const navigate = useNavigate();
+  const { lang = 'en' } = useParams();
+
+  // Helper to build language-prefixed paths
+  const buildPath = useCallback((path) => {
+    const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+    return `/${lang}${normalizedPath}`;
+  }, [lang]);
 
   // Try to get auth context - may not be available yet
   let authContext = null;
@@ -143,7 +150,7 @@ export function ModeProvider({ children }) {
         }
 
         // Navigate to parent dashboard
-        navigate('/parent/dashboard');
+        navigate(buildPath('/parent/dashboard'));
 
         setIsTransitioning(false);
         return { success: true };
@@ -175,7 +182,7 @@ export function ModeProvider({ children }) {
         timeUntilUnlock: errorData.timeUntilUnlock,
       };
     }
-  }, [user, currentProfile, navigate]);
+  }, [user, currentProfile, navigate, buildPath]);
 
   /**
    * Switch to child mode
@@ -194,8 +201,8 @@ export function ModeProvider({ children }) {
     }
 
     // Navigate to child learning dashboard
-    navigate('/learn');
-  }, [navigate]);
+    navigate(buildPath('/learn'));
+  }, [navigate, buildPath]);
 
   /**
    * Update auto-switch preferences

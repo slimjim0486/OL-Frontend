@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import SignUpStep from './SignUpStep';
 import EmailVerificationStep from './EmailVerificationStep';
 import ConsentMethodStep from './ConsentMethodStep';
@@ -24,6 +25,7 @@ const STEPS = {
 
 const OnboardingFlow = ({ initialStep = STEPS.SIGNUP }) => {
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const {
     user,
     isAuthenticated,
@@ -85,7 +87,7 @@ const OnboardingFlow = ({ initialStep = STEPS.SIGNUP }) => {
         // Stay on welcome
       } else if (currentStep !== STEPS.CONSENT_METHOD && currentStep !== STEPS.KBQ && currentStep !== STEPS.CREDIT_CARD && currentStep !== STEPS.CREATE_PROFILE) {
         // User is fully set up, redirect to learning dashboard
-        navigate('/learn');
+        navigate(buildPath('/learn'));
       }
     }
   }, [
@@ -173,7 +175,7 @@ const OnboardingFlow = ({ initialStep = STEPS.SIGNUP }) => {
 
   const handleWelcomeComplete = () => {
     // Navigate to child learning dashboard after onboarding
-    navigate('/learn');
+    navigate(buildPath('/learn'));
   };
 
   const getCurrentStepNumber = () => {

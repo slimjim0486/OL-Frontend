@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMode } from '../../context/ModeContext';
 import { useAuth } from '../../context/AuthContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import './ParentPinVerification.css';
 
 const ParentPinVerification = () => {
@@ -11,6 +12,7 @@ const ParentPinVerification = () => {
   const location = useLocation();
   const { switchToParentMode } = useMode();
   const { user, isAuthenticated } = useAuth();
+  const { buildPath } = useLocalizedPath();
 
   // Registered users who completed onboarding have a PIN
   // Check user.hasPin if available, otherwise assume authenticated users have a PIN
@@ -84,7 +86,7 @@ const ParentPinVerification = () => {
 
       if (result.success) {
         // Navigate to intended destination or default to dashboard
-        const from = location.state?.from?.pathname || '/parent/dashboard';
+        const from = location.state?.from?.pathname || buildPath('/parent/dashboard');
         navigate(from);
       } else {
         // Update lockout state from response if available
@@ -117,7 +119,7 @@ const ParentPinVerification = () => {
   };
 
   const handleCancel = () => {
-    navigate('/learn');
+    navigate(buildPath('/learn'));
   };
 
   return (

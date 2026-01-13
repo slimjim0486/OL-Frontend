@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
+import { useLocalizedPath } from '../hooks/useLocalizedPath';
 import ForgotPasswordModal from '../components/Onboarding/ForgotPasswordModal';
 import GoogleSignInButton from '../components/Onboarding/GoogleSignInButton';
 import { ExitIntentPopup } from '../components/Landing';
@@ -12,6 +13,7 @@ const LoginPage = () => {
   const { t } = useTranslation('auth');
   const { lang } = useParams();
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const {
     signIn,
     googleSignIn,
@@ -43,20 +45,20 @@ const LoginPage = () => {
 
     if (isAuthenticated) {
       // Determine where to redirect
-      let targetPath = '/learn'; // Default destination
+      let targetPath = buildPath('/learn'); // Default destination
       let targetState = undefined;
 
       if (needsEmailVerification) {
-        targetPath = '/onboarding';
+        targetPath = buildPath('/onboarding');
         targetState = { step: 'email_verification' };
       } else if (needsConsent) {
-        targetPath = '/onboarding';
+        targetPath = buildPath('/onboarding');
         targetState = { step: 'consent_method' };
       } else if (needsChildProfile) {
-        targetPath = '/onboarding';
+        targetPath = buildPath('/onboarding');
         targetState = { step: 'create_profile' };
       }
-      // If none of the above, targetPath remains '/learn'
+      // If none of the above, targetPath remains '/{lang}/learn'
 
       // For post-login redirect, use window.location to ensure clean navigation
       // This avoids race conditions with React state propagation
@@ -68,7 +70,7 @@ const LoginPage = () => {
         navigate(targetPath, targetState ? { state: targetState, replace: true } : { replace: true });
       }
     }
-  }, [isAuthenticated, hasConsent, children, needsEmailVerification, needsConsent, needsChildProfile, isReady, navigate]);
+  }, [isAuthenticated, hasConsent, children, needsEmailVerification, needsConsent, needsChildProfile, isReady, navigate, buildPath]);
 
   const validateForm = () => {
     const newErrors = {};
@@ -129,7 +131,7 @@ const LoginPage = () => {
 
       // For new Google users, redirect to onboarding consent step
       if (result.isNewUser) {
-        window.location.href = '/onboarding?step=consent_method';
+        window.location.href = `${buildPath('/onboarding')}?step=consent_method`;
       }
       // For existing users, useEffect will handle redirect based on their state
     } catch (err) {

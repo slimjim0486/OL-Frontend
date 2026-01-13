@@ -481,6 +481,15 @@ export const teacherAPI = {
     return teacherRequest(`/quota/check?${params}`, { method: 'GET' });
   },
 
+  /**
+   * Get recent activities for the notification dropdown
+   * @param {number} limit - Number of activities to fetch (default: 10, max: 20)
+   * @returns {Promise<{activities: Array, hasNew: boolean, newestTimestamp: string|null}>}
+   */
+  getActivities: async (limit = 10) => {
+    return teacherRequest(`/activities?limit=${limit}`, { method: 'GET' });
+  },
+
   // ============================================
   // SUBSCRIPTION MANAGEMENT
   // ============================================

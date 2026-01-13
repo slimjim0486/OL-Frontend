@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Bell, Search, HelpCircle, Menu } from 'lucide-react';
+import { Search, HelpCircle, Menu } from 'lucide-react';
+import ActivityDropdown from './ActivityDropdown';
 
 const TeacherHeader = ({ title, subtitle, actions, onMenuToggle }) => {
   const { t } = useTranslation('teacher');
@@ -62,12 +63,8 @@ const TeacherHeader = ({ title, subtitle, actions, onMenuToggle }) => {
               <HelpCircle className="w-5 h-5" />
             </button>
 
-            {/* Notifications */}
-            <button className="relative p-2 sm:p-2.5 rounded-xl text-teacher-inkLight hover:text-teacher-ink hover:bg-white transition-all">
-              <Bell className="w-5 h-5" />
-              {/* Notification dot */}
-              <span className="absolute top-1.5 sm:top-2 right-1.5 sm:right-2 w-2 h-2 bg-teacher-terracotta rounded-full" />
-            </button>
+            {/* Activity Dropdown */}
+            <ActivityDropdown />
 
             {/* Custom Actions - hidden on mobile, shown as icon on tablet */}
             {actions && (

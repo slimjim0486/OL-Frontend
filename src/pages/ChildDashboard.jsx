@@ -13,6 +13,7 @@ import { subscriptionAPI } from '../services/api/subscriptionAPI';
 import UploadModal from '../components/Upload/UploadModal';
 import LessonLimitModal from '../components/Parent/LessonLimitModal';
 import { SuggestionBox } from '../components/SuggestionBox';
+import { AnimatedStat, SampleLessonCarousel } from '../components/Dashboard';
 
 const ChildDashboard = () => {
     const { t } = useTranslation('child');
@@ -215,32 +216,34 @@ const ChildDashboard = () => {
                 </Link>
             </div>
 
-            {/* Stats Row - uses useChildStats which fetches from database */}
+            {/* Stats Row - Animated stats with count-up, progress bars, and effects */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                <div className="bg-white p-4 rounded-xl border-2 border-gray-200 text-center">
-                    <div className="text-3xl font-black text-nanobanana-blue">
-                        {statsLoading ? '-' : stats.lessonsCompleted}
-                    </div>
-                    <div className="text-sm text-gray-600 font-medium">{t('dashboard.lessonsDone')}</div>
-                </div>
-                <div className="bg-white p-4 rounded-xl border-2 border-gray-200 text-center">
-                    <div className="text-3xl font-black text-nanobanana-green">
-                        {statsLoading ? '-' : stats.streak?.current}
-                    </div>
-                    <div className="text-sm text-gray-600 font-medium">{t('dashboard.dayStreak')}</div>
-                </div>
-                <div className="bg-white p-4 rounded-xl border-2 border-gray-200 text-center">
-                    <div className="text-3xl font-black text-nanobanana-yellow">
-                        {statsLoading ? '-' : stats.badgesEarned}
-                    </div>
-                    <div className="text-sm text-gray-600 font-medium">{t('dashboard.badgesEarned')}</div>
-                </div>
-                <div className="bg-white p-4 rounded-xl border-2 border-gray-200 text-center">
-                    <div className="text-3xl font-black text-pink-500">
-                        {statsLoading ? '-' : stats.xp}
-                    </div>
-                    <div className="text-sm text-gray-600 font-medium">{t('dashboard.xpPoints')}</div>
-                </div>
+                <AnimatedStat
+                    value={statsLoading ? 0 : stats.lessonsCompleted}
+                    label={t('dashboard.lessonsDone')}
+                    color="nanobanana-blue"
+                />
+                <AnimatedStat
+                    value={statsLoading ? 0 : stats.streak?.current || 0}
+                    label={t('dashboard.dayStreak')}
+                    color="nanobanana-green"
+                    showFlame={true}
+                    isFlameActive={stats.streak?.isActiveToday}
+                />
+                <Link to={buildPath('/learn/achievements')}>
+                    <AnimatedStat
+                        value={statsLoading ? 0 : stats.badgesEarned}
+                        label={t('dashboard.badgesEarned')}
+                        color="nanobanana-yellow"
+                    />
+                </Link>
+                <AnimatedStat
+                    value={statsLoading ? 0 : stats.xp}
+                    label={t('dashboard.xpPoints')}
+                    color="pink-500"
+                    showProgress={true}
+                    progressPercent={stats.percentToNextLevel || 0}
+                />
             </div>
 
             {/* Loading State */}
@@ -313,26 +316,33 @@ const ChildDashboard = () => {
                 </div>
             )}
 
-            {/* Empty State */}
+            {/* Empty State - Show Sample Lessons for First-Time Users */}
             {!isLoading && lessonsLoaded && (!recentLessons || recentLessons.length === 0) && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="bg-gradient-to-br from-nanobanana-yellow/20 to-nanobanana-green/20 rounded-3xl border-4 border-dashed border-gray-300 p-12 text-center"
-                >
-                    <div className="w-24 h-24 mx-auto mb-6 bg-nanobanana-yellow rounded-full border-4 border-black flex items-center justify-center">
-                        <span className="text-5xl">📚</span>
-                    </div>
-                    <h2 className="text-2xl font-bold font-comic mb-2">{t('dashboard.noLessons')}</h2>
-                    <p className="text-gray-600 mb-6">{t('dashboard.noLessonsDescription')}</p>
-                    <button
-                        onClick={handleStartNewLesson}
-                        className="inline-flex items-center gap-2 bg-nanobanana-green text-white font-bold px-6 py-3 rounded-xl border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transition-all"
+                <>
+                    {/* Sample Lesson Carousel - Instant Learning */}
+                    <SampleLessonCarousel />
+
+                    {/* Optional: Upload Your Own */}
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 0.3 }}
+                        className="bg-gradient-to-br from-nanobanana-yellow/10 to-nanobanana-green/10 rounded-2xl border-2 border-dashed border-gray-300 p-8 text-center"
                     >
-                        <Upload className="w-5 h-5" />
-                        {t('dashboard.uploadFirstLesson')}
-                    </button>
-                </motion.div>
+                        <div className="w-16 h-16 mx-auto mb-4 bg-nanobanana-yellow/50 rounded-full flex items-center justify-center">
+                            <Upload className="w-8 h-8 text-gray-700" />
+                        </div>
+                        <h3 className="text-lg font-bold mb-2">{t('dashboard.orUploadYourOwn', 'Or Upload Your Own')}</h3>
+                        <p className="text-gray-600 text-sm mb-4">{t('dashboard.uploadDescription', 'Have study materials? Upload them to create personalized lessons.')}</p>
+                        <button
+                            onClick={handleStartNewLesson}
+                            className="inline-flex items-center gap-2 bg-white text-gray-800 font-semibold px-5 py-2.5 rounded-xl border-2 border-gray-300 hover:border-nanobanana-green hover:bg-nanobanana-green/10 transition-all"
+                        >
+                            <Upload className="w-4 h-4" />
+                            {t('dashboard.uploadLesson')}
+                        </button>
+                    </motion.div>
+                </>
             )}
 
             {/* Upload Modal */}

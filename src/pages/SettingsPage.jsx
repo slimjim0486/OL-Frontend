@@ -4,6 +4,7 @@ import { settingsAPI } from '../services/api/settingsAPI';
 import { shareAPI } from '../services/api/shareAPI';
 import { useAuth } from '../context/AuthContext';
 import ResetKBQModal from '../components/Parent/ResetKBQModal';
+import soundManager from '../utils/soundManager';
 import './SettingsPage.css';
 
 // Timezone options (common ones)
@@ -74,6 +75,9 @@ const SettingsPage = () => {
   const [referralStats, setReferralStats] = useState(null);
   const [isLoadingSharing, setIsLoadingSharing] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
+
+  // Sound effects state (initialized from localStorage)
+  const [soundsEnabled, setSoundsEnabled] = useState(() => soundManager.initPreference());
 
   // Auth context for updating user data
   let updateUser = null;
@@ -386,6 +390,18 @@ const SettingsPage = () => {
       setTimeout(() => setCopiedCode(false), 2000);
     } catch (err) {
       console.error('Failed to copy:', err);
+    }
+  };
+
+  // Toggle sound effects
+  const handleToggleSounds = () => {
+    const newValue = !soundsEnabled;
+    setSoundsEnabled(newValue);
+    soundManager.setEnabled(newValue);
+    // Play a sample sound if enabling to confirm it works
+    if (newValue) {
+      soundManager.handleInteraction();
+      setTimeout(() => soundManager.playXP(), 100);
     }
   };
 
@@ -958,6 +974,21 @@ const SettingsPage = () => {
                   </div>
                   <label className="toggle">
                     <input type="checkbox" defaultChecked />
+                    <span className="toggle-slider"></span>
+                  </label>
+                </div>
+
+                <div className="notification-item">
+                  <div className="notification-info">
+                    <span className="notification-title">{t('settings.notifications.soundEffects', 'Sound Effects')}</span>
+                    <span className="notification-desc">{t('settings.notifications.soundEffectsDesc', 'Play sounds when your child earns XP, badges, or levels up')}</span>
+                  </div>
+                  <label className="toggle">
+                    <input
+                      type="checkbox"
+                      checked={soundsEnabled}
+                      onChange={handleToggleSounds}
+                    />
                     <span className="toggle-slider"></span>
                   </label>
                 </div>

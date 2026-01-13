@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useReducer, useCallback, useEffect, useRef } from 'react';
 import { gamificationAPI } from '../services/api/gamificationAPI';
 import { useAuth } from './AuthContext';
+import soundManager from '../utils/soundManager';
 
 // Initial state
 const initialState = {
@@ -304,6 +305,54 @@ export function GamificationProvider({ children }) {
       console.error('Failed to record activity:', err);
     });
   }, [childId, state.isInitialized]);
+
+  // Initialize sound manager on first user interaction
+  useEffect(() => {
+    soundManager.initPreference();
+
+    const handleInteraction = () => {
+      soundManager.handleInteraction();
+      // Remove listeners after first interaction
+      document.removeEventListener('click', handleInteraction);
+      document.removeEventListener('touchstart', handleInteraction);
+    };
+
+    document.addEventListener('click', handleInteraction);
+    document.addEventListener('touchstart', handleInteraction);
+
+    return () => {
+      document.removeEventListener('click', handleInteraction);
+      document.removeEventListener('touchstart', handleInteraction);
+    };
+  }, []);
+
+  // Play celebration sounds when achievements trigger
+  useEffect(() => {
+    if (!state.pendingCelebration) return;
+
+    const { type } = state.pendingCelebration;
+
+    switch (type) {
+      case 'levelUp':
+        soundManager.playLevelUp();
+        break;
+      case 'badge':
+        soundManager.playBadge();
+        break;
+      case 'bigXP':
+        soundManager.playXP();
+        break;
+      case 'streak':
+        soundManager.playStreak();
+        break;
+      case 'welcome':
+        soundManager.playWelcome();
+        break;
+      default:
+        // Play XP sound for generic celebrations
+        soundManager.playXP();
+    }
+  }, [state.pendingCelebration]);
 
   // Award XP via API
   const earnXP = useCallback(async (amount, reason = 'CHAT_QUESTION') => {

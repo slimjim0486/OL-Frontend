@@ -443,6 +443,7 @@ const mainRoutes = [
             { index: true, element: <ChildDashboard /> },
             { path: 'study', element: <Navigate to="../learn" replace /> },
             { path: 'study/:lessonId', element: <StudyPage /> },
+            { path: 'study/sample/:sampleId', element: <StudyPage /> },
             { path: 'achievements', element: <AchievementsPage /> },
             { path: 'flashcards', element: <FlashcardsPage /> },
             { path: 'flashcards/:deckId', element: <FlashcardsPage /> },

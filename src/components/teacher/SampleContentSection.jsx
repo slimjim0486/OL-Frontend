@@ -2,6 +2,8 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
+import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import teacherAPI from '../../services/api/teacherAPI';
 import {
   X,
   Sparkles,
@@ -23,8 +25,13 @@ import {
   VolumeX,
 } from 'lucide-react';
 
-// Storage key for dismissed samples
+// Storage keys
 const DISMISSED_SAMPLES_KEY = 'orbitlearn_dismissed_teacher_samples';
+const SECTION_VISIBILITY_KEY = 'orbitlearn_hide_samples_section';
+const USER_INTERACTED_KEY = 'orbitlearn_samples_user_interacted';
+
+// Minimum content count to auto-hide samples
+const AUTO_HIDE_THRESHOLD = 2;
 
 // Subject icon mapping
 const subjectIcons = {
@@ -626,8 +633,11 @@ const EmptyState = ({ onRestore }) => (
 const SampleContentSection = ({ onTrySample }) => {
   const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
+  const { teacher, isAuthenticated } = useTeacherAuth();
   const [dismissedIds, setDismissedIds] = useState([]);
   const [isVisible, setIsVisible] = useState(true);
+  const [contentCount, setContentCount] = useState(0);
+  const [hasCheckedAutoHide, setHasCheckedAutoHide] = useState(false);
 
   // Load dismissed samples from localStorage
   useEffect(() => {
@@ -640,6 +650,58 @@ const SampleContentSection = ({ onTrySample }) => {
       console.error('Failed to load dismissed samples:', e);
     }
   }, []);
+
+  // Fetch content count and check for auto-hide
+  useEffect(() => {
+    const checkAutoHide = async () => {
+      if (!isAuthenticated || hasCheckedAutoHide) return;
+
+      try {
+        // Check if user has manually interacted with section visibility
+        const userInteracted = localStorage.getItem(USER_INTERACTED_KEY) === 'true';
+
+        if (userInteracted) {
+          // User has interacted, respect their choice from SECTION_VISIBILITY_KEY
+          const hidden = localStorage.getItem(SECTION_VISIBILITY_KEY) === 'true';
+          setIsVisible(!hidden);
+          setHasCheckedAutoHide(true);
+          return;
+        }
+
+        // User hasn't interacted, check content count
+        const response = await teacherAPI.getTotalContentCount();
+        if (response.success && response.data) {
+          const count = response.data.totalCount;
+          setContentCount(count);
+
+          // Auto-hide if teacher has 2+ pieces of content
+          if (count >= AUTO_HIDE_THRESHOLD) {
+            setIsVisible(false);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to check content count:', error);
+      } finally {
+        setHasCheckedAutoHide(true);
+      }
+    };
+
+    checkAutoHide();
+  }, [isAuthenticated, hasCheckedAutoHide]);
+
+  // Check if section should be hidden from localStorage (for non-authenticated or manual hide)
+  useEffect(() => {
+    if (hasCheckedAutoHide) return; // Skip if already checked via auto-hide logic
+
+    try {
+      const hidden = localStorage.getItem(SECTION_VISIBILITY_KEY);
+      if (hidden === 'true') {
+        setIsVisible(false);
+      }
+    } catch (e) {
+      console.error('Failed to load section visibility:', e);
+    }
+  }, [hasCheckedAutoHide]);
 
   // Get current week's samples (excluding dismissed) - show 2 lesson samples to make room for audio
   const visibleSamples = useMemo(() => {
@@ -680,37 +742,27 @@ const SampleContentSection = ({ onTrySample }) => {
     }
   };
 
-  // Hide entire section toggle
+  // Hide entire section toggle (manual user action)
   const handleHideSection = () => {
     setIsVisible(false);
     try {
-      localStorage.setItem('orbitlearn_hide_samples_section', 'true');
+      localStorage.setItem(SECTION_VISIBILITY_KEY, 'true');
+      localStorage.setItem(USER_INTERACTED_KEY, 'true'); // Mark that user manually interacted
     } catch (e) {
       console.error('Failed to save section visibility:', e);
     }
   };
 
-  // Show section again
+  // Show section again (manual user action)
   const handleShowSection = () => {
     setIsVisible(true);
     try {
-      localStorage.removeItem('orbitlearn_hide_samples_section');
+      localStorage.removeItem(SECTION_VISIBILITY_KEY);
+      localStorage.setItem(USER_INTERACTED_KEY, 'true'); // Mark that user manually interacted
     } catch (e) {
       console.error('Failed to clear section visibility:', e);
     }
   };
-
-  // Check if section should be hidden
-  useEffect(() => {
-    try {
-      const hidden = localStorage.getItem('orbitlearn_hide_samples_section');
-      if (hidden === 'true') {
-        setIsVisible(false);
-      }
-    } catch (e) {
-      console.error('Failed to load section visibility:', e);
-    }
-  }, []);
 
   // Show collapsed state when hidden
   if (!isVisible) {

@@ -589,6 +589,14 @@ export const teacherAPI = {
   },
 
   /**
+   * Get total count of all content types
+   * Used to determine if sample content should be auto-hidden
+   */
+  getTotalContentCount: async () => {
+    return teacherRequest('/content/total-count', { method: 'GET' });
+  },
+
+  /**
    * Create new content
    */
   createContent: async (data) => {

@@ -1,7 +1,100 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 
-const Ollie = ({ isTyping = false, size = 'default' }) => {
+/**
+ * Animation variants for different Ollie states
+ */
+const animationVariants = {
+  idle: {
+    y: [-3, 3],
+    rotate: 0,
+    scale: 1,
+  },
+  waving: {
+    y: [-3, 3],
+    rotate: [0, -10, 10, -10, 0],
+    scale: 1,
+  },
+  celebrating: {
+    y: [-8, 8],
+    rotate: [0, -5, 5, 0],
+    scale: [1, 1.1, 1],
+  },
+  pointing: {
+    y: [-2, 2],
+    rotate: -8,
+    scale: 1,
+  },
+};
+
+/**
+ * Transition configurations for each animation
+ */
+const animationTransitions = {
+  idle: {
+    y: {
+      duration: 2,
+      repeat: Infinity,
+      repeatType: 'reverse',
+      ease: 'easeInOut',
+    },
+  },
+  waving: {
+    y: {
+      duration: 2,
+      repeat: Infinity,
+      repeatType: 'reverse',
+      ease: 'easeInOut',
+    },
+    rotate: {
+      duration: 0.6,
+      repeat: Infinity,
+      repeatType: 'loop',
+      ease: 'easeInOut',
+    },
+  },
+  celebrating: {
+    y: {
+      duration: 0.5,
+      repeat: Infinity,
+      repeatType: 'reverse',
+      ease: 'easeInOut',
+    },
+    rotate: {
+      duration: 0.3,
+      repeat: Infinity,
+      repeatType: 'reverse',
+      ease: 'easeInOut',
+    },
+    scale: {
+      duration: 0.5,
+      repeat: Infinity,
+      repeatType: 'reverse',
+      ease: 'easeInOut',
+    },
+  },
+  pointing: {
+    y: {
+      duration: 2,
+      repeat: Infinity,
+      repeatType: 'reverse',
+      ease: 'easeInOut',
+    },
+    rotate: {
+      duration: 0.3,
+    },
+  },
+};
+
+/**
+ * Ollie - The friendly learning mascot
+ *
+ * @param {Object} props
+ * @param {boolean} props.isTyping - Show typing indicator
+ * @param {string} props.size - Size variant: 'small' | 'default' | 'large' | 'xlarge'
+ * @param {string} props.animation - Animation state: 'idle' | 'waving' | 'celebrating' | 'pointing'
+ */
+const Ollie = ({ isTyping = false, size = 'default', animation = 'idle' }) => {
   // Size variants
   const sizeClasses = {
     small: 'w-10 h-10',
@@ -10,22 +103,16 @@ const Ollie = ({ isTyping = false, size = 'default' }) => {
     xlarge: 'w-32 h-32',
   };
 
-  // Bounce animation
-  const bounceTransition = {
-    y: {
-      duration: 2,
-      repeat: Infinity,
-      repeatType: 'reverse',
-      ease: 'easeInOut',
-    },
-  };
+  // Get animation config
+  const variant = animationVariants[animation] || animationVariants.idle;
+  const transition = animationTransitions[animation] || animationTransitions.idle;
 
   return (
     <div className={`relative ${sizeClasses[size] || sizeClasses.default} flex items-center justify-center`}>
       <motion.div
         className="w-full h-full"
-        animate={{ y: [-3, 3] }}
-        transition={bounceTransition}
+        animate={variant}
+        transition={transition}
       >
         <img
           src="/assets/images/optimized/ollie-avatar-200.webp"

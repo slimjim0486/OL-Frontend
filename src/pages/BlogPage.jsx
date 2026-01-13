@@ -16,9 +16,11 @@ import {
   Mail
 } from 'lucide-react';
 import { blogPosts, getAllCategories } from '../data/blogPosts';
+import { useLocalizedPath } from '../hooks/useLocalizedPath';
 
 // Editorial magazine-style blog page
 const BlogPage = () => {
+  const { buildPath } = useLocalizedPath();
   const categories = getAllCategories();
   const featuredPost = blogPosts[0];
   const secondaryFeatured = blogPosts.slice(1, 3);
@@ -215,7 +217,7 @@ const BlogPage = () => {
           <div className="max-w-7xl mx-auto">
             <div className="flex items-center justify-between backdrop-blur-md rounded-2xl px-6 py-3 shadow-lg"
                  style={{ backgroundColor: 'rgba(253, 248, 243, 0.9)', border: '1px solid rgba(45, 90, 90, 0.1)' }}>
-              <Link to="/" className="flex items-center gap-3 group">
+              <Link to={buildPath("/")} className="flex items-center gap-3 group">
                 <div className="w-10 h-10 rounded-xl flex items-center justify-center"
                      style={{ backgroundColor: 'var(--color-teal)' }}>
                   <Sparkles className="w-5 h-5 text-white" />
@@ -227,7 +229,7 @@ const BlogPage = () => {
 
               <div className="flex items-center gap-3">
                 <Link
-                  to="/dashboard"
+                  to={buildPath("/dashboard")}
                   className="hidden md:flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all hover:scale-105"
                   style={{ backgroundColor: 'var(--color-teal)', color: 'white' }}
                 >
@@ -235,7 +237,7 @@ const BlogPage = () => {
                   Parent Portal
                 </Link>
                 <Link
-                  to="/teacher/dashboard"
+                  to={buildPath("/teacher/dashboard")}
                   className="hidden md:flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all hover:scale-105"
                   style={{ backgroundColor: 'var(--color-terracotta)', color: 'white' }}
                 >
@@ -596,7 +598,7 @@ const BlogPage = () => {
 
               <p className="text-white/50 text-sm mt-6">
                 No spam, ever. Unsubscribe anytime.{' '}
-                <Link to="/privacy-policy" className="underline hover:text-white/70">
+                <Link to={buildPath("/privacy-policy")} className="underline hover:text-white/70">
                   Privacy Policy
                 </Link>
               </p>
@@ -633,7 +635,7 @@ const BlogPage = () => {
                   AI-powered education that adapts to every child's unique way of learning.
                 </p>
                 <Link
-                  to="/onboarding"
+                  to={buildPath("/onboarding")}
                   className="inline-flex items-center gap-3 px-8 py-4 rounded-xl font-semibold transition-all hover:scale-105 hover:shadow-xl group"
                   style={{ backgroundColor: 'var(--color-teal)', color: 'white' }}
                 >
@@ -684,10 +686,10 @@ const BlogPage = () => {
 
               <div className="flex flex-wrap items-center justify-center gap-6 text-sm"
                    style={{ color: 'var(--color-charcoal)', opacity: 0.6 }}>
-                <Link to="/privacy-policy" className="hover:opacity-100 transition-opacity">Privacy Policy</Link>
-                <Link to="/terms" className="hover:opacity-100 transition-opacity">Terms of Service</Link>
-                <Link to="/coppa" className="hover:opacity-100 transition-opacity">COPPA Compliance</Link>
-                <Link to="/contact" className="hover:opacity-100 transition-opacity">Contact</Link>
+                <Link to={buildPath("/privacy-policy")} className="hover:opacity-100 transition-opacity">Privacy Policy</Link>
+                <Link to={buildPath("/terms")} className="hover:opacity-100 transition-opacity">Terms of Service</Link>
+                <Link to={buildPath("/coppa")} className="hover:opacity-100 transition-opacity">COPPA Compliance</Link>
+                <Link to={buildPath("/contact")} className="hover:opacity-100 transition-opacity">Contact</Link>
               </div>
 
               <p className="text-sm" style={{ color: 'var(--color-charcoal)', opacity: 0.5 }}>

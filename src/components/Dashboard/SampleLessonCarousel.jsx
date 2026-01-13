@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, forwardRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
@@ -126,7 +126,7 @@ const SampleLessonCard = ({ lesson, onStart, onDismiss, index }) => {
  * This component shows pre-computed sample lessons in a horizontal carousel,
  * allowing children to immediately start learning without waiting for parent uploads.
  */
-const SampleLessonCarousel = ({ onLessonStart }) => {
+const SampleLessonCarousel = forwardRef(({ onLessonStart }, ref) => {
   const { t } = useTranslation('child');
   const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
@@ -249,7 +249,7 @@ const SampleLessonCarousel = ({ onLessonStart }) => {
   }
 
   return (
-    <div className="mb-8">
+    <div ref={ref} className="mb-8">
       {/* Section header with collapse toggle */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
@@ -354,6 +354,9 @@ const SampleLessonCarousel = ({ onLessonStart }) => {
       </AnimatePresence>
     </div>
   );
-};
+});
+
+// Display name for debugging
+SampleLessonCarousel.displayName = 'SampleLessonCarousel';
 
 export default SampleLessonCarousel;

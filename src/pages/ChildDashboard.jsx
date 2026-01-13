@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, Link } from 'react-router-dom';
@@ -8,10 +8,12 @@ import { useAuth } from '../context/AuthContext';
 import { useGamificationContext } from '../context/GamificationContext';
 import { useChildStats } from '../hooks/useChildStats';
 import { useLocalizedPath } from '../hooks/useLocalizedPath';
+import { useFirstTimeExperience } from '../hooks/useFirstTimeExperience';
 import { api } from '../services/api/apiClient';
 import { subscriptionAPI } from '../services/api/subscriptionAPI';
 import UploadModal from '../components/Upload/UploadModal';
 import LessonLimitModal from '../components/Parent/LessonLimitModal';
+import OllieTutorial from '../components/Onboarding/OllieTutorial';
 import { SuggestionBox } from '../components/SuggestionBox';
 import { AnimatedStat, SampleLessonCarousel } from '../components/Dashboard';
 
@@ -23,6 +25,12 @@ const ChildDashboard = () => {
     const [isLimitModalOpen, setIsLimitModalOpen] = useState(false);
     const [usageData, setUsageData] = useState(null);
     const [deletingLessonId, setDeletingLessonId] = useState(null);
+    const [tutorialActive, setTutorialActive] = useState(false);
+
+    // Refs for tutorial spotlight targets
+    const sampleCarouselRef = useRef(null);
+    const statsRowRef = useRef(null);
+    const uploadButtonRef = useRef(null);
 
     // Get lessons directly from context - database is the source of truth
     const {
@@ -53,6 +61,42 @@ const ChildDashboard = () => {
     } catch (e) {
         // AuthProvider not available
     }
+
+    // First-time experience tutorial
+    const {
+        showTutorial,
+        currentStep,
+        nextStep,
+        skipTutorial,
+        completeTutorial,
+    } = useFirstTimeExperience(currentProfile?.id);
+
+    // Trigger tutorial when conditions are met (new user with empty lessons)
+    useEffect(() => {
+        // Only show tutorial for new users (no lessons) when data is loaded
+        if (showTutorial && lessonsLoaded && !isLoadingLessons && (!recentLessons || recentLessons.length === 0)) {
+            // Small delay to let the page render first
+            const timer = setTimeout(() => {
+                setTutorialActive(true);
+            }, 500);
+            return () => clearTimeout(timer);
+        }
+    }, [showTutorial, lessonsLoaded, isLoadingLessons, recentLessons]);
+
+    // Tutorial handlers
+    const handleTutorialNext = () => {
+        nextStep();
+    };
+
+    const handleTutorialSkip = () => {
+        setTutorialActive(false);
+        skipTutorial();
+    };
+
+    const handleTutorialComplete = () => {
+        setTutorialActive(false);
+        completeTutorial();
+    };
 
     // Auto-refresh data when child profile changes
     useEffect(() => {
@@ -173,6 +217,7 @@ const ChildDashboard = () => {
             {/* Quick Actions */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
                 <motion.button
+                    ref={uploadButtonRef}
                     whileHover={{ scale: 1.02, y: -4 }}
                     whileTap={{ scale: 0.98 }}
                     onClick={handleStartNewLesson}
@@ -217,7 +262,7 @@ const ChildDashboard = () => {
             </div>
 
             {/* Stats Row - Animated stats with count-up, progress bars, and effects */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div ref={statsRowRef} className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
                 <AnimatedStat
                     value={statsLoading ? 0 : stats.lessonsCompleted}
                     label={t('dashboard.lessonsDone')}
@@ -320,7 +365,7 @@ const ChildDashboard = () => {
             {!isLoading && lessonsLoaded && (!recentLessons || recentLessons.length === 0) && (
                 <>
                     {/* Sample Lesson Carousel - Instant Learning */}
-                    <SampleLessonCarousel />
+                    <SampleLessonCarousel ref={sampleCarouselRef} />
 
                     {/* Optional: Upload Your Own */}
                     <motion.div
@@ -364,6 +409,20 @@ const ChildDashboard = () => {
 
             {/* Suggestion Box */}
             <SuggestionBox variant="student" />
+
+            {/* Ollie Tutorial for First-Time Users */}
+            <OllieTutorial
+                isActive={tutorialActive}
+                currentStep={currentStep}
+                onNext={handleTutorialNext}
+                onSkip={handleTutorialSkip}
+                onComplete={handleTutorialComplete}
+                targets={{
+                    sampleCarousel: sampleCarouselRef,
+                    statsRow: statsRowRef,
+                    uploadButton: uploadButtonRef,
+                }}
+            />
         </div>
     );
 };

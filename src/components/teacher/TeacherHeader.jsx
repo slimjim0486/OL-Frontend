@@ -1,11 +1,16 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Search, HelpCircle, Menu } from 'lucide-react';
 import ActivityDropdown from './ActivityDropdown';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 
 const TeacherHeader = ({ title, subtitle, actions, onMenuToggle }) => {
   const { t } = useTranslation('teacher');
+  const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
+
   return (
     <header className="sticky top-0 z-30 bg-teacher-cream/80 backdrop-blur-xl border-b border-teacher-ink/5">
       <div className="px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
@@ -59,7 +64,11 @@ const TeacherHeader = ({ title, subtitle, actions, onMenuToggle }) => {
             </button>
 
             {/* Help - hidden on very small screens */}
-            <button className="hidden sm:block p-2.5 rounded-xl text-teacher-inkLight hover:text-teacher-ink hover:bg-white transition-all">
+            <button
+              onClick={() => navigate(buildPath('/teacher/help'))}
+              className="hidden sm:block p-2.5 rounded-xl text-teacher-inkLight hover:text-teacher-ink hover:bg-white transition-all"
+              aria-label={t('header.help', 'Help')}
+            >
               <HelpCircle className="w-5 h-5" />
             </button>
 

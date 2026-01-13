@@ -1390,6 +1390,13 @@ export const teacherAPI = {
   getSampleFlashcards: async (sampleId) => {
     return teacherPublicRequest(`/samples/${sampleId}/flashcards`, { method: 'GET' });
   },
+
+  /**
+   * Get sample audio update content
+   */
+  getSampleAudio: async () => {
+    return teacherPublicRequest('/samples/audio/sample', { method: 'GET' });
+  },
 };
 
 export default teacherAPI;

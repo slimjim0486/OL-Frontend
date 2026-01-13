@@ -383,15 +383,15 @@ const SamplePreviewPage = () => {
       setLoading(true);
       setError(null);
       try {
-        const response = await teacherAPI.get(`/samples/${sampleId}`);
-        if (response.data.success) {
-          setSample(response.data.data);
+        const response = await teacherAPI.getSampleById(sampleId);
+        if (response.success) {
+          setSample(response.data);
         } else {
-          setError('Failed to load sample');
+          setError(response.error || 'Failed to load sample');
         }
       } catch (err) {
         console.error('Error fetching sample:', err);
-        setError(err.response?.data?.error || 'Failed to load sample content');
+        setError(err.message || 'Failed to load sample content');
       } finally {
         setLoading(false);
       }

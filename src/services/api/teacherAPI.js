@@ -1351,6 +1351,45 @@ export const teacherAPI = {
   getReferralStats: async () => {
     return teacherRequest('/referrals/stats', { method: 'GET' });
   },
+
+  // ============================================
+  // SAMPLE CONTENT (Public - no auth required)
+  // ============================================
+
+  /**
+   * Get list of all sample content (summaries)
+   */
+  getSamples: async () => {
+    return teacherPublicRequest('/samples', { method: 'GET' });
+  },
+
+  /**
+   * Get full sample content by ID
+   */
+  getSampleById: async (sampleId) => {
+    return teacherPublicRequest(`/samples/${sampleId}`, { method: 'GET' });
+  },
+
+  /**
+   * Get sample lesson content only
+   */
+  getSampleLesson: async (sampleId) => {
+    return teacherPublicRequest(`/samples/${sampleId}/lesson`, { method: 'GET' });
+  },
+
+  /**
+   * Get sample quiz content only
+   */
+  getSampleQuiz: async (sampleId) => {
+    return teacherPublicRequest(`/samples/${sampleId}/quiz`, { method: 'GET' });
+  },
+
+  /**
+   * Get sample flashcards only
+   */
+  getSampleFlashcards: async (sampleId) => {
+    return teacherPublicRequest(`/samples/${sampleId}/flashcards`, { method: 'GET' });
+  },
 };
 
 export default teacherAPI;

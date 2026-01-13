@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useMode } from '../../context/ModeContext';
 
@@ -17,6 +17,7 @@ const ModeRoute = ({
   requireConsent = true,
 }) => {
   const location = useLocation();
+  const { lang = 'en' } = useParams();
 
   // Try to get auth context
   let authContext = { isAuthenticated: false, hasConsent: false, isLoading: true };
@@ -79,18 +80,18 @@ const ModeRoute = ({
 
   // Check authentication
   if (!isAuthenticated) {
-    return <Navigate to="/onboarding" state={{ from: location }} replace />;
+    return <Navigate to={`/${lang}/onboarding`} state={{ from: location }} replace />;
   }
 
   // Check consent if required
   if (requireConsent && !hasConsent) {
-    return <Navigate to="/onboarding" state={{ step: 'consent_method' }} replace />;
+    return <Navigate to={`/${lang}/onboarding`} state={{ step: 'consent_method' }} replace />;
   }
 
   // Check mode access
   if (mode === 'parent' && !isParentMode) {
     // Trying to access parent route without PIN verification
-    return <Navigate to="/parent/verify-pin" state={{ from: location }} replace />;
+    return <Navigate to={`/${lang}/parent/verify-pin`} state={{ from: location }} replace />;
   }
 
   // Parent can access child routes (for viewing child's experience)

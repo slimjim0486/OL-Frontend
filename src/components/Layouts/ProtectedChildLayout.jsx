@@ -1,5 +1,5 @@
 import React from 'react';
-import { Outlet, Navigate, useLocation } from 'react-router-dom';
+import { Outlet, Navigate, useLocation, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { ChildNavigation, ModeSwitcher } from '../Navigation';
@@ -12,6 +12,7 @@ import './ChildLayout.css';
  */
 const ProtectedChildLayout = () => {
   const location = useLocation();
+  const { lang = 'en' } = useParams();
 
   const {
     isAuthenticated,
@@ -35,22 +36,22 @@ const ProtectedChildLayout = () => {
 
   // Not authenticated - redirect to login
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+    return <Navigate to={`/${lang}/login`} state={{ from: location.pathname }} replace />;
   }
 
   // Needs email verification
   if (needsEmailVerification) {
-    return <Navigate to="/onboarding" state={{ step: 'email_verification' }} replace />;
+    return <Navigate to={`/${lang}/onboarding`} state={{ step: 'email_verification' }} replace />;
   }
 
   // Needs consent
   if (needsConsent) {
-    return <Navigate to="/onboarding" state={{ step: 'consent_method' }} replace />;
+    return <Navigate to={`/${lang}/onboarding`} state={{ step: 'consent_method' }} replace />;
   }
 
   // Needs child profile
   if (needsChildProfile) {
-    return <Navigate to="/onboarding" state={{ step: 'create_profile' }} replace />;
+    return <Navigate to={`/${lang}/onboarding`} state={{ step: 'create_profile' }} replace />;
   }
 
   // Age-based UI class

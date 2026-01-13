@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
 /**
@@ -17,9 +17,11 @@ const ProtectedRoute = ({
   requireConsent = true,
   requireProfile = true,
   parentOnly = false,
-  redirectTo = '/onboarding',
+  redirectTo,
 }) => {
   const location = useLocation();
+  const { lang = 'en' } = useParams();
+  const defaultRedirect = `/${lang}/onboarding`;
   const {
     isAuthenticated,
     hasConsent,
@@ -76,7 +78,7 @@ const ProtectedRoute = ({
   if (!isAuthenticated) {
     return (
       <Navigate
-        to={redirectTo}
+        to={redirectTo || defaultRedirect}
         state={{ from: location.pathname }}
         replace
       />
@@ -87,7 +89,7 @@ const ProtectedRoute = ({
   if (needsEmailVerification) {
     return (
       <Navigate
-        to="/onboarding"
+        to={`/${lang}/onboarding`}
         state={{ from: location.pathname, step: 'email_verification' }}
         replace
       />
@@ -98,7 +100,7 @@ const ProtectedRoute = ({
   if (requireConsent && needsConsent) {
     return (
       <Navigate
-        to="/onboarding"
+        to={`/${lang}/onboarding`}
         state={{ from: location.pathname, step: 'consent_method' }}
         replace
       />
@@ -109,7 +111,7 @@ const ProtectedRoute = ({
   if (requireProfile && !parentOnly && needsChildProfile) {
     return (
       <Navigate
-        to="/onboarding"
+        to={`/${lang}/onboarding`}
         state={{ from: location.pathname, step: 'create_profile' }}
         replace
       />
@@ -128,8 +130,10 @@ const ProtectedRoute = ({
  * @param {React.ReactNode} props.children - The content to render
  * @param {string} props.redirectTo - Where to redirect authenticated users (default: '/')
  */
-export const PublicOnlyRoute = ({ children, redirectTo = '/' }) => {
+export const PublicOnlyRoute = ({ children, redirectTo }) => {
+  const { lang = 'en' } = useParams();
   const { isAuthenticated, isLoading, isReady, hasConsent, children: childProfiles } = useAuth();
+  const defaultRedirect = `/${lang}/learn`;
 
   // Show loading state
   if (isLoading || !isReady) {
@@ -174,12 +178,12 @@ export const PublicOnlyRoute = ({ children, redirectTo = '/' }) => {
 
   // If fully set up, redirect to main app
   if (isAuthenticated && hasConsent && childProfiles.length > 0) {
-    return <Navigate to={redirectTo} replace />;
+    return <Navigate to={redirectTo || defaultRedirect} replace />;
   }
 
   // If authenticated but not fully set up, redirect to onboarding
   if (isAuthenticated) {
-    return <Navigate to="/onboarding" replace />;
+    return <Navigate to={`/${lang}/onboarding`} replace />;
   }
 
   return children;

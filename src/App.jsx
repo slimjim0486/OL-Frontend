@@ -62,6 +62,7 @@ import {
   IEPGoalsPage,
   IEPGoalDetailPage,
   GoogleDriveCallbackPage,
+  SamplePreviewPage,
 } from './pages/teacher';
 
 // Admin Pages
@@ -254,6 +255,16 @@ const teacherRoutes = [
         element: (
             <ProtectedTeacherRoute>
                 <TeacherDashboardPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // Sample content preview
+    {
+        path: 'samples/:sampleId',
+        element: (
+            <ProtectedTeacherRoute>
+                <SamplePreviewPage />
             </ProtectedTeacherRoute>
         ),
     },

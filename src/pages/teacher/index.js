@@ -21,3 +21,4 @@ export { default as SubPlanDetailPage } from './SubPlanDetailPage';
 export { default as IEPGoalsPage } from './IEPGoalsPage';
 export { default as IEPGoalDetailPage } from './IEPGoalDetailPage';
 export { default as GoogleDriveCallbackPage } from './GoogleDriveCallbackPage';
+export { default as SamplePreviewPage } from './SamplePreviewPage';

@@ -21,6 +21,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { SuggestionBox } from '../../components/SuggestionBox';
+import SampleContentSection from '../../components/teacher/SampleContentSection';
 
 const TeacherDashboardPage = () => {
   const { t } = useTranslation('teacher');
@@ -264,6 +265,14 @@ const TeacherDashboardPage = () => {
           </Link>
         </motion.div>
       </div>
+
+      {/* Sample Content Section - Show samples to try */}
+      <SampleContentSection
+        onTrySample={(sample) => {
+          // Navigate to sample preview page
+          navigate(buildPath(`/teacher/samples/${sample.id}`));
+        }}
+      />
 
       {/* Recent Content - Full Width */}
       <motion.div

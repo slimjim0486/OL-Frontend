@@ -170,6 +170,30 @@ function TeacherLanguageRedirect() {
     return null;
 }
 
+// Redirect legacy routes (without language prefix) to /:lang/path
+function LegacyRouteRedirect() {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const { i18n } = useTranslation();
+
+    useEffect(() => {
+        // Get stored language or default to English
+        const storedLang = localStorage.getItem('i18nextLng');
+        let targetLang = storedLang || i18n.language || 'en';
+
+        // Ensure it's a supported language
+        if (!['en', 'ar'].includes(targetLang)) {
+            targetLang = 'en';
+        }
+
+        // Redirect to language-prefixed path
+        const newPath = `/${targetLang}${location.pathname}`;
+        navigate(`${newPath}${location.search}${location.hash}`, { replace: true });
+    }, [navigate, location, i18n]);
+
+    return null;
+}
+
 function RootLayout() {
     return (
         <AuthProvider>
@@ -540,6 +564,21 @@ const router = createBrowserRouter([
         path: '/teacher/*',
         element: <TeacherLanguageRedirect />,
     },
+    // Legacy routes without language prefix - redirect to /:lang/path
+    { path: '/blog', element: <LegacyRouteRedirect /> },
+    { path: '/blog/*', element: <LegacyRouteRedirect /> },
+    { path: '/login', element: <LegacyRouteRedirect /> },
+    { path: '/onboarding', element: <LegacyRouteRedirect /> },
+    { path: '/about', element: <LegacyRouteRedirect /> },
+    { path: '/contact', element: <LegacyRouteRedirect /> },
+    { path: '/privacy-policy', element: <LegacyRouteRedirect /> },
+    { path: '/terms', element: <LegacyRouteRedirect /> },
+    { path: '/coppa', element: <LegacyRouteRedirect /> },
+    { path: '/learn', element: <LegacyRouteRedirect /> },
+    { path: '/learn/*', element: <LegacyRouteRedirect /> },
+    { path: '/study/*', element: <LegacyRouteRedirect /> },
+    { path: '/parent/*', element: <LegacyRouteRedirect /> },
+    { path: '/dashboard', element: <LegacyRouteRedirect /> },
     // Admin routes - separate analytics dashboard for VC presentations
     {
         path: '/admin',

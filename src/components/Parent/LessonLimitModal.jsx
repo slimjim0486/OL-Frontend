@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation, Trans } from 'react-i18next';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import './LessonLimitModal.css';
 
 /**
@@ -22,6 +23,7 @@ const LessonLimitModal = ({
 }) => {
   const { t } = useTranslation('parent');
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
 
   if (!isOpen) return null;
 
@@ -30,7 +32,7 @@ const LessonLimitModal = ({
 
   const handleUpgrade = () => {
     onClose();
-    navigate('/parent/billing');
+    navigate(buildPath('/parent/billing'));
   };
 
   return (

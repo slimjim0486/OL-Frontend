@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const AVATAR_EMOJIS = {
@@ -16,6 +17,7 @@ const AVATAR_EMOJIS = {
 
 const ProfileSwitcher = ({ compact = false }) => {
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const { currentProfile, children, switchProfile, canAddChild, signOut, user } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -55,18 +57,18 @@ const ProfileSwitcher = ({ compact = false }) => {
 
   const handleAddChild = () => {
     setIsOpen(false);
-    navigate('/add-child');
+    navigate(buildPath('/add-child'));
   };
 
   const handleParentDashboard = () => {
     setIsOpen(false);
-    navigate('/parent');
+    navigate(buildPath('/parent'));
   };
 
   const handleSignOut = () => {
     setIsOpen(false);
     signOut();
-    navigate('/');
+    navigate(buildPath('/'));
   };
 
   const getAvatarEmoji = (avatarId) => {

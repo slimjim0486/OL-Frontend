@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
+import { useLocalizedPath } from '../hooks/useLocalizedPath';
 import { parentDashboardAPI } from '../services/api/parentDashboardAPI';
 import AddChildModal from '../components/Parent/AddChildModal';
 import EditChildModal from '../components/Parent/EditChildModal';
@@ -10,6 +11,7 @@ import './MyChildrenPage.css';
 const MyChildrenPage = () => {
   const { t } = useTranslation('parent');
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const { user, maxChildrenAllowed, canAddChild, refreshAuth } = useAuth();
 
   const [children, setChildren] = useState([]);
@@ -150,7 +152,7 @@ const MyChildrenPage = () => {
             </p>
             <button
               className="upgrade-link"
-              onClick={() => navigate('/parent/billing')}
+              onClick={() => navigate(buildPath('/parent/billing'))}
             >
               {t('children.upgradeToAdd')}
             </button>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useLocalizedPath } from '../hooks/useLocalizedPath';
 import { motion } from 'framer-motion';
 import {
   Plus,
@@ -53,6 +54,7 @@ const statConfigBase = [
 const ParentDashboard = () => {
   const { t } = useTranslation('parent');
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [dashboardData, setDashboardData] = useState(null);
@@ -186,7 +188,7 @@ const ParentDashboard = () => {
         <motion.button
           whileHover={{ scale: 1.02, y: -2 }}
           whileTap={{ scale: 0.98 }}
-          onClick={() => navigate('/parent/children')}
+          onClick={() => navigate(buildPath('/parent/children'))}
           className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-nanobanana-blue text-white font-bold rounded-xl border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all"
         >
           <Plus className="w-5 h-5" />
@@ -248,7 +250,7 @@ const ParentDashboard = () => {
             {t('dashboard.yourChildren')}
           </h2>
           <button
-            onClick={() => navigate('/parent/children')}
+            onClick={() => navigate(buildPath('/parent/children'))}
             className="text-sm font-bold text-nanobanana-blue hover:text-blue-700 flex items-center gap-1 transition-colors"
           >
             {t('dashboard.viewAll')}
@@ -326,7 +328,7 @@ const ParentDashboard = () => {
             </div>
             <p className="text-gray-700 font-medium mb-4">{t('dashboard.noChildren')}</p>
             <button
-              onClick={() => navigate('/parent/children')}
+              onClick={() => navigate(buildPath('/parent/children'))}
               className="inline-flex items-center gap-2 px-6 py-3 bg-nanobanana-blue text-white font-bold rounded-xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-2px] transition-all"
             >
               <Plus className="w-5 h-5" />
@@ -349,7 +351,7 @@ const ParentDashboard = () => {
             {t('dashboard.recentActivity')}
           </h2>
           <button
-            onClick={() => navigate('/parent/reports')}
+            onClick={() => navigate(buildPath('/parent/reports'))}
             className="text-sm font-bold text-nanobanana-blue hover:text-blue-700 flex items-center gap-1 transition-colors"
           >
             {t('dashboard.viewReports')}

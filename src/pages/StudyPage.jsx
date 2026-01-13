@@ -17,17 +17,22 @@ import { useGameProgress } from '../hooks/useGameProgress';
 import { useFlashcardContext } from '../context/FlashcardContext';
 import { useLocalizedPath } from '../hooks/useLocalizedPath';
 import { makeAuthenticatedRequest } from '../services/api/apiUtils';
+import { lessonAPI } from '../services/api/lessonAPI';
 
 const StudyPage = () => {
     const { t } = useTranslation('child');
-    const { lessonId } = useParams();
+    const { lessonId, sampleId } = useParams();
     const navigate = useNavigate();
     const { buildPath } = useLocalizedPath();
     const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
     const [studyStartTime, setStudyStartTime] = useState(null);
     const [chatInput, setChatInput] = useState('');
     const [isLoadingFromDb, setIsLoadingFromDb] = useState(false);
+    const [sampleLesson, setSampleLesson] = useState(null);
     const { currentLesson, lessons, markLessonComplete, setCurrentLesson, addLesson } = useLessonContext();
+
+    // Determine if this is a sample lesson
+    const isSampleLesson = !!sampleId;
 
     // Track which lesson IDs we've already attempted to fetch to prevent infinite loops
     const fetchedLessonIds = useRef(new Set());
@@ -88,7 +93,7 @@ const StudyPage = () => {
             } catch (error) {
                 console.error('Failed to load lesson from database:', error);
                 // Navigate back to dashboard if lesson can't be found
-                navigate('/learn');
+                navigate(buildPath('/learn'));
             } finally {
                 setIsLoadingFromDb(false);
             }
@@ -96,6 +101,55 @@ const StudyPage = () => {
 
         loadLesson();
     }, [lessonId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    // Load sample lesson if sampleId is present
+    useEffect(() => {
+        async function loadSampleLesson() {
+            if (!sampleId || !isSampleLesson) return;
+
+            // Prevent re-fetching if already loaded
+            if (sampleLesson?.id === sampleId) return;
+
+            setIsLoadingFromDb(true);
+            try {
+                const response = await lessonAPI.getSampleLesson(sampleId);
+                if (response.success && response.data?.lesson) {
+                    const sample = response.data.lesson;
+                    // Transform sample lesson to match local format
+                    setSampleLesson({
+                        id: sample.id,
+                        title: sample.title,
+                        subject: sample.subject,
+                        gradeLevel: sample.gradeLevel,
+                        sourceType: 'sample',
+                        rawText: sample.extractedText,
+                        extractedText: sample.extractedText,
+                        formattedContent: sample.formattedContent,
+                        summary: sample.summary,
+                        chapters: [],
+                        keyConcepts: sample.keyConcepts || [],
+                        keyConceptsForChat: sample.keyConcepts || [],
+                        vocabulary: sample.vocabulary || [],
+                        suggestedQuestions: sample.suggestedQuestions || [],
+                        isSample: true,
+                        // Sample lessons have pre-computed flashcards and quiz
+                        flashcards: response.data.flashcards,
+                        quiz: response.data.quiz,
+                        progress: sample.progress || { percentComplete: 0 },
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString(),
+                    });
+                }
+            } catch (error) {
+                console.error('Failed to load sample lesson:', error);
+                navigate(buildPath('/learn'));
+            } finally {
+                setIsLoadingFromDb(false);
+            }
+        }
+
+        loadSampleLesson();
+    }, [sampleId, isSampleLesson, navigate]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Track if we've already attempted to set currentLesson for this lessonId
     const setCurrentLessonAttempted = useRef(new Set());
@@ -117,19 +171,25 @@ const StudyPage = () => {
 
     // Redirect to dashboard if no lesson and not loading
     useEffect(() => {
+        // Don't redirect if we're viewing a sample lesson
+        if (isSampleLesson) return;
+
         if (!lessonId && !currentLesson && !isLoadingFromDb) {
-            navigate('/learn');
+            navigate(buildPath('/learn'));
         }
-    }, [lessonId, currentLesson, isLoadingFromDb, navigate]);
+    }, [lessonId, currentLesson, isLoadingFromDb, isSampleLesson, navigate]);
     const { formatTimeSpent } = useLessonActions();
     const { recordLessonComplete, recordStudyTime, recordChatInteraction } = useGameProgress();
     const { createDeck, addCards } = useFlashcardContext();
     const studyStartTimeRef = useRef(null);
 
+    // Determine the active lesson (sample or regular)
+    const activeLesson = isSampleLesson ? sampleLesson : currentLesson;
+
     // Only render PDF viewer when we actually have a file URL; otherwise fall back to lesson view
-    const isPdfLesson = !!currentLesson?.fileUrl && (
-        currentLesson?.sourceType === 'pdf' ||
-        currentLesson?.fileUrl?.toLowerCase().endsWith('.pdf')
+    const isPdfLesson = !!activeLesson?.fileUrl && (
+        activeLesson?.sourceType === 'pdf' ||
+        activeLesson?.fileUrl?.toLowerCase().endsWith('.pdf')
     );
 
     // Handle sending selected text to chat
@@ -175,24 +235,26 @@ const StudyPage = () => {
 
     // Reset study timer when lesson changes
     useEffect(() => {
-        if (currentLesson) {
+        if (activeLesson) {
             studyStartTimeRef.current = Date.now();
             setStudyStartTime(Date.now());
         }
-    }, [currentLesson?.id]);
+    }, [activeLesson?.id]);
 
     // Award XP when lesson is completed
     const handleLessonComplete = () => {
-        if (currentLesson) {
+        if (activeLesson) {
             const duration = studyStartTime
                 ? Math.floor((Date.now() - studyStartTime) / 60000)
                 : 0;
 
-            // Mark lesson as complete in LessonContext (persists to localStorage)
-            markLessonComplete(currentLesson.id);
+            // Mark lesson as complete in LessonContext (persists to localStorage) - only for real lessons
+            if (!isSampleLesson && currentLesson) {
+                markLessonComplete(currentLesson.id);
+            }
 
-            // Record for gamification
-            recordLessonComplete(currentLesson.subject || 'general', duration);
+            // Record for gamification (works for both sample and real lessons)
+            recordLessonComplete(activeLesson.subject || 'general', duration);
         }
     };
 
@@ -203,8 +265,8 @@ const StudyPage = () => {
 
     return (
         <MainLayout
-            className={!currentLesson ? "bg-[#F0F8FF]" : undefined}
-            showClouds={!currentLesson}
+            className={!activeLesson ? "bg-[#F0F8FF]" : undefined}
+            showClouds={!activeLesson}
         >
             {/* Progress Widget - Top bar - iPad optimized */}
             <div className="absolute top-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-b-2 md:border-b-4 border-black p-2 md:p-3 z-20">
@@ -241,15 +303,15 @@ const StudyPage = () => {
                             <p className="text-lg font-medium text-gray-600">{t('study.loadingLesson')}</p>
                         </div>
                     </div>
-                ) : currentLesson ? (
-                    <HighlightProvider lessonId={currentLesson.id}>
-                        {isPdfLesson && currentLesson.fileUrl ? (
+                ) : activeLesson ? (
+                    <HighlightProvider lessonId={activeLesson.id}>
+                        {isPdfLesson && activeLesson.fileUrl ? (
                             <>
                                 {/* PDF Viewer - Left Pane */}
                                 <div className="w-full md:w-3/5 p-4 h-1/2 md:h-full overflow-hidden study-pdf-pane">
                                     <PDFViewer
-                                        pdfUrl={currentLesson.fileUrl}
-                                        lessonId={currentLesson.id}
+                                        pdfUrl={activeLesson.fileUrl}
+                                        lessonId={activeLesson.id}
                                         onTextSelected={(selection) => {
                                             console.log('Text selected:', selection);
                                         }}
@@ -261,7 +323,7 @@ const StudyPage = () => {
                                 <div className="w-full md:w-2/5 md:border-l-4 border-t-4 md:border-t-0 border-black flex flex-col h-1/2 md:h-full study-pdf-chat-pane">
                                     <SelectedTextPreview onSendToChat={handleSendToChat} />
                                     <ChatInterface
-                                        lesson={currentLesson}
+                                        lesson={activeLesson}
                                         onInteraction={handleChatInteraction}
                                         initialInput={chatInput}
                                         onInputChange={setChatInput}
@@ -274,13 +336,13 @@ const StudyPage = () => {
                                 {/* Mobile: Stacked with lesson on top, chat below */}
                                 <div className="w-full md:w-[55%] lg:w-[60%] h-[45%] md:h-full overflow-hidden flex flex-col p-2 md:p-4 study-lesson-pane">
                                     <LessonView
-                                        lesson={currentLesson}
+                                        lesson={activeLesson}
                                         onComplete={handleLessonComplete}
                                     />
                                 </div>
                                 <div className="w-full md:w-[45%] lg:w-[40%] h-[55%] md:h-full overflow-hidden flex flex-col p-2 md:p-4 md:pl-0 study-chat-pane">
                                     <ChatInterface
-                                        lesson={currentLesson}
+                                        lesson={activeLesson}
                                         onInteraction={handleChatInteraction}
                                     />
                                 </div>
@@ -290,8 +352,8 @@ const StudyPage = () => {
                 ) : null}
             </div>
 
-            {/* Floating upload button when lesson is active */}
-            {currentLesson && (
+            {/* Floating upload button when lesson is active - only for real lessons */}
+            {activeLesson && !isSampleLesson && (
                 <UploadButton
                     variant="floating"
                     onClick={() => setIsUploadModalOpen(true)}

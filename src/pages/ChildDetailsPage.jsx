@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { childStatsAPI } from '../services/api/childStatsAPI';
 import { parentDashboardAPI } from '../services/api/parentDashboardAPI';
 import { profileAPI } from '../services/api/profileAPI';
+import { useLocalizedPath } from '../hooks/useLocalizedPath';
 import EditChildModal from '../components/Parent/EditChildModal';
 import ResetPinModal from '../components/Parent/ResetPinModal';
 import './ChildDetailsPage.css';
@@ -10,6 +11,7 @@ import './ChildDetailsPage.css';
 const ChildDetailsPage = () => {
   const { childId } = useParams();
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
 
   const [child, setChild] = useState(null);
   const [stats, setStats] = useState(null);
@@ -66,7 +68,7 @@ const ChildDetailsPage = () => {
   };
 
   const handleDelete = () => {
-    navigate('/parent/children');
+    navigate(buildPath('/parent/children'));
   };
 
   // Loading state
@@ -99,7 +101,7 @@ const ChildDetailsPage = () => {
       <div className="child-details-page">
         <div className="page-error">
           <p>Child not found</p>
-          <button onClick={() => navigate('/parent/children')}>Back to Children</button>
+          <button onClick={() => navigate(buildPath('/parent/children'))}>Back to Children</button>
         </div>
       </div>
     );
@@ -154,7 +156,7 @@ const ChildDetailsPage = () => {
   return (
     <div className="child-details-page">
       {/* Back Button */}
-      <button className="back-btn" onClick={() => navigate('/parent/children')}>
+      <button className="back-btn" onClick={() => navigate(buildPath('/parent/children'))}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M19 12H5M12 19l-7-7 7-7" />
         </svg>

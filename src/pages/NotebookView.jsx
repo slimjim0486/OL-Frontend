@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import { useLocalizedPath } from '../hooks/useLocalizedPath';
 import {
   ArrowLeft,
   Book,
@@ -319,6 +320,7 @@ const EmptyState = ({ searchQuery, activeSubject }) => (
 // Main NotebookView component
 const NotebookView = () => {
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const { currentProfile } = useAuth();
   const {
     notes,
@@ -493,7 +495,7 @@ const NotebookView = () => {
               style={{ boxShadow: '4px 4px 0px rgba(0,0,0,1)' }}
               whileHover={{ scale: 1.05, x: -2 }}
               whileTap={{ scale: 0.95 }}
-              onClick={() => navigate('/learn')}
+              onClick={() => navigate(buildPath('/learn'))}
             >
               <ArrowLeft size={24} />
             </motion.button>

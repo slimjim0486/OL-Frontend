@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import './UsageWarningBanner.css';
 
 /**
@@ -15,6 +16,7 @@ import './UsageWarningBanner.css';
 const UsageWarningBanner = ({ usage, onDismiss }) => {
   const { t } = useTranslation('parent');
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
 
   // Don't show if no usage data or if unlimited
   if (!usage || usage.isUnlimited) {
@@ -73,7 +75,7 @@ const UsageWarningBanner = ({ usage, onDismiss }) => {
       <div className="banner-actions">
         <button
           className="banner-cta"
-          onClick={() => navigate('/parent/billing')}
+          onClick={() => navigate(buildPath('/parent/billing'))}
         >
           {message.cta}
         </button>

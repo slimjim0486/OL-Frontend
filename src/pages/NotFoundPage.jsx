@@ -1,7 +1,8 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Home, ArrowLeft, Search, Compass } from 'lucide-react';
+import { useLocalizedPath } from '../hooks/useLocalizedPath';
 
 /**
  * 404 Not Found Page
@@ -9,6 +10,7 @@ import { Home, ArrowLeft, Search, Compass } from 'lucide-react';
  */
 const NotFoundPage = () => {
   const location = useLocation();
+  const { buildPath, lang } = useLocalizedPath();
 
   // Determine if this looks like a teacher route
   const isTeacherRoute = location.pathname.startsWith('/teacher');
@@ -53,7 +55,7 @@ const NotFoundPage = () => {
           {/* Action Buttons */}
           <div className="flex flex-col gap-3">
             <Link
-              to="/learn"
+              to={buildPath("/learn")}
               className="flex items-center justify-center gap-2 px-6 py-4 bg-yellow-400 text-black font-bold rounded-xl border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transition-all text-lg"
             >
               <Compass className="w-6 h-6" />
@@ -89,7 +91,7 @@ const NotFoundPage = () => {
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
-              to="/teacher/dashboard"
+              to={buildPath("/teacher/dashboard")}
               className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-teacher-chalk text-white font-semibold rounded-xl hover:bg-teacher-chalkHover transition-colors"
             >
               <Home className="w-5 h-5" />
@@ -133,17 +135,17 @@ const NotFoundPage = () => {
           <p className="font-semibold text-gray-900 mb-3">Looking for something?</p>
           <ul className="space-y-2 text-gray-600">
             <li>
-              <Link to="/login" className="text-blue-600 hover:underline">
+              <Link to={buildPath("/login")} className="text-blue-600 hover:underline">
                 Log in to your account
               </Link>
             </li>
             <li>
-              <Link to="/signup" className="text-blue-600 hover:underline">
+              <Link to={buildPath("/signup")} className="text-blue-600 hover:underline">
                 Create a new account
               </Link>
             </li>
             <li>
-              <Link to="/teacher/login" className="text-blue-600 hover:underline">
+              <Link to={buildPath("/teacher/login")} className="text-blue-600 hover:underline">
                 Teacher portal login
               </Link>
             </li>
@@ -153,7 +155,7 @@ const NotFoundPage = () => {
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link
-            to="/"
+            to={buildPath("/")}
             className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition-colors"
           >
             <Home className="w-5 h-5" />

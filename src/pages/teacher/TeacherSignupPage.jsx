@@ -288,15 +288,15 @@ const TeacherSignupPage = () => {
           <div className="text-center mt-6 text-sm text-gray-500">
             <p className="mb-2">
               {t('login.parentPortalLink')}{' '}
-              <Link to="/onboarding" className="text-indigo-600 hover:underline">
+              <Link to={buildPath("/onboarding")} className="text-indigo-600 hover:underline">
                 {t('signup.signUpHere')}
               </Link>
             </p>
             <p>
               {t('signup.termsAgreement')}{' '}
-              <a href="/terms" className="text-indigo-600 hover:underline">{t('login.termsOfService')}</a>,{' '}
-              <a href="/privacy-policy" className="text-indigo-600 hover:underline">{t('login.privacyPolicy')}</a>, and{' '}
-              <a href="/coppa" className="text-indigo-600 hover:underline">{t('login.coppaCompliance')}</a>.
+              <Link to={buildPath("/terms")} className="text-indigo-600 hover:underline">{t('login.termsOfService')}</Link>,{' '}
+              <Link to={buildPath("/privacy-policy")} className="text-indigo-600 hover:underline">{t('login.privacyPolicy')}</Link>, and{' '}
+              <Link to={buildPath("/coppa")} className="text-indigo-600 hover:underline">{t('login.coppaCompliance')}</Link>.
             </p>
           </div>
         </motion.div>

@@ -205,7 +205,7 @@ const BlogPostPage = () => {
             {/* Left: Back to Blog + Dashboard Buttons */}
             <div className="flex items-center gap-4">
               <Link
-                to="/blog"
+                to={buildPath("/blog")}
                 className="inline-flex items-center gap-1.5 text-gray-600 hover:text-gray-900 transition-colors text-sm font-medium"
               >
                 <ArrowLeft className="w-4 h-4" />
@@ -215,14 +215,14 @@ const BlogPostPage = () => {
               <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-500 hidden md:inline">Go to:</span>
                 <Link
-                  to="/dashboard"
+                  to={buildPath("/dashboard")}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-blue-500 to-blue-600 text-white text-xs font-medium rounded-lg hover:from-blue-600 hover:to-blue-700 transition-all shadow-sm hover:shadow"
                 >
                   <Home className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Parent</span>
                 </Link>
                 <Link
-                  to="/teacher/dashboard"
+                  to={buildPath("/teacher/dashboard")}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-purple-500 to-indigo-600 text-white text-xs font-medium rounded-lg hover:from-purple-600 hover:to-indigo-700 transition-all shadow-sm hover:shadow"
                 >
                   <GraduationCap className="w-3.5 h-3.5" />
@@ -375,7 +375,7 @@ const BlogPostPage = () => {
               Try Orbit Learn free for 7 days. No credit card required.
             </p>
             <Link
-              to="/onboarding"
+              to={buildPath("/onboarding")}
               className="inline-flex items-center gap-2 px-6 py-3 bg-white text-blue-600 font-bold rounded-xl hover:bg-gray-100 transition-colors"
             >
               Start Your Free Trial
@@ -413,7 +413,7 @@ const BlogPostPage = () => {
                 return (
                   <Link
                     key={relatedPost.id}
-                    to={`/blog/${relatedPost.slug}`}
+                    to={buildPath(`/blog/${relatedPost.slug}`)}
                     className="block bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow group"
                   >
                     <div className="aspect-video overflow-hidden bg-gray-100">
@@ -452,7 +452,7 @@ const BlogPostPage = () => {
               Stay updated with the latest insights on AI-powered learning and child education.
             </p>
             <Link
-              to="/blog"
+              to={buildPath("/blog")}
               className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition-colors"
             >
               View All Articles
@@ -467,10 +467,10 @@ const BlogPostPage = () => {
         <div className="max-w-4xl mx-auto px-6 text-center text-gray-500 text-sm">
           <p>&copy; {new Date().getFullYear()} Orbit Learn. All rights reserved.</p>
           <div className="mt-2 space-x-4">
-            <Link to="/privacy-policy" className="hover:text-gray-700">Privacy Policy</Link>
-            <Link to="/terms" className="hover:text-gray-700">Terms of Service</Link>
-            <Link to="/coppa" className="hover:text-gray-700">COPPA Compliance</Link>
-            <Link to="/contact" className="hover:text-gray-700">Contact</Link>
+            <Link to={buildPath("/privacy-policy")} className="hover:text-gray-700">Privacy Policy</Link>
+            <Link to={buildPath("/terms")} className="hover:text-gray-700">Terms of Service</Link>
+            <Link to={buildPath("/coppa")} className="hover:text-gray-700">COPPA Compliance</Link>
+            <Link to={buildPath("/contact")} className="hover:text-gray-700">Contact</Link>
           </div>
         </div>
       </footer>

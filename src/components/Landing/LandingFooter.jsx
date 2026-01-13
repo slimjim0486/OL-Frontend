@@ -221,7 +221,7 @@ const LandingFooter = () => {
         <div className="grid grid-cols-2 md:grid-cols-6 gap-8 mb-12">
           {/* Brand column */}
           <div className="col-span-2">
-            <Link to="/" className="flex items-center mb-4">
+            <Link to={`/${lang || 'en'}`} className="flex items-center mb-4">
               <picture>
                 <source srcSet="/assets/images/optimized/logo-160.webp" type="image/webp" />
                 <img

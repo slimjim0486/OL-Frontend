@@ -20,10 +20,12 @@ import {
   GraduationCap
 } from 'lucide-react';
 import { getBlogPostBySlug, getRelatedPosts, blogPosts } from '../data/blogPosts';
+import { useLocalizedPath } from '../hooks/useLocalizedPath';
 
 const BlogPostPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const [copied, setCopied] = React.useState(false);
 
   const post = getBlogPostBySlug(slug);
@@ -32,9 +34,9 @@ const BlogPostPage = () => {
   // Redirect to blog if post not found
   useEffect(() => {
     if (!post) {
-      navigate('/blog', { replace: true });
+      navigate(buildPath('/blog'), { replace: true });
     }
-  }, [post, navigate]);
+  }, [post, navigate, buildPath]);
 
   // Note: SEO meta tags are now handled via react-helmet-async in the JSX below
 

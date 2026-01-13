@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Image, FileText, Sparkles, Clock, RefreshCw, Trash2, BookOpen, Loader2, HelpCircle, ZoomIn, ChevronDown, ChevronUp, ArrowRight, Volume2, Play, Pause, RotateCcw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import Ollie from '../Avatar/Ollie';
 import SafetyIndicator from './SafetyIndicator';
 import FlashcardInline from './FlashcardInline';
@@ -56,6 +57,7 @@ const ChatInterface = ({
     const messagesEndRef = useRef(null);
     const inputRef = useRef(null);
     const navigate = useNavigate();
+    const { buildPath } = useLocalizedPath();
 
     // Demo mode - track user message count from localStorage
     const [demoUserMessageCount, setDemoUserMessageCount] = useState(() => getDemoCountFromStorage());
@@ -1221,7 +1223,7 @@ const ChatInterface = ({
                         <motion.button
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
-                            onClick={() => navigate('/onboarding')}
+                            onClick={() => navigate(buildPath('/onboarding'))}
                             className="w-full flex items-center justify-center gap-2 p-3 bg-nanobanana-green text-white border-2 border-black rounded-xl hover:bg-green-600 transition-colors shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-y-[1px] active:shadow-none font-bold"
                         >
                             <Sparkles className="w-5 h-5" />

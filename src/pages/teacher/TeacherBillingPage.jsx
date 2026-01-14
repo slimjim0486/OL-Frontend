@@ -591,6 +591,12 @@ const TeacherBillingPage = () => {
             <p className="text-teacher-inkLight text-sm mt-1">
               Choose the plan that fits your teaching needs
             </p>
+            {showingLocalCurrency && !currencyLoading && (
+              <p className="mt-1 text-xs text-teacher-sage flex items-center gap-1">
+                <Globe className="w-3 h-3" />
+                Prices shown in {currencyCode} for {countryName}
+              </p>
+            )}
           </div>
 
           {/* Billing Toggle */}

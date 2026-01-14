@@ -563,6 +563,31 @@
   margin: 0;
 }
 
+.pricing-header .currency-notice {
+  font-size: 0.85rem;
+  color: #4caf50;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.pricing-header .currency-notice .globe-icon {
+  font-size: 0.9rem;
+}
+
+/* Price loading state */
+.price-amount.loading {
+  opacity: 0.6;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
 /* Billing Toggle */
 .billing-toggle {
   display: flex;

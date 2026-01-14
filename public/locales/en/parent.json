@@ -476,6 +476,7 @@
   "billing": {
     "title": "Subscription & Billing",
     "subtitle": "Manage your family's learning journey",
+    "pricesIn": "Prices shown in {{currency}} for {{country}}",
     "loading": "Loading subscription details...",
     "error": "Unable to load subscription",
     "tryAgain": "Try Again",

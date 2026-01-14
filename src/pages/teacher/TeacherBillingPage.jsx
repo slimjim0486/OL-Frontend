@@ -621,6 +621,14 @@ const TeacherBillingPage = () => {
           </div>
         </div>
 
+        {/* Local Currency Notice */}
+        {showingLocalCurrency && (
+          <div className="flex items-center justify-center gap-2 mb-6 px-4 py-3 bg-teacher-chalk/10 border border-teacher-chalk/30 rounded-xl text-sm text-teacher-ink">
+            <Globe className="w-4 h-4 text-teacher-chalk" />
+            <span>Prices shown in {currencyCode} for {countryName}</span>
+          </div>
+        )}
+
         {/* Plan Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {Object.entries(PLANS).map(([tier, plan], index) => {

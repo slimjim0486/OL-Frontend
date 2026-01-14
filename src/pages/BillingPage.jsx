@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { subscriptionAPI } from '../services/api/subscriptionAPI';
+import { useCurrency } from '../hooks/useCurrency';
 import './BillingPage.css';
 
 // Plan feature icons
@@ -32,6 +33,24 @@ const BillingPage = () => {
   const [billingCycle, setBillingCycle] = useState('monthly'); // 'monthly' or 'annual'
   const [isProcessing, setIsProcessing] = useState(false);
   const [actionMessage, setActionMessage] = useState(null);
+
+  // Currency detection and conversion
+  const {
+    currencyCode,
+    currencySymbol,
+    countryName,
+    formatLocalPrice,
+    isLoading: currencyLoading,
+    isDetected,
+  } = useCurrency();
+
+  const showingLocalCurrency = isDetected && currencyCode !== 'USD';
+
+  // Helper to format prices in local currency
+  const formatPrice = (amountUSD) => {
+    if (amountUSD === 0) return t('billing.pricing.free');
+    return formatLocalPrice(amountUSD);
+  };
 
   // Fetch subscription data
   const fetchSubscriptionData = useCallback(async () => {
@@ -486,6 +505,16 @@ const BillingPage = () => {
           </button>
         </div>
 
+        {/* Local Currency Notice */}
+        {showingLocalCurrency && (
+          <div className="currency-notice">
+            <span className="currency-notice-icon">🌍</span>
+            <span>
+              {t('billing.pricesIn', { currency: currencyCode, country: countryName })}
+            </span>
+          </div>
+        )}
+
         {/* Pricing Cards */}
         <div className="pricing-cards">
           {plans.map((plan) => {
@@ -510,9 +539,8 @@ const BillingPage = () => {
                       <span className="price-amount">{t('billing.pricing.free')}</span>
                     ) : (
                       <>
-                        <span className="currency">$</span>
-                        <span className="price-amount">
-                          {billingCycle === 'annual' ? monthlyEquivalent : price.toFixed(2)}
+                        <span className={`price-amount ${currencyLoading ? 'currency-loading' : ''}`}>
+                          {formatPrice(billingCycle === 'annual' ? plan.priceAnnual / 12 : price)}
                         </span>
                         <span className="price-period">{t('billing.pricing.perMonth')}</span>
                       </>
@@ -520,7 +548,7 @@ const BillingPage = () => {
                   </div>
                   {billingCycle === 'annual' && !isFree && (
                     <div className="annual-total">
-                      {t('billing.pricing.billedAnnually', { amount: price.toFixed(2) })}
+                      {t('billing.pricing.billedAnnually', { amount: formatPrice(price) })}
                     </div>
                   )}
                 </div>

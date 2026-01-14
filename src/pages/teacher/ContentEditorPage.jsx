@@ -4,6 +4,25 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import ExportMenu from '../../components/teacher/ExportMenu';
+import {
+  Eye,
+  BookOpen,
+  FileQuestion,
+  Layers,
+  Clock,
+  Target,
+  CheckCircle,
+  Lightbulb,
+  ChevronDown,
+  Globe,
+  Play,
+  Check,
+  X,
+  RotateCcw,
+  Calculator,
+  Beaker,
+  Languages,
+} from 'lucide-react';
 
 // Teacher Color Palette
 const colors = {
@@ -182,6 +201,358 @@ const GoogleDriveIcon = () => (
   </svg>
 );
 
+// Subject icons mapping
+const subjectIcons = {
+  MATH: Calculator,
+  SCIENCE: Beaker,
+  ENGLISH: BookOpen,
+  ARABIC: Languages,
+  SOCIAL_STUDIES: Globe,
+  HISTORY: Globe,
+  GEOGRAPHY: Globe,
+};
+
+// Subject colors mapping (matching SamplePreviewPage)
+const subjectColors = {
+  MATH: { gradient: 'from-teacher-gold to-teacher-goldLight', bg: 'bg-teacher-gold/10', text: 'text-teacher-gold', border: 'border-teacher-gold', raw: colors.gold, rawLight: colors.goldLight },
+  SCIENCE: { gradient: 'from-teacher-sage to-teacher-sageLight', bg: 'bg-teacher-sage/10', text: 'text-teacher-sage', border: 'border-teacher-sage', raw: colors.sage, rawLight: colors.sageLight },
+  ENGLISH: { gradient: 'from-teacher-chalk to-teacher-chalkLight', bg: 'bg-teacher-chalk/10', text: 'text-teacher-chalk', border: 'border-teacher-chalk', raw: colors.chalk, rawLight: colors.chalkLight },
+  ARABIC: { gradient: 'from-teacher-plum to-teacher-plumLight', bg: 'bg-teacher-plum/10', text: 'text-teacher-plum', border: 'border-teacher-plum', raw: colors.plum, rawLight: colors.plumLight },
+  SOCIAL_STUDIES: { gradient: 'from-teacher-terracotta to-teacher-terracottaLight', bg: 'bg-teacher-terracotta/10', text: 'text-teacher-terracotta', border: 'border-teacher-terracotta', raw: colors.terracotta, rawLight: colors.terracottaLight },
+  HISTORY: { gradient: 'from-teacher-terracotta to-teacher-terracottaLight', bg: 'bg-teacher-terracotta/10', text: 'text-teacher-terracotta', border: 'border-teacher-terracotta', raw: colors.terracotta, rawLight: colors.terracottaLight },
+  GEOGRAPHY: { gradient: 'from-teacher-terracotta to-teacher-terracottaLight', bg: 'bg-teacher-terracotta/10', text: 'text-teacher-terracotta', border: 'border-teacher-terracotta', raw: colors.terracotta, rawLight: colors.terracottaLight },
+};
+
+// Flashcard component with flip animation
+const FlashcardItem = ({ card, subjectColor }) => {
+  const [isFlipped, setIsFlipped] = useState(false);
+  const colorTheme = subjectColor || subjectColors.ENGLISH;
+
+  return (
+    <div
+      className="relative h-48 cursor-pointer perspective-1000"
+      onClick={() => setIsFlipped(!isFlipped)}
+    >
+      <motion.div
+        className="w-full h-full relative preserve-3d"
+        animate={{ rotateY: isFlipped ? 180 : 0 }}
+        transition={{ duration: 0.5, ease: 'easeInOut' }}
+        style={{ transformStyle: 'preserve-3d' }}
+      >
+        {/* Front */}
+        <div
+          className={`
+            absolute inset-0 backface-hidden
+            rounded-xl border-2 p-4
+            ${colorTheme.bg} ${colorTheme.border}
+            flex flex-col items-center justify-center text-center
+          `}
+          style={{ backfaceVisibility: 'hidden' }}
+        >
+          {card.category && (
+            <span className={`text-[10px] font-semibold uppercase tracking-wide ${colorTheme.text} mb-2`}>
+              {card.category}
+            </span>
+          )}
+          <p className="font-medium text-teacher-ink text-sm leading-relaxed">
+            {card.front || card.term}
+          </p>
+          <p className="text-xs text-teacher-inkLight mt-3">Click to flip</p>
+        </div>
+
+        {/* Back */}
+        <div
+          className={`
+            absolute inset-0 backface-hidden
+            rounded-xl border-2 p-4
+            bg-gradient-to-br ${colorTheme.gradient} text-white
+            flex flex-col items-center justify-center text-center
+          `}
+          style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
+        >
+          <p className="font-medium text-sm leading-relaxed">
+            {card.back || card.definition}
+          </p>
+          {card.hint && (
+            <p className="text-xs mt-2 opacity-80">
+              Hint: {card.hint}
+            </p>
+          )}
+        </div>
+      </motion.div>
+    </div>
+  );
+};
+
+// Interactive Quiz question component
+const InteractiveQuizQuestion = ({ question, index, subjectColor }) => {
+  const [selectedAnswer, setSelectedAnswer] = useState(null);
+  const colorTheme = subjectColor || subjectColors.ENGLISH;
+  const isCorrect = selectedAnswer === question.correctAnswer;
+
+  return (
+    <div className="p-5 border border-teacher-ink/10 rounded-xl bg-white">
+      <div className="flex items-start gap-3 mb-4">
+        <span className={`
+          w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0
+          ${colorTheme.bg} ${colorTheme.text} text-sm font-bold
+        `}>
+          {index + 1}
+        </span>
+        <div className="flex-1">
+          <div className="flex items-center gap-2 mb-1">
+            <span className={`
+              text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full
+              ${question.difficulty === 'easy' ? 'bg-green-100 text-green-700' :
+                question.difficulty === 'medium' ? 'bg-yellow-100 text-yellow-700' :
+                'bg-red-100 text-red-700'}
+            `}>
+              {question.difficulty || 'medium'}
+            </span>
+            <span className="text-[10px] text-teacher-inkLight">
+              {question.points || 1} {(question.points || 1) === 1 ? 'point' : 'points'}
+            </span>
+          </div>
+          <p className="font-medium text-teacher-ink">{question.question}</p>
+        </div>
+      </div>
+
+      {/* Options */}
+      {question.options && (
+        <div className="space-y-2 ml-11">
+          {question.options.map((option, i) => {
+            const isSelected = selectedAnswer === option;
+            const isCorrectOption = option === question.correctAnswer || i === question.correctIndex;
+            const showResult = selectedAnswer !== null;
+
+            return (
+              <button
+                key={i}
+                onClick={() => !showResult && setSelectedAnswer(option)}
+                disabled={showResult}
+                className={`
+                  w-full text-left px-4 py-2.5 rounded-lg border transition-all
+                  ${showResult && isCorrectOption
+                    ? 'bg-green-50 border-green-300 text-green-800'
+                    : showResult && isSelected && !isCorrect
+                      ? 'bg-red-50 border-red-300 text-red-800'
+                      : isSelected
+                        ? `${colorTheme.bg} ${colorTheme.border} ${colorTheme.text}`
+                        : 'border-teacher-ink/10 hover:border-teacher-ink/20 hover:bg-teacher-paper/50'
+                  }
+                `}
+              >
+                <div className="flex items-center gap-3">
+                  <span className={`
+                    w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0
+                    ${showResult && isCorrectOption
+                      ? 'border-green-500 bg-green-500'
+                      : showResult && isSelected && !isCorrect
+                        ? 'border-red-500 bg-red-500'
+                        : isSelected
+                          ? `${colorTheme.border} ${colorTheme.bg}`
+                          : 'border-teacher-ink/20'
+                    }
+                  `}>
+                    {showResult && isCorrectOption && <Check className="w-3 h-3 text-white" />}
+                    {showResult && isSelected && !isCorrect && <X className="w-3 h-3 text-white" />}
+                  </span>
+                  <span className="text-sm">{option}</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Short answer */}
+      {question.type === 'short_answer' && (
+        <div className="ml-11 space-y-2">
+          <input
+            type="text"
+            placeholder="Type your answer..."
+            className="w-full px-4 py-2.5 rounded-lg border border-teacher-ink/10 focus:outline-none focus:border-teacher-chalk"
+            disabled={selectedAnswer !== null}
+          />
+          {selectedAnswer !== null && (
+            <p className="text-sm text-teacher-ink">
+              <strong>Answer:</strong> {question.correctAnswer}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Explanation (shown after answering) */}
+      {selectedAnswer && question.explanation && (
+        <motion.div
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: 'auto' }}
+          className="mt-4 ml-11 p-3 rounded-lg bg-teacher-paper/50 border border-teacher-ink/5"
+        >
+          <p className="text-sm text-teacher-inkLight">
+            <strong className="text-teacher-ink">Explanation:</strong> {question.explanation}
+          </p>
+        </motion.div>
+      )}
+
+      {/* Reset button */}
+      {selectedAnswer && (
+        <button
+          onClick={() => setSelectedAnswer(null)}
+          className="mt-3 ml-11 text-xs text-teacher-inkLight hover:text-teacher-ink flex items-center gap-1"
+        >
+          <RotateCcw className="w-3 h-3" />
+          Try again
+        </button>
+      )}
+    </div>
+  );
+};
+
+// Full Lesson Section component with expand/collapse
+const LessonSectionComponent = ({ section, index, subjectColor, isExpanded, onToggle }) => {
+  const colorTheme = subjectColor || subjectColors.ENGLISH;
+
+  return (
+    <div className="border border-teacher-ink/10 rounded-xl overflow-hidden bg-white">
+      <button
+        onClick={onToggle}
+        className="w-full flex items-center justify-between p-4 hover:bg-teacher-paper/50 transition-colors"
+      >
+        <div className="flex items-center gap-3">
+          <div className={`
+            w-10 h-10 rounded-xl flex items-center justify-center
+            ${colorTheme.bg} ${colorTheme.text} font-bold
+          `}>
+            {index + 1}
+          </div>
+          <div className="text-left">
+            <span className="font-semibold text-teacher-ink block">
+              {section.title}
+            </span>
+            {section.duration && (
+              <span className="text-xs text-teacher-inkLight flex items-center gap-1 mt-0.5">
+                <Clock className="w-3 h-3" />
+                {section.duration} min
+              </span>
+            )}
+          </div>
+        </div>
+        <ChevronDown
+          className={`w-5 h-5 text-teacher-inkLight transition-transform ${
+            isExpanded ? 'rotate-180' : ''
+          }`}
+        />
+      </button>
+
+      <AnimatePresence>
+        {isExpanded && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="border-t border-teacher-ink/10 overflow-hidden"
+          >
+            <div className="p-5 space-y-5">
+              {/* Main Content */}
+              <div className="prose prose-sm max-w-none">
+                <div className="text-teacher-inkLight whitespace-pre-line leading-relaxed">
+                  {section.content}
+                </div>
+              </div>
+
+              {/* Activities */}
+              {section.activities && section.activities.length > 0 && (
+                <div className={`p-4 rounded-xl ${colorTheme.bg}`}>
+                  <h4 className={`font-semibold ${colorTheme.text} mb-3 flex items-center gap-2`}>
+                    <Play className="w-4 h-4" />
+                    Classroom Activity
+                  </h4>
+                  {section.activities.map((activity, i) => (
+                    <div key={i} className="space-y-2">
+                      <p className="font-medium text-teacher-ink">
+                        {typeof activity === 'string' ? activity : activity.name}
+                      </p>
+                      {typeof activity !== 'string' && activity.description && (
+                        <p className="text-sm text-teacher-inkLight">{activity.description}</p>
+                      )}
+                      {typeof activity !== 'string' && activity.materials && activity.materials.length > 0 && (
+                        <div className="mt-2">
+                          <span className="text-xs font-semibold text-teacher-ink">Materials:</span>
+                          <div className="flex flex-wrap gap-1 mt-1">
+                            {activity.materials.map((material, j) => (
+                              <span key={j} className="text-xs px-2 py-0.5 bg-white/50 rounded-full text-teacher-inkLight">
+                                {material}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      {typeof activity !== 'string' && activity.discussionQuestions && activity.discussionQuestions.length > 0 && (
+                        <div className="mt-3">
+                          <span className="text-xs font-semibold text-teacher-ink">Discussion Questions:</span>
+                          <ul className="mt-1 space-y-1">
+                            {activity.discussionQuestions.map((q, j) => (
+                              <li key={j} className="text-xs text-teacher-inkLight flex items-start gap-2">
+                                <span className={colorTheme.text}>?</span>
+                                {q}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Teaching Tips */}
+              {section.teachingTips && (
+                <div className="p-4 rounded-xl bg-teacher-gold/10 border border-teacher-gold/20">
+                  <h4 className="font-semibold text-teacher-gold mb-2 flex items-center gap-2">
+                    <Lightbulb className="w-4 h-4" />
+                    Teaching Tips
+                  </h4>
+                  {Array.isArray(section.teachingTips) ? (
+                    <ul className="space-y-1">
+                      {section.teachingTips.map((tip, i) => (
+                        <li key={i} className="text-sm text-teacher-inkLight flex items-start gap-2">
+                          <CheckCircle className="w-4 h-4 text-teacher-gold flex-shrink-0 mt-0.5" />
+                          {tip}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-teacher-inkLight">{section.teachingTips}</p>
+                  )}
+                </div>
+              )}
+
+              {/* Real World Connections */}
+              {section.realWorldConnections && section.realWorldConnections.length > 0 && (
+                <div className="p-4 rounded-xl bg-teacher-sage/10 border border-teacher-sage/20">
+                  <h4 className="font-semibold text-teacher-sage mb-2 flex items-center gap-2">
+                    <Globe className="w-4 h-4" />
+                    Real-World Connections
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {section.realWorldConnections.map((connection, i) => (
+                      <span key={i} className="text-sm px-3 py-1 bg-white/50 rounded-full text-teacher-inkLight">
+                        {connection}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
 const contentTypeConfig = {
   LESSON: {
     icon: LessonIcon,
@@ -276,6 +647,10 @@ export default function ContentEditorPage() {
 
   // Expandable sections
   const [expandedSections, setExpandedSections] = useState({});
+
+  // Tab navigation for content display (like SamplePreviewPage)
+  const [activeTab, setActiveTab] = useState('overview');
+  const [expandedLessonSection, setExpandedLessonSection] = useState(0);
 
   // Export state
   const [exporting, setExporting] = useState(false);
@@ -901,527 +1276,379 @@ export default function ContentEditorPage() {
 
       {/* Main Content Grid */}
       <div style={styles.contentGrid}>
-        {/* Left Column - Details */}
+        {/* Left Column - Details with Tabbed Interface */}
         <motion.div
           style={styles.detailsColumn}
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.4, delay: 0.2 }}
         >
-          {/* Description */}
-          <div style={styles.section}>
-            <h3 style={styles.sectionTitle}>
-              <span style={styles.sectionTitleIcon}>📝</span>
-              Description
-            </h3>
-            {isEditing ? (
-              <textarea
-                value={editedFields.description}
-                onChange={(e) => setEditedFields({ ...editedFields, description: e.target.value })}
-                style={styles.descriptionInput}
-                placeholder="Add a description..."
-                rows={4}
-              />
-            ) : (
-              <p style={styles.description}>
-                {content.description || 'No description provided.'}
-              </p>
-            )}
-          </div>
-
-          {/* Subject & Grade */}
+          {/* Edit Mode Fields */}
           {isEditing && (
-            <div style={styles.section}>
-              <h3 style={styles.sectionTitle}>
-                <span style={styles.sectionTitleIcon}>⚙️</span>
-                Details
-              </h3>
-              <div style={styles.formRow}>
-                <div style={styles.formGroup}>
-                  <label style={styles.label}>Subject</label>
-                  <select
-                    value={editedFields.subject}
-                    onChange={(e) => setEditedFields({ ...editedFields, subject: e.target.value })}
-                    style={styles.select}
-                  >
-                    <option value="">Select subject</option>
-                    {subjectOptions.map(s => (
-                      <option key={s} value={s}>{s.replace('_', ' ')}</option>
-                    ))}
-                  </select>
-                </div>
-                <div style={styles.formGroup}>
-                  <label style={styles.label}>Grade Level</label>
-                  <select
-                    value={editedFields.gradeLevel}
-                    onChange={(e) => setEditedFields({ ...editedFields, gradeLevel: e.target.value })}
-                    style={styles.select}
-                  >
-                    <option value="">Select grade</option>
-                    {gradeLevelOptions.map(g => (
-                      <option key={g} value={g}>Grade {g}</option>
-                    ))}
-                  </select>
-                </div>
+            <>
+              {/* Description */}
+              <div style={styles.section}>
+                <h3 style={styles.sectionTitle}>
+                  <span style={styles.sectionTitleIcon}>📝</span>
+                  Description
+                </h3>
+                <textarea
+                  value={editedFields.description}
+                  onChange={(e) => setEditedFields({ ...editedFields, description: e.target.value })}
+                  style={styles.descriptionInput}
+                  placeholder="Add a description..."
+                  rows={4}
+                />
               </div>
-            </div>
-          )}
 
-          {/* Lesson Content */}
-          {content.lessonContent && (
-            <div style={styles.section}>
-              <h3 style={styles.sectionTitle}>
-                <span style={styles.sectionTitleIcon}>📖</span>
-                Lesson Content
-              </h3>
-              <div style={styles.contentPreview}>
-                {content.lessonContent.title && (
-                  <h4 style={styles.previewTitle}>{content.lessonContent.title}</h4>
-                )}
-                {content.lessonContent.objectives && (
-                  <div style={styles.previewSection}>
-                    <div style={styles.objectivesHeader}>
-                      <span style={styles.objectivesIcon}>🎯</span>
-                      <strong>Learning Objectives</strong>
-                    </div>
-                    <ul style={styles.objectivesList}>
-                      {content.lessonContent.objectives.map((obj, i) => (
-                        <li key={i} style={styles.objectiveItem}>
-                          <span style={styles.objectiveCheck}>✓</span>
-                          {obj}
-                        </li>
+              {/* Subject & Grade */}
+              <div style={styles.section}>
+                <h3 style={styles.sectionTitle}>
+                  <span style={styles.sectionTitleIcon}>⚙️</span>
+                  Details
+                </h3>
+                <div style={styles.formRow}>
+                  <div style={styles.formGroup}>
+                    <label style={styles.label}>Subject</label>
+                    <select
+                      value={editedFields.subject}
+                      onChange={(e) => setEditedFields({ ...editedFields, subject: e.target.value })}
+                      style={styles.select}
+                    >
+                      <option value="">Select subject</option>
+                      {subjectOptions.map(s => (
+                        <option key={s} value={s}>{s.replace('_', ' ')}</option>
                       ))}
-                    </ul>
+                    </select>
                   </div>
-                )}
-                {content.lessonContent.sections && (
-                  <div style={styles.previewSection}>
-                    <div style={styles.sectionsLabel}>
-                      <span style={styles.objectivesIcon}>📚</span>
-                      <strong>Sections</strong>
-                    </div>
-                    {content.lessonContent.sections.map((section, i) => (
-                      <div
-                        key={i}
-                        style={{
-                          ...styles.sectionPreview,
-                          border: expandedSections[`section-${i}`] ? `2px solid ${colors.chalk}` : `1px solid ${colors.ink}15`,
-                        }}
-                        onClick={() => setExpandedSections(prev => ({
-                          ...prev,
-                          [`section-${i}`]: !prev[`section-${i}`]
-                        }))}
-                      >
-                        <div style={styles.sectionPreviewHeader}>
-                          <span style={styles.sectionNumber}>{i + 1}</span>
-                          <h5 style={styles.sectionPreviewTitle}>{section.title}</h5>
-                          <span style={{
-                            ...styles.expandIcon,
-                            transform: expandedSections[`section-${i}`] ? 'rotate(180deg)' : 'rotate(0deg)',
-                          }}>
-                            ▼
-                          </span>
-                        </div>
-                        {section.duration && (
-                          <span style={styles.sectionDuration}>
-                            <span>⏱</span> {section.duration} min
-                          </span>
-                        )}
-                        {expandedSections[`section-${i}`] ? (
-                          <div style={styles.sectionFullContent}>
-                            <p style={styles.sectionContentText}>{section.content}</p>
-                            {section.activities && section.activities.length > 0 && (
-                              <div style={styles.activitiesSection}>
-                                <strong style={styles.subHeading}>🎮 Activities:</strong>
-                                <ul style={styles.activityList}>
-                                  {section.activities.map((activity, j) => (
-                                    <li key={j} style={styles.activityItem}>
-                                      {typeof activity === 'string' ? activity : activity.description || activity.name}
-                                    </li>
-                                  ))}
-                                </ul>
-                              </div>
-                            )}
-                            {section.teachingTips && (
-                              <div style={styles.tipsSection}>
-                                <strong style={styles.subHeading}>💡 Teaching Tips:</strong>
-                                <p style={styles.tipText}>{section.teachingTips}</p>
-                              </div>
-                            )}
-                          </div>
-                        ) : (
-                          <p style={styles.sectionPreviewContent}>
-                            {section.content?.substring(0, 150)}...
-                            <span style={styles.clickToExpand}> (click to expand)</span>
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {/* Vocabulary Section */}
-                {content.lessonContent.vocabulary && content.lessonContent.vocabulary.length > 0 && (
-                  <div style={styles.previewSection}>
-                    <div
-                      style={styles.vocabularyHeader}
-                      onClick={() => setExpandedSections(prev => ({
-                        ...prev,
-                        vocabulary: !prev.vocabulary
-                      }))}
+                  <div style={styles.formGroup}>
+                    <label style={styles.label}>Grade Level</label>
+                    <select
+                      value={editedFields.gradeLevel}
+                      onChange={(e) => setEditedFields({ ...editedFields, gradeLevel: e.target.value })}
+                      style={styles.select}
                     >
-                      <span style={styles.vocabIcon}>📖</span>
-                      <strong>Vocabulary ({content.lessonContent.vocabulary.length} terms)</strong>
-                      <span style={{
-                        ...styles.expandIcon,
-                        transform: expandedSections.vocabulary ? 'rotate(180deg)' : 'rotate(0deg)',
-                      }}>
-                        ▼
-                      </span>
-                    </div>
-                    {expandedSections.vocabulary && (
-                      <div style={styles.vocabularyGrid}>
-                        {content.lessonContent.vocabulary.map((vocab, i) => (
-                          <div key={i} style={styles.vocabularyCard}>
-                            <span style={styles.vocabularyTerm}>{vocab.term}</span>
-                            <span style={styles.vocabularyDefinition}>{vocab.definition}</span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                      <option value="">Select grade</option>
+                      {gradeLevelOptions.map(g => (
+                        <option key={g} value={g}>Grade {g}</option>
+                      ))}
+                    </select>
                   </div>
-                )}
-                {/* Assessment Section */}
-                {content.lessonContent.assessment && content.lessonContent.assessment.questions && (
-                  <div style={styles.previewSection}>
-                    <div
-                      style={styles.vocabularyHeader}
-                      onClick={() => setExpandedSections(prev => ({
-                        ...prev,
-                        assessment: !prev.assessment
-                      }))}
-                    >
-                      <span style={styles.vocabIcon}>📝</span>
-                      <strong>Assessment ({content.lessonContent.assessment.questions.length} questions)</strong>
-                      <span style={{
-                        ...styles.expandIcon,
-                        transform: expandedSections.assessment ? 'rotate(180deg)' : 'rotate(0deg)',
-                      }}>
-                        ▼
-                      </span>
-                    </div>
-                    {expandedSections.assessment && (
-                      <div style={styles.assessmentList}>
-                        {content.lessonContent.assessment.questions.map((q, i) => (
-                          <div key={i} style={styles.assessmentQuestion}>
-                            <span style={styles.questionNumber}>Q{i + 1}</span>
-                            <div style={styles.questionContent}>
-                              <p style={styles.questionText}>{q.question}</p>
-                              {q.options && (
-                                <ul style={styles.optionsList}>
-                                  {q.options.map((opt, j) => (
-                                    <li
-                                      key={j}
-                                      style={{
-                                        ...styles.optionItem,
-                                        backgroundColor: opt === q.correctAnswer || j === q.correctIndex ? `${colors.sage}20` : colors.paper,
-                                        borderColor: opt === q.correctAnswer || j === q.correctIndex ? colors.sage : 'transparent',
-                                        fontWeight: opt === q.correctAnswer || j === q.correctIndex ? '500' : '400',
-                                      }}
-                                    >
-                                      {opt}
-                                    </li>
-                                  ))}
-                                </ul>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
+                </div>
               </div>
-            </div>
+            </>
           )}
 
-          {/* Quiz Content */}
-          {content.quizContent && content.quizContent.questions?.length > 0 && (
-            <div style={styles.section}>
-              <div
-                style={styles.quizSectionHeader}
-                onClick={() => setExpandedSections(prev => ({
-                  ...prev,
-                  quiz: !prev.quiz
-                }))}
-              >
-                <div style={styles.quizSectionTitle}>
-                  <span style={styles.quizIcon}>❓</span>
-                  <span>Quiz ({content.quizContent.questions.length} questions)</span>
-                </div>
-                <span style={{
-                  ...styles.expandIconLarge,
-                  transform: expandedSections.quiz ? 'rotate(180deg)' : 'rotate(0deg)',
-                }}>
-                  ▼
-                </span>
-              </div>
-              <div style={styles.quizPreview}>
-                {/* Render quiz questions with answers */}
-                {(expandedSections.quiz ? content.quizContent.questions : content.quizContent.questions.slice(0, 3)).map((q, i) => (
-                  <motion.div
-                    key={i}
-                    style={styles.quizQuestionCard}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.05 }}
-                  >
-                    <div style={styles.quizQuestionHeader}>
-                      <span style={styles.quizQuestionNumber}>Q{i + 1}</span>
-                      {q.type && (
-                        <span style={styles.questionType}>
-                          {q.type === 'multiple_choice' ? '🔘 Multiple Choice' :
-                           q.type === 'true_false' ? '✓✗ True/False' :
-                           q.type === 'fill_blank' ? '📝 Fill in Blank' :
-                           q.type === 'short_answer' ? '✏️ Short Answer' : q.type}
-                        </span>
-                      )}
-                      {q.points && (
-                        <span style={styles.questionPoints}>{q.points} pt{q.points > 1 ? 's' : ''}</span>
-                      )}
-                    </div>
-                    <p style={styles.quizQuestionText}>{q.question}</p>
+          {/* Tab Navigation - Only show when not editing */}
+          {!isEditing && (
+            <>
+              {(() => {
+                const currentSubjectColor = subjectColors[content?.subject] || subjectColors.ENGLISH;
+                const lessonContent = content?.lessonContent;
+                const quizContent = content?.quizContent;
+                const flashcardContent = content?.flashcardContent;
 
-                    {/* Multiple choice options */}
-                    {q.options && q.options.length > 0 && (
-                      <div style={styles.quizOptionsList}>
-                        {q.options.map((option, j) => {
-                          const isCorrect = option === q.correctAnswer || j === q.correctIndex;
-                          return (
-                            <div
-                              key={j}
-                              style={{
-                                ...styles.quizOption,
-                                backgroundColor: isCorrect ? `${colors.sage}15` : colors.paper,
-                                borderColor: isCorrect ? colors.sage : `${colors.ink}15`,
-                                borderWidth: isCorrect ? '2px' : '1px',
-                              }}
-                            >
-                              <span style={{
-                                ...styles.quizOptionLetter,
-                                backgroundColor: isCorrect ? colors.sage : `${colors.ink}10`,
-                                color: isCorrect ? 'white' : colors.inkLight,
-                              }}>
-                                {String.fromCharCode(65 + j)}
+                const tabs = [
+                  { id: 'overview', label: 'Overview', icon: Eye },
+                  { id: 'lesson', label: 'Full Lesson', icon: BookOpen },
+                  { id: 'quiz', label: 'Quiz', icon: FileQuestion, count: quizContent?.questions?.length },
+                  { id: 'flashcards', label: 'Flashcards', icon: Layers, count: flashcardContent?.cards?.length },
+                ];
+
+                return (
+                  <div className="space-y-6">
+                    {/* Tab Navigation */}
+                    <div className="flex gap-1 p-1.5 bg-teacher-paper rounded-xl overflow-x-auto">
+                      {tabs.map((tab) => {
+                        const Icon = tab.icon;
+                        return (
+                          <button
+                            key={tab.id}
+                            onClick={() => setActiveTab(tab.id)}
+                            className={`
+                              flex-1 flex items-center justify-center gap-2
+                              px-4 py-2.5 rounded-lg font-medium text-sm
+                              transition-all duration-200 whitespace-nowrap
+                              ${activeTab === tab.id
+                                ? 'bg-white text-teacher-ink shadow-sm'
+                                : 'text-teacher-inkLight hover:text-teacher-ink'
+                              }
+                            `}
+                          >
+                            <Icon className="w-4 h-4" />
+                            {tab.label}
+                            {tab.count > 0 && (
+                              <span className={`
+                                text-[10px] px-1.5 py-0.5 rounded-full
+                                ${activeTab === tab.id ? `${currentSubjectColor.bg} ${currentSubjectColor.text}` : 'bg-teacher-ink/5 text-teacher-inkLight'}
+                              `}>
+                                {tab.count}
                               </span>
-                              <span style={{ color: isCorrect ? colors.sageDark : colors.ink, flex: 1 }}>{option}</span>
-                              {isCorrect && (
-                                <span style={styles.correctBadge}>
-                                  <CheckCircleIcon /> Correct
-                                </span>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-
-                    {/* True/False answer */}
-                    {q.type === 'true_false' && !q.options && q.correctAnswer !== undefined && (
-                      <div style={styles.quizAnswerBox}>
-                        <span style={styles.answerLabel}>Answer:</span>
-                        <span style={styles.correctAnswerText}>
-                          {String(q.correctAnswer).toLowerCase() === 'true' ? '✓ True' : '✗ False'}
-                        </span>
-                      </div>
-                    )}
-
-                    {/* Short answer / Fill in blank */}
-                    {(q.type === 'short_answer' || q.type === 'fill_blank') && q.correctAnswer && (
-                      <div style={styles.quizAnswerBox}>
-                        <span style={styles.answerLabel}>Answer:</span>
-                        <span style={styles.correctAnswerText}>{q.correctAnswer}</span>
-                      </div>
-                    )}
-
-                    {/* Fallback: Show correct answer if present but no options */}
-                    {!q.options && q.type !== 'true_false' && q.type !== 'short_answer' && q.type !== 'fill_blank' && q.correctAnswer && (
-                      <div style={styles.quizAnswerBox}>
-                        <span style={styles.answerLabel}>Answer:</span>
-                        <span style={styles.correctAnswerText}>{q.correctAnswer}</span>
-                      </div>
-                    )}
-
-                    {/* Explanation if available */}
-                    {q.explanation && (
-                      <div style={styles.quizExplanation}>
-                        <span style={styles.explanationLabel}>💡 Explanation:</span>
-                        <span>{q.explanation}</span>
-                      </div>
-                    )}
-                  </motion.div>
-                ))}
-
-                {/* Show expand prompt when collapsed and more questions exist */}
-                {!expandedSections.quiz && content.quizContent.questions.length > 3 && (
-                  <p
-                    style={styles.moreText}
-                    onClick={() => setExpandedSections(prev => ({...prev, quiz: true}))}
-                  >
-                    +{content.quizContent.questions.length - 3} more questions (click to expand)
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Flashcard Content */}
-          {content.flashcardContent && content.flashcardContent.cards?.length > 0 && (
-            <div style={styles.section}>
-              <div
-                style={styles.quizSectionHeader}
-                onClick={() => setExpandedSections(prev => ({
-                  ...prev,
-                  flashcards: !prev.flashcards
-                }))}
-              >
-                <div style={styles.quizSectionTitle}>
-                  <span style={styles.quizIcon}>🃏</span>
-                  <span>Flashcards ({content.flashcardContent.cards.length} cards)</span>
-                </div>
-                <span style={{
-                  ...styles.expandIconLarge,
-                  transform: expandedSections.flashcards ? 'rotate(180deg)' : 'rotate(0deg)',
-                }}>
-                  ▼
-                </span>
-              </div>
-              <div style={styles.flashcardGrid}>
-                {/* Always show first 3 cards */}
-                {content.flashcardContent.cards.slice(0, 3).map((card, i) => (
-                  <motion.div
-                    key={i}
-                    style={styles.flashcardPreview}
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: i * 0.05 }}
-                  >
-                    <div style={styles.flashcardFront}>
-                      <span style={styles.flashcardLabel}>Q</span>
-                      <span>{card.front || card.term}</span>
+                            )}
+                          </button>
+                        );
+                      })}
                     </div>
-                    <div style={styles.flashcardDivider}>→</div>
-                    <div style={styles.flashcardBack}>
-                      <span style={styles.flashcardLabelBack}>A</span>
-                      <span>{card.back || card.definition}</span>
-                    </div>
-                  </motion.div>
-                ))}
-                {/* Show remaining cards when expanded */}
-                {expandedSections.flashcards && content.flashcardContent.cards.length > 3 && (
-                  content.flashcardContent.cards.slice(3).map((card, i) => (
-                    <motion.div
-                      key={i + 3}
-                      style={styles.flashcardPreview}
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: (i + 3) * 0.03 }}
-                    >
-                      <div style={styles.flashcardFront}>
-                        <span style={styles.flashcardLabel}>Q</span>
-                        <span>{card.front || card.term}</span>
-                      </div>
-                      <div style={styles.flashcardDivider}>→</div>
-                      <div style={styles.flashcardBack}>
-                        <span style={styles.flashcardLabelBack}>A</span>
-                        <span>{card.back || card.definition}</span>
-                      </div>
-                    </motion.div>
-                  ))
-                )}
-                {/* Show expand prompt when collapsed and more cards exist */}
-                {!expandedSections.flashcards && content.flashcardContent.cards.length > 3 && (
-                  <p
-                    style={styles.moreText}
-                    onClick={() => setExpandedSections(prev => ({...prev, flashcards: true}))}
-                  >
-                    +{content.flashcardContent.cards.length - 3} more cards (click to expand)
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
 
-          {/* Infographic */}
-          {content.infographicUrl && (
-            <div style={styles.section}>
-              <div
-                style={styles.quizSectionHeader}
-                onClick={() => setExpandedSections(prev => ({...prev, infographic: !prev.infographic}))}
-              >
-                <div style={styles.quizSectionTitle}>
-                  <span style={{
-                    ...styles.sectionIconBadge,
-                    background: `linear-gradient(135deg, ${colors.sage}, ${colors.sageLight})`,
-                  }}>
-                    <InfographicIcon />
-                  </span>
-                  <span>Infographic</span>
-                </div>
-                <span style={{
-                  ...styles.expandIconLarge,
-                  transform: expandedSections.infographic !== false ? 'rotate(180deg)' : 'rotate(0deg)',
-                }}>
-                  ▼
-                </span>
-              </div>
-              <AnimatePresence>
-                {expandedSections.infographic !== false && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    style={{ overflow: 'hidden' }}
-                  >
-                    <div style={styles.infographicContainer}>
-                      <img
-                        src={content.infographicUrl}
-                        alt="Generated infographic"
-                        style={styles.infographicImage}
-                        onClick={() => window.open(content.infographicUrl, '_blank')}
-                        onError={(e) => {
-                          e.target.style.display = 'none';
-                          e.target.nextSibling.style.display = 'flex';
-                        }}
-                      />
-                      <div style={{
-                        display: 'none',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        padding: '40px',
-                        background: `${colors.cream}`,
-                        borderRadius: '12px',
-                        border: `2px dashed ${colors.ink}20`,
-                      }}>
-                        <span style={{ fontSize: '48px', marginBottom: '12px' }}>🖼️</span>
-                        <p style={{ color: colors.inkLight, fontSize: '14px', textAlign: 'center' }}>
-                          Infographic image unavailable
-                        </p>
-                        <a
-                          href={content.infographicUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          style={{ color: colors.chalk, fontSize: '12px', marginTop: '8px' }}
+                    {/* Tab Content */}
+                    <AnimatePresence mode="wait">
+                      {/* OVERVIEW TAB */}
+                      {activeTab === 'overview' && (
+                        <motion.div
+                          key="overview"
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -10 }}
+                          className="space-y-6"
                         >
-                          Try opening directly →
-                        </a>
-                      </div>
-                      <p style={styles.infographicHint}>Click image to view full size</p>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+                          {/* Description Card */}
+                          <div className="teacher-card p-6">
+                            <h3 className="font-display text-lg font-semibold text-teacher-ink mb-3">
+                              About This Lesson
+                            </h3>
+                            <p className="text-teacher-inkLight leading-relaxed">
+                              {lessonContent?.summary || content?.description || 'No description provided.'}
+                            </p>
+                          </div>
+
+                          {/* Learning Objectives */}
+                          {lessonContent?.objectives && lessonContent.objectives.length > 0 && (
+                            <div className="teacher-card p-6">
+                              <h3 className="font-display text-lg font-semibold text-teacher-ink mb-4 flex items-center gap-2">
+                                <Target className="w-5 h-5 text-teacher-chalk" />
+                                Learning Objectives
+                              </h3>
+                              <ul className="space-y-3">
+                                {lessonContent.objectives.map((objective, i) => (
+                                  <li key={i} className="flex items-start gap-3">
+                                    <CheckCircle className="w-5 h-5 text-teacher-sage flex-shrink-0 mt-0.5" />
+                                    <span className="text-teacher-inkLight">{objective}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+
+                          {/* Vocabulary Preview */}
+                          {lessonContent?.vocabulary && lessonContent.vocabulary.length > 0 && (
+                            <div className="teacher-card p-6">
+                              <h3 className="font-display text-lg font-semibold text-teacher-ink mb-4 flex items-center gap-2">
+                                <Lightbulb className="w-5 h-5 text-teacher-gold" />
+                                Key Vocabulary ({lessonContent.vocabulary.length} terms)
+                              </h3>
+                              <div className="space-y-3">
+                                {lessonContent.vocabulary.slice(0, 5).map((vocab, i) => (
+                                  <div key={i} className="p-3 rounded-lg bg-teacher-paper/50">
+                                    <p className={`font-semibold ${currentSubjectColor.text}`}>{vocab.term}</p>
+                                    <p className="text-sm text-teacher-inkLight mt-1">{vocab.definition}</p>
+                                    {vocab.example && (
+                                      <p className="text-xs text-teacher-inkLight mt-1 italic">
+                                        Example: {vocab.example}
+                                      </p>
+                                    )}
+                                  </div>
+                                ))}
+                                {lessonContent.vocabulary.length > 5 && (
+                                  <p className="text-sm text-teacher-inkLight text-center">
+                                    + {lessonContent.vocabulary.length - 5} more terms in full lesson
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Prerequisites */}
+                          {lessonContent?.prerequisites && lessonContent.prerequisites.length > 0 && (
+                            <div className="teacher-card p-6">
+                              <h3 className="font-display text-lg font-semibold text-teacher-ink mb-3">
+                                Prerequisites
+                              </h3>
+                              <ul className="space-y-2">
+                                {lessonContent.prerequisites.map((prereq, i) => (
+                                  <li key={i} className="text-sm text-teacher-inkLight flex items-center gap-2">
+                                    <span className={currentSubjectColor.text}>→</span>
+                                    {prereq}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </motion.div>
+                      )}
+
+                      {/* FULL LESSON TAB */}
+                      {activeTab === 'lesson' && (
+                        <motion.div
+                          key="lesson"
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -10 }}
+                          className="space-y-4"
+                        >
+                          <div className="teacher-card p-4">
+                            <div className="flex items-center justify-between">
+                              <h3 className="font-display text-lg font-semibold text-teacher-ink">
+                                Lesson Sections
+                              </h3>
+                              <span className="text-sm text-teacher-inkLight">
+                                {lessonContent?.sections?.length || 0} sections
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="space-y-3">
+                            {lessonContent?.sections?.map((section, i) => (
+                              <LessonSectionComponent
+                                key={i}
+                                section={section}
+                                index={i}
+                                subjectColor={currentSubjectColor}
+                                isExpanded={expandedLessonSection === i}
+                                onToggle={() => setExpandedLessonSection(expandedLessonSection === i ? -1 : i)}
+                              />
+                            ))}
+                          </div>
+
+                          {/* Teacher Notes */}
+                          {lessonContent?.teacherNotes && (
+                            <div className="teacher-card p-6 bg-gradient-to-br from-teacher-plum/5 to-transparent">
+                              <h3 className="font-display text-lg font-semibold text-teacher-ink mb-3 flex items-center gap-2">
+                                <BookOpen className="w-5 h-5 text-teacher-plum" />
+                                Teacher Notes
+                              </h3>
+                              <p className="text-sm text-teacher-inkLight leading-relaxed">
+                                {lessonContent.teacherNotes}
+                              </p>
+                            </div>
+                          )}
+
+                          {/* Summary Points */}
+                          {lessonContent?.summaryPoints && lessonContent.summaryPoints.length > 0 && (
+                            <div className="teacher-card p-6">
+                              <h3 className="font-display text-lg font-semibold text-teacher-ink mb-4">
+                                Key Takeaways
+                              </h3>
+                              <ul className="space-y-2">
+                                {lessonContent.summaryPoints.map((point, i) => (
+                                  <li key={i} className="flex items-start gap-3">
+                                    <CheckCircle className={`w-5 h-5 ${currentSubjectColor.text} flex-shrink-0 mt-0.5`} />
+                                    <span className="text-teacher-inkLight text-sm">{point}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </motion.div>
+                      )}
+
+                      {/* QUIZ TAB */}
+                      {activeTab === 'quiz' && (
+                        <motion.div
+                          key="quiz"
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -10 }}
+                          className="space-y-4"
+                        >
+                          <div className="teacher-card p-4">
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <h3 className="font-display text-lg font-semibold text-teacher-ink">
+                                  {quizContent?.title || 'Assessment Quiz'}
+                                </h3>
+                                <p className="text-sm text-teacher-inkLight">
+                                  {quizContent?.estimatedTime || 15} minutes - {quizContent?.totalPoints || quizContent?.questions?.length || 0} points total
+                                </p>
+                              </div>
+                              <span className={`px-3 py-1 rounded-full text-sm font-medium ${currentSubjectColor.bg} ${currentSubjectColor.text}`}>
+                                {quizContent?.questions?.length || 0} Questions
+                              </span>
+                            </div>
+                          </div>
+
+                          {quizContent?.questions?.length > 0 ? (
+                            <div className="space-y-4">
+                              {quizContent.questions.map((question, i) => (
+                                <InteractiveQuizQuestion
+                                  key={question.id || i}
+                                  question={question}
+                                  index={i}
+                                  subjectColor={currentSubjectColor}
+                                />
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="teacher-card p-8 text-center">
+                              <FileQuestion className="w-12 h-12 text-teacher-inkLight mx-auto mb-4" />
+                              <p className="text-teacher-inkLight">No quiz questions yet.</p>
+                              <p className="text-sm text-teacher-inkLight mt-1">Generate a quiz from the lesson content!</p>
+                            </div>
+                          )}
+                        </motion.div>
+                      )}
+
+                      {/* FLASHCARDS TAB */}
+                      {activeTab === 'flashcards' && (
+                        <motion.div
+                          key="flashcards"
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -10 }}
+                          className="space-y-4"
+                        >
+                          <div className="teacher-card p-4">
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <h3 className="font-display text-lg font-semibold text-teacher-ink">
+                                  {flashcardContent?.title || 'Flashcard Deck'}
+                                </h3>
+                                <p className="text-sm text-teacher-inkLight">
+                                  Click any card to flip and reveal the answer
+                                </p>
+                              </div>
+                              <span className={`px-3 py-1 rounded-full text-sm font-medium ${currentSubjectColor.bg} ${currentSubjectColor.text}`}>
+                                {flashcardContent?.cards?.length || 0} Cards
+                              </span>
+                            </div>
+                          </div>
+
+                          {flashcardContent?.cards?.length > 0 ? (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              {flashcardContent.cards.map((card, i) => (
+                                <FlashcardItem
+                                  key={card.id || i}
+                                  card={card}
+                                  subjectColor={currentSubjectColor}
+                                />
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="teacher-card p-8 text-center">
+                              <Layers className="w-12 h-12 text-teacher-inkLight mx-auto mb-4" />
+                              <p className="text-teacher-inkLight">No flashcards yet.</p>
+                              <p className="text-sm text-teacher-inkLight mt-1">Generate flashcards from the lesson content!</p>
+                            </div>
+                          )}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    {/* CSS for 3D flip effect */}
+                    <style>{`
+                      .perspective-1000 {
+                        perspective: 1000px;
+                      }
+                      .preserve-3d {
+                        transform-style: preserve-3d;
+                      }
+                      .backface-hidden {
+                        backface-visibility: hidden;
+                      }
+                    `}</style>
+                  </div>
+                );
+              })()}
+            </>
           )}
 
           {/* Source Text */}
@@ -1527,6 +1754,70 @@ export default function ContentEditorPage() {
               </button>
             </div>
           </div>
+
+          {/* Quick Stats Card - Like SamplePreviewPage */}
+          {!isEditing && (
+            <div className="teacher-card p-6">
+              <div className="flex items-center gap-3 mb-6">
+                <div className={`
+                  w-12 h-12 rounded-xl flex items-center justify-center
+                  bg-gradient-to-br ${(subjectColors[content?.subject] || subjectColors.ENGLISH).gradient}
+                `}>
+                  {(() => {
+                    const SubjectIcon = subjectIcons[content?.subject] || BookOpen;
+                    return <SubjectIcon className="w-6 h-6 text-white" />;
+                  })()}
+                </div>
+                <div>
+                  <span className={`text-xs font-semibold uppercase tracking-wide ${(subjectColors[content?.subject] || subjectColors.ENGLISH).text}`}>
+                    {content?.subject?.replace('_', ' ') || 'Subject'}
+                  </span>
+                  <p className="font-display font-semibold text-teacher-ink">
+                    {content?.gradeLevel ? `Grade ${content.gradeLevel}` : 'All Grades'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex items-center justify-between py-3 border-b border-teacher-ink/5">
+                  <span className="text-sm text-teacher-inkLight flex items-center gap-2">
+                    <Clock className="w-4 h-4" />
+                    Duration
+                  </span>
+                  <span className="font-medium text-teacher-ink">
+                    {content?.lessonContent?.estimatedDuration || content?.estimatedDuration || 30} min
+                  </span>
+                </div>
+                <div className="flex items-center justify-between py-3 border-b border-teacher-ink/5">
+                  <span className="text-sm text-teacher-inkLight flex items-center gap-2">
+                    <BookOpen className="w-4 h-4" />
+                    Sections
+                  </span>
+                  <span className="font-medium text-teacher-ink">
+                    {content?.lessonContent?.sections?.length || 0}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between py-3 border-b border-teacher-ink/5">
+                  <span className="text-sm text-teacher-inkLight flex items-center gap-2">
+                    <FileQuestion className="w-4 h-4" />
+                    Quiz Questions
+                  </span>
+                  <span className="font-medium text-teacher-ink">
+                    {content?.quizContent?.questions?.length || 0}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between py-3">
+                  <span className="text-sm text-teacher-inkLight flex items-center gap-2">
+                    <Layers className="w-4 h-4" />
+                    Flashcards
+                  </span>
+                  <span className="font-medium text-teacher-ink">
+                    {content?.flashcardContent?.cards?.length || 0}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Info Card */}
           <div style={styles.infoCard}>

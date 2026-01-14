@@ -100,25 +100,8 @@ export default defineConfig({
       },
     },
 
-    // Minification options
-    minify: 'terser',
-    terserOptions: {
-      compress: {
-        // Remove console.log in production
-        drop_console: true,
-        drop_debugger: true,
-        // Optimize boolean expressions
-        booleans_as_integers: false,
-      },
-      mangle: {
-        // Preserve function names for better error tracking
-        keep_fnames: false,
-      },
-      format: {
-        // Remove comments
-        comments: false,
-      },
-    },
+    // Use default esbuild minification (faster and more reliable)
+    minify: 'esbuild',
   },
 
   // Optimize dependency pre-bundling

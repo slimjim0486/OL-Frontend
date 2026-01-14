@@ -27,9 +27,7 @@ const TeacherLandingNav = () => {
   };
 
   const navLinks = [
-    { label: 'Features', sectionId: 'features' },
     { label: 'Pricing', sectionId: 'pricing' },
-    { label: 'FAQ', sectionId: 'faq' },
   ];
 
   return (

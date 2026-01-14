@@ -190,14 +190,16 @@ const LandingFooter = () => {
     [t('footer.product')]: [
       { name: t('footer.links.features'), href: '#features' },
       { name: t('footer.links.pricing'), href: '#pricing' },
-      { name: t('footer.links.forParents'), href: '#for-parents' },
-      { name: t('footer.links.howItWorks'), href: '#how-it-works' },
+      ...(isTeacherPage ? [] : [
+        { name: t('footer.links.forParents'), href: '#for-parents' },
+        { name: t('footer.links.howItWorks'), href: '#how-it-works' },
+      ]),
     ],
     [t('footer.company')]: [
       { name: t('footer.links.about'), href: `/${lang || 'en'}/about` },
       { name: t('footer.links.blog'), href: `/${lang || 'en'}/blog` },
       { name: t('footer.links.contact'), href: `/${lang || 'en'}/contact` },
-      { name: t('footer.links.faq', 'FAQ'), href: `/${lang || 'en'}/faq` },
+      { name: t('footer.links.faq', 'FAQ'), href: isTeacherPage ? '#faq' : `/${lang || 'en'}/faq` },
       { name: t('footer.links.glossary', 'Glossary'), href: `/${lang || 'en'}/glossary` },
     ],
     [t('footer.legal')]: [

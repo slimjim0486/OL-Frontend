@@ -1,2 +1,3 @@
-export { default } from './TeacherTutorial';
-export { default as TeacherTutorial } from './TeacherTutorial';
+import TeacherTutorial from './TeacherTutorial';
+export { TeacherTutorial };
+export default TeacherTutorial;

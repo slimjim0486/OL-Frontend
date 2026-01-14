@@ -1,0 +1,554 @@
+/**
+ * TeacherTutorial - Professional tutorial overlay styles
+ *
+ * Design Philosophy:
+ * - More refined and professional than the child version
+ * - Uses teacher color palette: plum (#7A3E65), gold (#F5D06D), sage (#7FB069)
+ * - Elegant transitions and subtle shadows
+ * - Maintains friendly Ollie character with sophisticated framing
+ */
+
+/* ============================================
+   Container & Overlay
+   ============================================ */
+
+.teacher-tutorial-container {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: auto;
+}
+
+/* Dark overlay with sophisticated gradient */
+.teacher-tutorial-overlay {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(45, 35, 42, 0.92) 0%,
+    rgba(30, 25, 35, 0.95) 100%
+  );
+  backdrop-filter: blur(2px);
+  transition: clip-path 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================
+   Spotlight Border - Elegant Glow
+   ============================================ */
+
+.teacher-tutorial-spotlight-border {
+  position: fixed;
+  border: 2px solid var(--teacher-gold, #F5D06D);
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 1px rgba(245, 208, 109, 0.1),
+    0 0 0 4px rgba(245, 208, 109, 0.15),
+    0 0 30px rgba(245, 208, 109, 0.25),
+    inset 0 0 20px rgba(245, 208, 109, 0.05);
+  pointer-events: none;
+  z-index: 10000;
+  animation: teacher-spotlight-pulse 3s ease-in-out infinite;
+}
+
+@keyframes teacher-spotlight-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1px rgba(245, 208, 109, 0.1),
+      0 0 0 4px rgba(245, 208, 109, 0.15),
+      0 0 30px rgba(245, 208, 109, 0.25),
+      inset 0 0 20px rgba(245, 208, 109, 0.05);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px rgba(245, 208, 109, 0.2),
+      0 0 0 6px rgba(245, 208, 109, 0.2),
+      0 0 40px rgba(245, 208, 109, 0.35),
+      inset 0 0 25px rgba(245, 208, 109, 0.08);
+  }
+}
+
+/* ============================================
+   Speech Bubble - Professional Card Design
+   ============================================ */
+
+.teacher-tutorial-bubble {
+  position: fixed;
+  display: flex;
+  gap: 20px;
+  background: linear-gradient(
+    180deg,
+    #FFFFFF 0%,
+    #FDFCFB 100%
+  );
+  border-radius: 20px;
+  padding: 24px;
+  max-width: 460px;
+  width: calc(100vw - 32px);
+  border: 1px solid rgba(122, 62, 101, 0.1);
+  box-shadow:
+    0 4px 6px -1px rgba(122, 62, 101, 0.08),
+    0 10px 20px -5px rgba(122, 62, 101, 0.12),
+    0 25px 50px -12px rgba(30, 25, 35, 0.25);
+  z-index: 10001;
+  overflow: hidden;
+}
+
+/* Accent line at top */
+.teacher-tutorial-accent-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--teacher-plum, #7A3E65) 0%,
+    var(--teacher-gold, #F5D06D) 50%,
+    var(--teacher-sage, #7FB069) 100%
+  );
+  border-radius: 20px 20px 0 0;
+}
+
+/* RTL support */
+[dir='rtl'] .teacher-tutorial-bubble {
+  flex-direction: row-reverse;
+}
+
+/* ============================================
+   Ollie Avatar
+   ============================================ */
+
+.teacher-tutorial-avatar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  padding-top: 8px;
+}
+
+.teacher-tutorial-avatar > div img {
+  border-color: var(--teacher-plum, #7A3E65) !important;
+  box-shadow:
+    0 4px 12px rgba(122, 62, 101, 0.25),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* ============================================
+   Content Area
+   ============================================ */
+
+.teacher-tutorial-content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Step indicator */
+.teacher-tutorial-step-indicator {
+  margin-bottom: 8px;
+}
+
+.teacher-tutorial-step-number {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--teacher-plum, #7A3E65);
+  background: rgba(122, 62, 101, 0.08);
+  border-radius: 20px;
+}
+
+/* Title */
+.teacher-tutorial-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--teacher-ink, #2D2D2D);
+  margin-bottom: 10px;
+  font-family: 'DM Sans', 'Inter', system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.teacher-tutorial-title-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--teacher-gold, #F5D06D);
+  flex-shrink: 0;
+}
+
+/* Message */
+.teacher-tutorial-message {
+  font-size: 0.9375rem;
+  color: var(--teacher-inkLight, #5A5A5A);
+  line-height: 1.65;
+  margin-bottom: 16px;
+  font-family: 'DM Sans', 'Inter', system-ui, sans-serif;
+}
+
+/* ============================================
+   Feature Pills (for toolkit step)
+   ============================================ */
+
+.teacher-tutorial-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.teacher-tutorial-feature-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--teacher-plum, #7A3E65);
+  background: linear-gradient(
+    135deg,
+    rgba(122, 62, 101, 0.06) 0%,
+    rgba(245, 208, 109, 0.08) 100%
+  );
+  border: 1px solid rgba(122, 62, 101, 0.12);
+  border-radius: 20px;
+  transition: all 0.2s ease;
+}
+
+.teacher-tutorial-feature-pill:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(122, 62, 101, 0.1) 0%,
+    rgba(245, 208, 109, 0.12) 100%
+  );
+  transform: translateY(-1px);
+}
+
+/* ============================================
+   Progress Dots
+   ============================================ */
+
+.teacher-tutorial-progress {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.teacher-tutorial-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(122, 62, 101, 0.15);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.teacher-tutorial-dot.active {
+  width: 24px;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--teacher-gold, #F5D06D) 0%,
+    #F8DC8C 100%
+  );
+  box-shadow: 0 2px 8px rgba(245, 208, 109, 0.4);
+}
+
+.teacher-tutorial-dot.completed {
+  background: var(--teacher-sage, #7FB069);
+  box-shadow: 0 1px 4px rgba(127, 176, 105, 0.3);
+}
+
+/* ============================================
+   Action Buttons
+   ============================================ */
+
+.teacher-tutorial-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Skip button - subtle and understated */
+.teacher-tutorial-skip-btn {
+  padding: 10px 16px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--teacher-inkLight, #6B7280);
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.teacher-tutorial-skip-btn:hover {
+  color: var(--teacher-ink, #2D2D2D);
+  background: rgba(0, 0, 0, 0.04);
+}
+
+/* Next/Complete button - prominent and inviting */
+.teacher-tutorial-next-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--teacher-ink, #2D2D2D);
+  background: linear-gradient(
+    135deg,
+    var(--teacher-gold, #F5D06D) 0%,
+    #F8DC8C 100%
+  );
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow:
+    0 2px 4px rgba(245, 208, 109, 0.3),
+    0 4px 12px rgba(245, 208, 109, 0.2);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.teacher-tutorial-next-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 4px 8px rgba(245, 208, 109, 0.35),
+    0 8px 20px rgba(245, 208, 109, 0.25);
+}
+
+.teacher-tutorial-next-btn:active {
+  transform: translateY(0);
+  box-shadow:
+    0 1px 2px rgba(245, 208, 109, 0.2),
+    0 2px 6px rgba(245, 208, 109, 0.15);
+}
+
+/* ============================================
+   Close Button
+   ============================================ */
+
+.teacher-tutorial-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 10px;
+  color: var(--teacher-inkLight, #9CA3AF);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+[dir='rtl'] .teacher-tutorial-close-btn {
+  right: auto;
+  left: 16px;
+}
+
+.teacher-tutorial-close-btn:hover {
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.2);
+  color: #EF4444;
+}
+
+/* ============================================
+   Skip Message Overlay
+   ============================================ */
+
+.teacher-tutorial-skip-message {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 10002;
+  text-align: center;
+  padding: 24px;
+}
+
+.teacher-tutorial-skip-text {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: white;
+  margin-top: 20px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+  font-family: 'DM Sans', 'Inter', system-ui, sans-serif;
+}
+
+/* ============================================
+   Mobile Responsive Design
+   ============================================ */
+
+@media (max-width: 640px) {
+  .teacher-tutorial-bubble {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: calc(100vw - 24px);
+    padding: 20px;
+    gap: 16px;
+  }
+
+  [dir='rtl'] .teacher-tutorial-bubble {
+    flex-direction: column;
+  }
+
+  .teacher-tutorial-avatar {
+    margin-bottom: 0;
+    padding-top: 0;
+  }
+
+  .teacher-tutorial-title {
+    justify-content: center;
+    font-size: 1.125rem;
+  }
+
+  .teacher-tutorial-message {
+    font-size: 0.9rem;
+  }
+
+  .teacher-tutorial-progress {
+    justify-content: center;
+  }
+
+  .teacher-tutorial-features {
+    justify-content: center;
+  }
+
+  .teacher-tutorial-actions {
+    flex-direction: column-reverse;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .teacher-tutorial-next-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .teacher-tutorial-skip-btn {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* Tablet adjustments */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .teacher-tutorial-bubble {
+    max-width: 420px;
+  }
+}
+
+/* ============================================
+   High Contrast & Accessibility
+   ============================================ */
+
+@media (prefers-contrast: high) {
+  .teacher-tutorial-overlay {
+    background: rgba(0, 0, 0, 0.95);
+  }
+
+  .teacher-tutorial-bubble {
+    border-width: 2px;
+    border-color: var(--teacher-plum, #7A3E65);
+  }
+
+  .teacher-tutorial-spotlight-border {
+    border-width: 3px;
+  }
+
+  .teacher-tutorial-next-btn {
+    border: 2px solid var(--teacher-ink, #2D2D2D);
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .teacher-tutorial-overlay {
+    transition: none;
+  }
+
+  .teacher-tutorial-spotlight-border {
+    animation: none;
+  }
+
+  .teacher-tutorial-next-btn,
+  .teacher-tutorial-skip-btn,
+  .teacher-tutorial-close-btn,
+  .teacher-tutorial-dot,
+  .teacher-tutorial-feature-pill {
+    transition: none;
+  }
+}
+
+/* ============================================
+   Dark Mode Support (future-proofing)
+   ============================================ */
+
+@media (prefers-color-scheme: dark) {
+  .teacher-tutorial-bubble {
+    background: linear-gradient(
+      180deg,
+      #2D2A32 0%,
+      #252228 100%
+    );
+    border-color: rgba(245, 208, 109, 0.15);
+  }
+
+  .teacher-tutorial-accent-line {
+    opacity: 0.8;
+  }
+
+  .teacher-tutorial-title {
+    color: #F9FAFB;
+  }
+
+  .teacher-tutorial-message {
+    color: #D1D5DB;
+  }
+
+  .teacher-tutorial-step-number {
+    color: var(--teacher-gold, #F5D06D);
+    background: rgba(245, 208, 109, 0.12);
+  }
+
+  .teacher-tutorial-dot {
+    background: rgba(255, 255, 255, 0.15);
+  }
+
+  .teacher-tutorial-feature-pill {
+    color: var(--teacher-gold, #F5D06D);
+    background: rgba(245, 208, 109, 0.1);
+    border-color: rgba(245, 208, 109, 0.2);
+  }
+
+  .teacher-tutorial-skip-btn {
+    color: #9CA3AF;
+  }
+
+  .teacher-tutorial-skip-btn:hover {
+    color: #F9FAFB;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .teacher-tutorial-close-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #9CA3AF;
+  }
+
+  .teacher-tutorial-close-btn:hover {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: rgba(239, 68, 68, 0.3);
+  }
+}

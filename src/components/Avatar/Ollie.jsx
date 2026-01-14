@@ -25,6 +25,16 @@ const animationVariants = {
     rotate: -8,
     scale: 1,
   },
+  excited: {
+    y: [-6, 6],
+    rotate: [0, -3, 3, 0],
+    scale: [1, 1.08, 1],
+  },
+  thinking: {
+    y: [-2, 2],
+    rotate: [0, 5, 0],
+    scale: 1,
+  },
 };
 
 /**
@@ -84,6 +94,40 @@ const animationTransitions = {
       duration: 0.3,
     },
   },
+  excited: {
+    y: {
+      duration: 0.6,
+      repeat: Infinity,
+      repeatType: 'reverse',
+      ease: 'easeInOut',
+    },
+    rotate: {
+      duration: 0.4,
+      repeat: Infinity,
+      repeatType: 'reverse',
+      ease: 'easeInOut',
+    },
+    scale: {
+      duration: 0.6,
+      repeat: Infinity,
+      repeatType: 'reverse',
+      ease: 'easeInOut',
+    },
+  },
+  thinking: {
+    y: {
+      duration: 3,
+      repeat: Infinity,
+      repeatType: 'reverse',
+      ease: 'easeInOut',
+    },
+    rotate: {
+      duration: 2,
+      repeat: Infinity,
+      repeatType: 'reverse',
+      ease: 'easeInOut',
+    },
+  },
 };
 
 /**
@@ -92,7 +136,7 @@ const animationTransitions = {
  * @param {Object} props
  * @param {boolean} props.isTyping - Show typing indicator
  * @param {string} props.size - Size variant: 'small' | 'default' | 'large' | 'xlarge'
- * @param {string} props.animation - Animation state: 'idle' | 'waving' | 'celebrating' | 'pointing'
+ * @param {string} props.animation - Animation state: 'idle' | 'waving' | 'celebrating' | 'pointing' | 'excited' | 'thinking'
  */
 const Ollie = ({ isTyping = false, size = 'default', animation = 'idle' }) => {
   // Size variants

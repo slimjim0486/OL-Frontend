@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
@@ -6,6 +6,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
+import TeacherTutorial from '../../components/teacher/TeacherTutorial';
+import { useTeacherFirstTimeExperience } from '../../hooks/useTeacherFirstTimeExperience';
 import {
   Plus,
   BookOpen,
@@ -19,6 +21,8 @@ import {
   Crown,
   ChevronRight,
   Sparkles,
+  Mic,
+  ClipboardList,
 } from 'lucide-react';
 import { SuggestionBox } from '../../components/SuggestionBox';
 import SampleContentSection from '../../components/teacher/SampleContentSection';
@@ -34,6 +38,35 @@ const TeacherDashboardPage = () => {
   const [resendingEmail, setResendingEmail] = useState(false);
   const [emailResent, setEmailResent] = useState(false);
   const [dismissedBanner, setDismissedBanner] = useState(false);
+
+  // Tutorial refs for spotlight targets
+  const statsCardsRef = useRef(null);
+  const createButtonRef = useRef(null);
+  const creditsDisplayRef = useRef(null);
+  const toolkitSectionRef = useRef(null);
+
+  // Tutorial state
+  const {
+    showTutorial,
+    currentStep,
+    nextStep,
+    skipTutorial,
+    completeTutorial,
+    isLoaded: tutorialLoaded,
+  } = useTeacherFirstTimeExperience(teacher?.id);
+
+  const [tutorialActive, setTutorialActive] = useState(false);
+
+  // Trigger tutorial for new teachers after data loads
+  useEffect(() => {
+    if (showTutorial && tutorialLoaded && !loadingStats) {
+      // Small delay to ensure UI is fully rendered
+      const timer = setTimeout(() => {
+        setTutorialActive(true);
+      }, 800);
+      return () => clearTimeout(timer);
+    }
+  }, [showTutorial, tutorialLoaded, loadingStats]);
 
   // Handle resend verification email
   const handleResendVerification = async () => {
@@ -127,6 +160,7 @@ const TeacherDashboardPage = () => {
       subtitle={t('dashboard.subtitle')}
       headerActions={
         <Link
+          ref={createButtonRef}
           to={buildPath('/teacher/content/create')}
           className="teacher-btn-primary inline-flex items-center gap-2 text-sm"
         >
@@ -202,9 +236,10 @@ const TeacherDashboardPage = () => {
       </AnimatePresence>
 
       {/* Simplified Stats - Just 2 Cards */}
-      <div className="grid grid-cols-2 gap-4 mb-8">
+      <div ref={statsCardsRef} className="grid grid-cols-2 gap-4 mb-8">
         {/* Credits Card */}
         <motion.div
+          ref={creditsDisplayRef}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
@@ -273,6 +308,80 @@ const TeacherDashboardPage = () => {
           navigate(buildPath(`/teacher/samples/${sample.id}`));
         }}
       />
+
+      {/* Teacher Toolkit Quick Access - For tutorial highlight */}
+      <motion.div
+        ref={toolkitSectionRef}
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.15 }}
+        className="mb-8"
+      >
+        <h2 className="font-display text-lg font-semibold text-teacher-ink mb-4">
+          {t('dashboard.teacherToolkit', 'Teacher Toolkit')}
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <Link
+            to={buildPath('/teacher/audio-updates')}
+            className="teacher-card p-4 hover:shadow-teacher-lg transition-all group border-l-4 border-teacher-gold"
+          >
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-teacher-gold/10 group-hover:bg-teacher-gold/20 transition-colors">
+                <Mic className="w-5 h-5 text-teacher-gold" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h4 className="font-medium text-teacher-ink group-hover:text-teacher-chalk transition-colors">
+                  {t('nav.audioUpdates', 'Audio Updates')}
+                </h4>
+                <p className="text-xs text-teacher-inkLight truncate">
+                  {t('dashboard.audioUpdatesDesc', 'Podcast-style updates for parents')}
+                </p>
+              </div>
+              <ChevronRight className="w-4 h-4 text-teacher-inkLight opacity-0 group-hover:opacity-100 transition-opacity" />
+            </div>
+          </Link>
+
+          <Link
+            to={buildPath('/teacher/sub-plans')}
+            className="teacher-card p-4 hover:shadow-teacher-lg transition-all group border-l-4 border-teacher-sage"
+          >
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-teacher-sage/10 group-hover:bg-teacher-sage/20 transition-colors">
+                <ClipboardList className="w-5 h-5 text-teacher-sage" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h4 className="font-medium text-teacher-ink group-hover:text-teacher-chalk transition-colors">
+                  {t('nav.subPlans', 'Sub Plans')}
+                </h4>
+                <p className="text-xs text-teacher-inkLight truncate">
+                  {t('dashboard.subPlansDesc', 'Ready-to-use substitute plans')}
+                </p>
+              </div>
+              <ChevronRight className="w-4 h-4 text-teacher-inkLight opacity-0 group-hover:opacity-100 transition-opacity" />
+            </div>
+          </Link>
+
+          <Link
+            to={buildPath('/teacher/iep-goals')}
+            className="teacher-card p-4 hover:shadow-teacher-lg transition-all group border-l-4 border-teacher-plum"
+          >
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-teacher-plum/10 group-hover:bg-teacher-plum/20 transition-colors">
+                <Target className="w-5 h-5 text-teacher-plum" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h4 className="font-medium text-teacher-ink group-hover:text-teacher-chalk transition-colors">
+                  {t('nav.iepGoals', 'IEP Goals')}
+                </h4>
+                <p className="text-xs text-teacher-inkLight truncate">
+                  {t('dashboard.iepGoalsDesc', 'SMART goals & accommodations')}
+                </p>
+              </div>
+              <ChevronRight className="w-4 h-4 text-teacher-inkLight opacity-0 group-hover:opacity-100 transition-opacity" />
+            </div>
+          </Link>
+        </div>
+      </motion.div>
 
       {/* Recent Content - Full Width */}
       <motion.div
@@ -411,6 +520,27 @@ const TeacherDashboardPage = () => {
 
       {/* Suggestion Box */}
       <SuggestionBox variant="teacher" />
+
+      {/* Teacher Tutorial Overlay */}
+      <TeacherTutorial
+        isActive={tutorialActive}
+        currentStep={currentStep}
+        onNext={nextStep}
+        onSkip={() => {
+          setTutorialActive(false);
+          skipTutorial();
+        }}
+        onComplete={() => {
+          setTutorialActive(false);
+          completeTutorial();
+        }}
+        targets={{
+          statsCards: statsCardsRef,
+          createButton: createButtonRef,
+          creditsDisplay: creditsDisplayRef,
+          toolkitSection: toolkitSectionRef,
+        }}
+      />
     </TeacherLayout>
   );
 };

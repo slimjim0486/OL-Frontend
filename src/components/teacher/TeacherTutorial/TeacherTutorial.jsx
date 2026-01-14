@@ -1,0 +1,423 @@
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowRight, X, Sparkles, Mic, ClipboardList, Target, Zap } from 'lucide-react';
+import Ollie from '../../Avatar/Ollie';
+import './TeacherTutorial.css';
+
+/**
+ * Tutorial step configurations for teachers
+ * More professional tone than the child version
+ */
+const TUTORIAL_STEPS = [
+  {
+    id: 'welcome',
+    targetKey: null, // No target - centered intro
+    animation: 'waving',
+    titleKey: 'tutorial.teacher.welcome.title',
+    messageKey: 'tutorial.teacher.welcome.message',
+    defaultTitle: 'Welcome to Your AI Teaching Assistant!',
+    defaultMessage: "I'm Ollie! I'll help you create lessons, quizzes, and flashcards in seconds. Let me show you around your new superpower!",
+    icon: Sparkles,
+  },
+  {
+    id: 'dashboard',
+    targetKey: 'statsCards',
+    animation: 'pointing',
+    titleKey: 'tutorial.teacher.dashboard.title',
+    messageKey: 'tutorial.teacher.dashboard.message',
+    defaultTitle: 'Your Teaching Hub',
+    defaultMessage: "This is your dashboard - track AI credits, see your content at a glance, and access quick actions. Everything you need, right here.",
+    icon: null,
+  },
+  {
+    id: 'create',
+    targetKey: 'createButton',
+    animation: 'excited',
+    titleKey: 'tutorial.teacher.create.title',
+    messageKey: 'tutorial.teacher.create.message',
+    defaultTitle: 'Create Content with AI',
+    defaultMessage: "Upload a PDF, paste your notes, or describe your topic. I'll generate complete lessons, quizzes, and flashcards tailored to your students' grade level.",
+    icon: Zap,
+  },
+  {
+    id: 'toolkit',
+    targetKey: 'toolkitSection',
+    animation: 'celebrating',
+    titleKey: 'tutorial.teacher.toolkit.title',
+    messageKey: 'tutorial.teacher.toolkit.message',
+    defaultTitle: 'Your Teacher Toolkit',
+    defaultMessage: "Need more than lessons? Create Audio Updates for parents, Sub Plans for substitutes, or IEP Goals - all AI-powered and ready in minutes.",
+    icon: null,
+    features: [
+      { icon: Mic, label: 'Audio Updates' },
+      { icon: ClipboardList, label: 'Sub Plans' },
+      { icon: Target, label: 'IEP Goals' },
+    ],
+  },
+  {
+    id: 'credits',
+    targetKey: 'creditsDisplay',
+    animation: 'thinking',
+    titleKey: 'tutorial.teacher.credits.title',
+    messageKey: 'tutorial.teacher.credits.message',
+    defaultTitle: 'About AI Credits',
+    defaultMessage: "You have 100 free credits monthly. Most content costs 20-50 credits. Don't worry - you can always see your balance here, and you'll get a heads-up before running low.",
+    icon: null,
+  },
+  {
+    id: 'start',
+    targetKey: 'createButton',
+    animation: 'celebrating',
+    titleKey: 'tutorial.teacher.start.title',
+    messageKey: 'tutorial.teacher.start.message',
+    defaultTitle: 'Ready to Save Time?',
+    defaultMessage: "You're all set! Click here to create your first content. Upload that lesson plan you've been meaning to turn into a quiz - let's see what we can do together!",
+    icon: Sparkles,
+  },
+];
+
+/**
+ * Calculate spotlight position from element ref
+ */
+const getSpotlightRect = (element, padding = 20) => {
+  if (!element) return null;
+
+  const rect = element.getBoundingClientRect();
+  return {
+    top: rect.top - padding,
+    left: rect.left - padding,
+    right: rect.right + padding,
+    bottom: rect.bottom + padding,
+    width: rect.width + padding * 2,
+    height: rect.height + padding * 2,
+    centerX: rect.left + rect.width / 2,
+    centerY: rect.top + rect.height / 2,
+  };
+};
+
+/**
+ * Calculate optimal bubble position based on spotlight and viewport
+ */
+const getBubblePosition = (spotlight, viewport) => {
+  if (!spotlight) {
+    // Centered for welcome step
+    return {
+      position: 'center',
+      style: {
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)',
+      },
+    };
+  }
+
+  const bubbleWidth = Math.min(440, viewport.width - 32);
+  const bubbleHeight = 280; // Approximate
+  const margin = 20;
+
+  // Check available space
+  const spaceAbove = spotlight.top - margin;
+  const spaceBelow = viewport.height - spotlight.bottom - margin;
+  const spaceLeft = spotlight.left - margin;
+  const spaceRight = viewport.width - spotlight.right - margin;
+
+  // Prefer below, then above, then side
+  if (spaceBelow >= bubbleHeight) {
+    return {
+      position: 'below',
+      style: {
+        top: `${spotlight.bottom + margin}px`,
+        left: `${Math.max(margin, Math.min(spotlight.centerX - bubbleWidth / 2, viewport.width - bubbleWidth - margin))}px`,
+      },
+    };
+  }
+
+  if (spaceAbove >= bubbleHeight) {
+    return {
+      position: 'above',
+      style: {
+        bottom: `${viewport.height - spotlight.top + margin}px`,
+        left: `${Math.max(margin, Math.min(spotlight.centerX - bubbleWidth / 2, viewport.width - bubbleWidth - margin))}px`,
+      },
+    };
+  }
+
+  // Side positioning for narrow spaces
+  if (spaceRight >= bubbleWidth) {
+    return {
+      position: 'right',
+      style: {
+        top: `${Math.max(margin, spotlight.centerY - bubbleHeight / 2)}px`,
+        left: `${spotlight.right + margin}px`,
+      },
+    };
+  }
+
+  return {
+    position: 'left',
+    style: {
+      top: `${Math.max(margin, spotlight.centerY - bubbleHeight / 2)}px`,
+      right: `${viewport.width - spotlight.left + margin}px`,
+    },
+  };
+};
+
+/**
+ * TeacherTutorial - Professional interactive tutorial overlay for teachers
+ *
+ * @param {Object} props
+ * @param {boolean} props.isActive - Whether tutorial is active
+ * @param {number} props.currentStep - Current step index
+ * @param {function} props.onNext - Handler for next step
+ * @param {function} props.onSkip - Handler for skip
+ * @param {function} props.onComplete - Handler for completion
+ * @param {Object} props.targets - Refs to target elements
+ */
+const TeacherTutorial = ({
+  isActive,
+  currentStep,
+  onNext,
+  onSkip,
+  onComplete,
+  targets = {},
+}) => {
+  const { t } = useTranslation('teacher');
+  const [spotlight, setSpotlight] = useState(null);
+  const [viewport, setViewport] = useState({ width: window.innerWidth, height: window.innerHeight });
+  const [isSkipping, setIsSkipping] = useState(false);
+
+  const step = TUTORIAL_STEPS[currentStep] || TUTORIAL_STEPS[0];
+  const isLastStep = currentStep === TUTORIAL_STEPS.length - 1;
+
+  // Update viewport on resize
+  useEffect(() => {
+    const handleResize = () => {
+      setViewport({ width: window.innerWidth, height: window.innerHeight });
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // Update spotlight position when step changes
+  useEffect(() => {
+    if (!isActive) {
+      setSpotlight(null);
+      return;
+    }
+
+    const updateSpotlight = () => {
+      if (!step.targetKey) {
+        setSpotlight(null);
+        return;
+      }
+
+      const targetRef = targets[step.targetKey];
+      if (targetRef?.current) {
+        const rect = getSpotlightRect(targetRef.current);
+        setSpotlight(rect);
+      }
+    };
+
+    // Initial update with slight delay to ensure DOM is ready
+    const timer = setTimeout(updateSpotlight, 100);
+
+    // Update on scroll
+    window.addEventListener('scroll', updateSpotlight);
+    window.addEventListener('resize', updateSpotlight);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('scroll', updateSpotlight);
+      window.removeEventListener('resize', updateSpotlight);
+    };
+  }, [isActive, step.targetKey, targets, currentStep]);
+
+  // Calculate bubble position
+  const bubblePosition = useMemo(() => {
+    return getBubblePosition(spotlight, viewport);
+  }, [spotlight, viewport]);
+
+  // Handle skip with friendly message
+  const handleSkip = useCallback(() => {
+    setIsSkipping(true);
+    setTimeout(() => {
+      onSkip?.();
+    }, 1500);
+  }, [onSkip]);
+
+  // Handle next/complete
+  const handleNext = useCallback(() => {
+    if (isLastStep) {
+      onComplete?.();
+    } else {
+      onNext?.();
+    }
+  }, [isLastStep, onNext, onComplete]);
+
+  // Generate clip-path for spotlight cutout
+  const clipPath = useMemo(() => {
+    if (!spotlight) {
+      return 'none';
+    }
+
+    const { top, left, right, bottom } = spotlight;
+    const w = viewport.width;
+    const h = viewport.height;
+
+    // Create polygon with cutout
+    return `polygon(
+      0 0, 0 ${h}px,
+      ${left}px ${h}px, ${left}px ${top}px,
+      ${right}px ${top}px, ${right}px ${bottom}px,
+      ${left}px ${bottom}px, ${left}px ${h}px,
+      ${w}px ${h}px, ${w}px 0
+    )`;
+  }, [spotlight, viewport]);
+
+  if (!isActive) return null;
+
+  return (
+    <AnimatePresence>
+      <div className="teacher-tutorial-container">
+        {/* Dark overlay with spotlight cutout */}
+        <motion.div
+          className="teacher-tutorial-overlay"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.4 }}
+          style={{
+            clipPath: spotlight ? clipPath : 'none',
+          }}
+          onClick={(e) => e.stopPropagation()}
+        />
+
+        {/* Spotlight border glow effect */}
+        {spotlight && (
+          <motion.div
+            className="teacher-tutorial-spotlight-border"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, ease: 'easeOut' }}
+            style={{
+              top: spotlight.top,
+              left: spotlight.left,
+              width: spotlight.width,
+              height: spotlight.height,
+            }}
+          />
+        )}
+
+        {/* Skipping message */}
+        <AnimatePresence>
+          {isSkipping && (
+            <motion.div
+              className="teacher-tutorial-skip-message"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <Ollie size="xlarge" animation="waving" />
+              <p className="teacher-tutorial-skip-text">
+                {t('tutorial.skipMessage', "No worries! You can always find help in the menu.")}
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Speech bubble with Ollie */}
+        {!isSkipping && (
+          <motion.div
+            className={`teacher-tutorial-bubble ${bubblePosition.position}`}
+            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+            style={bubblePosition.style}
+          >
+            {/* Decorative accent line */}
+            <div className="teacher-tutorial-accent-line" />
+
+            {/* Ollie avatar */}
+            <div className="teacher-tutorial-avatar">
+              <Ollie size="large" animation={step.animation} />
+            </div>
+
+            {/* Content */}
+            <div className="teacher-tutorial-content">
+              {/* Step indicator */}
+              <div className="teacher-tutorial-step-indicator">
+                <span className="teacher-tutorial-step-number">
+                  {currentStep + 1} / {TUTORIAL_STEPS.length}
+                </span>
+              </div>
+
+              <h3 className="teacher-tutorial-title">
+                {step.icon && <step.icon className="teacher-tutorial-title-icon" />}
+                {t(step.titleKey, step.defaultTitle)}
+              </h3>
+
+              <p className="teacher-tutorial-message">
+                {t(step.messageKey, step.defaultMessage)}
+              </p>
+
+              {/* Feature pills for toolkit step */}
+              {step.features && (
+                <div className="teacher-tutorial-features">
+                  {step.features.map((feature, idx) => (
+                    <div key={idx} className="teacher-tutorial-feature-pill">
+                      <feature.icon className="w-3.5 h-3.5" />
+                      <span>{feature.label}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Progress dots */}
+              <div className="teacher-tutorial-progress">
+                {TUTORIAL_STEPS.map((_, idx) => (
+                  <div
+                    key={idx}
+                    className={`teacher-tutorial-dot ${idx === currentStep ? 'active' : ''} ${idx < currentStep ? 'completed' : ''}`}
+                  />
+                ))}
+              </div>
+
+              {/* Actions */}
+              <div className="teacher-tutorial-actions">
+                <button
+                  onClick={handleSkip}
+                  className="teacher-tutorial-skip-btn"
+                >
+                  {t('tutorial.skip', 'Skip Tour')}
+                </button>
+                <button
+                  onClick={handleNext}
+                  className="teacher-tutorial-next-btn"
+                >
+                  {isLastStep
+                    ? t('tutorial.letsCreate', "Let's Create!")
+                    : t('tutorial.next', 'Next')}
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Close button */}
+            <button
+              onClick={handleSkip}
+              className="teacher-tutorial-close-btn"
+              aria-label={t('tutorial.close', 'Close tutorial')}
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </motion.div>
+        )}
+      </div>
+    </AnimatePresence>
+  );
+};
+
+export default TeacherTutorial;

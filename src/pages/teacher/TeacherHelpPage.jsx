@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Helmet } from 'react-helmet-async';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
@@ -153,6 +154,22 @@ const QUICK_LINKS = [
   },
 ];
 
+// JSON-LD FAQ Schema for SEO/GEO - Generated from FAQ_ITEMS
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": FAQ_ITEMS.flatMap(category =>
+    category.questions.map(item => ({
+      "@type": "Question",
+      "name": item.q,
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": item.a
+      }
+    }))
+  )
+};
+
 const TeacherHelpPage = () => {
   const { teacher } = useTeacherAuth();
   const { buildPath } = useLocalizedPath();
@@ -196,6 +213,28 @@ const TeacherHelpPage = () => {
       subtitle="Get answers and assistance"
       headerActions={headerActions}
     >
+      {/* SEO Meta Tags */}
+      <Helmet>
+        <title>Teacher Help & Support | Orbit Learn Teacher Portal</title>
+        <meta name="description" content="Get help with Orbit Learn's AI lesson plan generator. Find answers about creating lessons, quizzes, flashcards, IEP goals, credits, billing, and exporting content." />
+        <meta name="keywords" content="Orbit Learn help, teacher support, AI lesson plan help, quiz generator help, flashcard maker tutorial, IEP goal writer guide, teacher portal FAQ" />
+
+        {/* Open Graph */}
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://orbitlearn.app/teacher/help" />
+        <meta property="og:title" content="Teacher Help & Support | Orbit Learn" />
+        <meta property="og:description" content="Get help with Orbit Learn's AI teaching tools. FAQs, tutorials, and support for lesson planning, quiz generation, and more." />
+
+        {/* Additional SEO */}
+        <link rel="canonical" href="https://orbitlearn.app/teacher/help" />
+        <meta name="robots" content="index, follow" />
+
+        {/* JSON-LD Structured Data */}
+        <script type="application/ld+json">
+          {JSON.stringify(faqSchema)}
+        </script>
+      </Helmet>
+
       <div className="max-w-4xl mx-auto">
         {/* Search */}
         <div className="mb-8">

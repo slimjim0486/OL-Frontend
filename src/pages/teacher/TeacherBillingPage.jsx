@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Helmet } from 'react-helmet-async';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
@@ -23,6 +24,111 @@ import {
   Star,
   PartyPopper,
 } from 'lucide-react';
+
+// JSON-LD FAQ Schema for SEO/GEO - Teacher Pricing & Billing FAQs
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How much does Orbit Learn for Teachers cost?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Orbit Learn offers three teacher subscription tiers: Teacher Starter (FREE) with 100 credits/month for basic content generation. Teacher Plus at $9.99/month (or $95.90/year - save 20%) with 500 credits/month, full lesson generation, and email support. Teacher Pro at $24.99/month (or $239.90/year - save 20%) with 2,000 credits/month, AI-powered grading, infographic generation, and priority support. Both paid plans include a 7-day free trial."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What are Orbit Learn credits?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Credits are the currency used to generate AI-powered educational content in Orbit Learn. Different content types use different amounts of credits based on complexity: content analysis uses about 5 credits, quiz generation uses 3 credits, flashcard decks use 2.5 credits, full lessons use 12 credits, paper grading uses 4 credits, infographics use 15 credits, and chat messages use 1 credit each. Your subscription includes monthly credits that refresh each billing cycle."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does credit rollover work in Orbit Learn?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Unused subscription credits automatically roll over to the next month, up to your plan's rollover cap. Teacher Starter allows up to 200 rollover credits, Teacher Plus allows up to 1,000 rollover credits, and Teacher Pro allows up to 4,000 rollover credits. Rollover credits are used after your new monthly allocation and before any bonus credits from credit packs. This ensures you never lose credits if you have a lighter month."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do purchased credit packs expire?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No, credit packs (bonus credits) never expire. Once purchased, bonus credits remain in your account indefinitely until used. They are consumed after your monthly subscription credits and rollover credits are depleted. Credit packs are available in three sizes: 100 credits for $4.99, 300 credits for $12.99 (save 13%), and 500 credits for $19.99 (save 20%). They're perfect for covering unexpected usage spikes."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What can I create with 100 credits on the free plan?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "With 100 monthly credits on the free Teacher Starter plan, you can create approximately: 20 quiz generations, OR 10 full lessons, OR 25 paper gradings, OR 40 flashcard decks, OR 100 AI chat interactions with the assistant. The free plan is perfect for teachers who want to try Orbit Learn or have lighter content creation needs. You can always upgrade or purchase credit packs if you need more."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What's included in Orbit Learn Teacher Pro?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Teacher Pro ($24.99/month) is our most comprehensive plan, including: 2,000 credits monthly with up to 4,000 rollover credits, all content types (lessons, quizzes, flashcards), AI-powered paper grading with detailed feedback, infographic generation for visual learning materials, Audio Class Updates for parent communication, IEP Goal Writer for special education, Substitute Teacher Plan Generator, priority processing for faster content generation, and priority email support. Includes a 7-day free trial."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I cancel my Orbit Learn teacher subscription anytime?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, you can cancel your subscription at any time with no cancellation fees or long-term commitment. When you cancel, your subscription remains active until the end of your current billing period, giving you full access to your credits and features. You can cancel and manage your subscription through the Stripe customer portal by clicking 'Manage Billing' on the billing page. After cancellation, your account reverts to the free tier."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I upgrade my Orbit Learn teacher subscription?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Upgrading is simple: visit the Plans & Billing page in your teacher dashboard, select your desired plan (Teacher Plus or Teacher Pro), choose monthly or annual billing, and click to start your 7-day free trial or upgrade. Payment is processed securely through Stripe. When upgrading mid-cycle, you receive immediate access to higher credit limits and features. Your new billing cycle begins after any trial period ends."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is there a free trial for Orbit Learn teacher plans?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, both Teacher Plus and Teacher Pro include a 7-day free trial with full access to all plan features and credits. During the trial, you can test AI lesson generation, quiz creation, flashcard generation, and (for Pro) grading and infographics. You can cancel anytime during the trial with no charge. After 7 days, your selected plan begins billing automatically unless cancelled. The free Teacher Starter plan requires no trial—it's free forever."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What payment methods does Orbit Learn accept?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Orbit Learn accepts all major credit and debit cards (Visa, Mastercard, American Express, Discover) through our secure payment processor, Stripe. We also support Apple Pay and Google Pay where available. All transactions are encrypted and we never store your full card details on our servers. For annual subscriptions, payment is collected upfront for the full year at the discounted rate."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I downgrade my teacher subscription?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "To downgrade your subscription, click 'Manage Billing' on the Plans & Billing page to access the Stripe customer portal. From there, you can change your plan or cancel entirely. Downgrades take effect at the end of your current billing period—you keep full access until then. When downgrading from Pro to Plus or to Free, any rollover credits exceeding your new plan's cap will be adjusted. Bonus credits from purchased packs are never affected."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Orbit Learn offer school or district pricing?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, Orbit Learn offers organization pricing for schools and districts with volume discounts and centralized billing. Organization tiers include: Starter (1 million tokens/month) for small schools, Professional (5 million tokens/month) for medium schools, and Enterprise (custom allocation) for large districts. Organization plans include admin dashboards, teacher invitation management, shared resource libraries, and dedicated support. Contact schools@orbitlearn.app for custom pricing and pilot programs."
+      }
+    }
+  ]
+};
+
 
 // Plan configuration matching backend
 const PLANS = {
@@ -285,6 +391,32 @@ const TeacherBillingPage = () => {
   };
 
   return (
+    <>
+      {/* SEO Meta Tags */}
+      <Helmet>
+        <title>Teacher Plans & Pricing | Orbit Learn for Educators</title>
+        <meta name="description" content="Orbit Learn teacher pricing: Free plan with 100 credits, Plus at $9.99/mo with 500 credits, Pro at $24.99/mo with 2,000 credits. AI lesson generation, grading, and more." />
+        <meta name="keywords" content="Orbit Learn pricing, teacher subscription, AI teaching tools cost, lesson generation credits, teacher pro plan" />
+
+        {/* Open Graph */}
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://orbitlearn.app/teacher/billing" />
+        <meta property="og:title" content="Teacher Plans & Pricing | Orbit Learn" />
+        <meta property="og:description" content="AI-powered teaching tools starting free. Upgrade for more credits, grading, and premium features." />
+
+        {/* Twitter */}
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="Teacher Plans & Pricing | Orbit Learn" />
+        <meta name="twitter:description" content="AI-powered teaching tools starting free. Upgrade for more credits and premium features." />
+
+        <link rel="canonical" href="https://orbitlearn.app/teacher/billing" />
+
+        {/* JSON-LD Structured Data */}
+        <script type="application/ld+json">
+          {JSON.stringify(faqSchema)}
+        </script>
+      </Helmet>
+
     <TeacherLayout
       title="Plans & Billing"
       subtitle="Manage your subscription and purchase credits"
@@ -811,6 +943,7 @@ const TeacherBillingPage = () => {
         </div>
       </motion.div>
     </TeacherLayout>
+    </>
   );
 };
 

@@ -786,7 +786,7 @@ const BlogPostPage = () => {
                 </h4>
                 <p className="leading-relaxed" style={{ color: 'var(--color-charcoal)', opacity: 0.7 }}>
                   The Orbit Learn team is dedicated to making AI-powered education safe, engaging, and effective
-                  for children ages 4-12. We're parents and educators who believe every child deserves
+                  for K-8 students. We're parents and educators who believe every child deserves
                   personalized learning that adapts to their unique way of understanding the world.
                 </p>
               </div>

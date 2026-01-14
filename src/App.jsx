@@ -36,6 +36,7 @@ import ContactPage from './pages/ContactPage';
 import NotFoundPage from './pages/NotFoundPage';
 import BlogPage from './pages/BlogPage';
 import BlogPostPage from './pages/BlogPostPage';
+import FAQPage from './pages/FAQPage';
 import { PrivacyPolicyPage, TermsOfServicePage, CoppaCompliancePage } from './pages/legal';
 
 // Teacher Pages
@@ -455,6 +456,7 @@ const mainRoutes = [
     { path: 'contact', element: <ContactPage /> },
     { path: 'blog', element: <BlogPage /> },
     { path: 'blog/:slug', element: <BlogPostPage /> },
+    { path: 'faq', element: <FAQPage /> },
     { path: 'privacy-policy', element: <PrivacyPolicyPage /> },
     { path: 'terms', element: <TermsOfServicePage /> },
     { path: 'coppa', element: <CoppaCompliancePage /> },
@@ -574,6 +576,7 @@ const router = createBrowserRouter([
     { path: '/privacy-policy', element: <LegacyRouteRedirect /> },
     { path: '/terms', element: <LegacyRouteRedirect /> },
     { path: '/coppa', element: <LegacyRouteRedirect /> },
+    { path: '/faq', element: <LegacyRouteRedirect /> },
     { path: '/learn', element: <LegacyRouteRedirect /> },
     { path: '/learn/*', element: <LegacyRouteRedirect /> },
     { path: '/study/*', element: <LegacyRouteRedirect /> },

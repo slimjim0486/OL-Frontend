@@ -76,7 +76,7 @@ const TermsOfServicePage = () => {
       {/* SEO Meta Tags */}
       <Helmet>
         <title>Terms of Service | Orbit Learn - AI Learning Platform for Kids</title>
-        <meta name="description" content="Read Orbit Learn's Terms and Conditions of Service. Understand your rights and responsibilities when using our AI-powered educational platform for children ages 4-14." />
+        <meta name="description" content="Read Orbit Learn's Terms and Conditions of Service. Understand your rights and responsibilities when using our AI-powered educational platform for K-8 students." />
         <link rel="canonical" href="https://orbitlearn.app/terms" />
       </Helmet>
 
@@ -202,13 +202,13 @@ const TermsOfServicePage = () => {
             {/* Section 3: Description of Service */}
             <SectionHeader id="description" icon={BookOpen} title="3. Description of Service">
               <p className="text-gray-600 mb-4">
-                Orbit Learn is an AI-powered educational learning platform designed for children ages 4-12 (Kindergarten through Grade 6) and their families. The Service provides:
+                Orbit Learn is an AI-powered educational learning platform designed for K-8 students (Pre-K through 8th grade) and their families. The Service provides:
               </p>
 
               <h3 className="text-md font-semibold text-gray-800 mb-3">Family/Student Portal</h3>
               <ul className="list-disc pl-6 text-gray-600 mb-4 space-y-1">
                 <li><strong>AI-Powered Content Analysis:</strong> Upload educational materials (PDFs, text content) for AI-driven analysis and learning support</li>
-                <li><strong>Personalized Learning:</strong> Content adapted based on child's age (4-12) and learning level</li>
+                <li><strong>Personalized Learning:</strong> Content adapted based on child's grade level (K-8) and learning level</li>
                 <li><strong>Study Guides & Summaries:</strong> AI-generated study materials from uploaded content</li>
                 <li><strong>Interactive Lessons:</strong> Age-appropriate formatting with visual elements</li>
                 <li><strong>Multiple Child Profiles:</strong> Manage learning for multiple children (subscription tier dependent)</li>
@@ -252,7 +252,7 @@ const TermsOfServicePage = () => {
                 <div className="bg-green-50 rounded-lg p-4">
                   <h4 className="font-medium text-green-900 mb-2">Child Profiles</h4>
                   <ul className="list-disc pl-5 text-green-800 space-y-1 text-sm">
-                    <li>Ages 4-12 only</li>
+                    <li>K-8 students only (pre-K through 8th grade)</li>
                     <li>Created and managed by parent/guardian accounts</li>
                     <li>Cannot be created directly by children</li>
                     <li>Subject to parental controls and monitoring</li>
@@ -342,7 +342,7 @@ const TermsOfServicePage = () => {
               </div>
 
               <h3 className="text-md font-semibold text-gray-800 mb-3">5.2 Age-Appropriate Content</h3>
-              <p className="text-gray-600 mb-2">All content, including AI-generated materials, is filtered and adapted to be age-appropriate for children ages 4-12. We employ:</p>
+              <p className="text-gray-600 mb-2">All content, including AI-generated materials, is filtered and adapted to be age-appropriate for K-8 students. We employ:</p>
               <ul className="list-disc pl-6 text-gray-600 space-y-1">
                 <li>Multi-layer content safety filters</li>
                 <li>Age-based content adaptation</li>

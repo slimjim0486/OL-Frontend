@@ -56,7 +56,7 @@ export const ACCEPTED_FILE_TYPES = {
 // Maximum file size (10MB)
 export const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
-// Subject options for K-6 (values must match backend Prisma Subject enum)
+// Subject options for K-8 (values must match backend Prisma Subject enum)
 export const SUBJECTS = [
   { value: 'MATH', label: '🔢 Mathematics', color: 'bg-blue-500' },
   { value: 'SCIENCE', label: '🔬 Science', color: 'bg-green-500' },

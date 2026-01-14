@@ -75,7 +75,7 @@ const TeacherHeroSection = () => {
           transition={{ duration: 0.5, delay: 0.1 }}
           className="text-base md:text-lg lg:text-xl text-teacher-inkLight mb-8 max-w-2xl mx-auto"
         >
-          AI-powered lesson plans, quizzes, and flashcards. No prep time required.
+          AI-powered lesson plans, quizzes, flashcards, and IEP goals. Free tier includes 100 credits/month.
         </motion.p>
 
         {/* Single CTA */}

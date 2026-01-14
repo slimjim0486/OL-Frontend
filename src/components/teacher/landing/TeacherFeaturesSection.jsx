@@ -19,25 +19,25 @@ const TeacherFeaturesSection = () => {
     {
       icon: BookOpen,
       title: 'Lessons',
-      description: 'Complete lesson plans with objectives & activities',
+      description: 'Complete lesson plans in under 60 seconds',
       color: '#2D5A4A', // chalk
     },
     {
       icon: ClipboardCheck,
       title: 'Quizzes',
-      description: 'Auto-graded assessments with answer keys',
+      description: '5-20 questions with auto-generated answer keys',
       color: '#7BAE7F', // sage
     },
     {
       icon: Layers,
       title: 'Flashcards',
-      description: 'Study decks from any content',
+      description: '10-30 card study decks from any content',
       color: '#D4A853', // gold
     },
     {
       icon: Image,
       title: 'Infographics',
-      description: 'Visual learning materials students love',
+      description: 'Visual materials for K-12 subjects',
       color: '#C75B39', // terracotta
     },
   ];

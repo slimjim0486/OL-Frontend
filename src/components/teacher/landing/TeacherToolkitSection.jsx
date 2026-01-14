@@ -7,21 +7,21 @@ const TeacherToolkitSection = () => {
     {
       icon: Mic,
       title: 'Audio Updates',
-      description: 'Podcast-style class summaries for parents',
+      description: '2-5 minute podcast-style class summaries for parents',
       color: '#D4A853', // gold
       isNew: true,
     },
     {
       icon: FileText,
       title: 'Sub Plans',
-      description: 'Emergency substitute plans in seconds',
+      description: 'Complete substitute plans generated in under 60 seconds',
       color: '#2D5A4A', // chalk
       isNew: true,
     },
     {
       icon: Target,
       title: 'IEP Goals',
-      description: 'SMART goals with accommodations',
+      description: 'SMART goals with accommodations for 13+ disability categories',
       color: '#7BAE7F', // sage
       isNew: true,
     },

@@ -197,6 +197,7 @@ const LandingFooter = () => {
       { name: t('footer.links.about'), href: `/${lang || 'en'}/about` },
       { name: t('footer.links.blog'), href: `/${lang || 'en'}/blog` },
       { name: t('footer.links.contact'), href: `/${lang || 'en'}/contact` },
+      { name: t('footer.links.faq', 'FAQ'), href: `/${lang || 'en'}/faq` },
     ],
     [t('footer.legal')]: [
       { name: t('footer.links.privacy'), href: `/${lang || 'en'}/privacy-policy` },

@@ -4,6 +4,110 @@ import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, Mail, Send, CheckCircle, AlertCircle, MessageSquare, Clock } from 'lucide-react';
 
+// JSON-LD FAQ Schema for SEO/GEO - Contact & Support FAQs
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I contact Orbit Learn support?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "You can contact Orbit Learn support in several ways: Use the contact form on this page for general inquiries, email support@orbitlearn.app directly, or if you're a registered user, access the Support page in your dashboard for faster, prioritized help. For partnership opportunities, email partnerships@orbitlearn.com. For press and media inquiries, contact press@orbitlearn.com. We aim to respond to all inquiries within 24-48 hours during business days."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is Orbit Learn's response time for support requests?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Orbit Learn typically responds to support requests within 24-48 hours during business days (Sunday-Thursday for UAE time zone). Registered users who submit tickets through their dashboard receive priority handling. For urgent child safety concerns, email safety@orbitlearn.app which is monitored 24/7. Teacher Pro subscribers receive priority email support with faster response times. Complex technical issues may require additional time for thorough investigation."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What types of inquiries can I submit to Orbit Learn?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We handle various types of inquiries: General Inquiry for questions about Orbit Learn features and how it works. Technical Support for help with app issues, bugs, or account problems. Billing Question for subscription, payment, or refund matters. Feedback & Suggestions for ideas to improve the platform. Partnership Opportunity for business collaborations, school pilots, or integrations. Press & Media for journalist inquiries, interviews, or media coverage. Select the appropriate category when submitting for faster routing."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How can I report a bug or technical issue?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "To report a bug, use the contact form and select 'Technical Support' as the category. Please include: what you were trying to do, what actually happened, your device type and browser, any error messages you saw, and steps to reproduce the issue if possible. Screenshots are very helpful. Registered users can also report issues directly through their dashboard's Support page, which automatically includes helpful diagnostic information for faster resolution."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I request a refund from Orbit Learn?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For refund requests, contact us via the contact form selecting 'Billing Question' or email support@orbitlearn.app with your account email and reason for the refund. Family subscriptions include a satisfaction guarantee during the trial period. Teacher subscriptions offer a 7-day free trial that can be cancelled before charges apply. For post-trial refunds, we review requests on a case-by-case basis. Include your payment receipt or Stripe confirmation for faster processing."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Orbit Learn offer phone support?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Currently, Orbit Learn primarily offers support through email and our contact form to ensure detailed, documented responses. Our team is based in the UAE and can be reached at +971507493651 during business hours (Sunday-Thursday, 9 AM - 6 PM GST) for urgent matters. For most inquiries, written communication allows us to provide more thorough assistance and maintain a record of your case for follow-up if needed."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How can I give feedback or suggest features for Orbit Learn?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We love hearing from our users! Submit feature requests and feedback through our contact form by selecting 'Feedback & Suggestions' as the category. Describe your idea, explain how it would help you or your child learn, and feel free to include examples or mockups. We review all suggestions during our product planning sessions. Popular requests often make it onto our roadmap. You can also share feedback directly in the app through your dashboard."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I contact Orbit Learn about a partnership?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For partnership inquiries including school pilots, district implementations, curriculum integrations, or business collaborations, select 'Partnership Opportunity' in the contact form or email partnerships@orbitlearn.com directly. Please include information about your organization, the type of partnership you're interested in, and your timeline. We're especially interested in partnering with schools in the Gulf region, curriculum providers, and educational content creators."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What information should I include in my support request?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For the fastest resolution, include: your registered email address, a clear description of your issue or question, any relevant screenshots or error messages, your device type and browser (for technical issues), and any troubleshooting steps you've already tried. For billing questions, include your payment confirmation or approximate date. The more details you provide upfront, the faster our team can help without back-and-forth clarification emails."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I contact Orbit Learn about press or media inquiries?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For press and media inquiries, select 'Press & Media' in the contact form or email press@orbitlearn.com. We welcome interview requests, product review opportunities, educational technology coverage, and thought leadership discussions about AI in children's education. Please include your media outlet, the topic or angle you're covering, your deadline, and any specific questions or information needs. We typically respond to press inquiries within 24 hours."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is there a help center or knowledge base for Orbit Learn?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes! Registered users can access our Help Center directly from their dashboard, which includes step-by-step guides, video tutorials, FAQs organized by topic, and troubleshooting tips. For families, visit the FAQ page at orbitlearn.app/faq for common questions about getting started, safety, and features. Teachers can access TeacherHelp from the teacher dashboard with guides for lesson generation, grading, and all teaching tools. Many answers are available instantly without needing to contact support."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I delete my Orbit Learn account?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "To delete your Orbit Learn account, you can: use the account deletion option in your dashboard settings (for instant request), or email privacy@orbitlearn.app with your account deletion request. For family accounts, the parent can delete individual child profiles or the entire family account. For teacher accounts, contact support or use dashboard settings. Personal data is deleted within 30 days, backup data within 90 days. You can export your data before deletion."
+      }
+    }
+  ]
+};
+
 const CATEGORIES = [
   { value: 'general', label: 'General Inquiry' },
   { value: 'support', label: 'Technical Support' },
@@ -111,6 +215,12 @@ const ContactPage = () => {
         <meta name="twitter:description" content="Have questions about Orbit Learn? Contact our support team." />
 
         <link rel="canonical" href="https://orbitlearn.app/contact" />
+        <meta name="robots" content="index, follow" />
+
+        {/* JSON-LD Structured Data */}
+        <script type="application/ld+json">
+          {JSON.stringify(faqSchema)}
+        </script>
       </Helmet>
 
       {/* Header */}

@@ -3,6 +3,110 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, ChevronDown, ChevronUp, Shield, Baby, GraduationCap, School, Cookie, Mail, Phone, MapPin } from 'lucide-react';
 
+// JSON-LD FAQ Schema for SEO/GEO - Privacy & Data Protection FAQs
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is Orbit Learn COPPA compliant?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, Orbit Learn is fully COPPA (Children's Online Privacy Protection Act) compliant. We obtain verifiable parental consent before collecting any personal information from children under 13. Parents have complete control over their children's accounts through our Parent Dashboard, including the ability to review all data, modify information, revoke consent, and request complete deletion at any time. We never collect more data than necessary for educational purposes and don't display third-party advertising to children."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What data does Orbit Learn collect from children?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "With verified parental consent, we collect only essential educational data from children: first name (never full name), age, grade level, learning progress and quiz scores, AI tutor conversations with Ollie, and study materials uploaded or generated. We explicitly DO NOT collect: full names, home addresses, phone numbers, photos or videos of children, precise geolocation, social security numbers, or any data for advertising purposes. All data collection serves exclusively educational purposes."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Orbit Learn sell user data?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No, absolutely not. Orbit Learn never sells, rents, or shares user data with third parties for marketing, advertising, or any commercial purposes. Your family's information stays completely private. We only share data with essential service providers (like Google Cloud for hosting and Stripe for payments) under strict data processing agreements. We don't display third-party advertisements and don't use children's data to train AI models. Your trust is more valuable than any data monetization."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How can I delete my child's data from Orbit Learn?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Parents can delete their child's data in two ways: through the Parent Dashboard privacy settings (instant request), or by emailing privacy@orbitlearn.app. Personal data is deleted within 7 days of request, and backup data is purged within 90 days. You can delete specific content items, the entire child profile, or your complete family account. We honor all deletion requests promptly as required by COPPA, GDPR, and UAE PDPL regulations."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is Orbit Learn GDPR compliant?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, Orbit Learn fully complies with GDPR (General Data Protection Regulation) for our European users. We provide complete transparency about data collection and processing through this privacy policy. You can exercise your rights to access, rectify, port, or delete your data at any time. We implement privacy by design principles, use Standard Contractual Clauses for international data transfers, and respond to data subject requests within the required 30-day timeframe."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Orbit Learn comply with UAE data protection laws?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, as a UAE-based company (Jasmine Entertainment Fze), Orbit Learn fully complies with the UAE Personal Data Protection Law (PDPL) and all applicable data protection regulations in the Gulf region. We implement appropriate technical and organizational security measures, provide clear privacy notices in both English and Arabic, store UAE user data in the Middle East region (me-central1), and ensure all data processing is lawful, fair, and transparent."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does Orbit Learn protect children's data security?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We implement bank-level security measures: TLS/SSL encryption for all data in transit, AES-256 encryption for data at rest, bcrypt password hashing, and JWT authentication. Organizationally, we conduct employee background checks, enforce strict access controls, provide security training, and maintain an incident response plan. Children can only access the platform through parent-managed accounts, and all AI interactions are filtered for safety. We never use tracking cookies or cross-site identifiers for children."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What parental controls does Orbit Learn provide?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Parents have comprehensive control through our Parent Dashboard: real-time activity monitoring, complete conversation history with the AI tutor, all generated learning content, content safety filters, screen time limits, feature access controls, data export functionality, and instant deletion controls. Parents can review, modify, or delete any child data at any time. We also support parental notifications for important activities and provide detailed progress reports."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Orbit Learn use cookies for advertising?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No, Orbit Learn does not use any advertising cookies, tracking cookies, or cross-site tracking. We only use strictly necessary session cookies for login authentication (orbitlearn_session, orbitlearn_parent_auth) and cookie consent preferences. For child profiles specifically, we use session cookies only—no tracking, no advertising, no behavioral profiling, no cross-site identifiers. We respect Do Not Track browser signals because we don't track users anyway."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is Orbit Learn FERPA compliant for schools?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, Orbit Learn acts as a 'School Official' under FERPA when used by educational institutions. We use student data strictly for authorized educational purposes, maintain direct control standards, never redisclose data without authorization, and implement appropriate security safeguards. Schools maintain data governance responsibilities, and we provide Data Processing Agreements. Schools should contact schools@orbitlearn.app for institutional agreements and FERPA compliance documentation."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How long does Orbit Learn retain user data?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "For children's data: deleted within 7 days of parent request. When a child turns 13, parents receive notification with options to transition or delete the account. For general accounts: personal data is deleted within 30 days of account closure, with backups purged within 90 days. Learning content you've created is retained while your account is active. We don't retain data longer than necessary for educational purposes. You can request a data export before deletion."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I contact Orbit Learn about privacy concerns?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We have dedicated contacts for privacy matters: General Privacy - privacy@orbitlearn.app, Children's Privacy (COPPA) - coppa@orbitlearn.app, Child Safety (24/7 response) - safety@orbitlearn.app, Data Protection Officer - dpo@orbitlearn.app, Teacher Privacy - teachers@orbitlearn.app, School/FERPA - ferpa@orbitlearn.app. You can also use the Parent Dashboard privacy settings or call +971507493651 during UAE business hours (Sunday-Thursday, 9 AM - 6 PM GST)."
+      }
+    }
+  ]
+};
+
 const PrivacyPolicyPage = () => {
   const lastUpdated = 'December 13, 2025';
   const [expandedSections, setExpandedSections] = useState({});
@@ -39,7 +143,26 @@ const PrivacyPolicyPage = () => {
       <Helmet>
         <title>Privacy Policy | Orbit Learn - AI Learning Platform for Kids</title>
         <meta name="description" content="Read Orbit Learn's Privacy Policy. Learn how we collect, use, and protect your data. COPPA, GDPR, and UAE PDPL compliant for families and educators." />
+        <meta name="keywords" content="Orbit Learn privacy policy, COPPA compliant, GDPR compliant, children's data privacy, kids app privacy, UAE PDPL, educational data protection" />
+
+        {/* Open Graph */}
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://orbitlearn.app/privacy-policy" />
+        <meta property="og:title" content="Privacy Policy | Orbit Learn" />
+        <meta property="og:description" content="COPPA, GDPR, and UAE PDPL compliant. Learn how Orbit Learn protects your family's data." />
+
+        {/* Twitter */}
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="Privacy Policy | Orbit Learn" />
+        <meta name="twitter:description" content="COPPA, GDPR, and UAE PDPL compliant. Learn how Orbit Learn protects your family's data." />
+
         <link rel="canonical" href="https://orbitlearn.app/privacy-policy" />
+        <meta name="robots" content="index, follow" />
+
+        {/* JSON-LD Structured Data */}
+        <script type="application/ld+json">
+          {JSON.stringify(faqSchema)}
+        </script>
       </Helmet>
 
       {/* Header */}
@@ -87,7 +210,7 @@ const PrivacyPolicyPage = () => {
           {/* Important Notice */}
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-6 mb-8">
             <p className="text-amber-800">
-              <strong>IMPORTANT:</strong> Orbit Learn serves children ages 4-12. We take children's privacy extremely seriously.
+              <strong>IMPORTANT:</strong> Orbit Learn serves K-8 students (pre-K through 8th grade). We take children's privacy extremely seriously.
               Please review our dedicated <strong>Children's Privacy Policy</strong> and <strong>Parental Rights</strong> sections below.
             </p>
           </div>

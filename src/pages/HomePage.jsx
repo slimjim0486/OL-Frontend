@@ -24,7 +24,7 @@ const organizationSchema = {
   "name": "Orbit Learn",
   "url": "https://orbitlearn.app",
   "logo": "https://orbitlearn.app/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png",
-  "description": "AI-powered personalized tutoring platform for kids ages 4-12. Meet Ollie, your child's friendly AI tutor that adapts lessons to their unique learning style.",
+  "description": "AI-powered personalized tutoring platform for K-8 students. Meet Ollie, your child's friendly AI tutor that adapts lessons to their unique learning style.",
   "sameAs": [
     "https://www.facebook.com/orbitlearn",
     "https://www.instagram.com/orbitlearn",
@@ -61,7 +61,148 @@ const softwareAppSchema = {
     "bestRating": "5",
     "worstRating": "1"
   },
-  "description": "Personalized AI tutoring that adapts to your child's learning style. Interactive lessons, flashcards, quizzes, and progress tracking for ages 4-12."
+  "description": "Personalized AI tutoring that adapts to your child's learning style. Interactive lessons, flashcards, quizzes, and progress tracking for K-8 students."
+};
+
+// Individual Reviews Schema for GEO (AI citations)
+const reviewsSchema = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "Orbit Learn",
+  "description": "AI-powered personalized tutoring platform for K-8 students",
+  "brand": {
+    "@type": "Brand",
+    "name": "Orbit Learn"
+  },
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.9",
+    "reviewCount": "10",
+    "bestRating": "5",
+    "worstRating": "1"
+  },
+  "review": [
+    {
+      "@type": "Review",
+      "author": {
+        "@type": "Person",
+        "name": "Sarah M."
+      },
+      "reviewRating": {
+        "@type": "Rating",
+        "ratingValue": "5",
+        "bestRating": "5"
+      },
+      "reviewBody": "My daughter used to dread homework time. Now she can't wait to chat with Ollie! Her math grades have improved so much.",
+      "datePublished": "2024-11-15"
+    },
+    {
+      "@type": "Review",
+      "author": {
+        "@type": "Person",
+        "name": "Michael T."
+      },
+      "reviewRating": {
+        "@type": "Rating",
+        "ratingValue": "5",
+        "bestRating": "5"
+      },
+      "reviewBody": "Finally, an educational app that's actually safe for kids. I love being able to see exactly what my son is learning.",
+      "datePublished": "2024-11-10"
+    },
+    {
+      "@type": "Review",
+      "author": {
+        "@type": "Person",
+        "name": "Jennifer L."
+      },
+      "reviewRating": {
+        "@type": "Rating",
+        "ratingValue": "5",
+        "bestRating": "5"
+      },
+      "reviewBody": "The flashcard feature is amazing! It saves me so much time and my kids actually enjoy studying with them.",
+      "datePublished": "2024-10-28"
+    },
+    {
+      "@type": "Review",
+      "author": {
+        "@type": "Person",
+        "name": "David R."
+      },
+      "reviewRating": {
+        "@type": "Rating",
+        "ratingValue": "5",
+        "bestRating": "5"
+      },
+      "reviewBody": "Ollie explains things in a way that just clicks with my son. He went from struggling to confident in reading!",
+      "datePublished": "2024-10-20"
+    },
+    {
+      "@type": "Review",
+      "author": {
+        "@type": "Person",
+        "name": "Amanda K."
+      },
+      "reviewRating": {
+        "@type": "Rating",
+        "ratingValue": "5",
+        "bestRating": "5"
+      },
+      "reviewBody": "Worth every penny. The progress reports help me understand exactly where my daughter needs extra support.",
+      "datePublished": "2024-10-05"
+    }
+  ]
+};
+
+// HowTo Schema for getting started process
+const howToSchema = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "How to Get Started with Orbit Learn AI Tutoring",
+  "description": "A simple 3-step guide to set up personalized AI-powered tutoring for your child with Orbit Learn.",
+  "totalTime": "PT5M",
+  "estimatedCost": {
+    "@type": "MonetaryAmount",
+    "currency": "USD",
+    "value": "0"
+  },
+  "tool": [
+    {
+      "@type": "HowToTool",
+      "name": "Web browser (Chrome, Safari, Firefox, or Edge)"
+    },
+    {
+      "@type": "HowToTool",
+      "name": "Educational content to upload (worksheet, textbook page, or PDF)"
+    }
+  ],
+  "step": [
+    {
+      "@type": "HowToStep",
+      "position": 1,
+      "name": "Upload Any Lesson",
+      "text": "Snap a photo of a worksheet, upload a PDF, or paste text from any educational material. Orbit Learn accepts textbook pages, homework assignments, curriculum documents, or any learning content you want your child to master.",
+      "image": "https://orbitlearn.app/assets/images/landing/how-it-works-upload.png",
+      "url": "https://orbitlearn.app/#how-it-works"
+    },
+    {
+      "@type": "HowToStep",
+      "position": 2,
+      "name": "AI Magic Happens",
+      "text": "Our AI instantly analyzes the uploaded content, identifies key concepts, and structures it for optimal learning. Within seconds, Ollie creates personalized flashcards, interactive quizzes, and a comprehensive study guide tailored to your child's grade level.",
+      "image": "https://orbitlearn.app/assets/images/landing/how-it-works-ai-magic.png",
+      "url": "https://orbitlearn.app/#how-it-works"
+    },
+    {
+      "@type": "HowToStep",
+      "position": 3,
+      "name": "Learn with Ollie",
+      "text": "Your child can now chat with Ollie about the lesson, ask questions, practice with flashcards, and take quizzes. Ollie adapts explanations to your child's learning style and provides encouraging feedback. Parents can track all progress from the dashboard.",
+      "image": "https://orbitlearn.app/assets/images/landing/how-it-works-learn.png",
+      "url": "https://orbitlearn.app/#how-it-works"
+    }
+  ]
 };
 
 const faqSchema = {
@@ -70,26 +211,98 @@ const faqSchema = {
   "mainEntity": [
     {
       "@type": "Question",
+      "name": "What is Orbit Learn?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Orbit Learn is an AI-powered educational platform designed for K-8 students (pre-K through 8th grade). It features Ollie, a friendly AI tutor that creates personalized lessons, interactive flashcards, and adaptive quizzes based on your child's unique learning style and pace. Parents can upload any learning material (worksheets, textbook pages, or curriculum documents), and Ollie transforms them into engaging, age-appropriate content. The platform includes a parent dashboard for tracking progress, setting learning goals, and ensuring a safe learning environment. Orbit Learn is COPPA compliant and serves families across the UAE, Saudi Arabia, Qatar, Kuwait, and beyond."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "What ages is Orbit Learn designed for?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Orbit Learn is designed for children ages 4-12, with content and difficulty automatically adapting to each child's grade level and learning pace."
+        "text": "Orbit Learn is designed for K-8 students, covering pre-K through 8th grade. The platform automatically adapts content difficulty, vocabulary, and visual presentation based on each child's age and grade level. Younger learners (pre-K through 2nd grade) receive more visual content with larger text and simpler explanations, while older students (3rd through 8th grade) get more detailed content with advanced concepts. Parents can add multiple children to one account, and each child gets their own personalized learning profile with age-appropriate content."
       }
     },
     {
       "@type": "Question",
-      "name": "How does the AI tutor personalize learning?",
+      "name": "How does AI-powered learning work for kids?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Ollie, our AI tutor, analyzes your child's responses and learning patterns to adapt lesson difficulty, provide targeted practice, and identify areas needing extra attention."
+        "text": "AI-powered learning uses artificial intelligence to personalize education for each child. Orbit Learn's AI tutor, Ollie, analyzes your child's responses, learning patterns, and progress to adapt lessons in real-time. When a child struggles with a concept, Ollie provides additional explanations and practice. When they excel, Ollie introduces more challenging material. The AI generates custom flashcards, quizzes, and study guides from any content you upload. Unlike traditional one-size-fits-all curriculum, AI learning ensures your child always works at the optimal difficulty level for maximum engagement and retention."
       }
     },
     {
       "@type": "Question",
-      "name": "Is Orbit Learn safe for children?",
+      "name": "Is AI safe for children's education?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes! Orbit Learn is COPPA compliant with robust content filtering, parent controls, and no third-party advertising. Parents can monitor all activity through their dashboard."
+        "text": "Yes, when designed with proper safeguards like Orbit Learn. Our platform is fully COPPA (Children's Online Privacy Protection Act) compliant and follows GDPR and UAE PDPL data protection standards. All AI-generated content passes through multiple safety filters to ensure age-appropriateness. We never show third-party ads, never sell user data, and give parents complete control through the parent dashboard. Parents can review all AI interactions, set usage limits, and monitor their child's activity. Orbit Learn's AI is specifically trained for educational content only, with no access to inappropriate topics."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What subjects does Orbit Learn cover?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Orbit Learn supports all K-8 subjects including Math, Science, English Language Arts, Social Studies, and Reading Comprehension. The platform is curriculum-agnostic, meaning it works with any educational content you upload—whether it's Common Core aligned materials, UK National Curriculum, UAE MOE standards, or homeschool curriculum. Simply upload a worksheet, textbook page, or lesson plan, and Ollie transforms it into personalized lessons, flashcards, and quizzes. The AI adapts the content to your child's grade level and learning style automatically."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much does Orbit Learn cost?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Orbit Learn offers a free tier and two paid plans. The FREE plan includes 10 lessons per month for 1 child—perfect for trying the platform. The FAMILY plan costs $7.99/month (or $57.99/year, saving 40%) and includes unlimited lessons for up to 2 children. The FAMILY PLUS plan costs $14.99/month (or $107.99/year) and supports up to 4 children with unlimited lessons. All paid plans include a 7-day free trial. There are no long-term contracts, and you can cancel anytime. We accept all major credit cards and regional payment methods."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is there a free version of Orbit Learn?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, Orbit Learn offers a completely free tier that never expires. The FREE plan includes 10 AI-generated lessons per month for 1 child, access to all subjects, flashcard and quiz generation, and the full parent dashboard for progress tracking. It's perfect for families who want to try AI-powered tutoring before committing to a paid plan. No credit card is required to sign up for the free tier. When you're ready for unlimited lessons or need to add more children, you can upgrade to a paid plan with a 7-day free trial."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How is Orbit Learn different from Khan Academy or ABCmouse?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Orbit Learn differs in three key ways: personalization, content flexibility, and AI interaction. Unlike Khan Academy's pre-made video library or ABCmouse's fixed curriculum, Orbit Learn creates custom lessons from YOUR content—upload any worksheet, textbook, or curriculum document and get personalized AI-generated lessons. Second, Ollie is an interactive AI tutor your child can ask questions to, not just a video player. Third, our AI adapts in real-time to your child's responses, adjusting difficulty and explanations instantly. Orbit Learn complements these platforms by transforming your existing curriculum into engaging, adaptive content."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Orbit Learn support Arabic language?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, Orbit Learn fully supports Arabic language content. The platform interface is available in both English and Arabic, and Ollie can process and generate lessons from Arabic-language educational materials. This makes Orbit Learn ideal for families in the UAE, Saudi Arabia, Qatar, Kuwait, Bahrain, and Oman who use Arabic curriculum. You can upload Arabic worksheets, textbooks, or MOE-aligned content, and Ollie will create Arabic flashcards, quizzes, and explanations. Bilingual families can also use both languages within the same account for different children or subjects."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I track my child's learning progress?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, Orbit Learn includes a comprehensive parent dashboard for tracking your child's progress. You can see completed lessons, quiz scores, time spent learning, and mastery levels by subject. The dashboard highlights areas where your child excels and identifies concepts that need more practice. You'll receive weekly progress summaries via email, and you can set learning goals and track completion. For families with multiple children, each child has their own progress profile. The dashboard also shows AI-generated insights about your child's learning patterns and personalized recommendations for improvement."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Orbit Learn work offline?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Orbit Learn requires an internet connection for AI-powered features like lesson generation, quiz creation, and interacting with Ollie. However, previously generated flashcards and study materials can be downloaded as PDFs for offline review. We recommend having a stable internet connection for the best experience, as the AI personalization happens in real-time. The platform works on any modern web browser (Chrome, Safari, Firefox, Edge) on desktop, tablet, or mobile devices. A dedicated mobile app for iOS and Android is coming soon with improved offline capabilities."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I get started with Orbit Learn?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Getting started with Orbit Learn takes less than 5 minutes. First, create a free parent account with your email. Next, add your child's profile with their name, age, and grade level—this helps Ollie personalize content appropriately. Then upload any learning material (photo of a worksheet, PDF, or typed text), and Ollie will generate your first personalized lesson, flashcards, and quiz within seconds. No credit card is required for the free tier. You can explore all features with your 10 free monthly lessons before deciding to upgrade. Start your child's personalized AI learning journey at orbitlearn.app."
       }
     }
   ]
@@ -151,6 +364,12 @@ const HomePage = () => {
         </script>
         <script type="application/ld+json">
           {JSON.stringify(faqSchema)}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify(reviewsSchema)}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify(howToSchema)}
         </script>
       </Helmet>
 

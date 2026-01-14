@@ -2,12 +2,12 @@
   "hero": {
     "title1": "Your Child's",
     "title2": "AI Tutor",
-    "subtitle": "Upload any lesson. Ollie creates flashcards, quizzes, and study guides instantly.",
+    "subtitle": "Upload any lesson. Ollie creates flashcards, quizzes, and study guides in under 60 seconds.",
     "cta": "Start Free — No Credit Card",
     "secondaryCta": "See How It Works",
     "trustedBy": "Trusted by",
     "families": "families",
-    "safeForKids": "Safe for kids",
+    "safeForKids": "COPPA compliant",
     "worksWith": "Works with",
     "anyCurriculum": "any curriculum",
     "watchAgain": "Watch again",
@@ -36,18 +36,18 @@
   "howItWorks": {
     "title": "How It",
     "titleHighlight": "Works",
-    "subtitle": "Getting started is as easy as 1, 2, 3!",
+    "subtitle": "Getting started takes less than 5 minutes!",
     "step1": {
       "title": "Upload Any Lesson",
-      "description": "Snap a photo or upload a PDF. We handle it all!"
+      "description": "Snap a photo, upload a PDF, or paste text from any curriculum."
     },
     "step2": {
-      "title": "AI Magic Happens",
-      "description": "Our AI instantly analyzes and structures the content for optimal learning."
+      "title": "AI Generates in 60 Seconds",
+      "description": "Ollie creates flashcards, quizzes, and study guides tailored to your child's grade."
     },
     "step3": {
       "title": "Learn with Ollie",
-      "description": "Chat, ask questions, create flashcards, and master the material!"
+      "description": "Your child chats, asks questions, and masters the material at their own pace."
     }
   },
   "pricing": {
@@ -60,22 +60,22 @@
     "free": {
       "name": "Free",
       "tagline": "Try it out",
-      "features": ["1 child profile", "10 lessons/month", "All learning tools"],
+      "features": ["1 child profile", "10 lessons/month", "Flashcards, quizzes & study guides"],
       "cta": "Start Free"
     },
     "family": {
       "name": "Family",
-      "tagline": "Most popular",
+      "tagline": "$7.99/month",
       "features": ["2 child profiles", "Unlimited lessons", "Full parent dashboard"],
-      "cta": "Start Trial"
+      "cta": "Start 7-Day Trial"
     },
     "familyPlus": {
       "name": "Family+",
-      "tagline": "Larger families",
-      "features": ["4 child profiles", "Everything in Family", "Priority support"],
-      "cta": "Start Trial"
+      "tagline": "$14.99/month",
+      "features": ["4 child profiles", "Unlimited lessons", "Priority email support"],
+      "cta": "Start 7-Day Trial"
     },
-    "footer": "All plans include 7-day free trial • No watermarks • Cancel anytime"
+    "footer": "7-day free trial on paid plans • No credit card for Free tier • Cancel anytime"
   },
   "testimonials": {
     "title": "Families",
@@ -148,16 +148,16 @@
     "badge": "For Educators",
     "title": "Are You a",
     "titleHighlight": "Teacher?",
-    "subtitle": "Create lessons, quizzes, and study materials in minutes with our AI-powered Teacher Portal. Let Ollie help you spend less time on prep and more time inspiring students.",
+    "subtitle": "Create lessons, quizzes, and study materials in under 60 seconds with our AI-powered Teacher Portal.",
     "features": [
-      { "title": "AI Lesson Creator", "description": "Generate complete lesson plans in minutes" },
-      { "title": "Quiz Generator", "description": "Create assessments aligned to your content" },
-      { "title": "Flashcard Maker", "description": "Build study materials automatically" },
-      { "title": "Save Hours", "description": "Reduce prep time by up to 80%" }
+      { "title": "AI Lesson Creator", "description": "Complete lesson plans generated in under 60 seconds" },
+      { "title": "Quiz Generator", "description": "5-20 questions with answer keys, aligned to your content" },
+      { "title": "Flashcard Maker", "description": "10-30 card study decks created automatically" },
+      { "title": "Free to Start", "description": "100 AI credits/month free, plans from $9.99/month" }
     ],
     "cta": "Start Creating Free",
     "signIn": "Sign In",
-    "note": "Free tier available • No credit card required"
+    "note": "100 free credits/month • No credit card required"
   },
   "safety": {
     "badge": "Built for Families",
@@ -166,12 +166,12 @@
     "titleEnd": ", Always",
     "subtitle": "Your child's safety and privacy are our top priorities",
     "features": [
-      { "title": "COPPA Compliant", "description": "We follow all children's online privacy protection regulations" },
-      { "title": "Content Filtering", "description": "AI-powered safety filters ensure age-appropriate responses" },
-      { "title": "Parent Oversight", "description": "Full visibility into all conversations and learning activities" },
-      { "title": "No Ads, Ever", "description": "Your child's attention is for learning, not advertising" }
+      { "title": "COPPA Compliant", "description": "Verified parental consent required. Full data control for parents." },
+      { "title": "Content Filtering", "description": "All AI responses filtered for age-appropriate content (ages 4-12)." },
+      { "title": "Parent Dashboard", "description": "Review all conversations, set limits, and track progress in real-time." },
+      { "title": "No Ads, Ever", "description": "Zero third-party advertising. We never sell user data." }
     ],
-    "trustBadges": ["SOC 2 Compliant", "FERPA Ready", "Data Encryption", "No Data Selling"]
+    "trustBadges": ["COPPA Compliant", "GDPR Compliant", "AES-256 Encryption", "No Data Selling"]
   },
   "subjects": {
     "title": "Every",
@@ -200,27 +200,27 @@
   "learningTools": {
     "title": "Four tools.",
     "titleHighlight": "Instant results.",
-    "subtitle": "Upload any lesson and Ollie creates everything your child needs to learn.",
+    "subtitle": "Upload any lesson and Ollie creates everything your child needs to learn in under 60 seconds.",
     "tools": [
-      { "title": "Flashcards", "description": "Auto-generated study decks from any lesson" },
-      { "title": "Quizzes", "description": "Adaptive tests that match your child's level" },
-      { "title": "Study Guides", "description": "Key points organized for easy review" },
-      { "title": "Infographics", "description": "Visual explanations kids actually understand" }
+      { "title": "Flashcards", "description": "Auto-generated study decks with 10-30 cards per lesson" },
+      { "title": "Quizzes", "description": "5-20 questions that adapt to your child's grade level" },
+      { "title": "Study Guides", "description": "Key concepts organized with vocabulary and examples" },
+      { "title": "Infographics", "description": "Visual explanations designed for ages 4-12" }
     ],
     "stats": {
       "aiPowered": "AI-powered",
-      "instantGeneration": "instant generation",
-      "gradeAppropriate": "Grade-appropriate",
-      "k8": "K-8",
-      "anySubject": "Any subject",
-      "anyCurriculum": "any curriculum"
+      "instantGeneration": "content in under 60 seconds",
+      "gradeAppropriate": "Ages 4-12",
+      "k8": "Pre-K through 8th grade",
+      "anySubject": "Math, Science, Reading & more",
+      "anyCurriculum": "works with any curriculum"
     }
   },
   "finalCta": {
     "title": "Ready for your child's learning adventure?",
-    "subtitle": "Join 10,000+ families who've transformed homework time into discovery time.",
+    "subtitle": "Free plan includes 10 lessons/month. Unlimited plans from $7.99/month.",
     "button": "Start Free Today",
-    "note": "Free forever tier • No credit card required • Cancel anytime"
+    "note": "No credit card required • 7-day trial on paid plans • Cancel anytime"
   },
   "cta": {
     "title": "Ready to Transform Your Child's Learning?",

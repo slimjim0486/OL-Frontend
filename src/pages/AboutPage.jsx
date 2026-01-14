@@ -4,6 +4,94 @@ import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, Sparkles, Heart, Shield, Rocket, BookOpen, Users } from 'lucide-react';
 
+// JSON-LD FAQ Schema for SEO/GEO - Trust & Company FAQs
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Who founded Orbit Learn?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Orbit Learn was founded by parents and educators who experienced firsthand the challenges of helping children learn effectively in today's world. Our founding team combines expertise in education technology, child development, and AI to create a platform that truly serves families. We're based in the UAE and serve families across the Gulf region and beyond, with a mission to make personalized education accessible to every child."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is Orbit Learn's mission?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Our mission is to make education personalized and engaging for every K-8 student. We believe traditional one-size-fits-all education leaves too many kids behind or bored. Orbit Learn uses AI to transform any educational material—textbooks, worksheets, notes—into interactive lessons, quizzes, and flashcards tailored to each child's age, interests, and learning style. We're here to make learning an adventure every child wants to go on."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is Orbit Learn COPPA compliant?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, Orbit Learn is fully COPPA (Children's Online Privacy Protection Act) compliant. We never collect personal information from children without verifiable parental consent. Parents have complete control over their children's accounts, including the ability to review, modify, or delete any data. We don't display third-party advertising, don't sell user data, and implement strict content filtering to ensure all AI-generated material is age-appropriate and safe."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is Orbit Learn GDPR compliant?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, Orbit Learn complies with GDPR (General Data Protection Regulation) for our European users. We provide full transparency about data collection and processing, support data portability requests, honor the right to be forgotten, and implement privacy by design principles. Users can request a complete export of their data or permanent deletion at any time through their account settings or by contacting our support team."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Orbit Learn comply with UAE data protection laws?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, Orbit Learn complies with the UAE Personal Data Protection Law (PDPL) and all applicable data protection regulations in the Gulf region. As a UAE-based company, we take regional compliance seriously. We implement appropriate technical and organizational measures to protect personal data, provide clear privacy notices in both English and Arabic, and ensure data is processed lawfully, fairly, and transparently."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does Orbit Learn protect children's privacy?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Protecting children's privacy is our top priority. We use bank-level encryption (AES-256) for all data storage and secure HTTPS connections for transfers. Children can only access the platform through parent-managed accounts. We don't collect unnecessary personal information, don't allow children to communicate with strangers, and all AI interactions are filtered for safety. Parents can monitor all activity, set usage limits, and delete data at any time through their dashboard."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Orbit Learn sell user data?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No, absolutely not. Orbit Learn never sells, rents, or shares user data with third parties for marketing or advertising purposes. Your family's information stays private. We only use data to provide and improve our educational services. We don't display third-party advertisements in our app, and we don't use children's data to train AI models. Your trust is more valuable to us than any data monetization scheme."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is AI safe for children's education?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "When implemented responsibly like at Orbit Learn, AI is both safe and beneficial for children's education. Our AI is specifically designed for educational content only—it cannot access inappropriate topics or generate harmful content. All AI outputs pass through multiple safety filters before reaching children. Parents can review all AI-generated content and interactions. We use AI to personalize learning, not to replace human guidance. Our approach follows 'AI for Good' principles with child safety as the foundation."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What makes Orbit Learn different from other learning apps?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Orbit Learn stands out in three key ways: First, we work with YOUR content—upload any worksheet, textbook, or curriculum and our AI transforms it into engaging lessons, unlike apps with fixed content libraries. Second, our AI tutor Ollie adapts in real-time to each child's responses, adjusting difficulty and explanations instantly. Third, we're built by parents for parents, with a genuine focus on privacy, safety, and educational outcomes rather than engagement metrics or ad revenue."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How can I contact Orbit Learn?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We'd love to hear from you! For general inquiries, email us at hello@orbitlearn.com. For technical support, reach us at support@orbitlearn.com—we typically respond within 24 hours. For partnership opportunities or press inquiries, contact partnerships@orbitlearn.com. You can also reach us through the Contact page on our website or through our social media channels on Instagram, Facebook, and Twitter @orbitlearn."
+      }
+    }
+  ]
+};
+
 const AboutPage = () => {
   const values = [
     {
@@ -48,15 +136,21 @@ const AboutPage = () => {
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://orbitlearn.app/about" />
         <meta property="og:title" content="About Orbit Learn | AI-Powered Learning for Kids" />
-        <meta property="og:description" content="Our mission is to make education personalized and engaging for every child ages 4-12." />
+        <meta property="og:description" content="Our mission is to make education personalized and engaging for every K-8 student." />
         <meta property="og:image" content="https://orbitlearn.app/assets/images/og-image-home.png" />
 
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="About Orbit Learn | AI-Powered Learning for Kids" />
-        <meta name="twitter:description" content="Our mission is to make education personalized and engaging for every child ages 4-12." />
+        <meta name="twitter:description" content="Our mission is to make education personalized and engaging for every K-8 student." />
 
         <link rel="canonical" href="https://orbitlearn.app/about" />
+        <meta name="robots" content="index, follow" />
+
+        {/* JSON-LD Structured Data */}
+        <script type="application/ld+json">
+          {JSON.stringify(faqSchema)}
+        </script>
       </Helmet>
 
       {/* Header */}

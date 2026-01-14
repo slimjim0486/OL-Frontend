@@ -458,6 +458,31 @@ export const teacherAPI = {
     return teacherRequest('/auth/delete-account', { method: 'DELETE' });
   },
 
+  // ============================================
+  // ONBOARDING / TUTORIAL
+  // ============================================
+
+  /**
+   * Get tutorial completion status
+   */
+  getTutorialStatus: async () => {
+    return teacherRequest('/auth/tutorial-status', { method: 'GET' });
+  },
+
+  /**
+   * Mark tutorial as completed
+   */
+  completeTutorial: async () => {
+    return teacherRequest('/auth/tutorial-complete', { method: 'POST' });
+  },
+
+  /**
+   * Reset tutorial (for replay)
+   */
+  resetTutorial: async () => {
+    return teacherRequest('/auth/tutorial-reset', { method: 'POST' });
+  },
+
   /**
    * Get quota information
    */

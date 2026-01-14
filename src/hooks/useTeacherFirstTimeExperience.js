@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { teacherAPI } from '../services/api/teacherAPI';
 
 /**
- * Storage key prefix for teacher tutorial state
+ * Storage key prefix for teacher tutorial state (localStorage fallback)
  */
 const STORAGE_KEY_PREFIX = 'orbit_teacher_tutorial_';
 
@@ -21,6 +22,8 @@ export const TOTAL_STEPS = 6;
 
 /**
  * Hook to manage first-time teacher experience and tutorial state
+ * Syncs with backend for persistence across devices/sessions
+ * Falls back to localStorage when offline
  *
  * @param {string} teacherId - The ID of the current teacher
  * @returns {Object} Tutorial state and control methods
@@ -34,38 +37,73 @@ export const useTeacherFirstTimeExperience = (teacherId) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // Storage key for this teacher
+  // Track if we've already fetched from backend to avoid duplicate calls
+  const hasFetched = useRef(false);
+
+  // Storage key for this teacher (localStorage fallback)
   const storageKey = teacherId ? `${STORAGE_KEY_PREFIX}${teacherId}` : null;
 
-  // Load tutorial state from localStorage on mount
-  useEffect(() => {
-    if (!storageKey) {
-      setIsLoaded(true);
-      return;
-    }
-
-    try {
-      const stored = localStorage.getItem(storageKey);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        setTutorialState(parsed);
-      }
-    } catch (error) {
-      console.error('Failed to load teacher tutorial state:', error);
-    }
-    setIsLoaded(true);
-  }, [storageKey]);
-
-  // Persist state to localStorage
-  const persistState = useCallback((newState) => {
+  // Persist state to localStorage (as fallback/cache)
+  const persistToLocal = useCallback((newState) => {
     if (!storageKey) return;
-
     try {
       localStorage.setItem(storageKey, JSON.stringify(newState));
     } catch (error) {
-      console.error('Failed to persist teacher tutorial state:', error);
+      console.error('Failed to persist teacher tutorial state to localStorage:', error);
     }
   }, [storageKey]);
+
+  // Load tutorial state - first from backend, fallback to localStorage
+  useEffect(() => {
+    if (!teacherId || hasFetched.current) {
+      if (!teacherId) setIsLoaded(true);
+      return;
+    }
+
+    const loadTutorialState = async () => {
+      hasFetched.current = true;
+
+      try {
+        // Try to fetch from backend first (source of truth)
+        const response = await teacherAPI.getTutorialStatus();
+
+        if (response.success && response.data) {
+          const newState = {
+            completed: response.data.completed,
+            skipped: response.data.completed, // If completed on backend, treat as "done"
+            completedAt: response.data.completedAt,
+          };
+          setTutorialState(newState);
+          // Update localStorage cache
+          persistToLocal(newState);
+        } else {
+          // Backend returned but no data - check localStorage
+          loadFromLocalStorage();
+        }
+      } catch (error) {
+        console.warn('Failed to fetch tutorial status from backend, using localStorage:', error);
+        // Fallback to localStorage
+        loadFromLocalStorage();
+      }
+
+      setIsLoaded(true);
+    };
+
+    const loadFromLocalStorage = () => {
+      if (!storageKey) return;
+      try {
+        const stored = localStorage.getItem(storageKey);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          setTutorialState(parsed);
+        }
+      } catch (error) {
+        console.error('Failed to load teacher tutorial state from localStorage:', error);
+      }
+    };
+
+    loadTutorialState();
+  }, [teacherId, storageKey, persistToLocal]);
 
   /**
    * Move to the next tutorial step
@@ -74,19 +112,12 @@ export const useTeacherFirstTimeExperience = (teacherId) => {
     setCurrentStep((prev) => {
       const next = prev + 1;
       if (next >= TOTAL_STEPS) {
-        // Tutorial complete
-        const newState = {
-          completed: true,
-          skipped: false,
-          completedAt: new Date().toISOString(),
-        };
-        setTutorialState(newState);
-        persistState(newState);
-        return prev; // Keep at last step
+        // Tutorial complete - will be handled by completeTutorial
+        return prev;
       }
       return next;
     });
-  }, [persistState]);
+  }, []);
 
   /**
    * Move to the previous tutorial step
@@ -96,44 +127,73 @@ export const useTeacherFirstTimeExperience = (teacherId) => {
   }, []);
 
   /**
-   * Skip the tutorial
+   * Skip the tutorial (treated same as complete for backend)
    */
-  const skipTutorial = useCallback(() => {
+  const skipTutorial = useCallback(async () => {
     const newState = {
       completed: false,
       skipped: true,
       completedAt: new Date().toISOString(),
     };
+
+    // Update local state immediately for responsive UI
     setTutorialState(newState);
-    persistState(newState);
-  }, [persistState]);
+    persistToLocal(newState);
+
+    // Sync to backend (fire and forget)
+    try {
+      await teacherAPI.completeTutorial();
+    } catch (error) {
+      console.warn('Failed to sync tutorial skip to backend:', error);
+      // Local state is already updated, so user won't see tutorial again this session
+    }
+  }, [persistToLocal]);
 
   /**
    * Complete the tutorial
    */
-  const completeTutorial = useCallback(() => {
+  const completeTutorial = useCallback(async () => {
     const newState = {
       completed: true,
       skipped: false,
       completedAt: new Date().toISOString(),
     };
+
+    // Update local state immediately for responsive UI
     setTutorialState(newState);
-    persistState(newState);
-  }, [persistState]);
+    persistToLocal(newState);
+
+    // Sync to backend (fire and forget)
+    try {
+      await teacherAPI.completeTutorial();
+    } catch (error) {
+      console.warn('Failed to sync tutorial completion to backend:', error);
+      // Local state is already updated, so user won't see tutorial again this session
+    }
+  }, [persistToLocal]);
 
   /**
    * Reset the tutorial (for testing/debugging or "Replay Tour")
    */
-  const resetTutorial = useCallback(() => {
+  const resetTutorial = useCallback(async () => {
     const newState = {
       completed: false,
       skipped: false,
       completedAt: null,
     };
+
+    // Update local state immediately
     setTutorialState(newState);
     setCurrentStep(0);
-    persistState(newState);
-  }, [persistState]);
+    persistToLocal(newState);
+
+    // Sync to backend
+    try {
+      await teacherAPI.resetTutorial();
+    } catch (error) {
+      console.warn('Failed to sync tutorial reset to backend:', error);
+    }
+  }, [persistToLocal]);
 
   /**
    * Go to a specific step

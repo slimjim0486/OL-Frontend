@@ -514,7 +514,7 @@ const TeacherBillingPage = () => {
               </div>
               <p className="text-teacher-inkLight">
                 {currentPlan.credits.toLocaleString()} credits/month
-                {currentTier !== 'FREE' && ` • ${currentPlan.priceMonthly > 0 ? `$${currentPlan.priceMonthly}/mo` : 'Free'}`}
+                {currentTier !== 'FREE' && ` • ${currentPlan.priceMonthly > 0 ? `${formatPrice(currentPlan.priceMonthly)}/mo` : 'Free'}`}
               </p>
             </div>
           </div>
@@ -662,15 +662,15 @@ const TeacherBillingPage = () => {
                 </h4>
 
                 <div className="flex items-baseline gap-1 mb-4">
-                  <span className="font-display text-3xl font-bold text-teacher-ink">
-                    ${billingPeriod === 'annual' ? (price / 12).toFixed(2) : price.toFixed(2)}
+                  <span className={`font-display text-3xl font-bold text-teacher-ink ${currencyLoading ? 'animate-pulse' : ''}`}>
+                    {formatPrice(billingPeriod === 'annual' ? price / 12 : price)}
                   </span>
                   <span className="text-teacher-inkLight">/month</span>
                 </div>
 
                 {billingPeriod === 'annual' && price > 0 && (
                   <p className="text-sm text-teacher-sage mb-4">
-                    ${price.toFixed(2)} billed annually (Save {getAnnualSavings(plan)}%)
+                    {formatPrice(price)} billed annually (Save {getAnnualSavings(plan)}%)
                   </p>
                 )}
 
@@ -801,11 +801,11 @@ const TeacherBillingPage = () => {
               </div>
 
               <div className="flex items-baseline gap-1 mb-4">
-                <span className="font-display text-2xl font-bold text-teacher-ink">
-                  ${pack.price.toFixed(2)}
+                <span className={`font-display text-2xl font-bold text-teacher-ink ${currencyLoading ? 'animate-pulse' : ''}`}>
+                  {formatPrice(pack.price)}
                 </span>
                 <span className="text-sm text-teacher-inkLight">
-                  (${pack.pricePerCredit.toFixed(3)}/credit)
+                  ({formatPrice(pack.pricePerCredit)}/credit)
                 </span>
               </div>
 

@@ -308,6 +308,84 @@ const faqSchema = {
   ]
 };
 
+// VideoObject Schema for explainer video
+const videoSchema = {
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": "How Orbit Learn Works - AI Tutoring for Kids",
+  "description": "See how Orbit Learn's AI tutor Ollie transforms any lesson into personalized flashcards, quizzes, and study guides in under 60 seconds. Safe, COPPA-compliant AI education for K-8 students.",
+  "thumbnailUrl": "https://orbitlearn.app/assets/images/video-poster.jpg",
+  "uploadDate": "2024-12-01",
+  "duration": "PT1M30S",
+  "contentUrl": "https://pub-5f67b6f04e034f6b98ed3cd44ea0b10a.r2.dev/marketing/explainer-video.mp4",
+  "embedUrl": "https://orbitlearn.app/",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Orbit Learn",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://orbitlearn.app/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png"
+    }
+  },
+  "inLanguage": "en",
+  "isFamilyFriendly": true
+};
+
+// LocalBusiness Schema for UAE presence
+const localBusinessSchema = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "Orbit Learn",
+  "description": "AI-powered educational platform for K-8 students, headquartered in Sharjah, UAE. Serving families across the Gulf region with personalized AI tutoring.",
+  "url": "https://orbitlearn.app",
+  "logo": "https://orbitlearn.app/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png",
+  "image": "https://orbitlearn.app/assets/images/og-image-home.png",
+  "telephone": "+971507493651",
+  "email": "support@orbitlearn.app",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Publishing City",
+    "addressLocality": "Sharjah",
+    "addressRegion": "Sharjah",
+    "postalCode": "",
+    "addressCountry": "AE"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": "25.2866",
+    "longitude": "55.4387"
+  },
+  "areaServed": [
+    { "@type": "Country", "name": "United Arab Emirates" },
+    { "@type": "Country", "name": "Saudi Arabia" },
+    { "@type": "Country", "name": "Qatar" },
+    { "@type": "Country", "name": "Kuwait" },
+    { "@type": "Country", "name": "Bahrain" },
+    { "@type": "Country", "name": "Oman" }
+  ],
+  "priceRange": "Free - $14.99/month",
+  "openingHours": "Mo-Su 00:00-24:00",
+  "sameAs": [
+    "https://www.facebook.com/orbitlearn",
+    "https://www.instagram.com/orbitlearn",
+    "https://twitter.com/orbitlearn"
+  ]
+};
+
+// Breadcrumb Schema for homepage
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://orbitlearn.app"
+    }
+  ]
+};
+
 const HomePage = () => {
   const [scrolled, setScrolled] = useState(false);
   const { t } = useTranslation(['landing', 'common']);
@@ -331,14 +409,14 @@ const HomePage = () => {
     <div className="min-h-screen bg-white font-sans text-gray-900">
       {/* SEO Meta Tags */}
       <Helmet>
-        <title>Orbit Learn | AI Tutor for Kids Ages 4-12 | Personalized Learning</title>
+        <title>Orbit Learn | AI Tutor for K-8 Students | Personalized Learning</title>
         <meta name="description" content="Meet Ollie, your child's friendly AI tutor! Orbit Learn provides personalized lessons, interactive flashcards, and quizzes that adapt to your child's unique learning style. COPPA compliant and parent-approved." />
         <meta name="keywords" content="AI tutor for kids, personalized learning, children's education, homework help, online tutoring, educational app, learning platform, kids education, AI learning, adaptive learning" />
 
         {/* Open Graph / Facebook */}
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://orbitlearn.app/" />
-        <meta property="og:title" content="Orbit Learn | AI Tutor for Kids Ages 4-12" />
+        <meta property="og:title" content="Orbit Learn | AI Tutor for K-8 Students" />
         <meta property="og:description" content="Meet Ollie, your child's friendly AI tutor! Personalized lessons that adapt to your child's unique learning style." />
         <meta property="og:image" content="https://orbitlearn.app/assets/images/og-image-home.png" />
         <meta property="og:site_name" content="Orbit Learn" />
@@ -346,7 +424,7 @@ const HomePage = () => {
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:url" content="https://orbitlearn.app/" />
-        <meta name="twitter:title" content="Orbit Learn | AI Tutor for Kids Ages 4-12" />
+        <meta name="twitter:title" content="Orbit Learn | AI Tutor for K-8 Students" />
         <meta name="twitter:description" content="Meet Ollie, your child's friendly AI tutor! Personalized lessons that adapt to your child's unique learning style." />
         <meta name="twitter:image" content="https://orbitlearn.app/assets/images/og-image-home.png" />
 
@@ -370,6 +448,15 @@ const HomePage = () => {
         </script>
         <script type="application/ld+json">
           {JSON.stringify(howToSchema)}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify(videoSchema)}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify(localBusinessSchema)}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify(breadcrumbSchema)}
         </script>
       </Helmet>
 

@@ -120,6 +120,26 @@ const faqSchema = {
   }))
 };
 
+// Breadcrumb Schema for navigation structure
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://orbitlearn.app"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "FAQ",
+      "item": "https://orbitlearn.app/faq"
+    }
+  ]
+};
+
 // Single FAQ Item Component
 const FAQItem = ({ faq, isOpen, onToggle, index }) => {
   const IconComponent = faq.icon;
@@ -248,6 +268,9 @@ const FAQPage = () => {
         {/* JSON-LD Structured Data */}
         <script type="application/ld+json">
           {JSON.stringify(faqSchema)}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify(breadcrumbSchema)}
         </script>
       </Helmet>
 

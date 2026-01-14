@@ -4,6 +4,26 @@ import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, Mail, Send, CheckCircle, AlertCircle, MessageSquare, Clock } from 'lucide-react';
 
+// JSON-LD BreadcrumbList Schema for SEO/GEO
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://orbitlearn.app"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Contact",
+      "item": "https://orbitlearn.app/contact"
+    }
+  ]
+};
+
 // JSON-LD FAQ Schema for SEO/GEO - Contact & Support FAQs
 const faqSchema = {
   "@context": "https://schema.org",
@@ -220,6 +240,9 @@ const ContactPage = () => {
         {/* JSON-LD Structured Data */}
         <script type="application/ld+json">
           {JSON.stringify(faqSchema)}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify(breadcrumbSchema)}
         </script>
       </Helmet>
 

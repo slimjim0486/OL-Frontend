@@ -327,6 +327,26 @@ const GlossaryPage = () => {
     }))
   };
 
+  // Breadcrumb Schema for navigation structure
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://orbitlearn.app"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Glossary",
+        "item": "https://orbitlearn.app/glossary"
+      }
+    ]
+  };
+
   const getCategoryColor = (categoryId) => {
     const cat = categories.find(c => c.id === categoryId || c.name === categoryId);
     return cat?.color || 'gray';
@@ -361,6 +381,9 @@ const GlossaryPage = () => {
         {/* JSON-LD Schema */}
         <script type="application/ld+json">
           {JSON.stringify(glossarySchema)}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify(breadcrumbSchema)}
         </script>
       </Helmet>
 

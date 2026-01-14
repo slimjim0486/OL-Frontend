@@ -2,43 +2,45 @@
 <html lang="en">
 
 <head>
-  <!-- Google Tag Manager -->
-  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-  })(window,document,'script','dataLayer','GTM-MGNV8T6X');</script>
-  <!-- End Google Tag Manager -->
-
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-CK4F5PJYR1"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-CK4F5PJYR1');
-  </script>
-
+  <!-- Critical Meta Tags - Must be first -->
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/png" href="/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <title>Orbit Learn | Learning Reimagined</title>
+  <link rel="icon" type="image/png" href="/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Orbit Learn | Learning Reimagined</title>
 
-  <!-- Canonical Domain Enforcement -->
+  <!-- Preconnects - Establish early connections -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <!-- Font Loading Strategy: Non-blocking with preload -->
+  <!-- Primary fonts (Outfit) - preload for faster discovery -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" media="print" onload="this.media='all'" />
+
+  <!-- Secondary fonts - loaded async after page render -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=JetBrains+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />
+
+  <!-- Fallback for browsers without JS -->
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Comic+Neue:wght@400;700&family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+  </noscript>
+
+  <!-- Preload critical images for faster LCP -->
+  <link rel="preload" as="image" href="/assets/images/landing/teacher-hero.png" fetchpriority="high" />
+  <link rel="preload" as="image" href="/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png" />
+
+  <!-- Canonical Domain Enforcement (must run immediately) -->
   <script>
     (function() {
       var canonicalHost = 'orbitlearn.app';
       var currentHost = window.location.hostname;
-
-      // Redirect www to non-www
       if (currentHost === 'www.' + canonicalHost) {
         window.location.replace('https://' + canonicalHost + window.location.pathname + window.location.search);
         return;
       }
-
-      // Add noindex for non-canonical domains (admin subdomain, etc.)
       if (currentHost !== canonicalHost) {
         var meta = document.createElement('meta');
         meta.name = 'robots';
@@ -48,50 +50,89 @@
     })();
   </script>
 
-  <!-- Arabic Font (Noto Sans Arabic) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Preload critical images for faster LCP -->
-  <link rel="preload" as="image" href="/assets/images/landing/teacher-hero.png" />
-  <link rel="preload" as="image" href="/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png" />
-
-  <!-- Preconnect and preload Google Sign-In for instant button rendering -->
-  <link rel="preconnect" href="https://accounts.google.com" crossorigin />
-  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-
-  <!-- Meta Pixel Code -->
+  <!-- Deferred Analytics Loader - Loads after page is interactive -->
   <script>
-  !function(f,b,e,v,n,t,s)
-  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-  n.queue=[];t=b.createElement(e);t.async=!0;
-  t.src=v;s=b.getElementsByTagName(e)[0];
-  s.parentNode.insertBefore(t,s)}(window, document,'script',
-  'https://connect.facebook.net/en_US/fbevents.js');
-  fbq('init', '1827951164520580');
-  fbq('track', 'PageView');
-  </script>
-  <!-- End Meta Pixel Code -->
+    (function() {
+      var analyticsLoaded = false;
 
-  <!-- Lucky Orange Tracking -->
-  <script async defer src="https://tools.luckyorange.com/core/lo.js?site-id=e9241677"></script>
-  <!-- End Lucky Orange Tracking -->
+      function loadAnalytics() {
+        if (analyticsLoaded) return;
+        analyticsLoaded = true;
+
+        // Remove event listeners
+        document.removeEventListener('scroll', loadAnalytics);
+        document.removeEventListener('click', loadAnalytics);
+        document.removeEventListener('keydown', loadAnalytics);
+        document.removeEventListener('touchstart', loadAnalytics);
+
+        // Google Tag Manager
+        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer','GTM-MGNV8T6X');
+
+        // Google Analytics (gtag.js)
+        var gtagScript = document.createElement('script');
+        gtagScript.async = true;
+        gtagScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-CK4F5PJYR1';
+        document.head.appendChild(gtagScript);
+
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        window.gtag = gtag;
+        gtag('js', new Date());
+        gtag('config', 'G-CK4F5PJYR1');
+
+        // Meta Pixel
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '1827951164520580');
+        fbq('track', 'PageView');
+
+        // Lucky Orange
+        var loScript = document.createElement('script');
+        loScript.async = true;
+        loScript.defer = true;
+        loScript.src = 'https://tools.luckyorange.com/core/lo.js?site-id=e9241677';
+        document.head.appendChild(loScript);
+      }
+
+      // Load analytics on user interaction OR after 3 seconds, whichever comes first
+      document.addEventListener('scroll', loadAnalytics, { once: true, passive: true });
+      document.addEventListener('click', loadAnalytics, { once: true });
+      document.addEventListener('keydown', loadAnalytics, { once: true });
+      document.addEventListener('touchstart', loadAnalytics, { once: true, passive: true });
+
+      // Fallback: Load after 3 seconds if no interaction
+      // Use requestIdleCallback if available for better timing
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(function() {
+          setTimeout(loadAnalytics, 2000);
+        }, { timeout: 4000 });
+      } else {
+        setTimeout(loadAnalytics, 3000);
+      }
+    })();
+  </script>
 </head>
 
 <body>
-  <!-- Google Tag Manager (noscript) -->
+  <!-- Google Tag Manager (noscript) - for users without JS -->
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MGNV8T6X"
   height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-  <!-- End Google Tag Manager (noscript) -->
 
   <!-- Meta Pixel noscript fallback -->
   <noscript><img height="1" width="1" style="display:none"
   src="https://www.facebook.com/tr?id=1827951164520580&ev=PageView&noscript=1"
   /></noscript>
+
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>

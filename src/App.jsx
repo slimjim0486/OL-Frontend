@@ -1,5 +1,5 @@
 import { createBrowserRouter, RouterProvider, Navigate, Outlet, ScrollRestoration, useParams, useNavigate, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, Suspense, lazy } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LessonProvider } from './context/LessonContext';
 import { GamificationProvider } from './context/GamificationContext';
@@ -12,64 +12,7 @@ import { ModeProvider } from './context/ModeContext';
 import { SelectionProvider } from './context/SelectionContext';
 import { NotebookProvider } from './context/NotebookContext';
 
-// Pages
-import HomePage from './pages/HomePage';
-import ChildDashboard from './pages/ChildDashboard';
-import StudyPage from './pages/StudyPage';
-import AchievementsPage from './pages/AchievementsPage';
-import FlashcardsPage from './pages/FlashcardsPage';
-import NotebookView from './pages/NotebookView';
-import OnboardingPage from './pages/OnboardingPage';
-import ParentDashboard from './pages/ParentDashboard';
-import MyChildrenPage from './pages/MyChildrenPage';
-import ChildDetailsPage from './pages/ChildDetailsPage';
-import BillingPage from './pages/BillingPage';
-import LoginPage from './pages/LoginPage';
-import ParentNotebookView from './pages/ParentNotebookView';
-import SafetyLogsPage from './pages/SafetyLogsPage';
-import SettingsPage from './pages/SettingsPage';
-import PrivacyControlsPage from './pages/PrivacyControlsPage';
-import ProgressReportsPage from './pages/ProgressReportsPage';
-import SupportPage from './pages/SupportPage';
-import AboutPage from './pages/AboutPage';
-import ContactPage from './pages/ContactPage';
-import NotFoundPage from './pages/NotFoundPage';
-import BlogPage from './pages/BlogPage';
-import BlogPostPage from './pages/BlogPostPage';
-import FAQPage from './pages/FAQPage';
-import { PrivacyPolicyPage, TermsOfServicePage, CoppaCompliancePage } from './pages/legal';
-
-// Teacher Pages
-import {
-  TeacherLandingPage,
-  TeacherLoginPage,
-  TeacherSignupPage,
-  TeacherEmailVerificationPage,
-  TeacherVerifyEmailLinkPage,
-  TeacherDashboardPage,
-  ContentListPage,
-  CreateContentPage,
-  ContentEditorPage,
-  TeacherUsagePage,
-  TeacherBillingPage,
-  TeacherGradingPage,
-  GenerateQuizPage,
-  GenerateFlashcardsPage,
-  TeacherSettingsPage,
-  TeacherHelpPage,
-  AudioUpdatesPage,
-  SubPlansPage,
-  SubPlanDetailPage,
-  IEPGoalsPage,
-  IEPGoalDetailPage,
-  GoogleDriveCallbackPage,
-  SamplePreviewPage,
-} from './pages/teacher';
-
-// Admin Pages
-import { AdminLoginPage, AnalyticsDashboard } from './pages/admin';
-
-// Components
+// Components that are needed immediately (keep static imports)
 import { RewardPopup } from './components/Gamification';
 import RotateDevicePrompt from './components/UI/RotateDevicePrompt';
 import ProtectedRoute from './components/Routing/ProtectedRoute';
@@ -82,6 +25,95 @@ import ProtectedChildLayout from './components/Layouts/ProtectedChildLayout';
 import ParentPinVerification from './components/Parent/ParentPinVerification';
 import { NotebookModal } from './components/Notebook';
 import { useAuth } from './context/AuthContext';
+
+// ============================================
+// LAZY-LOADED PAGES (Code-Splitting)
+// ============================================
+
+// Loading fallback component
+const PageLoader = () => (
+    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="flex flex-col items-center gap-3">
+            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-violet-600"></div>
+            <span className="text-sm text-gray-500">Loading...</span>
+        </div>
+    </div>
+);
+
+// Public Pages (Landing, About, etc.)
+const HomePage = lazy(() => import(/* webpackChunkName: "home" */ './pages/HomePage'));
+const LoginPage = lazy(() => import(/* webpackChunkName: "auth" */ './pages/LoginPage'));
+const OnboardingPage = lazy(() => import(/* webpackChunkName: "onboarding" */ './pages/OnboardingPage'));
+const AboutPage = lazy(() => import(/* webpackChunkName: "static" */ './pages/AboutPage'));
+const ContactPage = lazy(() => import(/* webpackChunkName: "static" */ './pages/ContactPage'));
+const BlogPage = lazy(() => import(/* webpackChunkName: "blog" */ './pages/BlogPage'));
+const BlogPostPage = lazy(() => import(/* webpackChunkName: "blog" */ './pages/BlogPostPage'));
+const FAQPage = lazy(() => import(/* webpackChunkName: "static" */ './pages/FAQPage'));
+const NotFoundPage = lazy(() => import(/* webpackChunkName: "static" */ './pages/NotFoundPage'));
+
+// Legal Pages
+const PrivacyPolicyPage = lazy(() => import(/* webpackChunkName: "legal" */ './pages/legal/PrivacyPolicyPage'));
+const TermsOfServicePage = lazy(() => import(/* webpackChunkName: "legal" */ './pages/legal/TermsOfServicePage'));
+const CoppaCompliancePage = lazy(() => import(/* webpackChunkName: "legal" */ './pages/legal/CoppaCompliancePage'));
+
+// Child/Student Pages
+const ChildDashboard = lazy(() => import(/* webpackChunkName: "child" */ './pages/ChildDashboard'));
+const StudyPage = lazy(() => import(/* webpackChunkName: "study" */ './pages/StudyPage'));
+const AchievementsPage = lazy(() => import(/* webpackChunkName: "child" */ './pages/AchievementsPage'));
+const FlashcardsPage = lazy(() => import(/* webpackChunkName: "child" */ './pages/FlashcardsPage'));
+const NotebookView = lazy(() => import(/* webpackChunkName: "child" */ './pages/NotebookView'));
+
+// Parent Pages
+const ParentDashboard = lazy(() => import(/* webpackChunkName: "parent" */ './pages/ParentDashboard'));
+const MyChildrenPage = lazy(() => import(/* webpackChunkName: "parent" */ './pages/MyChildrenPage'));
+const ChildDetailsPage = lazy(() => import(/* webpackChunkName: "parent" */ './pages/ChildDetailsPage'));
+const BillingPage = lazy(() => import(/* webpackChunkName: "billing" */ './pages/BillingPage'));
+const ParentNotebookView = lazy(() => import(/* webpackChunkName: "parent" */ './pages/ParentNotebookView'));
+const SafetyLogsPage = lazy(() => import(/* webpackChunkName: "parent" */ './pages/SafetyLogsPage'));
+const SettingsPage = lazy(() => import(/* webpackChunkName: "parent" */ './pages/SettingsPage'));
+const PrivacyControlsPage = lazy(() => import(/* webpackChunkName: "parent" */ './pages/PrivacyControlsPage'));
+const ProgressReportsPage = lazy(() => import(/* webpackChunkName: "parent" */ './pages/ProgressReportsPage'));
+const SupportPage = lazy(() => import(/* webpackChunkName: "parent" */ './pages/SupportPage'));
+
+// Teacher Pages - Public
+const TeacherLandingPage = lazy(() => import(/* webpackChunkName: "teacher-public" */ './pages/teacher/TeacherLandingPage'));
+const TeacherLoginPage = lazy(() => import(/* webpackChunkName: "teacher-auth" */ './pages/teacher/TeacherLoginPage'));
+const TeacherSignupPage = lazy(() => import(/* webpackChunkName: "teacher-auth" */ './pages/teacher/TeacherSignupPage'));
+const TeacherEmailVerificationPage = lazy(() => import(/* webpackChunkName: "teacher-auth" */ './pages/teacher/TeacherEmailVerificationPage'));
+const TeacherVerifyEmailLinkPage = lazy(() => import(/* webpackChunkName: "teacher-auth" */ './pages/teacher/TeacherVerifyEmailLinkPage'));
+
+// Teacher Pages - Dashboard & Content
+const TeacherDashboardPage = lazy(() => import(/* webpackChunkName: "teacher-dashboard" */ './pages/teacher/TeacherDashboardPage'));
+const ContentListPage = lazy(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/ContentListPage'));
+const CreateContentPage = lazy(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/CreateContentPage'));
+const ContentEditorPage = lazy(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/ContentEditorPage'));
+const TeacherContentCreatePage = lazy(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/TeacherContentCreatePage'));
+
+// Teacher Pages - Tools
+const GenerateQuizPage = lazy(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/GenerateQuizPage'));
+const GenerateFlashcardsPage = lazy(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/GenerateFlashcardsPage'));
+const AudioUpdatesPage = lazy(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/AudioUpdatesPage'));
+const SubPlansPage = lazy(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/SubPlansPage'));
+const SubPlanDetailPage = lazy(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/SubPlanDetailPage'));
+const IEPGoalsPage = lazy(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/IEPGoalsPage'));
+const IEPGoalDetailPage = lazy(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/IEPGoalDetailPage'));
+
+// Teacher Pages - Settings & Billing
+const TeacherUsagePage = lazy(() => import(/* webpackChunkName: "teacher-settings" */ './pages/teacher/TeacherUsagePage'));
+const TeacherBillingPage = lazy(() => import(/* webpackChunkName: "teacher-billing" */ './pages/teacher/TeacherBillingPage'));
+const TeacherSettingsPage = lazy(() => import(/* webpackChunkName: "teacher-settings" */ './pages/teacher/TeacherSettingsPage'));
+const TeacherHelpPage = lazy(() => import(/* webpackChunkName: "teacher-settings" */ './pages/teacher/TeacherHelpPage'));
+const TeacherGradingPage = lazy(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/TeacherGradingPage'));
+const GoogleDriveCallbackPage = lazy(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/GoogleDriveCallbackPage'));
+const SamplePreviewPage = lazy(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/SamplePreviewPage'));
+
+// Admin Pages
+const AdminLoginPage = lazy(() => import(/* webpackChunkName: "admin" */ './pages/admin/AdminLoginPage'));
+const AnalyticsDashboard = lazy(() => import(/* webpackChunkName: "admin" */ './pages/admin/AnalyticsDashboard'));
+
+// ============================================
+// HELPER COMPONENTS
+// ============================================
 
 // Wrapper to show rotate prompt only when authenticated
 function AuthenticatedRotatePrompt() {
@@ -195,6 +227,10 @@ function LegacyRouteRedirect() {
     return null;
 }
 
+// ============================================
+// LAYOUT COMPONENTS
+// ============================================
+
 function RootLayout() {
     return (
         <AuthProvider>
@@ -206,7 +242,9 @@ function RootLayout() {
                                 <ChatProvider>
                                     <ScrollRestoration getKey={(location) => location.pathname} />
                                     <ModeProvider>
-                                        <Outlet />
+                                        <Suspense fallback={<PageLoader />}>
+                                            <Outlet />
+                                        </Suspense>
                                     </ModeProvider>
                                     <RewardPopup />
                                     <NotebookModal />
@@ -226,7 +264,9 @@ function TeacherRootLayout() {
     return (
         <TeacherAuthProvider>
             <ScrollRestoration getKey={(location) => location.pathname} />
-            <Outlet />
+            <Suspense fallback={<PageLoader />}>
+                <Outlet />
+            </Suspense>
         </TeacherAuthProvider>
     );
 }
@@ -236,7 +276,9 @@ function AdminRootLayout() {
     return (
         <AdminAuthProvider>
             <ScrollRestoration getKey={(location) => location.pathname} />
-            <Outlet />
+            <Suspense fallback={<PageLoader />}>
+                <Outlet />
+            </Suspense>
         </AdminAuthProvider>
     );
 }
@@ -262,6 +304,10 @@ function PlaceholderPage({ title }) {
         </div>
     );
 }
+
+// ============================================
+// ROUTE DEFINITIONS
+// ============================================
 
 // Define teacher routes (used under /:lang/teacher)
 const teacherRoutes = [

@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import ExportMenu from '../../components/teacher/ExportMenu';
+import ExportLoadingModal from '../../components/teacher/ExportLoadingModal';
 import {
   Eye,
   BookOpen,
@@ -1981,6 +1982,13 @@ export default function ContentEditorPage() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Export Loading Modal for sidebar exports */}
+      <ExportLoadingModal
+        isOpen={exporting}
+        exportType={exportType}
+        contentTitle={content?.title}
+      />
     </div>
   );
 }

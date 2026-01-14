@@ -3,13 +3,31 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FileText, Presentation, Clock, Check, Loader2 } from 'lucide-react';
 
 // Subtle rotating messages for export
-const EXPORT_MESSAGES = [
-  "Formatting your content beautifully...",
-  "Creating professional slides...",
-  "Adding visual elements...",
-  "Polishing the final touches...",
-  "Almost ready for download...",
-];
+const EXPORT_MESSAGES = {
+  pdf: [
+    "Formatting your content beautifully...",
+    "Creating professional layout...",
+    "Adding visual elements...",
+    "Polishing the final touches...",
+    "Almost ready for download...",
+  ],
+  pptx: [
+    "Analyzing your lesson content...",
+    "Designing professional slides...",
+    "Adding educational visuals...",
+    "Creating engaging layouts...",
+    "Optimizing for classroom use...",
+    "Adding quiz and flashcard slides...",
+    "Polishing the presentation...",
+    "Almost ready for download...",
+  ],
+  drive: [
+    "Preparing your content...",
+    "Connecting to Google Drive...",
+    "Uploading your file...",
+    "Almost ready...",
+  ],
+};
 
 const ExportLoadingModal = ({
   isOpen,
@@ -19,17 +37,21 @@ const ExportLoadingModal = ({
   const [messageIndex, setMessageIndex] = useState(0);
   const [dots, setDots] = useState('');
 
-  // Rotate messages every 3 seconds
+  // Get messages for current export type
+  const messages = EXPORT_MESSAGES[exportType] || EXPORT_MESSAGES.pdf;
+
+  // Rotate messages every 3 seconds (slower for PPTX to cover longer duration)
   useEffect(() => {
     if (!isOpen) {
       setMessageIndex(0);
       return;
     }
+    const intervalTime = exportType === 'pptx' ? 8000 : 3000; // 8 seconds for PPTX, 3 for others
     const interval = setInterval(() => {
-      setMessageIndex((prev) => (prev + 1) % EXPORT_MESSAGES.length);
-    }, 3000);
+      setMessageIndex((prev) => (prev + 1) % messages.length);
+    }, intervalTime);
     return () => clearInterval(interval);
-  }, [isOpen]);
+  }, [isOpen, exportType, messages.length]);
 
   // Animate dots
   useEffect(() => {
@@ -46,49 +68,57 @@ const ExportLoadingModal = ({
         return {
           icon: Presentation,
           title: 'Creating PowerPoint',
-          time: '30-60 seconds',
+          time: '1-2 minutes',
+          subtitle: 'Please wait while we create your presentation',
           accentClass: 'bg-teacher-coral',
           iconBgClass: 'from-teacher-coral to-teacher-coral/80',
           pulseClass: 'bg-teacher-coral/20',
           progressClass: 'bg-teacher-coral',
           dotClass: 'bg-teacher-coral',
           cardBgClass: 'from-teacher-coral/5 to-teacher-gold/5',
+          progressDuration: 90, // 90 seconds for 1-2 minute export
         };
       case 'pdf':
         return {
           icon: FileText,
           title: 'Generating PDF',
           time: '10-20 seconds',
+          subtitle: null,
           accentClass: 'bg-teacher-chalk',
           iconBgClass: 'from-teacher-chalk to-teacher-chalk/80',
           pulseClass: 'bg-teacher-chalk/20',
           progressClass: 'bg-teacher-chalk',
           dotClass: 'bg-teacher-chalk',
           cardBgClass: 'from-teacher-chalk/5 to-teacher-sage/5',
+          progressDuration: 20,
         };
       case 'drive':
         return {
           icon: FileText,
           title: 'Saving to Drive',
           time: '15-30 seconds',
+          subtitle: null,
           accentClass: 'bg-teacher-sage',
           iconBgClass: 'from-teacher-sage to-teacher-sage/80',
           pulseClass: 'bg-teacher-sage/20',
           progressClass: 'bg-teacher-sage',
           dotClass: 'bg-teacher-sage',
           cardBgClass: 'from-teacher-sage/5 to-teacher-gold/5',
+          progressDuration: 30,
         };
       default:
         return {
           icon: FileText,
           title: 'Exporting',
           time: '30 seconds',
+          subtitle: null,
           accentClass: 'bg-teacher-chalk',
           iconBgClass: 'from-teacher-chalk to-teacher-chalk/80',
           pulseClass: 'bg-teacher-chalk/20',
           progressClass: 'bg-teacher-chalk',
           dotClass: 'bg-teacher-chalk',
           cardBgClass: 'from-teacher-chalk/5 to-teacher-sage/5',
+          progressDuration: 30,
         };
     }
   };
@@ -166,12 +196,20 @@ const ExportLoadingModal = ({
               </h3>
 
               {/* Time estimate */}
-              <div className="flex items-center justify-center gap-1.5 mb-4">
+              <div className="flex items-center justify-center gap-1.5 mb-2">
                 <Clock className="w-3.5 h-3.5 text-teacher-inkLight" />
                 <span className="text-sm text-teacher-inkLight">
                   Usually takes {exportInfo.time}
                 </span>
               </div>
+
+              {/* Subtitle for longer exports */}
+              {exportInfo.subtitle && (
+                <p className="text-xs text-teacher-inkLight/70 text-center mb-4">
+                  {exportInfo.subtitle}
+                </p>
+              )}
+              {!exportInfo.subtitle && <div className="mb-2" />}
 
               {/* Progress indicator */}
               <div className="mb-4">
@@ -180,7 +218,7 @@ const ExportLoadingModal = ({
                     className={`h-full ${exportInfo.progressClass} rounded-full`}
                     initial={{ width: '0%' }}
                     animate={{ width: '100%' }}
-                    transition={{ duration: 45, ease: "linear" }}
+                    transition={{ duration: exportInfo.progressDuration || 45, ease: "linear" }}
                   />
                 </div>
               </div>
@@ -196,7 +234,7 @@ const ExportLoadingModal = ({
                     transition={{ duration: 0.2 }}
                     className="text-sm text-teacher-inkLight text-center"
                   >
-                    {EXPORT_MESSAGES[messageIndex]}
+                    {messages[messageIndex]}
                   </motion.p>
                 </AnimatePresence>
               </div>

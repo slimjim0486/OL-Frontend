@@ -10,104 +10,19 @@ export default defineConfig({
     target: 'es2020',
 
     // Increase chunk size warning limit (default 500KB)
-    chunkSizeWarningLimit: 600,
+    chunkSizeWarningLimit: 1000,
 
     // Enable source maps for production debugging (optional, remove for smaller builds)
     sourcemap: false,
 
-    // Rollup options for chunk splitting
-    rollupOptions: {
-      output: {
-        // Manual chunk splitting for better caching
-        manualChunks: (id) => {
-          // Node modules splitting
-          if (id.includes('node_modules')) {
-            // React core - loaded on every page
-            if (id.includes('react-dom') || id.includes('react/')) {
-              return 'react-vendor';
-            }
-
-            // Router - loaded on every page
-            if (id.includes('react-router')) {
-              return 'react-vendor';
-            }
-
-            // Firebase - large, separate chunk
-            if (id.includes('firebase')) {
-              return 'firebase';
-            }
-
-            // Stripe - only needed for billing pages
-            if (id.includes('@stripe')) {
-              return 'stripe';
-            }
-
-            // PDF libraries - only needed for content upload
-            if (id.includes('pdfjs-dist') || id.includes('react-pdf')) {
-              return 'pdf';
-            }
-
-            // Charts - only needed for admin/analytics
-            if (id.includes('recharts') || id.includes('d3-')) {
-              return 'charts';
-            }
-
-            // Animation library
-            if (id.includes('framer-motion')) {
-              return 'animation';
-            }
-
-            // Google AI SDK - only for AI features
-            if (id.includes('@google/generative-ai')) {
-              return 'ai-sdk';
-            }
-
-            // i18n - needed early but can be separate
-            if (id.includes('i18next')) {
-              return 'i18n';
-            }
-
-            // Capacitor - mobile only
-            if (id.includes('@capacitor')) {
-              return 'capacitor';
-            }
-
-            // Date utilities
-            if (id.includes('date-fns')) {
-              return 'date-utils';
-            }
-
-            // UI utilities (small, bundle together)
-            if (
-              id.includes('lucide-react') ||
-              id.includes('clsx') ||
-              id.includes('tailwind-merge') ||
-              id.includes('@floating-ui')
-            ) {
-              return 'ui-utils';
-            }
-
-            // Other vendor code
-            return 'vendor';
-          }
-        },
-
-        // Optimize chunk file names for caching
-        chunkFileNames: (chunkInfo) => {
-          // Use content hash for better caching
-          return `assets/[name]-[hash].js`;
-        },
-      },
-    },
-
-    // Use default esbuild minification (faster and more reliable)
+    // Use default esbuild minification
     minify: 'esbuild',
   },
 
   // Optimize dependency pre-bundling
   optimizeDeps: {
     // Include deps that need pre-bundling
-    include: ['react', 'react-dom', 'react-router-dom', 'framer-motion'],
+    include: ['react', 'react-dom', 'react-router-dom'],
     // Exclude large deps that are lazy-loaded
     exclude: ['pdfjs-dist'],
   },

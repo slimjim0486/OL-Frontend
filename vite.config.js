@@ -124,7 +124,7 @@ export default defineConfig({
   // Optimize dependency pre-bundling
   optimizeDeps: {
     // Include deps that need pre-bundling
-    include: ['react', 'react-dom', 'react-router-dom'],
+    include: ['react', 'react-dom', 'react-router-dom', 'framer-motion'],
     // Exclude large deps that are lazy-loaded
     exclude: ['pdfjs-dist'],
   },

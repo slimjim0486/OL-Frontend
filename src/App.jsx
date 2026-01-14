@@ -49,6 +49,7 @@ const ContactPage = lazy(() => import(/* webpackChunkName: "static" */ './pages/
 const BlogPage = lazy(() => import(/* webpackChunkName: "blog" */ './pages/BlogPage'));
 const BlogPostPage = lazy(() => import(/* webpackChunkName: "blog" */ './pages/BlogPostPage'));
 const FAQPage = lazy(() => import(/* webpackChunkName: "static" */ './pages/FAQPage'));
+const GlossaryPage = lazy(() => import(/* webpackChunkName: "static" */ './pages/GlossaryPage'));
 const NotFoundPage = lazy(() => import(/* webpackChunkName: "static" */ './pages/NotFoundPage'));
 
 // Legal Pages
@@ -503,6 +504,7 @@ const mainRoutes = [
     { path: 'blog', element: <BlogPage /> },
     { path: 'blog/:slug', element: <BlogPostPage /> },
     { path: 'faq', element: <FAQPage /> },
+    { path: 'glossary', element: <GlossaryPage /> },
     { path: 'privacy-policy', element: <PrivacyPolicyPage /> },
     { path: 'terms', element: <TermsOfServicePage /> },
     { path: 'coppa', element: <CoppaCompliancePage /> },

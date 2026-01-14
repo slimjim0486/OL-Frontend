@@ -5,6 +5,7 @@ import { Helmet } from 'react-helmet-async';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
+import { useCurrency } from '../../hooks/useCurrency';
 import {
   Crown,
   Zap,
@@ -23,6 +24,7 @@ import {
   Clock,
   Star,
   PartyPopper,
+  Globe,
 } from 'lucide-react';
 
 // JSON-LD FAQ Schema for SEO/GEO - Teacher Pricing & Billing FAQs
@@ -233,6 +235,24 @@ const TeacherBillingPage = () => {
   const [error, setError] = useState(null);
   const [subscriptionData, setSubscriptionData] = useState(null);
   const [successMessage, setSuccessMessage] = useState(null);
+
+  // Currency detection and conversion
+  const {
+    currencyCode,
+    currencySymbol,
+    countryName,
+    formatLocalPrice,
+    isLoading: currencyLoading,
+    isDetected,
+  } = useCurrency();
+
+  const showingLocalCurrency = isDetected && currencyCode !== 'USD';
+
+  // Helper to format prices in local currency
+  const formatPrice = (amountUSD) => {
+    if (amountUSD === 0) return `${currencySymbol}0`;
+    return formatLocalPrice(amountUSD);
+  };
 
   // Handle return from Stripe checkout
   useEffect(() => {

@@ -703,3 +703,293 @@
     width: 100%;
   }
 }
+
+/* Curriculum Standards Section */
+.curriculum-section {
+  background: linear-gradient(180deg, #ffffff, #fafbff);
+}
+
+.section-subtitle {
+  font-size: 0.875rem;
+  color: #6B7280;
+  margin: -12px 0 20px;
+}
+
+.curriculum-overview {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.curriculum-chart {
+  flex-shrink: 0;
+}
+
+.donut-container {
+  position: relative;
+  width: 140px;
+  height: 140px;
+}
+
+.donut-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.donut-bg {
+  fill: none;
+  stroke: #E5E7EB;
+  stroke-width: 3;
+}
+
+.donut-segment {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.3s ease;
+}
+
+.donut-segment.mastered {
+  stroke: #10B981;
+}
+
+.donut-segment.proficient {
+  stroke: #3B82F6;
+}
+
+.donut-segment.approaching {
+  stroke: #F59E0B;
+}
+
+.donut-segment.in-progress {
+  stroke: #8B5CF6;
+}
+
+.donut-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.donut-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #1F2937;
+}
+
+.donut-label {
+  font-size: 0.75rem;
+  color: #6B7280;
+}
+
+.curriculum-legend {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: white;
+  border-radius: 10px;
+  border: 1px solid #E5E7EB;
+}
+
+.legend-item.not-started {
+  opacity: 0.7;
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-dot.mastered {
+  background: #10B981;
+}
+
+.legend-dot.proficient {
+  background: #3B82F6;
+}
+
+.legend-dot.approaching {
+  background: #F59E0B;
+}
+
+.legend-dot.in-progress {
+  background: #8B5CF6;
+}
+
+.legend-dot.not-started {
+  background: #D1D5DB;
+}
+
+.legend-label {
+  flex: 1;
+  font-size: 0.8125rem;
+  color: #374151;
+}
+
+.legend-value {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #1F2937;
+}
+
+/* Coverage Summary */
+.coverage-summary {
+  background: #F9FAFB;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.coverage-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 0.875rem;
+  color: #374151;
+}
+
+.coverage-header span:last-child {
+  font-weight: 600;
+}
+
+.coverage-track {
+  height: 12px;
+  background: #E5E7EB;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.coverage-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10B981, #3B82F6);
+  border-radius: 6px;
+  transition: width 0.3s ease;
+}
+
+.coverage-text {
+  font-size: 0.75rem;
+  color: #6B7280;
+  margin-top: 6px;
+  display: block;
+  text-align: right;
+}
+
+/* Gap Analysis */
+.gaps-section {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #E5E7EB;
+}
+
+.gaps-section h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1F2937;
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gaps-section h3::before {
+  content: '🎯';
+}
+
+.gaps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gap-item {
+  background: #FFF7ED;
+  border: 1px solid #FED7AA;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.gap-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.gap-notation {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #9A3412;
+  background: #FFEDD5;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.gap-status {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.gap-status.in-progress {
+  background: #EDE9FE;
+  color: #6D28D9;
+}
+
+.gap-status.approaching {
+  background: #FEF3C7;
+  color: #B45309;
+}
+
+.gap-description {
+  font-size: 0.875rem;
+  color: #374151;
+  margin: 0 0 8px;
+  line-height: 1.4;
+}
+
+.gap-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 0.75rem;
+  color: #6B7280;
+}
+
+.gap-score {
+  font-weight: 500;
+}
+
+/* Responsive adjustments for curriculum section */
+@media (max-width: 768px) {
+  .curriculum-overview {
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .curriculum-legend {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .curriculum-legend {
+    grid-template-columns: 1fr;
+  }
+}

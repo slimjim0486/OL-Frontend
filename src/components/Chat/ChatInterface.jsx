@@ -13,6 +13,7 @@ import { useLessonContext } from '../../context/LessonContext';
 import { useChatContext } from '../../context/ChatContext';
 import { useLessonActions } from '../../hooks/useLessonActions';
 import { chatAPI } from '../../services/api/chatAPI';
+import { quizAPI } from '../../services/api/quizAPI';
 
 // Maximum messages allowed in demo mode before prompting sign-up
 const DEMO_MESSAGE_LIMIT = 3;
@@ -115,6 +116,40 @@ const ChatInterface = ({
 
     const handleCloseExpandedView = () => {
         setExpandedView({ isOpen: false, type: null, data: null });
+    };
+
+    /**
+     * Handle quiz completion - submit results to backend for progress tracking
+     * @param {Object} quiz - The quiz object from the message
+     * @param {Array} answers - Array of answer results from QuizInline
+     */
+    const handleQuizComplete = async (quiz, answers) => {
+        // Skip in demo mode or if no lesson
+        if (demoMode || !activeLesson?.id) {
+            console.log('Quiz completed (demo/no lesson):', { score: answers.filter(a => a.isCorrect).length, total: answers.length });
+            return;
+        }
+
+        try {
+            const result = await quizAPI.submitQuiz({
+                lessonId: activeLesson.id,
+                answers: answers.map(a => ({
+                    questionIndex: a.questionIndex,
+                    selectedAnswer: a.selected,
+                    isCorrect: a.isCorrect,
+                })),
+                totalQuestions: answers.length,
+                timeSpentSeconds: 0, // TODO: Track actual time
+            });
+
+            if (result.success) {
+                console.log('Quiz progress tracked:', result.data);
+                // Could show XP notification here
+            }
+        } catch (error) {
+            console.error('Failed to submit quiz results:', error);
+            // Don't show error to user - quiz still worked locally
+        }
     };
 
     // Get messages and state from ChatContext if available
@@ -981,7 +1016,10 @@ const ChatInterface = ({
                                             <ZoomIn className="w-4 h-4" />
                                         </button>
                                     </div>
-                                    <QuizInline quiz={msg.quiz} />
+                                    <QuizInline
+                                        quiz={msg.quiz}
+                                        onComplete={(result) => handleQuizComplete(msg.quiz, result.answers)}
+                                    />
                                 </div>
                             </div>
                         )}
@@ -1301,6 +1339,7 @@ const ChatInterface = ({
                 onClose={handleCloseExpandedView}
                 type={expandedView.type}
                 data={expandedView.data}
+                onQuizComplete={handleQuizComplete}
             />
         </div>
     );

@@ -6,6 +6,7 @@ import { profileAPI } from '../services/api/profileAPI';
 import { useLocalizedPath } from '../hooks/useLocalizedPath';
 import EditChildModal from '../components/Parent/EditChildModal';
 import ResetPinModal from '../components/Parent/ResetPinModal';
+import CurriculumProgress from '../components/ChildDetails/CurriculumProgress';
 import './ChildDetailsPage.css';
 
 const ChildDetailsPage = () => {
@@ -359,6 +360,9 @@ const ChildDetailsPage = () => {
                   </div>
                 </div>
               </div>
+
+              {/* Curriculum Standards Progress */}
+              <CurriculumProgress childId={childId} />
             </div>
           )}
 

@@ -52,7 +52,18 @@ const QuizInline = ({ quiz, onComplete }) => {
         if (isLastQuestion) {
             setShowResults(true);
             if (onComplete) {
-                onComplete({ score: score, total: totalQuestions });
+                // Include full answers array for progress tracking
+                const finalAnswers = [...answers, {
+                    questionIndex: currentQuestionIndex,
+                    selected: selectedAnswer,
+                    correct: currentQuestion.correctAnswer,
+                    isCorrect: selectedAnswer === currentQuestion.correctAnswer,
+                }];
+                onComplete({
+                    score: score + (selectedAnswer === currentQuestion.correctAnswer ? 1 : 0),
+                    total: totalQuestions,
+                    answers: finalAnswers,
+                });
             }
         } else {
             setCurrentQuestionIndex(prev => prev + 1);

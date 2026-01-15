@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   Clock,
@@ -9,8 +9,10 @@ import {
   FileText,
   Image,
   Youtube,
+  GraduationCap,
 } from 'lucide-react';
 import { getContentTypeDisplayInfo } from '../../../utils/contentDetection';
+import { progressAPI } from '../../../services/api/progressAPI';
 
 // Subject emoji mapping (keys match backend Prisma Subject enum)
 const SUBJECT_EMOJIS = {
@@ -23,6 +25,58 @@ const SUBJECT_EMOJIS = {
   ART: '🎨',
   MUSIC: '🎵',
   OTHER: '📝',
+};
+
+/**
+ * CurriculumBadges - Shows aligned curriculum standards for a lesson
+ */
+const CurriculumBadges = ({ lessonId }) => {
+  const [standards, setStandards] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStandards = async () => {
+      if (!lessonId) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const response = await progressAPI.getLessonStandards(lessonId);
+        if (response.success && response.data) {
+          // Get primary standards only, max 3
+          const primary = response.data.filter(s => s.isPrimary).slice(0, 3);
+          setStandards(primary);
+        }
+      } catch (err) {
+        console.error('Failed to fetch lesson standards', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStandards();
+  }, [lessonId]);
+
+  if (loading || standards.length === 0) return null;
+
+  return (
+    <div className="flex items-center gap-1.5 flex-wrap mt-2">
+      <span className="flex items-center gap-1 text-white/70 text-xs font-medium">
+        <GraduationCap className="w-3 h-3" />
+        Covers:
+      </span>
+      {standards.map((std) => (
+        <span
+          key={std.standardId}
+          className="bg-purple-500/40 hover:bg-purple-500/60 text-white px-2 py-0.5 rounded-full text-xs font-bold cursor-help transition-colors"
+          title={std.description}
+        >
+          {std.notation || std.strand}
+        </span>
+      ))}
+    </div>
+  );
 };
 
 /**
@@ -151,6 +205,11 @@ const LessonHeader = ({
           <p className="text-white/70 text-sm mt-1 truncate">
             Source: {lesson.source.originalName}
           </p>
+        )}
+
+        {/* Curriculum standards badges - only show for non-sample lessons */}
+        {!lesson.isSample && lesson.id && (
+          <CurriculumBadges lessonId={lesson.id} />
         )}
       </div>
     </div>

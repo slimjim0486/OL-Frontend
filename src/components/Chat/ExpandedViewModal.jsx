@@ -10,7 +10,7 @@ import QuizInline from './QuizInline';
  * Displays content in the center of the screen with a close button
  * Optimized for tablet/iPad views
  */
-const ExpandedViewModal = ({ isOpen, onClose, type, data }) => {
+const ExpandedViewModal = ({ isOpen, onClose, type, data, onQuizComplete }) => {
     if (!isOpen) return null;
 
     const renderContent = () => {
@@ -43,7 +43,10 @@ const ExpandedViewModal = ({ isOpen, onClose, type, data }) => {
             case 'quiz':
                 return (
                     <div className="w-full max-w-2xl max-h-[70vh] md:max-h-[80vh] overflow-y-auto no-scrollbar p-2">
-                        <QuizInline quiz={data} />
+                        <QuizInline
+                            quiz={data}
+                            onComplete={onQuizComplete ? (result) => onQuizComplete(data, result.answers) : undefined}
+                        />
                     </div>
                 );
             case 'image':

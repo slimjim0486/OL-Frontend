@@ -378,7 +378,7 @@ const HeroSection = () => {
           className="mt-8 md:mt-12 text-center"
         >
           <p className="text-sm md:text-base text-gray-500 font-medium">
-            {t('hero.trustedBy')} <span className="text-gray-900 font-bold">10,000+</span> {t('hero.families')} •
+            {t('hero.timeSaved', 'Parents save')} <span className="text-gray-900 font-bold">{t('hero.timeSavedAmount', '5+ hours/week')}</span> {t('hero.timeSavedOn', 'on homework help')} •
             <span className="text-nanobanana-green font-bold"> {t('hero.safeForKids')}</span> •
             {t('hero.worksWith')} <span className="text-nanobanana-blue font-bold">{t('hero.anyCurriculum')}</span>
           </p>

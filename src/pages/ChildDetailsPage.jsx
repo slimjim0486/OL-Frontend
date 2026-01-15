@@ -361,8 +361,8 @@ const ChildDetailsPage = () => {
                 </div>
               </div>
 
-              {/* Curriculum Standards Progress */}
-              <CurriculumProgress childId={childId} />
+              {/* Learning Journey - Topics Explored */}
+              <CurriculumProgress childId={childId} stats={stats} />
             </div>
           )}
 

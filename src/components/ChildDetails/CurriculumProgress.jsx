@@ -2,14 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { progressAPI } from '../../services/api/progressAPI';
 
 /**
- * CurriculumProgress - Displays curriculum coverage and mastery stats for a child
- * Used in ChildDetailsPage to show standards-based progress
+ * LearningJourney - Simple, parent-friendly view of what topics the child has explored
+ * Replaces complex mastery metrics with encouraging, easy-to-understand information
  */
-const CurriculumProgress = ({ childId }) => {
-  const [coverage, setCoverage] = useState(null);
+const CurriculumProgress = ({ childId, stats }) => {
   const [subjectProgress, setSubjectProgress] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
   useEffect(() => {
     const fetchProgress = async () => {
@@ -20,24 +18,12 @@ const CurriculumProgress = ({ childId }) => {
 
       try {
         setLoading(true);
-        setError(null);
-
-        // Fetch coverage and subject progress in parallel
-        const [coverageRes, subjectRes] = await Promise.all([
-          progressAPI.getCurriculumCoverage(childId),
-          progressAPI.getProgressBySubject(childId),
-        ]);
-
-        if (coverageRes.success) {
-          setCoverage(coverageRes.data);
-        }
-
-        if (subjectRes.success) {
-          setSubjectProgress(subjectRes.data || []);
+        const subjectRes = await progressAPI.getProgressBySubject(childId);
+        if (subjectRes.success && subjectRes.data) {
+          setSubjectProgress(subjectRes.data);
         }
       } catch (err) {
-        console.error('Failed to fetch curriculum progress:', err);
-        setError(err.message || 'Failed to load curriculum progress');
+        console.error('Failed to fetch learning progress:', err);
       } finally {
         setLoading(false);
       }
@@ -46,217 +32,147 @@ const CurriculumProgress = ({ childId }) => {
     fetchProgress();
   }, [childId]);
 
-  // Loading state
-  if (loading) {
-    return (
-      <div className="curriculum-progress-section">
-        <h4>Curriculum Progress</h4>
-        <div className="curriculum-loading">
-          <div className="loading-pulse"></div>
-          <span>Loading curriculum data...</span>
-        </div>
-      </div>
-    );
-  }
+  // Group topics by subject
+  const topicsBySubject = subjectProgress.reduce((acc, item) => {
+    const subject = item.subject || 'General';
+    if (!acc[subject]) {
+      acc[subject] = [];
+    }
+    acc[subject].push(item.strand);
+    return acc;
+  }, {});
 
-  // Error state
-  if (error) {
-    return (
-      <div className="curriculum-progress-section">
-        <h4>Curriculum Progress</h4>
-        <div className="curriculum-error">
-          <span>Unable to load curriculum data</span>
-        </div>
-      </div>
-    );
-  }
+  // Subject display info
+  const subjectInfo = {
+    MATH: { icon: '🧮', label: 'Math', color: '#8B5CF6' },
+    SCIENCE: { icon: '🔬', label: 'Science', color: '#10B981' },
+    ENGLISH: { icon: '📖', label: 'English', color: '#3B82F6' },
+    ARABIC: { icon: '🌙', label: 'Arabic', color: '#F59E0B' },
+    ISLAMIC_STUDIES: { icon: '☪️', label: 'Islamic Studies', color: '#6366F1' },
+    SOCIAL_STUDIES: { icon: '🌍', label: 'Social Studies', color: '#EC4899' },
+    HISTORY: { icon: '🏛️', label: 'History', color: '#8B5CF6' },
+    GEOGRAPHY: { icon: '🗺️', label: 'Geography', color: '#14B8A6' },
+    ART: { icon: '🎨', label: 'Art', color: '#F472B6' },
+    MUSIC: { icon: '🎵', label: 'Music', color: '#A855F7' },
+  };
 
-  // No data state
-  if (!coverage || coverage.totalStandards === 0) {
-    return (
-      <div className="curriculum-progress-section">
-        <h4>Curriculum Progress</h4>
-        <div className="curriculum-empty">
-          <span className="empty-icon">📚</span>
-          <p>No curriculum standards found</p>
-          <span className="empty-hint">
-            Standards will be tracked as your child completes quizzes and flashcards
-          </span>
-        </div>
-      </div>
-    );
-  }
+  const getSubjectInfo = (subject) => {
+    return subjectInfo[subject?.toUpperCase()] || { icon: '📚', label: subject, color: '#6B7280' };
+  };
 
-  // Get mastery level color
-  const getMasteryColor = (status) => {
-    switch (status) {
-      case 'MASTERED':
-        return '#10B981'; // Emerald green
-      case 'PROFICIENT':
-        return '#3B82F6'; // Blue
-      case 'APPROACHING':
-        return '#F59E0B'; // Amber
-      case 'IN_PROGRESS':
-        return '#8B5CF6'; // Purple
-      default:
-        return '#9CA3AF'; // Gray
+  // Get encouraging message based on activity
+  const getEncouragement = () => {
+    const topicCount = Object.keys(topicsBySubject).length;
+    const lessonCount = stats?.lessonsCompleted || 0;
+
+    if (lessonCount === 0) {
+      return { emoji: '🚀', message: "Ready to start the learning adventure!" };
+    } else if (lessonCount < 3) {
+      return { emoji: '⭐', message: "Great start! Keep exploring!" };
+    } else if (topicCount >= 3) {
+      return { emoji: '🌟', message: "Wow! Learning across multiple subjects!" };
+    } else {
+      return { emoji: '💪', message: "Making great progress!" };
     }
   };
 
-  // Subject icon mapping
-  const getSubjectIcon = (subject) => {
-    const icons = {
-      MATH: '🔢',
-      SCIENCE: '🔬',
-      ENGLISH: '📚',
-      ARABIC: '🌙',
-      ISLAMIC_STUDIES: '☪️',
-      SOCIAL_STUDIES: '🌍',
-      ART: '🎨',
-      MUSIC: '🎵',
-    };
-    return icons[subject?.toUpperCase()] || '📝';
-  };
+  // Loading state
+  if (loading) {
+    return (
+      <div className="learning-journey-section">
+        <h4 className="section-title">
+          <span className="title-icon">📚</span>
+          Learning Journey
+        </h4>
+        <div className="loading-state">
+          <div className="loading-spinner"></div>
+        </div>
+      </div>
+    );
+  }
+
+  const hasTopics = Object.keys(topicsBySubject).length > 0;
+  const encouragement = getEncouragement();
 
   return (
-    <div className="curriculum-progress-section">
-      <h4>Curriculum Progress</h4>
+    <div className="learning-journey-section">
+      <h4 className="section-title">
+        <span className="title-icon">📚</span>
+        Learning Journey
+      </h4>
 
-      {/* Overall Coverage Stats */}
-      <div className="coverage-overview">
-        <div className="coverage-main">
-          <div className="coverage-circle">
-            <svg viewBox="0 0 36 36" className="coverage-ring">
-              <path
-                className="coverage-ring-bg"
-                d="M18 2.0845
-                  a 15.9155 15.9155 0 0 1 0 31.831
-                  a 15.9155 15.9155 0 0 1 0 -31.831"
-              />
-              <path
-                className="coverage-ring-fill"
-                strokeDasharray={`${coverage.masteryPercent}, 100`}
-                d="M18 2.0845
-                  a 15.9155 15.9155 0 0 1 0 31.831
-                  a 15.9155 15.9155 0 0 1 0 -31.831"
-              />
-            </svg>
-            <div className="coverage-percent">
-              <span className="percent-value">{coverage.masteryPercent}</span>
-              <span className="percent-symbol">%</span>
+      {/* Encouragement Banner */}
+      <div className="encouragement-banner">
+        <span className="encouragement-emoji">{encouragement.emoji}</span>
+        <span className="encouragement-message">{encouragement.message}</span>
+      </div>
+
+      {/* Topics Explored */}
+      {hasTopics ? (
+        <div className="topics-explored">
+          <h5 className="topics-title">Topics Explored</h5>
+          <div className="subject-cards">
+            {Object.entries(topicsBySubject).map(([subject, topics]) => {
+              const info = getSubjectInfo(subject);
+              return (
+                <div
+                  key={subject}
+                  className="subject-card"
+                  style={{ borderLeftColor: info.color }}
+                >
+                  <div className="subject-header">
+                    <span className="subject-icon">{info.icon}</span>
+                    <span className="subject-label">{info.label}</span>
+                  </div>
+                  <div className="topic-tags">
+                    {topics.slice(0, 3).map((topic, idx) => (
+                      <span key={idx} className="topic-tag" style={{ backgroundColor: `${info.color}15`, color: info.color }}>
+                        {topic}
+                      </span>
+                    ))}
+                    {topics.length > 3 && (
+                      <span className="topic-more">+{topics.length - 3} more</span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
+        <div className="empty-topics">
+          <span className="empty-icon">🎯</span>
+          <p className="empty-text">No topics explored yet</p>
+          <span className="empty-hint">Complete lessons and quizzes to see what topics your child is learning!</span>
+        </div>
+      )}
+
+      {/* Quick Stats */}
+      {stats && (stats.lessonsCompleted > 0 || stats.quizzesTaken > 0) && (
+        <div className="quick-stats">
+          {stats.lessonsCompleted > 0 && (
+            <div className="stat-item">
+              <span className="stat-icon">✅</span>
+              <span className="stat-value">{stats.lessonsCompleted}</span>
+              <span className="stat-label">{stats.lessonsCompleted === 1 ? 'Lesson' : 'Lessons'} Completed</span>
             </div>
-          </div>
-          <span className="coverage-label">Mastery Rate</span>
-        </div>
-
-        <div className="mastery-breakdown">
-          <div className="mastery-stat mastered">
-            <span className="stat-dot" style={{ backgroundColor: getMasteryColor('MASTERED') }}></span>
-            <span className="stat-count">{coverage.mastered}</span>
-            <span className="stat-label">Mastered</span>
-          </div>
-          <div className="mastery-stat proficient">
-            <span className="stat-dot" style={{ backgroundColor: getMasteryColor('PROFICIENT') }}></span>
-            <span className="stat-count">{coverage.proficient}</span>
-            <span className="stat-label">Proficient</span>
-          </div>
-          <div className="mastery-stat approaching">
-            <span className="stat-dot" style={{ backgroundColor: getMasteryColor('APPROACHING') }}></span>
-            <span className="stat-count">{coverage.approaching}</span>
-            <span className="stat-label">Approaching</span>
-          </div>
-          <div className="mastery-stat in-progress">
-            <span className="stat-dot" style={{ backgroundColor: getMasteryColor('IN_PROGRESS') }}></span>
-            <span className="stat-count">{coverage.inProgress}</span>
-            <span className="stat-label">In Progress</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Coverage Progress Bar */}
-      <div className="coverage-bar-section">
-        <div className="coverage-bar-header">
-          <span className="bar-label">Standards Covered</span>
-          <span className="bar-value">
-            {coverage.mastered + coverage.proficient + coverage.approaching + coverage.inProgress} / {coverage.totalStandards}
-          </span>
-        </div>
-        <div className="coverage-bar">
-          <div
-            className="bar-segment mastered"
-            style={{
-              width: `${(coverage.mastered / coverage.totalStandards) * 100}%`,
-              backgroundColor: getMasteryColor('MASTERED'),
-            }}
-            title={`${coverage.mastered} Mastered`}
-          ></div>
-          <div
-            className="bar-segment proficient"
-            style={{
-              width: `${(coverage.proficient / coverage.totalStandards) * 100}%`,
-              backgroundColor: getMasteryColor('PROFICIENT'),
-            }}
-            title={`${coverage.proficient} Proficient`}
-          ></div>
-          <div
-            className="bar-segment approaching"
-            style={{
-              width: `${(coverage.approaching / coverage.totalStandards) * 100}%`,
-              backgroundColor: getMasteryColor('APPROACHING'),
-            }}
-            title={`${coverage.approaching} Approaching`}
-          ></div>
-          <div
-            className="bar-segment in-progress"
-            style={{
-              width: `${(coverage.inProgress / coverage.totalStandards) * 100}%`,
-              backgroundColor: getMasteryColor('IN_PROGRESS'),
-            }}
-            title={`${coverage.inProgress} In Progress`}
-          ></div>
-        </div>
-        <span className="coverage-bar-hint">{coverage.coveragePercent}% of standards touched</span>
-      </div>
-
-      {/* Progress by Subject */}
-      {subjectProgress.length > 0 && (
-        <div className="subject-progress-section">
-          <h5>By Subject</h5>
-          <div className="subject-list">
-            {subjectProgress.map((item, index) => (
-              <div key={index} className="subject-item">
-                <div className="subject-header">
-                  <span className="subject-icon">{getSubjectIcon(item.subject)}</span>
-                  <span className="subject-name">{item.subject}</span>
-                  <span className="subject-strand">{item.strand}</span>
-                </div>
-                <div className="subject-progress-bar">
-                  <div
-                    className="subject-bar-fill"
-                    style={{
-                      width: `${item.coveragePercent}%`,
-                      backgroundColor: item.coveragePercent >= 70 ? getMasteryColor('MASTERED') :
-                                       item.coveragePercent >= 40 ? getMasteryColor('PROFICIENT') :
-                                       getMasteryColor('APPROACHING'),
-                    }}
-                  ></div>
-                </div>
-                <div className="subject-stats">
-                  <span className="subject-mastered">{item.mastered}/{item.totalStandards}</span>
-                  <span className="subject-percent">{item.coveragePercent}%</span>
-                </div>
-              </div>
-            ))}
-          </div>
+          )}
+          {stats.quizzesTaken > 0 && (
+            <div className="stat-item">
+              <span className="stat-icon">🎯</span>
+              <span className="stat-value">{stats.quizzesTaken}</span>
+              <span className="stat-label">{stats.quizzesTaken === 1 ? 'Quiz' : 'Quizzes'} Taken</span>
+            </div>
+          )}
         </div>
       )}
 
       <style>{`
-        .curriculum-progress-section {
+        .learning-journey-section {
           margin-top: 24px;
         }
 
-        .curriculum-progress-section h4 {
+        .section-title {
           font-size: 1rem;
           font-weight: 600;
           color: #1F2937;
@@ -266,225 +182,58 @@ const CurriculumProgress = ({ childId }) => {
           gap: 8px;
         }
 
-        .curriculum-progress-section h4::before {
-          content: '🎯';
-        }
-
-        .curriculum-loading,
-        .curriculum-error,
-        .curriculum-empty {
-          background: #F9FAFB;
-          border-radius: 12px;
-          padding: 24px;
-          text-align: center;
-          color: #6B7280;
-        }
-
-        .curriculum-empty .empty-icon {
-          font-size: 2rem;
-          display: block;
-          margin-bottom: 8px;
-        }
-
-        .curriculum-empty .empty-hint {
-          font-size: 0.85rem;
-          color: #9CA3AF;
-        }
-
-        .loading-pulse {
-          width: 40px;
-          height: 40px;
-          border-radius: 50%;
-          background: linear-gradient(135deg, #10B981, #3B82F6);
-          margin: 0 auto 12px;
-          animation: pulse 1.5s ease-in-out infinite;
-        }
-
-        @keyframes pulse {
-          0%, 100% { transform: scale(1); opacity: 1; }
-          50% { transform: scale(1.1); opacity: 0.7; }
-        }
-
-        /* Coverage Overview */
-        .coverage-overview {
-          display: flex;
-          align-items: center;
-          gap: 32px;
-          background: linear-gradient(135deg, #F0FDF4, #ECFDF5);
-          border: 1px solid #D1FAE5;
-          border-radius: 16px;
-          padding: 20px 24px;
-          margin-bottom: 16px;
-        }
-
-        .coverage-main {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 8px;
-        }
-
-        .coverage-circle {
-          position: relative;
-          width: 80px;
-          height: 80px;
-        }
-
-        .coverage-ring {
-          width: 100%;
-          height: 100%;
-          transform: rotate(-90deg);
-        }
-
-        .coverage-ring-bg {
-          fill: none;
-          stroke: #E5E7EB;
-          stroke-width: 3;
-        }
-
-        .coverage-ring-fill {
-          fill: none;
-          stroke: #10B981;
-          stroke-width: 3;
-          stroke-linecap: round;
-          transition: stroke-dasharray 0.5s ease;
-        }
-
-        .coverage-percent {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          display: flex;
-          align-items: baseline;
-        }
-
-        .percent-value {
-          font-size: 1.5rem;
-          font-weight: 700;
-          color: #10B981;
-        }
-
-        .percent-symbol {
-          font-size: 0.85rem;
-          color: #6B7280;
-        }
-
-        .coverage-label {
-          font-size: 0.8rem;
-          color: #6B7280;
-          font-weight: 500;
-        }
-
-        /* Mastery Breakdown */
-        .mastery-breakdown {
-          display: grid;
-          grid-template-columns: repeat(2, 1fr);
-          gap: 12px;
-          flex: 1;
-        }
-
-        .mastery-stat {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          padding: 8px 12px;
-          background: white;
-          border-radius: 8px;
-          box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-        }
-
-        .stat-dot {
-          width: 10px;
-          height: 10px;
-          border-radius: 50%;
-          flex-shrink: 0;
-        }
-
-        .stat-count {
+        .title-icon {
           font-size: 1.1rem;
-          font-weight: 600;
-          color: #1F2937;
         }
 
-        .mastery-stat .stat-label {
-          font-size: 0.75rem;
-          color: #6B7280;
-        }
-
-        /* Coverage Bar */
-        .coverage-bar-section {
-          background: #F9FAFB;
+        /* Encouragement Banner */
+        .encouragement-banner {
+          background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+          border: 2px solid #F59E0B;
           border-radius: 12px;
-          padding: 16px;
+          padding: 12px 16px;
+          display: flex;
+          align-items: center;
+          gap: 10px;
           margin-bottom: 16px;
         }
 
-        .coverage-bar-header {
-          display: flex;
-          justify-content: space-between;
-          margin-bottom: 8px;
+        .encouragement-emoji {
+          font-size: 1.5rem;
         }
 
-        .bar-label {
-          font-size: 0.85rem;
-          color: #374151;
-          font-weight: 500;
-        }
-
-        .bar-value {
-          font-size: 0.85rem;
-          color: #6B7280;
-        }
-
-        .coverage-bar {
-          height: 12px;
-          background: #E5E7EB;
-          border-radius: 6px;
-          display: flex;
-          overflow: hidden;
-        }
-
-        .bar-segment {
-          height: 100%;
-          transition: width 0.3s ease;
-        }
-
-        .bar-segment:first-child {
-          border-radius: 6px 0 0 6px;
-        }
-
-        .bar-segment:last-child {
-          border-radius: 0 6px 6px 0;
-        }
-
-        .coverage-bar-hint {
-          display: block;
-          font-size: 0.75rem;
-          color: #9CA3AF;
-          margin-top: 6px;
-          text-align: right;
-        }
-
-        /* Subject Progress */
-        .subject-progress-section h5 {
-          font-size: 0.9rem;
+        .encouragement-message {
+          font-size: 0.95rem;
           font-weight: 600;
-          color: #374151;
-          margin-bottom: 12px;
+          color: #92400E;
         }
 
-        .subject-list {
+        /* Topics Explored */
+        .topics-explored {
+          margin-bottom: 16px;
+        }
+
+        .topics-title {
+          font-size: 0.85rem;
+          font-weight: 600;
+          color: #6B7280;
+          margin-bottom: 12px;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+
+        .subject-cards {
           display: flex;
           flex-direction: column;
-          gap: 12px;
+          gap: 10px;
         }
 
-        .subject-item {
+        .subject-card {
           background: white;
           border: 1px solid #E5E7EB;
+          border-left: 4px solid;
           border-radius: 10px;
-          padding: 12px;
+          padding: 12px 14px;
         }
 
         .subject-header {
@@ -495,62 +244,122 @@ const CurriculumProgress = ({ childId }) => {
         }
 
         .subject-icon {
-          font-size: 1.1rem;
+          font-size: 1.2rem;
         }
 
-        .subject-name {
+        .subject-label {
           font-weight: 600;
           color: #1F2937;
-          font-size: 0.9rem;
+          font-size: 0.95rem;
         }
 
-        .subject-strand {
-          font-size: 0.75rem;
-          color: #6B7280;
-          background: #F3F4F6;
-          padding: 2px 8px;
-          border-radius: 4px;
-          margin-left: auto;
-        }
-
-        .subject-progress-bar {
-          height: 6px;
-          background: #E5E7EB;
-          border-radius: 3px;
-          overflow: hidden;
-          margin-bottom: 6px;
-        }
-
-        .subject-bar-fill {
-          height: 100%;
-          border-radius: 3px;
-          transition: width 0.3s ease;
-        }
-
-        .subject-stats {
+        .topic-tags {
           display: flex;
-          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+
+        .topic-tag {
           font-size: 0.75rem;
+          padding: 4px 10px;
+          border-radius: 20px;
+          font-weight: 500;
         }
 
-        .subject-mastered {
-          color: #6B7280;
+        .topic-more {
+          font-size: 0.75rem;
+          color: #9CA3AF;
+          padding: 4px 8px;
         }
 
-        .subject-percent {
+        /* Empty State */
+        .empty-topics {
+          background: #F9FAFB;
+          border-radius: 12px;
+          padding: 24px;
+          text-align: center;
+          margin-bottom: 16px;
+        }
+
+        .empty-icon {
+          font-size: 2rem;
+          display: block;
+          margin-bottom: 8px;
+        }
+
+        .empty-text {
           font-weight: 600;
           color: #374151;
+          margin-bottom: 4px;
+        }
+
+        .empty-hint {
+          font-size: 0.85rem;
+          color: #9CA3AF;
+        }
+
+        /* Quick Stats */
+        .quick-stats {
+          display: flex;
+          gap: 12px;
+          flex-wrap: wrap;
+        }
+
+        .stat-item {
+          flex: 1;
+          min-width: 120px;
+          background: #F0FDF4;
+          border: 1px solid #D1FAE5;
+          border-radius: 10px;
+          padding: 12px;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .stat-icon {
+          font-size: 1.2rem;
+        }
+
+        .stat-value {
+          font-size: 1.25rem;
+          font-weight: 700;
+          color: #059669;
+        }
+
+        .stat-label {
+          font-size: 0.75rem;
+          color: #6B7280;
+        }
+
+        /* Loading */
+        .loading-state {
+          display: flex;
+          justify-content: center;
+          padding: 32px;
+        }
+
+        .loading-spinner {
+          width: 32px;
+          height: 32px;
+          border: 3px solid #E5E7EB;
+          border-top-color: #10B981;
+          border-radius: 50%;
+          animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+          to { transform: rotate(360deg); }
         }
 
         /* Responsive */
-        @media (max-width: 640px) {
-          .coverage-overview {
+        @media (max-width: 480px) {
+          .quick-stats {
             flex-direction: column;
-            gap: 16px;
           }
 
-          .mastery-breakdown {
-            width: 100%;
+          .stat-item {
+            min-width: auto;
           }
         }
       `}</style>

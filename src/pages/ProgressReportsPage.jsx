@@ -35,8 +35,7 @@ export default function ProgressReportsPage() {
   const [report, setReport] = useState(null);
   const [exporting, setExporting] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
-  const [curriculumCoverage, setCurriculumCoverage] = useState(null);
-  const [gaps, setGaps] = useState([]);
+  const [topicsExplored, setTopicsExplored] = useState([]);
 
   // Fetch children list
   const fetchChildren = useCallback(async () => {
@@ -60,27 +59,20 @@ export default function ProgressReportsPage() {
       setLoading(true);
       setError(null);
 
-      // Fetch report and curriculum data in parallel
-      const [reportResponse, coverageResponse, gapsResponse] = await Promise.all([
+      // Fetch report and topics in parallel
+      const [reportResponse, topicsResponse] = await Promise.all([
         reportsAPI.getReport(selectedChildId, period),
-        progressAPI.getCurriculumCoverage(selectedChildId).catch(() => ({ success: false })),
-        progressAPI.getGapAnalysis(selectedChildId, 5).catch(() => ({ success: false })),
+        progressAPI.getProgressBySubject(selectedChildId).catch(() => ({ success: false })),
       ]);
 
       if (reportResponse.success) {
         setReport(reportResponse.data);
       }
 
-      if (coverageResponse.success) {
-        setCurriculumCoverage(coverageResponse.data);
+      if (topicsResponse.success) {
+        setTopicsExplored(topicsResponse.data || []);
       } else {
-        setCurriculumCoverage(null);
-      }
-
-      if (gapsResponse.success) {
-        setGaps(gapsResponse.data || []);
-      } else {
-        setGaps([]);
+        setTopicsExplored([]);
       }
     } catch (err) {
       setError(err.message || 'Failed to load report');
@@ -394,140 +386,38 @@ export default function ProgressReportsPage() {
             </section>
           )}
 
-          {/* Curriculum Standards Coverage */}
-          {curriculumCoverage && curriculumCoverage.totalStandards > 0 && (
-            <section className="section-card curriculum-section">
-              <h2>Curriculum Standards</h2>
+          {/* Topics Explored - Simple, parent-friendly view */}
+          {topicsExplored.length > 0 && (
+            <section className="section-card topics-section">
+              <h2>📚 Topics Explored</h2>
               <p className="section-subtitle">
-                Standards-based progress tracking for aligned curriculum
+                Areas your child has been learning about
               </p>
-
-              <div className="curriculum-overview">
-                {/* Donut Chart */}
-                <div className="curriculum-chart">
-                  <div className="donut-container">
-                    <svg viewBox="0 0 36 36" className="donut-svg">
-                      <circle
-                        className="donut-bg"
-                        cx="18"
-                        cy="18"
-                        r="15.9155"
-                      />
-                      <circle
-                        className="donut-segment mastered"
-                        cx="18"
-                        cy="18"
-                        r="15.9155"
-                        strokeDasharray={`${(curriculumCoverage.mastered / curriculumCoverage.totalStandards) * 100} 100`}
-                        strokeDashoffset="25"
-                      />
-                      <circle
-                        className="donut-segment proficient"
-                        cx="18"
-                        cy="18"
-                        r="15.9155"
-                        strokeDasharray={`${(curriculumCoverage.proficient / curriculumCoverage.totalStandards) * 100} 100`}
-                        strokeDashoffset={25 - (curriculumCoverage.mastered / curriculumCoverage.totalStandards) * 100}
-                      />
-                      <circle
-                        className="donut-segment approaching"
-                        cx="18"
-                        cy="18"
-                        r="15.9155"
-                        strokeDasharray={`${(curriculumCoverage.approaching / curriculumCoverage.totalStandards) * 100} 100`}
-                        strokeDashoffset={25 - ((curriculumCoverage.mastered + curriculumCoverage.proficient) / curriculumCoverage.totalStandards) * 100}
-                      />
-                      <circle
-                        className="donut-segment in-progress"
-                        cx="18"
-                        cy="18"
-                        r="15.9155"
-                        strokeDasharray={`${(curriculumCoverage.inProgress / curriculumCoverage.totalStandards) * 100} 100`}
-                        strokeDashoffset={25 - ((curriculumCoverage.mastered + curriculumCoverage.proficient + curriculumCoverage.approaching) / curriculumCoverage.totalStandards) * 100}
-                      />
-                    </svg>
-                    <div className="donut-center">
-                      <span className="donut-value">{curriculumCoverage.masteryPercent}%</span>
-                      <span className="donut-label">Mastery</span>
+              <div className="topics-grid">
+                {Object.entries(
+                  topicsExplored.reduce((acc, item) => {
+                    const subject = item.subject || 'General';
+                    if (!acc[subject]) acc[subject] = [];
+                    acc[subject].push(item.strand);
+                    return acc;
+                  }, {})
+                ).map(([subject, strands]) => (
+                  <div key={subject} className="topic-card">
+                    <div className="topic-header">
+                      <span className="topic-icon">{SUBJECT_ICONS[subject] || '📚'}</span>
+                      <span className="topic-subject">{subject}</span>
+                    </div>
+                    <div className="topic-strands">
+                      {strands.slice(0, 3).map((strand, idx) => (
+                        <span key={idx} className="topic-tag">{strand}</span>
+                      ))}
+                      {strands.length > 3 && (
+                        <span className="topic-more">+{strands.length - 3} more</span>
+                      )}
                     </div>
                   </div>
-                </div>
-
-                {/* Legend */}
-                <div className="curriculum-legend">
-                  <div className="legend-item">
-                    <span className="legend-dot mastered"></span>
-                    <span className="legend-label">Mastered</span>
-                    <span className="legend-value">{curriculumCoverage.mastered}</span>
-                  </div>
-                  <div className="legend-item">
-                    <span className="legend-dot proficient"></span>
-                    <span className="legend-label">Proficient</span>
-                    <span className="legend-value">{curriculumCoverage.proficient}</span>
-                  </div>
-                  <div className="legend-item">
-                    <span className="legend-dot approaching"></span>
-                    <span className="legend-label">Approaching</span>
-                    <span className="legend-value">{curriculumCoverage.approaching}</span>
-                  </div>
-                  <div className="legend-item">
-                    <span className="legend-dot in-progress"></span>
-                    <span className="legend-label">In Progress</span>
-                    <span className="legend-value">{curriculumCoverage.inProgress}</span>
-                  </div>
-                  <div className="legend-item not-started">
-                    <span className="legend-dot not-started"></span>
-                    <span className="legend-label">Not Started</span>
-                    <span className="legend-value">{curriculumCoverage.notStarted}</span>
-                  </div>
-                </div>
+                ))}
               </div>
-
-              {/* Coverage Bar */}
-              <div className="coverage-summary">
-                <div className="coverage-header">
-                  <span>Standards Touched</span>
-                  <span>{curriculumCoverage.coveragePercent}%</span>
-                </div>
-                <div className="coverage-track">
-                  <div
-                    className="coverage-fill"
-                    style={{ width: `${curriculumCoverage.coveragePercent}%` }}
-                  ></div>
-                </div>
-                <span className="coverage-text">
-                  {curriculumCoverage.mastered + curriculumCoverage.proficient + curriculumCoverage.approaching + curriculumCoverage.inProgress} of {curriculumCoverage.totalStandards} standards
-                </span>
-              </div>
-
-              {/* Gap Analysis */}
-              {gaps.length > 0 && (
-                <div className="gaps-section">
-                  <h3>Areas Needing Practice</h3>
-                  <div className="gaps-list">
-                    {gaps.map((gap, idx) => (
-                      <div key={gap.standardId || idx} className="gap-item">
-                        <div className="gap-header">
-                          <span className="gap-notation">{gap.notation || gap.strand}</span>
-                          <span className={`gap-status ${gap.status?.toLowerCase().replace('_', '-')}`}>
-                            {gap.status === 'IN_PROGRESS' ? 'In Progress' :
-                             gap.status === 'APPROACHING' ? 'Approaching' : gap.status}
-                          </span>
-                        </div>
-                        <p className="gap-description">{gap.description}</p>
-                        <div className="gap-meta">
-                          <span className="gap-score">
-                            Score: {Math.round((gap.masteryScore || 0) * 100)}%
-                          </span>
-                          <span className="gap-attempts">
-                            {gap.attemptsCount} attempt{gap.attemptsCount !== 1 ? 's' : ''}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </section>
           )}
 

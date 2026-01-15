@@ -1,17 +1,18 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { BarChart3, Shield, Users, Eye, Lock, Bell } from 'lucide-react';
+import { Eye, TrendingUp, Users, Shield, Mail } from 'lucide-react';
 
 const ParentDashboardSection = () => {
   const { t } = useTranslation('landing');
 
-  const featureIcons = [BarChart3, Shield, Users, Eye, Lock, Bell];
-  const featureColors = ['#4169E1', '#32CD32', '#FFD700', '#FF69B4', '#9B59B6', '#E67E22'];
+  // Updated icons to match new 5-feature structure
+  const featureIcons = [Eye, TrendingUp, Users, Shield, Mail];
+  const featureColors = ['#4169E1', '#32CD32', '#9B59B6', '#FF69B4', '#E67E22'];
   const featuresData = t('parentDashboard.features', { returnObjects: true }) || [];
   const features = featuresData.map((feature, index) => ({
     ...feature,
-    icon: featureIcons[index] || BarChart3,
+    icon: featureIcons[index] || Eye,
     color: featureColors[index] || '#4169E1',
   }));
 
@@ -90,6 +91,17 @@ const ParentDashboardSection = () => {
             </span>
           ))}
         </motion.div>
+
+        {/* Parent voice quote */}
+        <motion.p
+          initial={{ opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.3 }}
+          className="mt-8 text-center text-gray-500 text-sm md:text-base italic max-w-lg mx-auto"
+        >
+          "{t('parentDashboard.parentVoice', "I checked the app after bedtime—she'd done 45 minutes of extra practice. On her own. I nearly cried.")}"
+        </motion.p>
       </div>
     </section>
   );

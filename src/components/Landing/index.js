@@ -1,9 +1,11 @@
 export { default as HeroSection } from './HeroSection';
+export { default as ProblemSection } from './ProblemSection';
 export { default as SocialProofBar } from './SocialProofBar';
 export { default as MeetJeffreySection } from './MeetJeffreySection';
 export { default as MeetOllieSection } from './MeetJeffreySection'; // Alias for compatibility
 export { default as HowItWorksSection } from './HowItWorksSection';
 export { default as LearningToolsSection } from './LearningToolsSection';
+export { default as CurriculumSection } from './CurriculumSection';
 export { default as ParentDashboardSection } from './ParentDashboardSection';
 export { default as SafetyTrustSection } from './SafetyTrustSection';
 export { default as SubjectCoverageSection } from './SubjectCoverageSection';

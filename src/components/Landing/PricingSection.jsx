@@ -79,6 +79,18 @@ const PricingSection = () => {
           <p className="text-base text-gray-600 max-w-md mx-auto">
             {t('pricing.subtitle')}
           </p>
+
+          {/* Value anchor - comparing to tutor costs */}
+          <motion.p
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.2 }}
+            className="mt-4 text-sm text-gray-500 max-w-lg mx-auto bg-gray-50 px-4 py-2 rounded-xl border border-gray-200"
+          >
+            {t('pricing.valueAnchor')}
+          </motion.p>
+
           {showingLocalCurrency && !currencyLoading && (
             <p className="mt-2 text-xs text-gray-500">
               <Globe className="w-3 h-3 inline mr-1" />

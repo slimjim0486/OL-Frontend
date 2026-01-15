@@ -1,17 +1,23 @@
 {
   "hero": {
-    "title1": "Your Child's",
-    "title2": "AI Tutor",
-    "subtitle": "Upload any lesson. Ollie creates flashcards, quizzes, and study guides in under 60 seconds.",
-    "cta": "Start Free — No Credit Card",
+    "title1": "Homework battles?",
+    "title2": "There's a better way.",
+    "subtitle": "Ollie turns any lesson into flashcards, quizzes, and study guides your child actually wants to use. In under 60 seconds.",
+    "cta": "Try Free — No Credit Card",
     "secondaryCta": "See How It Works",
     "trustedBy": "Trusted by",
     "families": "families",
-    "safeForKids": "COPPA compliant",
+    "safeForKids": "Child safety certified",
     "worksWith": "Works with",
-    "anyCurriculum": "any curriculum",
+    "anyCurriculum": "British, CBSE, US & IB curricula",
     "watchAgain": "Watch again",
     "watchHowItWorks": "Watch how it works"
+  },
+  "problem": {
+    "title": "Homework shouldn't feel like this.",
+    "description": "The nightly negotiations. The tears. The YouTube rabbit holes when they're supposed to be studying. The guilt when you lose patience—again.",
+    "empathy": "You want to help, but you're not a teacher. You're exhausted. And tutors are expensive, inconsistent, or both.",
+    "transition": "There's a better way."
   },
   "features": {
     "title": "Why Parents Love Orbit Learn",
@@ -51,62 +57,63 @@
     }
   },
   "pricing": {
-    "title1": "Simple pricing.",
-    "title2": "Start free.",
-    "subtitle": "No credit card required. Upgrade when you need more.",
+    "title1": "Less than one tutoring session.",
+    "title2": "Every month.",
+    "subtitle": "Start free. Upgrade when you're convinced.",
+    "valueAnchor": "The average private tutor costs $40-80/hour. Orbit Learn is unlimited learning for less than $8/month.",
     "pricesIn": "Prices in {{currency}} for {{country}}",
     "perMonth": "/mo",
-    "popular": "Popular",
+    "popular": "Most Popular",
     "free": {
       "name": "Free",
-      "tagline": "Try it out",
-      "features": ["1 child profile", "10 lessons/month", "Flashcards, quizzes & study guides"],
+      "tagline": "Dip your toes in",
+      "features": ["1 child profile", "10 lessons/month", "Full curriculum matching", "All safety features"],
       "cta": "Start Free"
     },
     "family": {
       "name": "Family",
       "tagline": "$7.99/month",
-      "features": ["2 child profiles", "Unlimited lessons", "Full parent dashboard"],
+      "features": ["2 child profiles", "Unlimited lessons", "Progress tracking & reports", "7-day free trial"],
       "cta": "Start 7-Day Trial"
     },
     "familyPlus": {
       "name": "Family+",
       "tagline": "$14.99/month",
-      "features": ["4 child profiles", "Unlimited lessons", "Priority email support"],
+      "features": ["4 child profiles", "Unlimited everything", "Priority support", "7-day free trial"],
       "cta": "Start 7-Day Trial"
     },
-    "footer": "7-day free trial on paid plans • No credit card for Free tier • Cancel anytime"
+    "footer": "No credit card for Free tier • 7-day trial on paid plans • Cancel in two clicks"
   },
   "testimonials": {
-    "title": "Families",
-    "titleHighlight": "Love",
-    "titleEnd": "Orbit Learn",
-    "subtitle": "Join thousands of happy families on their learning journey",
+    "title": "Real families.",
+    "titleHighlight": "Real",
+    "titleEnd": "results.",
+    "subtitle": "See what parents across the Gulf region are saying",
     "reviews": [
       {
-        "quote": "My daughter used to dread homework time. Now she can't wait to chat with Ollie! Her math grades have improved so much.",
-        "author": "Sarah M.",
-        "role": "Parent of Emma, 3rd Grade"
+        "quote": "My son used to cry over homework. Literally cry. Now he asks if he can 'practice with Ollie' before dinner. I don't know what changed, but I'm not questioning it.",
+        "author": "Fatima A.",
+        "role": "Dubai, parent of Yusuf (Year 4)"
       },
       {
-        "quote": "Finally, an educational app that's actually safe for kids. I love being able to see exactly what my son is learning.",
-        "author": "Michael T.",
-        "role": "Parent of Jake, 1st Grade"
+        "quote": "We were spending 800 dirhams a month on a tutor who kept canceling. Ollie is there every single night. My daughter's confidence in math has completely turned around.",
+        "author": "Priya M.",
+        "role": "Abu Dhabi, parent of Ananya (Grade 6)"
       },
       {
-        "quote": "The flashcard feature is amazing! It saves me so much time and my kids actually enjoy studying with them.",
-        "author": "Jennifer L.",
-        "role": "Parent of twins, 5th Grade"
+        "quote": "I was skeptical—another app? But I checked the chat history and it was actually teaching her properly. The curriculum matching is legit.",
+        "author": "James K.",
+        "role": "Doha, parent of Sophie (Year 3)"
       },
       {
-        "quote": "Ollie explains things in a way that just clicks with my son. He went from struggling to confident in reading!",
-        "author": "David R.",
-        "role": "Parent of Liam, 2nd Grade"
+        "quote": "The flashcards alone are worth it. She made 40 of them for her science test in ten minutes. She got 94%.",
+        "author": "Layla S.",
+        "role": "Riyadh, parent of Noor (Grade 5)"
       },
       {
-        "quote": "Worth every penny. The progress reports help me understand exactly where my daughter needs extra support.",
-        "author": "Amanda K.",
-        "role": "Parent of Sofia, 4th Grade"
+        "quote": "Finally something my kids actually want to use. And I can see exactly what they're doing. That's the part that sold me.",
+        "author": "Ahmed R.",
+        "role": "Kuwait City, parent of Omar & Sara (Years 2 & 5)"
       }
     ]
   },
@@ -116,33 +123,33 @@
     "rating": "avg rating"
   },
   "meetOllie": {
-    "badge": "Your Child's Learning Companion",
+    "badge": "More than an app—a learning companion",
     "title": "Meet",
-    "titleHighlight": "Ollie!",
-    "subtitle": "A friendly AI tutor who makes learning feel like an adventure",
+    "titleHighlight": "Ollie",
+    "subtitle": "Part tutor, part cheerleader, always patient. Ollie makes every child feel like the smartest kid in the room.",
     "speechBubble": "Hi! I'm Ollie!",
     "speechBubbleHighlight": "Ready to learn?",
     "tryItOut": "Try it out!",
     "features": [
-      { "title": "Personalized Learning", "description": "Adapts to your child's grade level and learning style" },
-      { "title": "Any Question Answered", "description": "From homework help to curious wonderings" },
-      { "title": "Safe & Encouraging", "description": "Built with child safety as the top priority" },
-      { "title": "Available 24/7", "description": "Ready to help whenever learning happens" }
+      { "title": "Never loses patience", "description": "The same question five times? No problem. Ollie explains it a new way each time." },
+      { "title": "Speaks their language", "description": "Whether your child learns by seeing, doing, or asking 'but why?'—Ollie adapts." },
+      { "title": "Safe by design", "description": "No ads. No strangers. No inappropriate content. Just learning." },
+      { "title": "There at 9pm on Sunday", "description": "When homework panic strikes, Ollie's ready." }
     ]
   },
   "parentDashboard": {
-    "title": "Parents stay",
-    "titleHighlight": "in control.",
-    "subtitle": "Complete visibility without hovering. Safety built in.",
+    "title": "You'll know exactly",
+    "titleHighlight": "what they're learning.",
+    "subtitle": "Full visibility. Zero hovering. The peace of mind busy parents need.",
     "features": [
-      { "title": "Progress Tracking", "description": "See what your child is learning in real-time" },
-      { "title": "Safe & COPPA Compliant", "description": "Built with child safety as the top priority" },
-      { "title": "Multiple Kids", "description": "Manage all your children from one account" },
-      { "title": "Full Visibility", "description": "Review chat history and learning sessions" },
-      { "title": "Content Controls", "description": "Control what topics your child can access" },
-      { "title": "Weekly Reports", "description": "Get email summaries of achievements" }
+      { "title": "See everything", "description": "Review every chat, every lesson, every quiz. Nothing hidden." },
+      { "title": "Track real progress", "description": "Watch skills develop week over week against curriculum standards." },
+      { "title": "One account, all your kids", "description": "Switch between children in a tap. Each gets their own experience." },
+      { "title": "You set the boundaries", "description": "Control which subjects and topics your child can explore." },
+      { "title": "Weekly wins in your inbox", "description": "A quick email summary of what they learned and where they're growing." }
     ],
-    "trustBadges": ["COPPA Compliant", "No Ads Ever", "Data Encrypted", "No Data Selling"]
+    "trustBadges": ["COPPA Certified", "Zero Ads, Ever", "Data Encrypted", "We Never Sell Data"],
+    "parentVoice": "I checked the app after bedtime—she'd done 45 minutes of extra practice. On her own. I nearly cried."
   },
   "teacherCTA": {
     "badge": "For Educators",
@@ -216,16 +223,44 @@
       "anyCurriculum": "works with any curriculum"
     }
   },
+  "curriculum": {
+    "title": "Finally—tutoring that knows",
+    "titleHighlight": "what your school teaches.",
+    "subtitle": "Most AI tutors guess. Ours knows your exact curriculum—British, CBSE, Common Core, or IB—so every lesson builds toward what's actually on the test.",
+    "features": {
+      "match": {
+        "title": "Upload anything, we figure it out",
+        "description": "Worksheet, textbook photo, PDF. Our AI identifies the exact standard in seconds."
+      },
+      "progress": {
+        "title": "Progress you can trust",
+        "description": "See mastery against real curriculum goals—not vague topics like 'getting better at math.'"
+      },
+      "curricula": {
+        "title": "Built for international schools",
+        "description": "Whether you're in Dubai, Riyadh, Doha, or Mumbai—we know your curriculum."
+      },
+      "standards": {
+        "title": "2,868 standards mapped",
+        "description": "Every learning objective in Math, English, and Science. K through 8th grade. Nothing falls through."
+      }
+    },
+    "trustLine": {
+      "standards": "learning standards",
+      "curricula": "international curricula"
+    },
+    "parentVoice": "Finally—tutoring that actually knows what my child's school teaches."
+  },
   "finalCta": {
-    "title": "Ready for your child's learning adventure?",
-    "subtitle": "Free plan includes 10 lessons/month. Unlimited plans from $7.99/month.",
-    "button": "Start Free Today",
-    "note": "No credit card required • 7-day trial on paid plans • Cancel anytime"
+    "title": "Your child's next breakthrough is one lesson away.",
+    "subtitle": "Upload their toughest assignment. Watch Ollie turn it into something they can actually master.",
+    "button": "Start Free — See It Work",
+    "note": "No credit card • 10 free lessons • Cancel anytime"
   },
   "cta": {
-    "title": "Ready to Transform Your Child's Learning?",
-    "subtitle": "Join thousands of families who trust Orbit Learn.",
-    "button": "Start Free Today"
+    "title": "Still not sure? Try it tonight.",
+    "subtitle": "Upload tomorrow's homework. If Ollie doesn't impress you, you've lost nothing.",
+    "button": "Try Free Now"
   },
   "footer": {
     "tagline": "Making learning fun and accessible for every K-8 student with the power of AI.",

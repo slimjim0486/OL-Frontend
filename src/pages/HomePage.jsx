@@ -7,8 +7,9 @@ import LanguageSwitcher from '../components/LanguageSwitcher';
 
 import {
   HeroSection,
+  ProblemSection,
   MeetOllieSection,
-  LearningToolsSection,
+  CurriculumSection,
   ParentDashboardSection,
   TestimonialsSection,
   PricingSection,
@@ -526,14 +527,17 @@ const HomePage = () => {
 
       {/* Main Content - Simplified flow */}
       <main>
-        {/* 1. Hero Section - simplified */}
+        {/* 1. Hero Section - pain point hook */}
         <HeroSection />
 
-        {/* 2. Meet Ollie - Interactive AI demo (engaging, keep it) */}
+        {/* 2. Problem Section - validate the struggle */}
+        <ProblemSection />
+
+        {/* 3. Meet Ollie - the solution */}
         <MeetOllieSection />
 
-        {/* 3. Learning Tools - compact grid */}
-        <LearningToolsSection />
+        {/* 3. Curriculum-Specific Tutoring - key differentiator */}
+        <CurriculumSection />
 
         {/* 4. Parent Features - merged with safety */}
         <ParentDashboardSection />

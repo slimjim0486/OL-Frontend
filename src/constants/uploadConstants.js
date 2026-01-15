@@ -69,7 +69,7 @@ export const SUBJECTS = [
   { value: 'OTHER', label: '📝 Other', color: 'bg-gray-500' },
 ];
 
-// Grade levels
+// Grade levels (Years 1-9 for British NC)
 export const GRADE_LEVELS = [
   { value: 'kg', label: 'Kindergarten' },
   { value: 'grade-1', label: 'Grade 1' },
@@ -80,6 +80,7 @@ export const GRADE_LEVELS = [
   { value: 'grade-6', label: 'Grade 6' },
   { value: 'grade-7', label: 'Grade 7' },
   { value: 'grade-8', label: 'Grade 8' },
+  { value: 'grade-9', label: 'Grade 9' },
 ];
 
 // Fun loading messages for kids

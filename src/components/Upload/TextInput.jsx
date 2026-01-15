@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, CheckCircle, Clipboard } from 'lucide-react';
+import { X, CheckCircle, Clipboard, Type } from 'lucide-react';
 
 const TextInput = ({ onTextChange, pastedText, onClear, disabled }) => {
     const [isFocused, setIsFocused] = useState(false);

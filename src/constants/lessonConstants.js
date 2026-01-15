@@ -95,7 +95,7 @@ export const DEFAULT_SUGGESTED_QUESTIONS = [
   "Help me with my homework!",
 ];
 
-// Grade levels supported
+// Grade levels supported (Years 1-9 for British NC)
 export const GRADE_LEVELS = [
   'Kindergarten',
   'Grade 1',
@@ -106,6 +106,7 @@ export const GRADE_LEVELS = [
   'Grade 6',
   'Grade 7',
   'Grade 8',
+  'Grade 9',
 ];
 
 // Common subjects (must match backend Prisma Subject enum)

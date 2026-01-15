@@ -308,9 +308,11 @@ function transformDbLesson(dbLesson) {
     updatedAt: dbLesson.updatedAt,
     progress: {
       started: true,
-      percentComplete: dbLesson.progress?.percentComplete || 0,
-      timeSpent: dbLesson.progress?.timeSpent || 0,
-      lastAccessedAt: dbLesson.progress?.lastAccessedAt || dbLesson.updatedAt,
+      // Backend returns these fields directly on the lesson, not nested under progress
+      percentComplete: dbLesson.percentComplete ?? 0,
+      timeSpent: dbLesson.timeSpentSeconds ?? 0,
+      lastAccessedAt: dbLesson.lastAccessedAt || dbLesson.updatedAt,
+      completedAt: dbLesson.completedAt,
     },
   };
 }

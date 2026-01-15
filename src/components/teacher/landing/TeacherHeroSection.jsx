@@ -386,9 +386,9 @@ const TeacherHeroSection = () => {
           className="mt-8 md:mt-12 text-center"
         >
           <p className="text-sm md:text-base text-teacher-inkLight font-medium">
-            Trusted by <span className="text-teacher-ink font-bold">10,000+</span> teachers •
-            <span className="text-teacher-chalk font-bold"> Save 10+ hours/week</span> •
-            Works with <span className="text-teacher-gold font-bold">any curriculum</span>
+            <span className="text-teacher-chalk font-bold">Save 10+ hours/week</span> •
+            Works with <span className="text-teacher-gold font-bold">any curriculum</span> •
+            <span className="text-teacher-ink font-bold">100% free to start</span>
           </p>
         </motion.div>
       </div>

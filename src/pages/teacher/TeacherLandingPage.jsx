@@ -46,7 +46,7 @@ const organizationSchema = {
   "name": "Orbit Learn for Teachers",
   "url": "https://orbitlearn.app/teacher",
   "logo": "https://orbitlearn.app/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png",
-  "description": "AI-powered teaching assistant platform that helps educators create lesson plans, quizzes, flashcards, and IEP goals in seconds. Used by 10,000+ teachers worldwide.",
+  "description": "AI-powered teaching assistant platform that helps educators create lesson plans, quizzes, flashcards, and IEP goals in seconds. Save 10+ hours per week on lesson prep.",
   "sameAs": [
     "https://www.facebook.com/orbitlearn",
     "https://www.instagram.com/orbitlearn",
@@ -214,7 +214,7 @@ const faqSchema = {
       "name": "What is Orbit Learn for Teachers?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Orbit Learn for Teachers is an AI-powered teaching assistant that helps educators create lesson plans, quizzes, flashcards, IEP goals, and substitute teacher plans in seconds instead of hours. The platform uses advanced AI to generate standards-aligned educational content from any source material you provide. Over 10,000 teachers use Orbit Learn to save 10+ hours per week on lesson preparation. It works for all K-12 subjects and grade levels, with a free tier available to get started immediately."
+        "text": "Orbit Learn for Teachers is an AI-powered teaching assistant that helps educators create lesson plans, quizzes, flashcards, IEP goals, and substitute teacher plans in seconds instead of hours. The platform uses advanced AI to generate standards-aligned educational content from any source material you provide. Teachers using Orbit Learn save 10+ hours per week on lesson preparation. It works for all K-12 subjects and grade levels, with a free tier available to get started immediately."
       }
     },
     {
@@ -302,7 +302,7 @@ const faqSchema = {
       "name": "How do I get started with Orbit Learn for Teachers?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Getting started takes less than 2 minutes. Click 'Start Free' to create your teacher account with your email address. Verify your email, and you'll immediately have access to 100 free credits. From your dashboard, click 'Create Content' to generate your first lesson plan—upload a PDF, paste text, or describe your topic. The AI will generate a complete lesson in under 60 seconds. You can then customize, export, or save to your content library. No credit card required, no commitments. Join over 10,000 teachers already saving hours every week with Orbit Learn."
+        "text": "Getting started takes less than 2 minutes. Click 'Start Free' to create your teacher account with your email address. Verify your email, and you'll immediately have access to 100 free credits. From your dashboard, click 'Create Content' to generate your first lesson plan—upload a PDF, paste text, or describe your topic. The AI will generate a complete lesson in under 60 seconds. You can then customize, export, or save to your content library. No credit card required, no commitments. Start saving hours every week with Orbit Learn."
       }
     }
   ]
@@ -365,7 +365,7 @@ const TeacherLandingPage = () => {
       {/* SEO Meta Tags */}
       <Helmet>
         <title>AI Lesson Plan Generator for Teachers | Orbit Learn Teacher Portal</title>
-        <meta name="description" content="Create lesson plans, quizzes, flashcards, and IEP goals in seconds with AI. Save 10+ hours per week on lesson prep. Free plan available. Join 10,000+ teachers using Orbit Learn." />
+        <meta name="description" content="Create lesson plans, quizzes, flashcards, and IEP goals in seconds with AI. Save 10+ hours per week on lesson prep. Free plan available. No credit card required." />
         <meta name="keywords" content="AI lesson plan generator, teacher tools, lesson planning software, quiz generator, flashcard maker, IEP goal writer, substitute teacher plans, AI teaching assistant, classroom technology, educational AI" />
 
         {/* Open Graph / Facebook */}

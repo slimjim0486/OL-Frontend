@@ -54,7 +54,7 @@ const TeacherFinalCTASection = () => {
           transition={{ delay: 0.1 }}
           className="text-base md:text-lg text-white/90 mb-8"
         >
-          Join 10,000+ teachers who've reclaimed their prep time.
+          Reclaim your prep time. Start creating in seconds.
         </motion.p>
 
         {/* Single CTA */}

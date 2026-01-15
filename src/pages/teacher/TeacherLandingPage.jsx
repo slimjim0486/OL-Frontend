@@ -308,6 +308,29 @@ const faqSchema = {
   ]
 };
 
+// VideoObject Schema for teacher explainer video
+const videoSchema = {
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": "How Orbit Learn for Teachers Works - AI Lesson Plan Generator",
+  "description": "See how Orbit Learn's AI teaching assistant creates lesson plans, quizzes, flashcards, and IEP goals in under 60 seconds. Save 10+ hours per week on lesson prep. Free for teachers.",
+  "thumbnailUrl": "https://orbitlearn.app/assets/images/teacher-video-poster.jpg",
+  "uploadDate": "2025-01-15",
+  "duration": "PT38S",
+  "contentUrl": "https://cdn.orbitlearn.app/static/marketing/teacher-explainer.mp4",
+  "embedUrl": "https://orbitlearn.app/teacher",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Orbit Learn",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://orbitlearn.app/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png"
+    }
+  },
+  "inLanguage": "en",
+  "isFamilyFriendly": true
+};
+
 const TeacherLandingPage = () => {
   const { isAuthenticated, isReady } = useTeacherAuth();
   const navigate = useNavigate();
@@ -380,6 +403,9 @@ const TeacherLandingPage = () => {
         </script>
         <script type="application/ld+json">
           {JSON.stringify(teacherHowToSchema)}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify(videoSchema)}
         </script>
       </Helmet>
 

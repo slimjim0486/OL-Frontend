@@ -5,6 +5,7 @@ import { X, Star, Trophy, Flame, Gift, Share2, Users } from 'lucide-react';
 import { useGamificationContext } from '../../context/GamificationContext';
 import { useAuth } from '../../context/AuthContext';
 import ConfettiEffect from './ConfettiEffect';
+import WelcomeCelebration from './WelcomeCelebration';
 import { ShareModal, ShareButton } from '../Share';
 import { shareAPI } from '../../services/api/shareAPI';
 
@@ -294,6 +295,15 @@ const RewardPopup = () => {
                     </>
                 );
 
+            case 'welcome':
+                return (
+                    <WelcomeCelebration
+                        badge={pendingCelebration.badge}
+                        xpAwarded={pendingCelebration.xpAwarded}
+                        onClose={clearCelebration}
+                    />
+                );
+
             default:
                 return null;
         }
@@ -326,67 +336,73 @@ const RewardPopup = () => {
                             onClick={(e) => e.stopPropagation()}
                             className="bg-white rounded-3xl border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] p-8 max-w-md w-full text-center relative"
                         >
-                            {/* Close button */}
-                            <button
-                                onClick={clearCelebration}
-                                className="absolute top-4 right-4 p-2 hover:bg-gray-100 rounded-full transition-colors"
-                            >
-                                <X className="w-5 h-5" />
-                            </button>
+                            {/* Close button - hide for welcome celebration (has its own button) */}
+                            {pendingCelebration.type !== 'welcome' && (
+                                <button
+                                    onClick={clearCelebration}
+                                    className="absolute top-4 right-4 p-2 hover:bg-gray-100 rounded-full transition-colors"
+                                >
+                                    <X className="w-5 h-5" />
+                                </button>
+                            )}
 
                             {renderContent()}
 
-                            {/* Parent Prompt Toast (for child mode) */}
-                            <AnimatePresence>
-                                {showParentPrompt && (
-                                    <motion.div
-                                        initial={{ opacity: 0, y: 10 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={{ opacity: 0, y: 10 }}
-                                        className="mt-4 bg-nanobanana-yellow/20 border-2 border-nanobanana-yellow rounded-xl p-3"
-                                    >
-                                        <p className="text-sm font-medium text-gray-700">
-                                            {t('gamification.askParentShare')}
-                                        </p>
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
+                            {/* Parent Prompt Toast (for child mode) - hide for welcome */}
+                            {pendingCelebration.type !== 'welcome' && (
+                                <AnimatePresence>
+                                    {showParentPrompt && (
+                                        <motion.div
+                                            initial={{ opacity: 0, y: 10 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            exit={{ opacity: 0, y: 10 }}
+                                            className="mt-4 bg-nanobanana-yellow/20 border-2 border-nanobanana-yellow rounded-xl p-3"
+                                        >
+                                            <p className="text-sm font-medium text-gray-700">
+                                                {t('gamification.askParentShare')}
+                                            </p>
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
+                            )}
 
-                            {/* Buttons */}
-                            <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
-                                {/* Share Button (only for shareable celebrations) */}
-                                {isShareable() && (
+                            {/* Buttons - hide for welcome celebration (has its own button) */}
+                            {pendingCelebration.type !== 'welcome' && (
+                                <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+                                    {/* Share Button (only for shareable celebrations) */}
+                                    {isShareable() && (
+                                        <motion.button
+                                            whileHover={{ scale: 1.05 }}
+                                            whileTap={{ scale: 0.95 }}
+                                            onClick={handleShareClick}
+                                            disabled={isCreatingShare}
+                                            className="px-6 py-3 bg-white text-gray-800 font-bold rounded-xl border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                                        >
+                                            {isChildMode ? (
+                                                <>
+                                                    <Users className="w-5 h-5" />
+                                                    {t('gamification.showMomDad')}
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <Share2 className="w-5 h-5" />
+                                                    {isCreatingShare ? t('gamification.creating') : t('gamification.share')}
+                                                </>
+                                            )}
+                                        </motion.button>
+                                    )}
+
+                                    {/* Continue button */}
                                     <motion.button
                                         whileHover={{ scale: 1.05 }}
                                         whileTap={{ scale: 0.95 }}
-                                        onClick={handleShareClick}
-                                        disabled={isCreatingShare}
-                                        className="px-6 py-3 bg-white text-gray-800 font-bold rounded-xl border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                                        onClick={clearCelebration}
+                                        className="px-8 py-3 bg-nanobanana-green text-white font-bold rounded-xl border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:shadow-none transition-all"
                                     >
-                                        {isChildMode ? (
-                                            <>
-                                                <Users className="w-5 h-5" />
-                                                {t('gamification.showMomDad')}
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Share2 className="w-5 h-5" />
-                                                {isCreatingShare ? t('gamification.creating') : t('gamification.share')}
-                                            </>
-                                        )}
+                                        {isShareable() ? t('gamification.continue') : t('gamification.awesomeContinue')}
                                     </motion.button>
-                                )}
-
-                                {/* Continue button */}
-                                <motion.button
-                                    whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.95 }}
-                                    onClick={clearCelebration}
-                                    className="px-8 py-3 bg-nanobanana-green text-white font-bold rounded-xl border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:shadow-none transition-all"
-                                >
-                                    {isShareable() ? t('gamification.continue') : t('gamification.awesomeContinue')}
-                                </motion.button>
-                            </div>
+                                </div>
+                            )}
                         </motion.div>
                     </motion.div>
                 </>

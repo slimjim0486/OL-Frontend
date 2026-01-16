@@ -38,6 +38,10 @@ const initialState = {
   recentAchievements: [],
   pendingCelebration: null,
 
+  // Welcome bonus tracking
+  hasClaimedWelcomeBonus: false,
+  isClaimingWelcomeBonus: false,
+
   // Loading state
   isLoading: true,
   isInitialized: false,
@@ -60,6 +64,8 @@ const ACTIONS = {
   SET_ERROR: 'SET_ERROR',
   CLEAR_STATE: 'CLEAR_STATE',
   UPDATE_STATISTICS: 'UPDATE_STATISTICS',
+  CLAIM_WELCOME_BONUS_START: 'CLAIM_WELCOME_BONUS_START',
+  CLAIM_WELCOME_BONUS_SUCCESS: 'CLAIM_WELCOME_BONUS_SUCCESS',
 };
 
 // Reducer
@@ -188,6 +194,45 @@ function gamificationReducer(state, action) {
       return {
         ...state,
         statistics: { ...state.statistics, ...action.payload },
+      };
+
+    case ACTIONS.CLAIM_WELCOME_BONUS_START:
+      return {
+        ...state,
+        isClaimingWelcomeBonus: true,
+      };
+
+    case ACTIONS.CLAIM_WELCOME_BONUS_SUCCESS:
+      // If already awarded, just mark as claimed without updates
+      if (action.payload.alreadyAwarded) {
+        return {
+          ...state,
+          isClaimingWelcomeBonus: false,
+          hasClaimedWelcomeBonus: true,
+        };
+      }
+      // New welcome bonus awarded
+      return {
+        ...state,
+        isClaimingWelcomeBonus: false,
+        hasClaimedWelcomeBonus: true,
+        // Update XP
+        currentXP: action.payload.xpAwarded || 25,
+        totalXP: action.payload.totalXP || 25,
+        currentLevel: action.payload.level || 1,
+        // Add badge to list
+        badges: action.payload.badge
+          ? [...state.badges, action.payload.badge]
+          : state.badges,
+        badgesEarned: action.payload.badge
+          ? state.badgesEarned + 1
+          : state.badgesEarned,
+        // Set welcome celebration
+        pendingCelebration: {
+          type: 'welcome',
+          badge: action.payload.badge,
+          xpAwarded: action.payload.xpAwarded || 25,
+        },
       };
 
     default:
@@ -457,6 +502,73 @@ export function GamificationProvider({ children }) {
     // A proper implementation would need backend support
   }, []);
 
+  // Claim welcome bonus for new users
+  const claimWelcomeBonus = useCallback(async () => {
+    // Skip if already claimed or currently claiming
+    if (state.hasClaimedWelcomeBonus || state.isClaimingWelcomeBonus) {
+      return null;
+    }
+
+    dispatch({ type: ACTIONS.CLAIM_WELCOME_BONUS_START });
+
+    try {
+      const response = await gamificationAPI.claimWelcomeBonus();
+
+      if (response.success && response.data) {
+        // If already awarded on backend, don't show celebration
+        if (response.data.alreadyAwarded) {
+          dispatch({
+            type: ACTIONS.CLAIM_WELCOME_BONUS_SUCCESS,
+            payload: { alreadyAwarded: true },
+          });
+          return null;
+        }
+
+        // Successfully awarded - show celebration
+        dispatch({
+          type: ACTIONS.CLAIM_WELCOME_BONUS_SUCCESS,
+          payload: response.data,
+        });
+
+        return response.data;
+      }
+    } catch (error) {
+      console.error('Failed to claim welcome bonus:', error);
+    }
+
+    return null;
+  }, [state.hasClaimedWelcomeBonus, state.isClaimingWelcomeBonus]);
+
+  // Automatically claim welcome bonus for new users
+  // Triggered when stats show 0 XP and 0 badges after initial load
+  useEffect(() => {
+    // Wait for initialization to complete
+    if (!state.isInitialized || !childId) return;
+
+    // Skip if already claimed or claiming
+    if (state.hasClaimedWelcomeBonus || state.isClaimingWelcomeBonus) return;
+
+    // Check if this is a new user (0 XP and 0 badges)
+    const isNewUser = state.totalXP === 0 && state.badgesEarned === 0;
+
+    if (isNewUser) {
+      // Small delay to ensure dashboard has rendered before celebration
+      const timer = setTimeout(() => {
+        claimWelcomeBonus();
+      }, 500);
+
+      return () => clearTimeout(timer);
+    }
+  }, [
+    childId,
+    state.isInitialized,
+    state.totalXP,
+    state.badgesEarned,
+    state.hasClaimedWelcomeBonus,
+    state.isClaimingWelcomeBonus,
+    claimWelcomeBonus,
+  ]);
+
   const value = {
     // State
     ...state,
@@ -469,6 +581,7 @@ export function GamificationProvider({ children }) {
     updateDailyChallengeProgress,
     clearCelebration,
     clearRecentAchievement,
+    claimWelcomeBonus,
   };
 
   return (

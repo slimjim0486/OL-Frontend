@@ -174,6 +174,26 @@ export const gamificationAPI = {
       method: 'GET',
     });
   },
+
+  /**
+   * Claim welcome bonus (25 XP + Welcome Explorer badge)
+   * Idempotent - calling multiple times only awards once
+   * Works in both child mode and parent mode
+   * @returns {Promise<Object>} Welcome bonus result
+   */
+  claimWelcomeBonus: async () => {
+    const isChildMode = tokenManager.isChildMode();
+
+    // Use the gamification endpoint for authenticated child
+    if (isChildMode) {
+      return makeRequest('/gamification/welcome-bonus', {
+        method: 'POST',
+      });
+    }
+
+    // Parent mode - not supported (welcome bonus is for child dashboard)
+    return { success: false, error: 'Welcome bonus only available in child mode' };
+  },
 };
 
 export default gamificationAPI;

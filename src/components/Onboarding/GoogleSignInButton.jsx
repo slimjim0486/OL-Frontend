@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth';
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 // iOS client ID (from Google Cloud Console - iOS app type)
@@ -9,6 +8,24 @@ const IOS_CLIENT_ID = '68364167744-uj0jvsgh46ug74710reervgchge14r3s.apps.googleu
 const WEB_CLIENT_ID = '68364167744-5ttmhcuhe9o4vb59duvqvlmhvovs56e0.apps.googleusercontent.com';
 
 let isInitialized = false;
+let GoogleAuthModule = null;
+
+// Dynamically load GoogleAuth module only on native platforms
+const getGoogleAuth = async () => {
+  if (!Capacitor.isNativePlatform()) {
+    return null;
+  }
+  if (!GoogleAuthModule) {
+    try {
+      const module = await import('@codetrix-studio/capacitor-google-auth');
+      GoogleAuthModule = module.GoogleAuth;
+    } catch (error) {
+      console.warn('[GoogleAuth] Plugin not available:', error);
+      return null;
+    }
+  }
+  return GoogleAuthModule;
+};
 
 const initGoogleAuth = async () => {
   if (!Capacitor.isNativePlatform()) {
@@ -19,6 +36,12 @@ const initGoogleAuth = async () => {
   if (isInitialized) {
     console.log('[GoogleAuth] Already initialized');
     return true;
+  }
+
+  const GoogleAuth = await getGoogleAuth();
+  if (!GoogleAuth) {
+    console.error('[GoogleAuth] Module not available');
+    return false;
   }
 
   try {
@@ -80,6 +103,12 @@ const GoogleSignInButton = ({ onSuccess, onError, disabled, text = 'continue_wit
       const initialized = await initGoogleAuth();
       if (!initialized) {
         throw new Error('Google Auth failed to initialize');
+      }
+
+      // Get the dynamically loaded module
+      const GoogleAuth = await getGoogleAuth();
+      if (!GoogleAuth) {
+        throw new Error('Google Auth module not available');
       }
 
       console.log('[GoogleAuth] Calling signIn()...');

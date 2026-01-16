@@ -1,11 +1,52 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth';
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+// iOS client ID (from Google Cloud Console - iOS app type)
+const IOS_CLIENT_ID = '68364167744-uj0jvsgh46ug74710reervgchge14r3s.apps.googleusercontent.com';
+// Web client ID (for web browser sign-in)
+const WEB_CLIENT_ID = '68364167744-5ttmhcuhe9o4vb59duvqvlmhvovs56e0.apps.googleusercontent.com';
+
+let isInitialized = false;
+
+const initGoogleAuth = async () => {
+  if (!Capacitor.isNativePlatform()) {
+    console.log('[GoogleAuth] Not native platform, skipping init');
+    return false;
+  }
+
+  if (isInitialized) {
+    console.log('[GoogleAuth] Already initialized');
+    return true;
+  }
+
+  try {
+    const platform = Capacitor.getPlatform();
+    // Use iOS client ID for iOS, web client ID for Android
+    const clientId = platform === 'ios' ? IOS_CLIENT_ID : WEB_CLIENT_ID;
+    console.log(`[GoogleAuth] Initializing for ${platform} with client ID...`);
+
+    await GoogleAuth.initialize({
+      clientId: clientId,
+      scopes: ['profile', 'email'],
+      grantOfflineAccess: true,
+    });
+    isInitialized = true;
+    console.log('[GoogleAuth] Initialized successfully');
+    return true;
+  } catch (error) {
+    console.error('[GoogleAuth] Failed to initialize:', error);
+    return false;
+  }
+};
 
 const GoogleSignInButton = ({ onSuccess, onError, disabled, text = 'continue_with' }) => {
   const buttonRef = useRef(null);
   const [isLoaded, setIsLoaded] = useState(false);
   const [scriptError, setScriptError] = useState(false);
+  const [isNative] = useState(Capacitor.isNativePlatform());
+  const [isSigningIn, setIsSigningIn] = useState(false);
 
   // Use refs to store callbacks to avoid stale closures
   const onSuccessRef = useRef(onSuccess);
@@ -17,6 +58,54 @@ const GoogleSignInButton = ({ onSuccess, onError, disabled, text = 'continue_wit
     onErrorRef.current = onError;
   }, [onSuccess, onError]);
 
+  // Initialize on mount for native platforms
+  useEffect(() => {
+    if (isNative) {
+      console.log('[GoogleAuth] Component mounted, initializing plugin...');
+      initGoogleAuth();
+    }
+  }, [isNative]);
+
+  // Native iOS/Android sign-in handler
+  const handleNativeSignIn = useCallback(async () => {
+    console.log('[GoogleAuth] Sign-in button clicked');
+    if (isSigningIn || disabled) {
+      console.log('[GoogleAuth] Already signing in or disabled, ignoring');
+      return;
+    }
+
+    setIsSigningIn(true);
+    try {
+      // Make sure initialized
+      const initialized = await initGoogleAuth();
+      if (!initialized) {
+        throw new Error('Google Auth failed to initialize');
+      }
+
+      console.log('[GoogleAuth] Calling signIn()...');
+      const result = await GoogleAuth.signIn();
+      console.log('[GoogleAuth] Sign-in result:', JSON.stringify(result, null, 2));
+
+      if (result && result.authentication && result.authentication.idToken) {
+        console.log('[GoogleAuth] Got ID token, calling onSuccess');
+        onSuccessRef.current?.(result.authentication.idToken);
+      } else {
+        throw new Error('No ID token received from Google');
+      }
+    } catch (error) {
+      console.error('[GoogleAuth] Sign-in error:', error);
+      // User cancelled is not really an error
+      if (error.message?.includes('canceled') || error.message?.includes('cancelled')) {
+        console.log('[GoogleAuth] User cancelled sign-in');
+      } else {
+        onErrorRef.current?.(error.message || 'Google Sign-In failed');
+      }
+    } finally {
+      setIsSigningIn(false);
+    }
+  }, [disabled, isSigningIn]);
+
+  // Web credential response handler
   const handleCredentialResponse = useCallback((response) => {
     if (response.credential) {
       onSuccessRef.current?.(response.credential);
@@ -25,7 +114,14 @@ const GoogleSignInButton = ({ onSuccess, onError, disabled, text = 'continue_wit
     }
   }, []);
 
+  // Web-based Google Identity Services initialization
   useEffect(() => {
+    // Skip web initialization on native platforms
+    if (isNative) {
+      setIsLoaded(true);
+      return;
+    }
+
     if (!GOOGLE_CLIENT_ID) {
       console.warn('Google Client ID not configured');
       return;
@@ -98,13 +194,21 @@ const GoogleSignInButton = ({ onSuccess, onError, disabled, text = 'continue_wit
         initializeGoogle();
       };
       script.onerror = () => {
-        console.error('Failed to load Google Identity Services');
+        console.error('Failed to load Google Identity Services - likely blocked by ad blocker or network issue');
         if (isMounted) {
           setScriptError(true);
         }
         onErrorRef.current?.('Failed to load Google Sign-In');
       };
       document.head.appendChild(script);
+
+      // Timeout fallback - if script doesn't load in 10 seconds, show error
+      setTimeout(() => {
+        if (isMounted && !window.google?.accounts?.id) {
+          console.warn('Google Sign-In script load timeout - may be blocked');
+          setScriptError(true);
+        }
+      }, 10000);
     };
 
     loadGoogleScript();
@@ -112,11 +216,11 @@ const GoogleSignInButton = ({ onSuccess, onError, disabled, text = 'continue_wit
     return () => {
       isMounted = false;
     };
-  }, [text, handleCredentialResponse]);
+  }, [text, handleCredentialResponse, isNative]);
 
-  // Re-render button when text prop changes
+  // Re-render web button when text prop changes
   useEffect(() => {
-    if (isLoaded && window.google?.accounts?.id && buttonRef.current) {
+    if (!isNative && isLoaded && window.google?.accounts?.id && buttonRef.current) {
       buttonRef.current.innerHTML = '';
       window.google.accounts.id.renderButton(buttonRef.current, {
         type: 'standard',
@@ -128,33 +232,37 @@ const GoogleSignInButton = ({ onSuccess, onError, disabled, text = 'continue_wit
         width: Math.max(buttonRef.current.offsetWidth, 280),
       });
     }
-  }, [text, isLoaded]);
+  }, [text, isLoaded, isNative]);
 
   if (!GOOGLE_CLIENT_ID) {
     return null;
   }
 
-  // Show error state with fallback button
-  if (scriptError) {
+  // Native iOS/Android button
+  if (isNative) {
     return (
       <button
         type="button"
-        onClick={() => window.location.reload()}
-        className="google-signin-fallback"
+        onClick={handleNativeSignIn}
+        disabled={disabled || isSigningIn}
+        className="google-signin-native"
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           gap: '12px',
           width: '100%',
-          padding: '10px 24px',
+          padding: '12px 24px',
           border: '1px solid #dadce0',
           borderRadius: '4px',
           background: 'white',
-          fontFamily: "'Roboto', sans-serif",
+          fontFamily: "'Google Sans', Roboto, arial, sans-serif",
           fontSize: '14px',
-          color: '#3c4043',
-          cursor: 'pointer',
+          fontWeight: 500,
+          color: '#1f1f1f',
+          cursor: disabled || isSigningIn ? 'not-allowed' : 'pointer',
+          opacity: disabled || isSigningIn ? 0.6 : 1,
+          minHeight: '44px',
         }}
       >
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -163,11 +271,64 @@ const GoogleSignInButton = ({ onSuccess, onError, disabled, text = 'continue_wit
           <path d="M3.964 10.712A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.33z" fill="#FBBC05"/>
           <path d="M9.003 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.464.891 11.428 0 9.002 0A8.997 8.997 0 00.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9.002 3.58z" fill="#EA4335"/>
         </svg>
-        <span>Retry Google Sign-In</span>
+        <span>
+          {isSigningIn
+            ? 'Signing in...'
+            : text === 'signup_with'
+              ? 'Sign up with Google'
+              : 'Continue with Google'}
+        </span>
       </button>
     );
   }
 
+  // Show error state with helpful message (web only)
+  if (scriptError) {
+    return (
+      <div className="google-signin-error" style={{ width: '100%' }}>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="google-signin-fallback"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '12px',
+            width: '100%',
+            padding: '10px 24px',
+            border: '1px solid #dadce0',
+            borderRadius: '4px',
+            background: 'white',
+            fontFamily: "'Roboto', sans-serif",
+            fontSize: '14px',
+            color: '#3c4043',
+            cursor: 'pointer',
+          }}
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" fill="#4285F4"/>
+            <path d="M9.003 18c2.43 0 4.467-.806 5.956-2.18l-2.909-2.26c-.806.54-1.836.86-3.047.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009.003 18z" fill="#34A853"/>
+            <path d="M3.964 10.712A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.33z" fill="#FBBC05"/>
+            <path d="M9.003 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.464.891 11.428 0 9.002 0A8.997 8.997 0 00.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9.002 3.58z" fill="#EA4335"/>
+          </svg>
+          <span>Retry Google Sign-In</span>
+        </button>
+        <p style={{
+          fontSize: '12px',
+          color: '#666',
+          marginTop: '8px',
+          textAlign: 'center',
+          lineHeight: '1.4',
+        }}>
+          Google Sign-In couldn't load. This may be caused by an ad blocker or privacy extension.
+          Try disabling it or use email sign-up instead.
+        </p>
+      </div>
+    );
+  }
+
+  // Web Google Identity Services button
   return (
     <div className="google-signin-container">
       <div

@@ -202,13 +202,14 @@ const GoogleSignInButton = ({ onSuccess, onError, disabled, text = 'continue_wit
       };
       document.head.appendChild(script);
 
-      // Timeout fallback - if script doesn't load in 10 seconds, show error
+      // Timeout fallback - if script doesn't load in 15 seconds, show error
+      // Extended timeout for regions with slower Google CDN access (e.g., Middle East)
       setTimeout(() => {
         if (isMounted && !window.google?.accounts?.id) {
-          console.warn('Google Sign-In script load timeout - may be blocked');
+          console.warn('Google Sign-In script load timeout - may be blocked or slow network');
           setScriptError(true);
         }
-      }, 10000);
+      }, 15000);
     };
 
     loadGoogleScript();

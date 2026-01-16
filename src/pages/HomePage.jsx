@@ -316,8 +316,8 @@ const videoSchema = {
   "name": "How Orbit Learn Works - AI Tutoring for Kids",
   "description": "See how Orbit Learn's AI tutor Ollie transforms any lesson into personalized flashcards, quizzes, and study guides in under 60 seconds. Safe, COPPA-compliant AI education for K-8 students.",
   "thumbnailUrl": "https://orbitlearn.app/assets/images/video-poster.jpg",
-  "uploadDate": "2024-12-01",
-  "duration": "PT1M30S",
+  "uploadDate": "2025-01-16",
+  "duration": "PT39S",
   "contentUrl": "https://pub-5f67b6f04e034f6b98ed3cd44ea0b10a.r2.dev/marketing/explainer-video.mp4",
   "embedUrl": "https://orbitlearn.app/",
   "publisher": {

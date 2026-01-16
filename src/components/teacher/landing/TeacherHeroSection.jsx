@@ -231,6 +231,8 @@ const TeacherHeroSection = () => {
                 muted={isMuted}
                 onEnded={handleVideoEnd}
                 preload="auto"
+                aria-label="Orbit Learn for Teachers explainer video showing how educators can create AI-powered lessons, quizzes, and flashcards"
+                title="How Orbit Learn for Teachers Works"
               >
                 <source src="https://cdn.orbitlearn.app/static/marketing/teacher-explainer.mp4" type="video/mp4" />
                 Your browser does not support the video tag.

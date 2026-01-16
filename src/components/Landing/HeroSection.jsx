@@ -233,6 +233,8 @@ const HeroSection = () => {
                 muted={isMuted}
                 onEnded={handleVideoEnd}
                 preload="auto"
+                aria-label="Orbit Learn explainer video showing how the AI tutor helps kids learn with personalized flashcards, quizzes, and study guides"
+                title="How Orbit Learn Works"
               >
                 <source src="https://pub-5f67b6f04e034f6b98ed3cd44ea0b10a.r2.dev/marketing/explainer-video.mp4" type="video/mp4" />
                 Your browser does not support the video tag.

@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, ClipboardCheck, Layers, Image, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { BookOpen, ClipboardCheck, Layers, Image, Sparkles, ArrowRight } from 'lucide-react';
 import Ollie from '../../Avatar/Ollie';
+import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 const TeacherFeaturesSection = () => {
+  const { buildPath } = useLocalizedPath();
   const [typedText, setTypedText] = useState('');
   const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
   const [isTyping, setIsTyping] = useState(true);
@@ -219,6 +222,48 @@ const TeacherFeaturesSection = () => {
                 </span>
               </div>
             </div>
+
+            {/* CTA - Sticky Note Style */}
+            <motion.div
+              initial={{ opacity: 0, y: 15, rotate: -2 }}
+              whileInView={{ opacity: 1, y: 0, rotate: -1 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+              className="mt-8 inline-block"
+            >
+              <Link
+                to={buildPath('/teacher/signup')}
+                className="group relative block"
+              >
+                {/* Sticky note shape */}
+                <div className="relative bg-teacher-gold/90 px-6 py-4 rounded-sm border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,0.8)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,0.8)] hover:-translate-y-1 hover:rotate-0 transition-all duration-200">
+                  {/* Tape effect at top */}
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-5 bg-teacher-cream/80 border border-black/20 rounded-sm" />
+
+                  {/* Content */}
+                  <div className="flex items-center gap-3">
+                    <span className="text-2xl">✨</span>
+                    <div className="text-left">
+                      <span className="block text-teacher-ink font-black text-sm tracking-wide">
+                        Try it yourself
+                      </span>
+                      <span className="block text-teacher-ink/80 font-bold text-xs">
+                        Create a lesson in 60 seconds
+                      </span>
+                    </div>
+                    <ArrowRight className="w-5 h-5 text-teacher-ink group-hover:translate-x-1 transition-transform" />
+                  </div>
+
+                  {/* Handwritten style underline */}
+                  <svg className="absolute -bottom-1 left-4 right-4 h-2" viewBox="0 0 100 8" preserveAspectRatio="none">
+                    <path d="M0 4 Q25 0, 50 4 T100 4" stroke="#1a1a1a" strokeWidth="1.5" fill="none" strokeLinecap="round" opacity="0.3" />
+                  </svg>
+                </div>
+              </Link>
+              <p className="text-xs text-teacher-inkLight mt-3 ml-1 italic">
+                No credit card needed
+              </p>
+            </motion.div>
           </motion.div>
         </div>
       </div>

@@ -14,28 +14,36 @@ const TeacherHeroSection = () => {
   const [showPoster, setShowPoster] = useState(true);
   const videoRef = useRef(null);
 
-  // Autoplay on first load (muted, as required by browsers)
+  // Handle when video starts playing (from autoplay or user action)
+  const handleVideoPlay = () => {
+    setIsPlaying(true);
+    setShowPoster(false);
+    setHasAutoPlayed(true);
+    // Hide controls after video starts playing
+    setTimeout(() => setShowControls(false), 2000);
+  };
+
+  // Fallback autoplay attempt for browsers that block native autoplay
   useEffect(() => {
     const video = videoRef.current;
     if (video && !hasAutoPlayed) {
-      // Small delay to ensure smooth page load
+      // Short delay to ensure video element is ready
       const timer = setTimeout(() => {
-        video.muted = true;
-        setIsMuted(true);
-        video.play()
-          .then(() => {
-            setIsPlaying(true);
-            setShowPoster(false);
-            setHasAutoPlayed(true);
-            // Hide controls after autoplay starts
-            setTimeout(() => setShowControls(false), 2000);
-          })
-          .catch((err) => {
-            // Autoplay failed (user hasn't interacted with page yet)
-            console.log('Autoplay prevented:', err);
-            setShowPoster(true);
-          });
-      }, 800);
+        // Only attempt programmatic play if video isn't already playing
+        if (video.paused) {
+          video.muted = true;
+          setIsMuted(true);
+          video.play()
+            .then(() => {
+              // handleVideoPlay will be called by onPlay event
+            })
+            .catch((err) => {
+              // Autoplay failed - show poster for manual play
+              console.log('Autoplay prevented:', err);
+              setShowPoster(true);
+            });
+        }
+      }, 100);
 
       return () => clearTimeout(timer);
     }
@@ -228,7 +236,9 @@ const TeacherHeroSection = () => {
                 ref={videoRef}
                 className="absolute inset-0 w-full h-full object-cover"
                 playsInline
+                autoPlay
                 muted={isMuted}
+                onPlay={handleVideoPlay}
                 onEnded={handleVideoEnd}
                 preload="auto"
                 aria-label="Orbit Learn for Teachers explainer video showing how educators can create AI-powered lessons, quizzes, and flashcards"

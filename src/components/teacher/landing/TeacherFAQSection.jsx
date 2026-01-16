@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, HelpCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ChevronDown, ArrowRight } from 'lucide-react';
+import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 const TeacherFAQSection = () => {
+  const { buildPath } = useLocalizedPath();
   const [openIndex, setOpenIndex] = useState(null);
 
   // Only 3 most essential FAQs
@@ -101,6 +104,75 @@ const TeacherFAQSection = () => {
             Email us
           </a>
         </motion.p>
+
+        {/* Final nudge CTA - Gold Star Achievement Style */}
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.1 }}
+          className="mt-12 pt-8 border-t border-teacher-ink/10"
+        >
+          <Link
+            to={buildPath('/teacher/signup')}
+            className="group block max-w-sm mx-auto"
+          >
+            {/* Achievement card */}
+            <div className="relative bg-gradient-to-br from-teacher-gold/10 via-white to-teacher-sage/10 p-6 rounded-2xl border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-1 transition-all">
+              {/* Gold star badge */}
+              <motion.div
+                animate={{ rotate: [0, 5, -5, 0] }}
+                transition={{ duration: 4, repeat: Infinity }}
+                className="absolute -top-5 left-1/2 -translate-x-1/2"
+              >
+                <div className="relative">
+                  <div className="w-12 h-12 bg-teacher-gold rounded-full border-3 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] flex items-center justify-center">
+                    <span className="text-xl">⭐</span>
+                  </div>
+                  {/* Sparkle effects */}
+                  <motion.div
+                    animate={{ scale: [1, 1.2, 1], opacity: [0.5, 1, 0.5] }}
+                    transition={{ duration: 1.5, repeat: Infinity }}
+                    className="absolute -top-1 -right-1 w-3 h-3 bg-teacher-gold rounded-full"
+                  />
+                  <motion.div
+                    animate={{ scale: [1, 1.3, 1], opacity: [0.3, 0.8, 0.3] }}
+                    transition={{ duration: 1.5, repeat: Infinity, delay: 0.3 }}
+                    className="absolute -bottom-0.5 -left-1 w-2 h-2 bg-teacher-gold rounded-full"
+                  />
+                </div>
+              </motion.div>
+
+              {/* Content */}
+              <div className="text-center mt-4">
+                <h3 className="text-teacher-ink font-black text-lg mb-1">
+                  Ready to level up?
+                </h3>
+                <p className="text-teacher-inkLight text-sm mb-4">
+                  Join thousands of teachers saving 10+ hours every week
+                </p>
+
+                {/* Button */}
+                <div className="inline-flex items-center gap-2 bg-teacher-chalk text-white font-bold px-6 py-3 rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] group-hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all">
+                  <span>Start Free Today</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </div>
+
+                {/* Trust badges */}
+                <div className="flex items-center justify-center gap-3 mt-4 text-xs text-teacher-inkLight">
+                  <span className="flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 bg-teacher-sage rounded-full" />
+                    No credit card
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 bg-teacher-sage rounded-full" />
+                    Cancel anytime
+                  </span>
+                </div>
+              </div>
+            </div>
+          </Link>
+        </motion.div>
       </div>
     </section>
   );

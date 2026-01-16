@@ -13,6 +13,7 @@ import {
   TeacherFAQSection,
   TeacherFinalCTASection,
   TeacherExitIntentPopup,
+  TeacherMobileStickyCTA,
 } from '../../components/teacher/landing';
 import LandingFooter from '../../components/Landing/LandingFooter';
 
@@ -438,6 +439,9 @@ const TeacherLandingPage = () => {
 
       {/* Exit Intent Popup - Teacher Toolkit Lead Capture */}
       <TeacherExitIntentPopup />
+
+      {/* Sticky Mobile CTA - Appears after 25% scroll on mobile */}
+      <TeacherMobileStickyCTA />
     </div>
   );
 };

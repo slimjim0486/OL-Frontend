@@ -218,17 +218,17 @@ const ParentDashboard = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 + index * 0.05 }}
             whileHover={{ y: -4 }}
-            className="bg-white p-4 md:p-5 rounded-2xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] transition-all"
+            className="bg-white p-3 sm:p-4 md:p-5 rounded-2xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] transition-all"
           >
-            <div className="flex items-center gap-3">
-              <div className={`w-12 h-12 ${stat.bgColor} rounded-xl border-2 border-black flex items-center justify-center`}>
-                <stat.icon className={`w-6 h-6 text-${stat.color}`} />
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className={`w-10 h-10 sm:w-12 sm:h-12 shrink-0 ${stat.bgColor} rounded-xl border-2 border-black flex items-center justify-center`}>
+                <stat.icon className={`w-5 h-5 sm:w-6 sm:h-6 text-${stat.color}`} />
               </div>
-              <div>
-                <p className="text-2xl font-black text-gray-900">
+              <div className="min-w-0">
+                <p className="text-xl sm:text-2xl font-black text-gray-900">
                   {statValues[index]}{stat.suffix || ''}
                 </p>
-                <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                <p className="text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wide truncate">
                   {t(`dashboard.stats.${stat.labelKey}`)}
                 </p>
               </div>
@@ -270,16 +270,16 @@ const ParentDashboard = () => {
                 className="bg-white rounded-2xl border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transition-all overflow-hidden"
               >
                 {/* Card header with gradient */}
-                <div className="bg-gradient-to-r from-nanobanana-yellow/30 to-nanobanana-blue/20 p-4 border-b-3 border-black">
-                  <div className="flex items-center gap-3">
-                    <div className="w-16 h-16 bg-white rounded-full border-3 border-black flex items-center justify-center text-3xl shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                <div className="bg-gradient-to-r from-nanobanana-yellow/30 to-nanobanana-blue/20 p-3 sm:p-4 border-b-3 border-black">
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    <div className="w-12 h-12 sm:w-16 sm:h-16 shrink-0 bg-white rounded-full border-3 border-black flex items-center justify-center text-2xl sm:text-3xl shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
                       {getAvatarEmoji(child.avatarUrl)}
                     </div>
-                    <div className="flex-1">
-                      <h3 className="font-bold text-lg text-gray-900">{child.displayName}</h3>
-                      <p className="text-sm text-gray-600">{t('dashboard.yearsOld', { age: child.age })}</p>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-bold text-base sm:text-lg text-gray-900 truncate">{child.displayName}</h3>
+                      <p className="text-xs sm:text-sm text-gray-600">{t('dashboard.yearsOld', { age: child.age })}</p>
                     </div>
-                    <span className={`text-xs font-bold px-3 py-1.5 rounded-full border-2 border-black ${
+                    <span className={`shrink-0 text-[10px] sm:text-xs font-bold px-2 sm:px-3 py-1 sm:py-1.5 rounded-full border-2 border-black ${
                       child.wasActiveToday
                         ? 'bg-nanobanana-green text-white'
                         : 'bg-gray-100 text-gray-600'
@@ -290,19 +290,19 @@ const ParentDashboard = () => {
                 </div>
 
                 {/* Stats row */}
-                <div className="p-4">
-                  <div className="flex justify-between gap-2 mb-4">
-                    <div className="flex-1 bg-blue-50 rounded-xl p-3 text-center border-2 border-blue-200">
-                      <p className="text-xl font-black text-nanobanana-blue">{child.lessonsCompleted}</p>
-                      <p className="text-xs font-medium text-gray-600">{t('dashboard.lessons')}</p>
+                <div className="p-3 sm:p-4">
+                  <div className="grid grid-cols-3 gap-2 mb-4">
+                    <div className="bg-blue-50 rounded-xl p-2 sm:p-3 text-center border-2 border-blue-200">
+                      <p className="text-lg sm:text-xl font-black text-nanobanana-blue">{child.lessonsCompleted}</p>
+                      <p className="text-[10px] sm:text-xs font-medium text-gray-600">{t('dashboard.lessons')}</p>
                     </div>
-                    <div className="flex-1 bg-orange-50 rounded-xl p-3 text-center border-2 border-orange-200">
-                      <p className="text-xl font-black text-orange-500">{child.currentStreak}</p>
-                      <p className="text-xs font-medium text-gray-600">{t('dashboard.streak')}</p>
+                    <div className="bg-orange-50 rounded-xl p-2 sm:p-3 text-center border-2 border-orange-200">
+                      <p className="text-lg sm:text-xl font-black text-orange-500">{child.currentStreak}</p>
+                      <p className="text-[10px] sm:text-xs font-medium text-gray-600">{t('dashboard.streak')}</p>
                     </div>
-                    <div className="flex-1 bg-yellow-50 rounded-xl p-3 text-center border-2 border-yellow-200">
-                      <p className="text-xl font-black text-nanobanana-yellow">{child.level}</p>
-                      <p className="text-xs font-medium text-gray-600">{t('dashboard.level')}</p>
+                    <div className="bg-yellow-50 rounded-xl p-2 sm:p-3 text-center border-2 border-yellow-200">
+                      <p className="text-lg sm:text-xl font-black text-nanobanana-yellow">{child.level}</p>
+                      <p className="text-[10px] sm:text-xs font-medium text-gray-600">{t('dashboard.level')}</p>
                     </div>
                   </div>
 
@@ -367,18 +367,18 @@ const ParentDashboard = () => {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.35 + index * 0.05 }}
-                className={`flex items-center gap-4 p-4 ${
+                className={`flex items-center gap-2 sm:gap-4 p-3 sm:p-4 ${
                   index !== recentActivity.length - 1 ? 'border-b-2 border-gray-100' : ''
                 } hover:bg-gray-50 transition-colors`}
               >
-                <div className="w-12 h-12 bg-gradient-to-br from-nanobanana-yellow/30 to-nanobanana-blue/20 rounded-xl border-2 border-black flex items-center justify-center text-xl">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 bg-gradient-to-br from-nanobanana-yellow/30 to-nanobanana-blue/20 rounded-xl border-2 border-black flex items-center justify-center text-lg sm:text-xl">
                   {activity.icon}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-bold text-gray-900 text-sm">{activity.child}</p>
-                  <p className="text-gray-600 text-sm truncate">{activity.action}</p>
+                  <p className="font-bold text-gray-900 text-xs sm:text-sm">{activity.child}</p>
+                  <p className="text-gray-600 text-xs sm:text-sm truncate">{activity.action}</p>
                 </div>
-                <span className="text-xs font-medium text-gray-400 whitespace-nowrap">
+                <span className="text-[10px] sm:text-xs font-medium text-gray-400 whitespace-nowrap shrink-0">
                   {activity.time}
                 </span>
               </motion.div>
@@ -419,12 +419,12 @@ const ParentDashboard = () => {
               whileHover={{ y: -4, scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => navigate(action.path)}
-              className={`${action.color} p-5 rounded-2xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] transition-all flex flex-col items-center gap-3`}
+              className={`${action.color} p-3 sm:p-5 rounded-2xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] transition-all flex flex-col items-center gap-2 sm:gap-3`}
             >
-              <div className={`w-12 h-12 bg-white rounded-xl ${action.borderColor} border-2 flex items-center justify-center`}>
-                <action.icon className={`w-6 h-6 ${action.iconColor}`} />
+              <div className={`w-10 h-10 sm:w-12 sm:h-12 bg-white rounded-xl ${action.borderColor} border-2 flex items-center justify-center`}>
+                <action.icon className={`w-5 h-5 sm:w-6 sm:h-6 ${action.iconColor}`} />
               </div>
-              <span className="text-sm font-bold text-gray-800 text-center">
+              <span className="text-xs sm:text-sm font-bold text-gray-800 text-center leading-tight">
                 {t(`dashboard.actions.${action.labelKey}`)}
               </span>
             </motion.button>

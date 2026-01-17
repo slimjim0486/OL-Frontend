@@ -42,7 +42,7 @@ const VoiceSettings = ({ children = [], onSuccess, onError }) => {
         await api.delete(`/parent/voice-consent/${childId}`);
         onSuccess?.('Voice input disabled');
       } else {
-        await api.post(`/parent/voice-consent/${childId}`);
+        await api.post(`/parent/voice-consent/${childId}`, { acknowledgment: true });
         onSuccess?.('Voice input enabled');
       }
       fetchVoiceConsents();

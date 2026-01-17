@@ -184,8 +184,9 @@ const OnboardingFlow = ({ initialStep = STEPS.SIGNUP }) => {
     // Clear any stale tokens when switching to sign-in mode
     // This prevents "Invalid token" errors from previous incomplete sessions
     tokenManager.clearStaleTokens();
-    console.log('[Onboarding] Switched to sign-in mode, cleared stale tokens');
-    goToStep(STEPS.SIGNIN);
+    console.log('[Onboarding] Navigating to login page');
+    // Navigate to the dedicated login page instead of staying in onboarding flow
+    navigate(buildPath('/login'));
   };
 
   const handleSwitchToSignUp = () => {

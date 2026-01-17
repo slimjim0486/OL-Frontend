@@ -1,8 +1,9 @@
 import React, { useLayoutEffect, useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
+import { Menu, X, GraduationCap, DollarSign } from 'lucide-react';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 
 import {
@@ -389,6 +390,7 @@ const breadcrumbSchema = {
 
 const HomePage = () => {
   const [scrolled, setScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { t } = useTranslation(['landing', 'common']);
   const { lang } = useParams();
 
@@ -405,6 +407,15 @@ const HomePage = () => {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  // Scroll to section helper for mobile menu
+  const scrollToSection = (sectionId) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+    setIsMobileMenuOpen(false);
+  };
 
   return (
     <div className="min-h-screen bg-white font-sans text-gray-900">
@@ -496,14 +507,20 @@ const HomePage = () => {
             </picture>
           </Link>
 
-          {/* Right side - Minimal CTAs */}
-          <div className="flex items-center gap-2 md:gap-3">
+          {/* Desktop Navigation */}
+          <div className="hidden md:flex items-center gap-2 md:gap-3">
             {/* Language Switcher */}
-            <LanguageSwitcher variant="icon" className="hidden sm:flex" />
+            <LanguageSwitcher variant="icon" />
 
+            <button
+              onClick={() => scrollToSection('pricing')}
+              className="inline-flex items-center justify-center px-3 md:px-4 py-2 md:py-2.5 font-bold text-gray-500 hover:text-nanobanana-blue transition-colors rounded-xl hover:bg-nanobanana-blue/5 text-sm"
+            >
+              {t('common:nav.pricing', 'Pricing')}
+            </button>
             <Link
               to={`/${lang || 'en'}/teacher`}
-              className="hidden sm:inline-flex items-center justify-center px-3 md:px-4 py-2 md:py-2.5 font-bold text-gray-500 hover:text-[#2D5A4A] transition-colors rounded-xl hover:bg-[#2D5A4A]/5 text-sm"
+              className="inline-flex items-center justify-center px-3 md:px-4 py-2 md:py-2.5 font-bold text-gray-500 hover:text-[#2D5A4A] transition-colors rounded-xl hover:bg-[#2D5A4A]/5 text-sm"
             >
               {t('common:nav.teachers', 'For Teachers')}
             </Link>
@@ -519,11 +536,73 @@ const HomePage = () => {
               reloadDocument
               className="inline-flex items-center justify-center bg-nanobanana-blue text-white px-4 md:px-6 py-2 md:py-3 rounded-xl md:rounded-2xl font-bold text-sm md:text-base border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-1px] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all active:translate-y-[1px] active:shadow-none"
             >
-              <span className="sm:hidden">{t('hero.ctaMobile', 'Try Free')}</span>
-              <span className="hidden sm:inline">{t('hero.cta', 'Try Free — No Credit Card')}</span>
+              {t('hero.cta', 'Try Free — No Credit Card')}
             </Link>
           </div>
+
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="md:hidden p-2 text-gray-700 hover:bg-black/5 rounded-lg transition-colors"
+            aria-label="Toggle menu"
+          >
+            {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
         </div>
+
+        {/* Mobile Menu Dropdown */}
+        <AnimatePresence>
+          {isMobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.2 }}
+              className="md:hidden mt-2 bg-white/95 backdrop-blur-xl rounded-2xl border-2 border-black/10 shadow-[0_8px_32px_rgba(0,0,0,0.15)] p-4"
+            >
+              <div className="space-y-1">
+                <button
+                  onClick={() => scrollToSection('pricing')}
+                  className="flex items-center gap-3 w-full px-4 py-3 text-base font-semibold text-gray-700 hover:bg-nanobanana-blue/10 rounded-xl transition-colors"
+                >
+                  <DollarSign className="w-5 h-5 text-nanobanana-blue" />
+                  {t('common:nav.pricing', 'Pricing')}
+                </button>
+                <Link
+                  to={`/${lang || 'en'}/teacher`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center gap-3 w-full px-4 py-3 text-base font-semibold text-gray-700 hover:bg-[#2D5A4A]/10 rounded-xl transition-colors"
+                >
+                  <GraduationCap className="w-5 h-5 text-[#2D5A4A]" />
+                  {t('common:nav.teachers', 'For Teachers')}
+                </Link>
+              </div>
+
+              <div className="mt-4 pt-4 border-t border-black/10 space-y-2">
+                {/* Language Switcher for mobile */}
+                <div className="px-4 py-2">
+                  <LanguageSwitcher variant="full" />
+                </div>
+                <Link
+                  to={`/${lang || 'en'}/login`}
+                  reloadDocument
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block w-full text-center px-4 py-3 text-base font-bold text-gray-700 hover:bg-black/5 rounded-xl transition-colors"
+                >
+                  {t('common:nav.login', 'Sign In')}
+                </Link>
+                <Link
+                  to={`/${lang || 'en'}/onboarding`}
+                  reloadDocument
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center justify-center gap-2 w-full px-4 py-3 bg-nanobanana-blue text-white text-base font-bold rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
+                >
+                  {t('hero.ctaMobile', 'Try Free')}
+                </Link>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.nav>
 
       {/* Main Content - Simplified flow */}

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
+import { tokenManager } from '../../services/api/tokenManager';
 import SignUpStep from './SignUpStep';
 import EmailVerificationStep from './EmailVerificationStep';
 import ConsentMethodStep from './ConsentMethodStep';
@@ -127,28 +128,82 @@ const OnboardingFlow = ({ initialStep = STEPS.SIGNUP }) => {
   };
 
   const handleSignInComplete = (result) => {
+    console.log('[Onboarding] Sign-in complete, checking user state for redirect', result);
+
     // Handle Google Sign-In from sign-in form
     if (result && typeof result === 'object' && result.isGoogleAuth) {
-      // For returning Google users, useEffect handles redirect based on state
-      // For new users who signed up via Google from sign-in form, go to consent
+      // For new users who signed up via Google, go to consent (email already verified by Google)
       if (result.isNewUser) {
+        console.log('[Onboarding] New Google user, going to consent');
         goToStep(STEPS.CONSENT_METHOD);
+        return;
+      }
+      // For returning Google users, continue to check state and redirect below
+    }
+
+    // For regular sign-in, result contains { success, user, children }
+    // Use this data directly to determine redirection instead of relying on context
+    if (result && typeof result === 'object' && result.success) {
+      const signedInUser = result.user;
+      const signedInChildren = result.children || [];
+      const userHasConsent = signedInUser?.consentStatus === 'verified';
+      const userNeedsEmailVerification = signedInUser && !signedInUser.emailVerified;
+
+      console.log('[Onboarding] Sign-in result:', {
+        hasConsent: userHasConsent,
+        childrenCount: signedInChildren.length,
+        emailVerified: signedInUser?.emailVerified,
+        consentStatus: signedInUser?.consentStatus,
+      });
+
+      if (userNeedsEmailVerification) {
+        // Needs email verification
+        console.log('[Onboarding] User needs email verification');
+        goToStep(STEPS.EMAIL_VERIFICATION);
+      } else if (!userHasConsent) {
+        // Needs consent
+        console.log('[Onboarding] User needs consent');
+        goToStep(STEPS.CONSENT_METHOD);
+      } else if (signedInChildren.length === 0) {
+        // Needs to create a child profile
+        console.log('[Onboarding] User needs child profile');
+        goToStep(STEPS.CREATE_PROFILE);
+      } else {
+        // Fully set up user - go to dashboard
+        console.log('[Onboarding] User fully set up, redirecting to dashboard');
+        navigate(buildPath('/learn'));
       }
       return;
     }
-    // After regular sign in, the useEffect will handle redirecting based on user state
+
+    // Fallback - let useEffect handle it
+    console.log('[Onboarding] Sign-in complete, useEffect will handle redirect');
   };
 
   const handleSwitchToSignIn = () => {
+    // Clear any stale tokens when switching to sign-in mode
+    // This prevents "Invalid token" errors from previous incomplete sessions
+    tokenManager.clearStaleTokens();
+    console.log('[Onboarding] Switched to sign-in mode, cleared stale tokens');
     goToStep(STEPS.SIGNIN);
   };
 
   const handleSwitchToSignUp = () => {
+    // Clear any stale tokens when switching to sign-up mode
+    tokenManager.clearStaleTokens();
+    console.log('[Onboarding] Switched to sign-up mode, cleared stale tokens');
     goToStep(STEPS.SIGNUP);
   };
 
   const handleEmailVerified = () => {
-    goToStep(STEPS.CONSENT_METHOD);
+    console.log('[Onboarding] Email verified, transitioning to consent step');
+    try {
+      goToStep(STEPS.CONSENT_METHOD);
+    } catch (error) {
+      console.error('[Onboarding] Error transitioning to consent step:', error);
+      // Fallback: try navigating directly to onboarding which will handle the state
+      navigate(buildPath('/onboarding'));
+    }
   };
 
   const handleConsentMethodSelected = (method, id) => {

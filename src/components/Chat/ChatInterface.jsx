@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Image, FileText, Sparkles, Clock, RefreshCw, Trash2, BookOpen, Loader2, HelpCircle, ZoomIn, ChevronDown, ChevronUp, ArrowRight, Volume2, Play, Pause, RotateCcw } from 'lucide-react';
+import { Send, Image, FileText, Sparkles, Clock, RefreshCw, Trash2, BookOpen, Loader2, HelpCircle, ZoomIn, ChevronDown, ChevronUp, ArrowRight, Volume2, Play, Pause, RotateCcw, Mic } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import Ollie from '../Avatar/Ollie';
@@ -9,11 +9,14 @@ import FlashcardInline from './FlashcardInline';
 import SummaryInline from './SummaryInline';
 import QuizInline from './QuizInline';
 import ExpandedViewModal from './ExpandedViewModal';
+import { VoiceButton } from '../Voice';
+import { useVoice } from '../../context/VoiceContext';
 import { useLessonContext } from '../../context/LessonContext';
 import { useChatContext } from '../../context/ChatContext';
 import { useLessonActions } from '../../hooks/useLessonActions';
 import { chatAPI } from '../../services/api/chatAPI';
 import { quizAPI } from '../../services/api/quizAPI';
+import { voiceAPI } from '../../services/api/voiceAPI';
 
 // Maximum messages allowed in demo mode before prompting sign-up
 const DEMO_MESSAGE_LIMIT = 3;
@@ -103,6 +106,10 @@ const ChatInterface = ({
     const [audioDuration, setAudioDuration] = useState(0);
     const audioRef = useRef(null);
     const progressBarRef = useRef(null);
+
+    // Voice input state
+    const { canUseVoice } = useVoice();
+    const [isVoiceTranscribing, setIsVoiceTranscribing] = useState(false);
 
     // Expanded view modal state
     const [expandedView, setExpandedView] = useState({ isOpen: false, type: null, data: null });
@@ -718,6 +725,32 @@ const ChatInterface = ({
     const isChatDisabled = !demoMode && !activeLesson && !isProcessing;
     const isInputDisabled = isChatDisabled || chatContext?.isLoading;
 
+    // Handle voice transcription for chat
+    const handleVoiceRecording = useCallback(async ({ formData }) => {
+        if (isVoiceTranscribing || isInputDisabled) return;
+
+        setIsVoiceTranscribing(true);
+        try {
+            const response = await voiceAPI.transcribeChatMessage(formData);
+
+            if (response.success && response.data?.text) {
+                const transcribedText = response.data.text;
+                // Set the transcribed text as the input and auto-send
+                handleInputChange(transcribedText);
+                // Auto-send after a brief delay to show the transcription
+                setTimeout(() => {
+                    if (transcribedText.trim()) {
+                        handleSend();
+                    }
+                }, 300);
+            }
+        } catch (error) {
+            console.error('Voice transcription error:', error);
+        } finally {
+            setIsVoiceTranscribing(false);
+        }
+    }, [isVoiceTranscribing, isInputDisabled, handleInputChange, handleSend]);
+
     // Get display messages with proper format
     const displayMessages = messages.map(msg => ({
         id: msg.id || msg.timestamp?.getTime() || Date.now(),
@@ -1299,15 +1332,27 @@ const ChatInterface = ({
                             onChange={(e) => handleInputChange(e.target.value)}
                             onKeyDown={handleKeyDown}
                             placeholder={activeLesson ? "Ask Ollie about the lesson..." : "Upload a lesson to start chatting..."}
-                            disabled={isInputDisabled}
+                            disabled={isInputDisabled || isVoiceTranscribing}
                             className="flex-1 p-3 border-2 border-black rounded-xl focus:outline-none focus:ring-2 focus:ring-nanobanana-yellow shadow-[2px_2px_0px_0px_rgba(0,0,0,0.1)] disabled:bg-gray-100 disabled:cursor-not-allowed"
                         />
+                        {/* Voice Input Button */}
+                        {canUseVoice && !isChatDisabled && (
+                            <VoiceButton
+                                context="chat"
+                                onTranscription={handleVoiceRecording}
+                                disabled={isInputDisabled || isVoiceTranscribing}
+                            />
+                        )}
                         <button
                             onClick={handleSend}
-                            disabled={isInputDisabled || !input.trim()}
+                            disabled={isInputDisabled || !input.trim() || isVoiceTranscribing}
                             className="p-3 bg-nanobanana-blue text-white border-2 border-black rounded-xl hover:bg-blue-600 transition-colors shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:shadow-none disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            <Send className="w-5 h-5" />
+                            {isVoiceTranscribing ? (
+                                <Loader2 className="w-5 h-5 animate-spin" />
+                            ) : (
+                                <Send className="w-5 h-5" />
+                            )}
                         </button>
                     </div>
                 )}
@@ -1323,7 +1368,18 @@ const ChatInterface = ({
                 {/* Input hints */}
                 {!demoMode && !isChatDisabled && (
                     <div className="mt-1 flex items-center justify-between text-[10px] text-gray-400 px-1">
-                        <span>Press Enter to send</span>
+                        <span>
+                            {isVoiceTranscribing ? (
+                                <span className="flex items-center gap-1">
+                                    <Mic className="w-3 h-3 animate-pulse text-red-500" />
+                                    Listening...
+                                </span>
+                            ) : canUseVoice ? (
+                                'Press Enter or tap mic to speak'
+                            ) : (
+                                'Press Enter to send'
+                            )}
+                        </span>
                         {safetyFlags.length > 0 && (
                             <span className="flex items-center gap-1">
                                 Safety filters active

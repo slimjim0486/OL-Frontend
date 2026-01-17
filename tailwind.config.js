@@ -64,6 +64,21 @@ export default {
                 'pulse-soft': 'pulse-soft 2s ease-in-out infinite',
                 'slide-up': 'slide-up 0.5s ease-out',
                 'fade-in': 'fade-in 0.3s ease-out',
+                // Voice component animations
+                'voice-pulse': 'voice-pulse 1.5s ease-in-out infinite',
+                'voice-wave-1': 'voice-wave 0.8s ease-in-out infinite',
+                'voice-wave-2': 'voice-wave 0.8s ease-in-out infinite 0.1s',
+                'voice-wave-3': 'voice-wave 0.8s ease-in-out infinite 0.2s',
+                'voice-wave-4': 'voice-wave 0.8s ease-in-out infinite 0.3s',
+                'voice-wave-5': 'voice-wave 0.8s ease-in-out infinite 0.4s',
+                'voice-ring': 'voice-ring 1.5s ease-out infinite',
+                'voice-ring-2': 'voice-ring 1.5s ease-out infinite 0.5s',
+                'voice-ring-3': 'voice-ring 1.5s ease-out infinite 1s',
+                'bounce-in': 'bounce-in 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55)',
+                'wiggle': 'wiggle 0.5s ease-in-out',
+                'listening-dots': 'listening-dots 1.4s ease-in-out infinite',
+                'listening-dots-2': 'listening-dots 1.4s ease-in-out infinite 0.2s',
+                'listening-dots-3': 'listening-dots 1.4s ease-in-out infinite 0.4s',
             },
             keyframes: {
                 float: {
@@ -81,6 +96,32 @@ export default {
                 'fade-in': {
                     '0%': { opacity: '0' },
                     '100%': { opacity: '1' },
+                },
+                // Voice component keyframes
+                'voice-pulse': {
+                    '0%, 100%': { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(255, 215, 0, 0.4)' },
+                    '50%': { transform: 'scale(1.05)', boxShadow: '0 0 0 10px rgba(255, 215, 0, 0)' },
+                },
+                'voice-wave': {
+                    '0%, 100%': { transform: 'scaleY(0.5)' },
+                    '50%': { transform: 'scaleY(1)' },
+                },
+                'voice-ring': {
+                    '0%': { transform: 'scale(1)', opacity: '0.6' },
+                    '100%': { transform: 'scale(2)', opacity: '0' },
+                },
+                'bounce-in': {
+                    '0%': { transform: 'scale(0)', opacity: '0' },
+                    '50%': { transform: 'scale(1.1)' },
+                    '100%': { transform: 'scale(1)', opacity: '1' },
+                },
+                'wiggle': {
+                    '0%, 100%': { transform: 'rotate(-3deg)' },
+                    '50%': { transform: 'rotate(3deg)' },
+                },
+                'listening-dots': {
+                    '0%, 80%, 100%': { transform: 'scale(0.6)', opacity: '0.5' },
+                    '40%': { transform: 'scale(1)', opacity: '1' },
                 },
             },
         },

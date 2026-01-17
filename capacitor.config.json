@@ -7,5 +7,13 @@
   },
   "ios": {
     "contentInset": "automatic"
+  },
+  "plugins": {
+    "GoogleAuth": {
+      "scopes": ["profile", "email"],
+      "serverClientId": "68364167744-5ttmhcuhe9o4vb59duvqvlmhvovs56e0.apps.googleusercontent.com",
+      "forceCodeForRefreshToken": true,
+      "iosClientId": "68364167744-uj0jvsgh46ug74710reervgchge14r3s.apps.googleusercontent.com"
+    }
   }
 }

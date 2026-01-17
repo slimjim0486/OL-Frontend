@@ -81,6 +81,7 @@ export function AuthProvider({ children }) {
 
         if (!hasAccessToken && !tokenManager.getRefreshToken()) {
           // No tokens at all - user needs to log in
+          console.log('[Auth] No tokens found, user needs to log in');
           return;
         }
 
@@ -90,9 +91,11 @@ export function AuthProvider({ children }) {
             const response = await authAPI.getCurrentUser();
             const userData = response.data || response;
             setUserDataFromResponse(userData);
+            console.log('[Auth] Restored session from existing token');
             return;
           } catch (err) {
-            console.log('Access token invalid, attempting refresh...');
+            // Token is invalid/expired - this is expected for stale sessions
+            console.log('[Auth] Access token invalid, attempting refresh...');
           }
         }
 
@@ -103,16 +106,21 @@ export function AuthProvider({ children }) {
             const userResponse = await authAPI.getCurrentUser();
             const userData = userResponse.data || userResponse;
             setUserDataFromResponse(userData);
-            console.log('Token refreshed successfully');
+            console.log('[Auth] Token refreshed successfully');
             return;
           } catch (refreshErr) {
-            console.error('Token refresh failed:', refreshErr);
-            tokenManager.clearTokens();
+            // Refresh failed - clear stale tokens silently
+            // This is expected for old sessions, so we use clearStaleTokens
+            // instead of clearTokens to avoid triggering unnecessary state updates
+            console.log('[Auth] Token refresh failed, clearing stale tokens');
+            tokenManager.clearStaleTokens();
           }
         }
       } catch (err) {
-        console.error('Load auth error:', err);
-        setError(err.message);
+        // Unexpected error during auth loading
+        console.error('[Auth] Unexpected error during auth loading:', err);
+        // Don't set error state for auth loading issues - just clear tokens and let user log in fresh
+        tokenManager.clearStaleTokens();
       } finally {
         setIsLoading(false);
         setIsInitialized(true);
@@ -126,6 +134,10 @@ export function AuthProvider({ children }) {
   const signUp = useCallback(async (email, password, firstName, lastName) => {
     setIsLoading(true);
     setError(null);
+
+    // Clear any stale tokens from previous sessions to prevent
+    // "Invalid token" errors during the signup flow
+    tokenManager.clearStaleTokens();
 
     try {
       const response = await authAPI.signUp({ email, password, firstName, lastName });
@@ -353,24 +365,46 @@ export function AuthProvider({ children }) {
 
   // Verify email - also logs user in after successful verification
   const verifyEmail = useCallback(async (email, code) => {
-    const response = await authAPI.verifyEmail(email, code);
+    try {
+      const response = await authAPI.verifyEmail(email, code);
 
-    if (response.success && response.token) {
-      // Set user data
-      setUser(response.parent);
-      setChildProfiles(response.children || []);
+      if (response.success && response.token) {
+        try {
+          // Set user data - wrapped in try-catch to ensure we return response even if state update fails
+          setUser(response.parent);
+          setChildProfiles(response.children || []);
 
-      // Set first child as current profile if any
-      if (response.children?.length > 0) {
-        setCurrentProfile(response.children[0]);
-        safeSetItem('current_profile_id', response.children[0].id);
-        storageManager.initialize(response.parent.id, response.children[0].id);
-      } else {
-        storageManager.initialize(response.parent.id, null);
+          // Set first child as current profile if any
+          if (response.children?.length > 0) {
+            setCurrentProfile(response.children[0]);
+            safeSetItem('current_profile_id', response.children[0].id);
+            storageManager.initialize(response.parent.id, response.children[0].id);
+          } else {
+            storageManager.initialize(response.parent.id, null);
+          }
+
+          // Mark auth as initialized since we now have valid tokens
+          setIsInitialized(true);
+          setIsLoading(false);
+        } catch (stateError) {
+          // Log state update errors but don't fail the verification
+          console.error('[Auth] Error updating state after email verification:', stateError);
+          // The tokens are already stored by authAPI.verifyEmail, so the user can still proceed
+        }
+      } else if (!response.success) {
+        // Log verification failures for debugging
+        console.log('[Auth] Email verification failed:', response.error);
       }
-    }
 
-    return response;
+      return response;
+    } catch (error) {
+      // Handle network errors or unexpected failures
+      console.error('[Auth] Email verification error:', error);
+      return {
+        success: false,
+        error: error.message || 'Verification failed. Please try again.',
+      };
+    }
   }, [safeSetItem]);
 
   // Switch to child mode (uses child token)

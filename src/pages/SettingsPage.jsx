@@ -4,6 +4,7 @@ import { settingsAPI } from '../services/api/settingsAPI';
 import { shareAPI } from '../services/api/shareAPI';
 import { useAuth } from '../context/AuthContext';
 import ResetKBQModal from '../components/Parent/ResetKBQModal';
+import { VoiceSettings } from '../components/Voice';
 import soundManager from '../utils/soundManager';
 import './SettingsPage.css';
 
@@ -755,6 +756,15 @@ const SettingsPage = () => {
                 </button>
               </div>
             </div>
+
+            {/* Voice Features */}
+            {children.length > 0 && (
+              <VoiceSettings
+                children={children}
+                onSuccess={(msg) => setSuccessMessage(msg)}
+                onError={(msg) => setFormErrors(prev => ({ ...prev, voice: msg }))}
+              />
+            )}
           </div>
         )}
 

@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, X, ChevronRight, Trophy, RotateCcw, BookOpen, ChevronDown, ChevronUp } from 'lucide-react';
+import { VoiceButton, VoiceConfirmation } from '../Voice';
+import { useVoice } from '../../context/VoiceContext';
+import { voiceAPI } from '../../services/api/voiceAPI';
 
 /**
  * QuizInline - Displays an interactive quiz inline in the chat
@@ -15,6 +18,13 @@ const QuizInline = ({ quiz, onComplete }) => {
     const [answers, setAnswers] = useState([]);
     const [showResults, setShowResults] = useState(false);
     const [showAnswerKey, setShowAnswerKey] = useState(false);
+
+    // Voice input state
+    const { canUseVoice } = useVoice();
+    const [isTranscribing, setIsTranscribing] = useState(false);
+    const [showVoiceConfirmation, setShowVoiceConfirmation] = useState(false);
+    const [voiceTranscription, setVoiceTranscription] = useState(null);
+    const [matchedAnswerIndex, setMatchedAnswerIndex] = useState(null);
 
     if (!quiz || !quiz.questions || quiz.questions.length === 0) {
         return (
@@ -81,6 +91,64 @@ const QuizInline = ({ quiz, onComplete }) => {
         setShowResults(false);
         setShowAnswerKey(false);
     };
+
+    // Voice input handlers
+    const handleVoiceRecording = useCallback(async ({ formData }) => {
+        if (isAnswered || isTranscribing) return;
+
+        setIsTranscribing(true);
+        try {
+            // Add the current question options to the form data for matching
+            const options = currentQuestion.options;
+            formData.append('options', JSON.stringify(options));
+
+            const response = await voiceAPI.transcribeAndMatch(formData);
+
+            if (response.success && response.data) {
+                const { text, matchedIndex, matchConfidence } = response.data;
+                setVoiceTranscription(text);
+
+                if (matchedIndex !== null && matchedIndex !== undefined) {
+                    setMatchedAnswerIndex(matchedIndex);
+
+                    // If confidence is high (> 70%), auto-select; otherwise show confirmation
+                    if (matchConfidence >= 0.7) {
+                        handleSelectAnswer(matchedIndex);
+                    } else {
+                        setShowVoiceConfirmation(true);
+                    }
+                } else {
+                    // No match found, show confirmation with transcription
+                    setShowVoiceConfirmation(true);
+                }
+            }
+        } catch (error) {
+            console.error('Voice transcription error:', error);
+        } finally {
+            setIsTranscribing(false);
+        }
+    }, [currentQuestion, isAnswered, isTranscribing]);
+
+    const handleVoiceConfirm = useCallback(() => {
+        if (matchedAnswerIndex !== null) {
+            handleSelectAnswer(matchedAnswerIndex);
+        }
+        setShowVoiceConfirmation(false);
+        setVoiceTranscription(null);
+        setMatchedAnswerIndex(null);
+    }, [matchedAnswerIndex, handleSelectAnswer]);
+
+    const handleVoiceRetry = useCallback(() => {
+        setShowVoiceConfirmation(false);
+        setVoiceTranscription(null);
+        setMatchedAnswerIndex(null);
+    }, []);
+
+    const handleVoiceCancel = useCallback(() => {
+        setShowVoiceConfirmation(false);
+        setVoiceTranscription(null);
+        setMatchedAnswerIndex(null);
+    }, []);
 
     const getOptionStyle = (index) => {
         if (!isAnswered) {
@@ -347,8 +415,38 @@ const QuizInline = ({ quiz, onComplete }) => {
                             </motion.button>
                         ))}
                     </div>
+
+                    {/* Voice Input Button */}
+                    {canUseVoice && !isAnswered && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="mt-4 flex items-center justify-center gap-3"
+                        >
+                            <span className="text-xs text-gray-500 font-medium">
+                                {isTranscribing ? 'Listening...' : 'Or speak your answer:'}
+                            </span>
+                            <VoiceButton
+                                context="quiz"
+                                onTranscription={handleVoiceRecording}
+                                disabled={isAnswered || isTranscribing}
+                            />
+                        </motion.div>
+                    )}
                 </motion.div>
             </AnimatePresence>
+
+            {/* Voice Confirmation Modal */}
+            {showVoiceConfirmation && (
+                <VoiceConfirmation
+                    transcription={voiceTranscription}
+                    matchedOption={matchedAnswerIndex !== null ? currentQuestion.options[matchedAnswerIndex] : null}
+                    matchedOptionLabel={matchedAnswerIndex !== null ? String.fromCharCode(65 + matchedAnswerIndex) : null}
+                    onConfirm={handleVoiceConfirm}
+                    onRetry={handleVoiceRetry}
+                    onCancel={handleVoiceCancel}
+                />
+            )}
 
             {/* Feedback */}
             <AnimatePresence>

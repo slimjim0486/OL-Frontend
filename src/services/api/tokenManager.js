@@ -186,6 +186,24 @@ export const tokenManager = {
   },
 
   /**
+   * Clear stale tokens silently (for fresh signup)
+   * This clears tokens without triggering auth state listeners,
+   * useful when starting a fresh signup flow to prevent stale token issues.
+   */
+  clearStaleTokens() {
+    accessToken = null;
+    childAccessToken = null;
+    refreshToken = null;
+    safeRemoveItem('auth_token');
+    safeRemoveItem('refresh_token');
+    safeRemoveItem('child_token');
+    safeRemoveItem('current_profile_id');
+    // Note: We intentionally don't call notifyListeners() here
+    // to avoid triggering side effects during signup
+    console.log('[TokenManager] Cleared stale tokens for fresh signup');
+  },
+
+  /**
    * Get refresh token from storage (memory first, then localStorage)
    */
   getRefreshToken() {

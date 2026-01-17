@@ -1,45 +1,63 @@
 /* StudyPage iPad Landscape Optimizations */
 
-/* iPad landscape: expand lesson canvas, reduce chat width */
+/* iPad landscape: split layout with chat extending to screen edge */
 @media (min-width: 768px) and (max-width: 1366px) and (orientation: landscape) {
   .study-layout {
     display: flex;
     flex-direction: row;
+    padding-right: 0 !important;
   }
 
-  /* Lesson canvas - expand to 70% on iPad landscape */
+  /* Lesson canvas - 55% on iPad landscape */
   .study-lesson-pane {
-    width: 70% !important;
+    width: 55% !important;
     flex: none !important;
   }
 
-  /* Chat pane - reduce to 30% on iPad landscape */
+  /* Chat pane - 45% on iPad landscape, extend to screen edge */
   .study-chat-pane {
-    width: 30% !important;
+    width: 45% !important;
     flex: none !important;
+    padding-right: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  /* Chat container inside - extend to edge */
+  .study-chat-pane > div {
+    margin-right: 0 !important;
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
   }
 
   /* PDF viewer pane - also expand */
   .study-pdf-pane {
-    width: 65% !important;
+    width: 55% !important;
     flex: none !important;
   }
 
-  /* PDF chat pane */
+  /* PDF chat pane - extend to edge */
   .study-pdf-chat-pane {
-    width: 35% !important;
+    width: 45% !important;
     flex: none !important;
+    padding-right: 0 !important;
   }
 }
 
-/* Larger iPads (12.9" Pro) in landscape - even wider lesson area */
+/* Larger iPads (12.9" Pro) in landscape - balanced layout with chat to edge */
 @media (min-width: 1024px) and (max-width: 1400px) and (orientation: landscape) {
   .study-lesson-pane {
-    width: 72% !important;
+    width: 58% !important;
   }
 
   .study-chat-pane {
-    width: 28% !important;
+    width: 42% !important;
+    padding-right: 0 !important;
+  }
+
+  .study-chat-pane > div {
+    margin-right: 0 !important;
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
   }
 }
 
@@ -53,13 +71,107 @@
     max-width: none !important;
   }
 
-  /* Better padding on iPad landscape */
-  .study-lesson-pane {
+  /* Better padding on iPad landscape - WEB ONLY (not native app) */
+  .study-layout:not(.native-app) .study-lesson-pane {
     padding: 1rem !important;
   }
 
-  .study-chat-pane {
-    padding: 0.75rem !important;
-    padding-left: 0 !important;
+  .study-layout:not(.native-app) .study-chat-pane {
+    padding: 0.75rem 0 0.75rem 0 !important; /* top, right, bottom, left - no right padding */
+  }
+
+  /* Chat container extends to right edge */
+  .study-layout:not(.native-app) .study-chat-pane > div {
+    margin-right: 0 !important;
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    box-shadow: -4px 4px 0px 0px rgba(0,0,0,1) !important; /* Shadow only on left side */
+  }
+}
+
+/* ==========================================
+   NATIVE APP (Capacitor/iPad) - Full Width Mode
+   Removes side margins so content extends edge-to-edge
+   ========================================== */
+
+/* Native app: remove horizontal padding only, keep top padding for header */
+.study-layout.native-app {
+  gap: 0.5rem !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  padding-bottom: 0 !important;
+  padding-top: 3.5rem !important; /* Same as pt-14 to ensure header space */
+  margin: 0 !important;
+}
+
+/* Larger screens get more header space */
+@media (min-width: 768px) {
+  .study-layout.native-app {
+    padding-top: 4rem !important; /* Same as md:pt-16 */
+  }
+}
+
+/* Native app: minimal LEFT/RIGHT padding only - keep top/bottom normal */
+.study-layout.native-app .study-lesson-pane {
+  padding-left: 0.375rem !important;
+  padding-right: 0.25rem !important;
+  padding-top: 0.5rem !important;
+  padding-bottom: 0.5rem !important;
+}
+
+/* Native app: minimal padding on chat pane */
+.study-layout.native-app .study-chat-pane {
+  padding-left: 0.25rem !important;
+  padding-right: 0.375rem !important;
+  padding-top: 0.5rem !important;
+  padding-bottom: 0.5rem !important;
+}
+
+/* Native app on iPad landscape - edge-to-edge horizontally */
+@media (min-width: 768px) and (orientation: landscape) {
+  .study-layout.native-app .study-lesson-pane {
+    width: 55% !important;
+    padding: 0.5rem 0.25rem !important; /* top/bottom: 0.5rem, left/right: 0.25rem */
+  }
+
+  .study-layout.native-app .study-chat-pane {
+    width: 45% !important;
+    padding: 0.5rem 0 0.5rem 0.25rem !important; /* top, right, bottom, left */
+  }
+
+  /* Chat container extends to screen edge */
+  .study-layout.native-app .study-chat-pane > div {
+    margin-right: 0 !important;
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
+}
+
+/* Native app: full-width content area */
+.study-layout.native-app .prose {
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+/* Native app: lesson card uses full width */
+.study-layout.native-app .flex-1.bg-white {
+  margin: 0 !important;
+}
+
+/* Native app landscape: edge-to-edge cards */
+@media (min-width: 768px) and (orientation: landscape) {
+  /* Target the LessonView card container */
+  .study-layout.native-app .study-lesson-pane > div {
+    border-radius: 0.75rem !important;
+    margin: 0 !important;
+    box-shadow: 2px 2px 0px 0px rgba(0,0,0,1) !important;
+  }
+
+  /* Chat container extends to right screen edge */
+  .study-layout.native-app .study-chat-pane > div {
+    border-radius: 0.75rem 0 0 0.75rem !important; /* Round left corners only */
+    margin: 0 !important;
+    margin-right: 0 !important;
+    box-shadow: -2px 2px 0px 0px rgba(0,0,0,1) !important; /* Shadow on left side only */
   }
 }

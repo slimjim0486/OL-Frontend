@@ -98,16 +98,32 @@ const EmailVerificationStep = ({ onVerified, email }) => {
 
       if (response.success) {
         setMessage(t('verification.success'));
+        // Use a small delay before calling onVerified to ensure state is settled
         setTimeout(() => {
-          onVerified?.();
+          try {
+            onVerified?.();
+          } catch (navError) {
+            // If navigation fails, log it but don't show error to user
+            // since verification was successful
+            console.error('[EmailVerification] Navigation error after verification:', navError);
+          }
         }, 1000);
       } else {
-        setError(response.error || t('errors.invalidCode'));
+        // Map common error messages to user-friendly translations
+        let errorMessage = response.error || t('errors.invalidCode');
+        if (response.error?.toLowerCase().includes('invalid') ||
+            response.error?.toLowerCase().includes('expired')) {
+          errorMessage = t('errors.invalidCode');
+        } else if (response.error?.toLowerCase().includes('too many')) {
+          errorMessage = t('errors.tooManyAttempts');
+        }
+        setError(errorMessage);
         // Clear OTP on error
         setOtp(['', '', '', '', '', '']);
         inputRefs.current[0]?.focus();
       }
     } catch (err) {
+      console.error('[EmailVerification] Verification error:', err);
       setError(err.message || t('errors.invalidCode'));
       setOtp(['', '', '', '', '', '']);
       inputRefs.current[0]?.focus();

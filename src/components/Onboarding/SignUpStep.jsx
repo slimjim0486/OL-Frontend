@@ -76,8 +76,10 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
 
     try {
       if (isSignIn) {
-        await signIn(formData.email, formData.password);
-        onComplete?.();
+        const result = await signIn(formData.email, formData.password);
+        // Pass the sign-in result so OnboardingFlow can redirect appropriately
+        // result contains { success, user, children }
+        onComplete?.(result);
       } else {
         await signUp(
           formData.email,
@@ -99,9 +101,14 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
 
     try {
       const result = await googleSignIn(idToken);
-      // Pass isNewUser flag so OnboardingFlow can handle appropriately
+      // Pass the full result with isGoogleAuth flag so OnboardingFlow can handle appropriately
+      // result contains { success, user, children, isNewUser }
       // New users skip email verification (Google already verified) and go to consent
-      onComplete?.({ isGoogleAuth: true, isNewUser: result.isNewUser });
+      // Returning users are redirected based on their account state
+      onComplete?.({
+        ...result,
+        isGoogleAuth: true,
+      });
     } catch (err) {
       setApiError(err.message || 'Google sign in failed');
     } finally {

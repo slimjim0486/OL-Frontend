@@ -1,6 +1,7 @@
 import { createBrowserRouter, RouterProvider, Navigate, Outlet, ScrollRestoration, useParams, useNavigate, useLocation } from 'react-router-dom';
-import { useEffect, Suspense, lazy } from 'react';
+import { useEffect, useState, Suspense, lazy } from 'react';
 import { useTranslation } from 'react-i18next';
+import { isNativeApp } from './utils/platform';
 import { LessonProvider } from './context/LessonContext';
 import { GamificationProvider } from './context/GamificationContext';
 import { FlashcardProvider } from './context/FlashcardContext';
@@ -11,6 +12,7 @@ import { AdminAuthProvider } from './context/AdminAuthContext';
 import { ModeProvider } from './context/ModeContext';
 import { SelectionProvider } from './context/SelectionContext';
 import { NotebookProvider } from './context/NotebookContext';
+import { VoiceProvider } from './context/VoiceContext';
 
 // Components that are needed immediately (keep static imports)
 import { RewardPopup } from './components/Gamification';
@@ -39,6 +41,9 @@ const PageLoader = () => (
         </div>
     </div>
 );
+
+// Splash screen for native apps (not lazy - needs to load immediately)
+import SplashScreen from './components/SplashScreen';
 
 // Public Pages (Landing, About, etc.)
 const HomePage = lazy(() => import(/* webpackChunkName: "home" */ './pages/HomePage'));
@@ -155,6 +160,7 @@ function LanguageWrapper({ children }) {
 }
 
 // Redirect root to language-prefixed route
+// For native apps (Capacitor), skip the landing page and go to login
 function LanguageRedirect() {
     const navigate = useNavigate();
     const location = useLocation();
@@ -170,11 +176,24 @@ function LanguageRedirect() {
             targetLang = 'en';
         }
 
-        // Redirect to language-prefixed path
-        navigate(`/${targetLang}${location.search}${location.hash}`, { replace: true });
+        // Check if native app (delay slightly to ensure Capacitor is ready)
+        const checkAndNavigate = () => {
+            const native = isNativeApp();
+            if (native) {
+                // Native app users see splash screen first, then login
+                navigate(`/${targetLang}/splash${location.search}${location.hash}`, { replace: true });
+            } else {
+                // Web users see the normal landing page
+                navigate(`/${targetLang}${location.search}${location.hash}`, { replace: true });
+            }
+        };
+
+        // Small delay to ensure Capacitor bridge is ready
+        const timer = setTimeout(checkAndNavigate, 50);
+        return () => clearTimeout(timer);
     }, [navigate, location, i18n]);
 
-    return null;
+    return <PageLoader />;
 }
 
 // Redirect /teacher/* to /:lang/teacher/*
@@ -241,15 +260,17 @@ function RootLayout() {
                         <SelectionProvider>
                             <FlashcardProvider>
                                 <ChatProvider>
-                                    <ScrollRestoration getKey={(location) => location.pathname} />
-                                    <ModeProvider>
-                                        <Suspense fallback={<PageLoader />}>
-                                            <Outlet />
-                                        </Suspense>
-                                    </ModeProvider>
-                                    <RewardPopup />
-                                    <NotebookModal />
-                                    <AuthenticatedRotatePrompt />
+                                    <VoiceProvider>
+                                        <ScrollRestoration getKey={(location) => location.pathname} />
+                                        <ModeProvider>
+                                            <Suspense fallback={<PageLoader />}>
+                                                <Outlet />
+                                            </Suspense>
+                                        </ModeProvider>
+                                        <RewardPopup />
+                                        <NotebookModal />
+                                        <AuthenticatedRotatePrompt />
+                                    </VoiceProvider>
                                 </ChatProvider>
                             </FlashcardProvider>
                         </SelectionProvider>
@@ -303,6 +324,36 @@ function PlaceholderPage({ title }) {
                 This page is coming soon.
             </p>
         </div>
+    );
+}
+
+// Wrapper for HomePage that redirects native app users to login
+// Native app users should never see the marketing landing page
+function NativeAwareHomePage() {
+    const { lang } = useParams();
+    const [isNative, setIsNative] = useState(null);
+
+    useEffect(() => {
+        // Check platform after mount to avoid SSR issues
+        const native = isNativeApp();
+        setIsNative(native);
+    }, []);
+
+    // Still determining platform
+    if (isNative === null) {
+        return <PageLoader />;
+    }
+
+    // Native app users get redirected to splash screen
+    if (isNative) {
+        return <Navigate to={`/${lang || 'en'}/splash`} replace />;
+    }
+
+    // Web users see the normal landing page
+    return (
+        <Suspense fallback={<PageLoader />}>
+            <HomePage />
+        </Suspense>
     );
 }
 
@@ -491,8 +542,11 @@ const teacherRoutes = [
 
 // Define main app routes (used for both / and /:lang)
 const mainRoutes = [
-    // Home page
-    { index: true, element: <HomePage /> },
+    // Home page - wrapped to redirect native app users to splash
+    { index: true, element: <NativeAwareHomePage /> },
+
+    // Native app splash screen (redirects to login after animation)
+    { path: 'splash', element: <SplashScreen /> },
 
     // Public routes
     { path: 'login', element: <LoginPage /> },

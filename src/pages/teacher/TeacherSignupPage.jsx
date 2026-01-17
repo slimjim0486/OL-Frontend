@@ -116,8 +116,8 @@ const TeacherSignupPage = () => {
         formData.firstName,
         formData.lastName
       );
-      // Navigate to email verification page - OTP code sent via email
-      window.location.href = buildPath('/teacher/verify-email');
+      // Navigate directly to dashboard - no email verification required for teachers
+      window.location.href = buildPath('/teacher/dashboard');
     } catch (err) {
       setApiError(err.message || t('signup.errors.signUpFailed'));
     }

@@ -79,13 +79,9 @@ const OnboardingFlow = ({ initialStep = STEPS.SIGNUP }) => {
       return;
     }
 
-    // All steps complete - show welcome or redirect
+    // All steps complete - redirect to dashboard directly (skip welcome screen)
     if (hasConsent && children.length > 0) {
-      if (currentStep === STEPS.CREATE_PROFILE) {
-        setCurrentStep(STEPS.WELCOME);
-      } else if (currentStep === STEPS.WELCOME) {
-        // Stay on welcome
-      } else if (currentStep !== STEPS.CONSENT_METHOD && currentStep !== STEPS.KBQ && currentStep !== STEPS.CREDIT_CARD && currentStep !== STEPS.CREATE_PROFILE) {
+      if (currentStep !== STEPS.CONSENT_METHOD && currentStep !== STEPS.KBQ && currentStep !== STEPS.CREDIT_CARD && currentStep !== STEPS.CREATE_PROFILE) {
         // User is fully set up, redirect to learning dashboard
         navigate(buildPath('/learn'));
       }
@@ -170,7 +166,8 @@ const OnboardingFlow = ({ initialStep = STEPS.SIGNUP }) => {
   };
 
   const handleProfileCreated = () => {
-    goToStep(STEPS.WELCOME);
+    // Skip welcome/summary screen and go directly to dashboard
+    navigate(buildPath('/learn'));
   };
 
   const handleWelcomeComplete = () => {

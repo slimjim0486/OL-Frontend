@@ -32,6 +32,25 @@ import { useAuth } from './context/AuthContext';
 // LAZY-LOADED PAGES (Code-Splitting)
 // ============================================
 
+// Helper to handle chunk loading failures (happens when users have stale cached HTML after deployment)
+const lazyWithRetry = (importFn) => {
+    return lazy(() =>
+        importFn().catch((error) => {
+            // Check if this is a chunk loading error
+            if (error.message.includes('Failed to fetch dynamically imported module') ||
+                error.message.includes('Loading chunk') ||
+                error.message.includes('Loading CSS chunk')) {
+                console.warn('[ChunkLoadError] Reloading page to get fresh assets...', error.message);
+                // Reload the page to get fresh HTML with correct chunk references
+                window.location.reload();
+                // Return a never-resolving promise to prevent rendering while reloading
+                return new Promise(() => {});
+            }
+            throw error;
+        })
+    );
+};
+
 // Loading fallback component
 const PageLoader = () => (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -45,77 +64,77 @@ const PageLoader = () => (
 // Splash screen for native apps (not lazy - needs to load immediately)
 import SplashScreen from './components/SplashScreen';
 
-// Public Pages (Landing, About, etc.)
-const HomePage = lazy(() => import(/* webpackChunkName: "home" */ './pages/HomePage'));
-const LoginPage = lazy(() => import(/* webpackChunkName: "auth" */ './pages/LoginPage'));
-const OnboardingPage = lazy(() => import(/* webpackChunkName: "onboarding" */ './pages/OnboardingPage'));
-const AboutPage = lazy(() => import(/* webpackChunkName: "static" */ './pages/AboutPage'));
-const ContactPage = lazy(() => import(/* webpackChunkName: "static" */ './pages/ContactPage'));
-const BlogPage = lazy(() => import(/* webpackChunkName: "blog" */ './pages/BlogPage'));
-const BlogPostPage = lazy(() => import(/* webpackChunkName: "blog" */ './pages/BlogPostPage'));
-const FAQPage = lazy(() => import(/* webpackChunkName: "static" */ './pages/FAQPage'));
-const GlossaryPage = lazy(() => import(/* webpackChunkName: "static" */ './pages/GlossaryPage'));
-const NotFoundPage = lazy(() => import(/* webpackChunkName: "static" */ './pages/NotFoundPage'));
+// Public Pages (Landing, About, etc.) - using lazyWithRetry for critical user-facing pages
+const HomePage = lazyWithRetry(() => import(/* webpackChunkName: "home" */ './pages/HomePage'));
+const LoginPage = lazyWithRetry(() => import(/* webpackChunkName: "auth" */ './pages/LoginPage'));
+const OnboardingPage = lazyWithRetry(() => import(/* webpackChunkName: "onboarding" */ './pages/OnboardingPage'));
+const AboutPage = lazyWithRetry(() => import(/* webpackChunkName: "static" */ './pages/AboutPage'));
+const ContactPage = lazyWithRetry(() => import(/* webpackChunkName: "static" */ './pages/ContactPage'));
+const BlogPage = lazyWithRetry(() => import(/* webpackChunkName: "blog" */ './pages/BlogPage'));
+const BlogPostPage = lazyWithRetry(() => import(/* webpackChunkName: "blog" */ './pages/BlogPostPage'));
+const FAQPage = lazyWithRetry(() => import(/* webpackChunkName: "static" */ './pages/FAQPage'));
+const GlossaryPage = lazyWithRetry(() => import(/* webpackChunkName: "static" */ './pages/GlossaryPage'));
+const NotFoundPage = lazyWithRetry(() => import(/* webpackChunkName: "static" */ './pages/NotFoundPage'));
 
-// Legal Pages
-const PrivacyPolicyPage = lazy(() => import(/* webpackChunkName: "legal" */ './pages/legal/PrivacyPolicyPage'));
-const TermsOfServicePage = lazy(() => import(/* webpackChunkName: "legal" */ './pages/legal/TermsOfServicePage'));
-const CoppaCompliancePage = lazy(() => import(/* webpackChunkName: "legal" */ './pages/legal/CoppaCompliancePage'));
+// Legal Pages (using lazyWithRetry for critical pages)
+const PrivacyPolicyPage = lazyWithRetry(() => import(/* webpackChunkName: "legal" */ './pages/legal/PrivacyPolicyPage'));
+const TermsOfServicePage = lazyWithRetry(() => import(/* webpackChunkName: "legal" */ './pages/legal/TermsOfServicePage'));
+const CoppaCompliancePage = lazyWithRetry(() => import(/* webpackChunkName: "legal" */ './pages/legal/CoppaCompliancePage'));
 
 // Child/Student Pages
-const ChildDashboard = lazy(() => import(/* webpackChunkName: "child" */ './pages/ChildDashboard'));
-const StudyPage = lazy(() => import(/* webpackChunkName: "study" */ './pages/StudyPage'));
-const AchievementsPage = lazy(() => import(/* webpackChunkName: "child" */ './pages/AchievementsPage'));
-const FlashcardsPage = lazy(() => import(/* webpackChunkName: "child" */ './pages/FlashcardsPage'));
-const NotebookView = lazy(() => import(/* webpackChunkName: "child" */ './pages/NotebookView'));
+const ChildDashboard = lazyWithRetry(() => import(/* webpackChunkName: "child" */ './pages/ChildDashboard'));
+const StudyPage = lazyWithRetry(() => import(/* webpackChunkName: "study" */ './pages/StudyPage'));
+const AchievementsPage = lazyWithRetry(() => import(/* webpackChunkName: "child" */ './pages/AchievementsPage'));
+const FlashcardsPage = lazyWithRetry(() => import(/* webpackChunkName: "child" */ './pages/FlashcardsPage'));
+const NotebookView = lazyWithRetry(() => import(/* webpackChunkName: "child" */ './pages/NotebookView'));
 
 // Parent Pages
-const ParentDashboard = lazy(() => import(/* webpackChunkName: "parent" */ './pages/ParentDashboard'));
-const MyChildrenPage = lazy(() => import(/* webpackChunkName: "parent" */ './pages/MyChildrenPage'));
-const ChildDetailsPage = lazy(() => import(/* webpackChunkName: "parent" */ './pages/ChildDetailsPage'));
-const BillingPage = lazy(() => import(/* webpackChunkName: "billing" */ './pages/BillingPage'));
-const ParentNotebookView = lazy(() => import(/* webpackChunkName: "parent" */ './pages/ParentNotebookView'));
-const SafetyLogsPage = lazy(() => import(/* webpackChunkName: "parent" */ './pages/SafetyLogsPage'));
-const SettingsPage = lazy(() => import(/* webpackChunkName: "parent" */ './pages/SettingsPage'));
-const PrivacyControlsPage = lazy(() => import(/* webpackChunkName: "parent" */ './pages/PrivacyControlsPage'));
-const ProgressReportsPage = lazy(() => import(/* webpackChunkName: "parent" */ './pages/ProgressReportsPage'));
-const SupportPage = lazy(() => import(/* webpackChunkName: "parent" */ './pages/SupportPage'));
+const ParentDashboard = lazyWithRetry(() => import(/* webpackChunkName: "parent" */ './pages/ParentDashboard'));
+const MyChildrenPage = lazyWithRetry(() => import(/* webpackChunkName: "parent" */ './pages/MyChildrenPage'));
+const ChildDetailsPage = lazyWithRetry(() => import(/* webpackChunkName: "parent" */ './pages/ChildDetailsPage'));
+const BillingPage = lazyWithRetry(() => import(/* webpackChunkName: "billing" */ './pages/BillingPage'));
+const ParentNotebookView = lazyWithRetry(() => import(/* webpackChunkName: "parent" */ './pages/ParentNotebookView'));
+const SafetyLogsPage = lazyWithRetry(() => import(/* webpackChunkName: "parent" */ './pages/SafetyLogsPage'));
+const SettingsPage = lazyWithRetry(() => import(/* webpackChunkName: "parent" */ './pages/SettingsPage'));
+const PrivacyControlsPage = lazyWithRetry(() => import(/* webpackChunkName: "parent" */ './pages/PrivacyControlsPage'));
+const ProgressReportsPage = lazyWithRetry(() => import(/* webpackChunkName: "parent" */ './pages/ProgressReportsPage'));
+const SupportPage = lazyWithRetry(() => import(/* webpackChunkName: "parent" */ './pages/SupportPage'));
 
 // Teacher Pages - Public
-const TeacherLandingPage = lazy(() => import(/* webpackChunkName: "teacher-public" */ './pages/teacher/TeacherLandingPage'));
-const TeacherLoginPage = lazy(() => import(/* webpackChunkName: "teacher-auth" */ './pages/teacher/TeacherLoginPage'));
-const TeacherSignupPage = lazy(() => import(/* webpackChunkName: "teacher-auth" */ './pages/teacher/TeacherSignupPage'));
-const TeacherEmailVerificationPage = lazy(() => import(/* webpackChunkName: "teacher-auth" */ './pages/teacher/TeacherEmailVerificationPage'));
-const TeacherVerifyEmailLinkPage = lazy(() => import(/* webpackChunkName: "teacher-auth" */ './pages/teacher/TeacherVerifyEmailLinkPage'));
+const TeacherLandingPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-public" */ './pages/teacher/TeacherLandingPage'));
+const TeacherLoginPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-auth" */ './pages/teacher/TeacherLoginPage'));
+const TeacherSignupPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-auth" */ './pages/teacher/TeacherSignupPage'));
+const TeacherEmailVerificationPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-auth" */ './pages/teacher/TeacherEmailVerificationPage'));
+const TeacherVerifyEmailLinkPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-auth" */ './pages/teacher/TeacherVerifyEmailLinkPage'));
 
 // Teacher Pages - Dashboard & Content
-const TeacherDashboardPage = lazy(() => import(/* webpackChunkName: "teacher-dashboard" */ './pages/teacher/TeacherDashboardPage'));
-const ContentListPage = lazy(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/ContentListPage'));
-const CreateContentPage = lazy(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/CreateContentPage'));
-const ContentEditorPage = lazy(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/ContentEditorPage'));
-const TeacherContentCreatePage = lazy(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/TeacherContentCreatePage'));
+const TeacherDashboardPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-dashboard" */ './pages/teacher/TeacherDashboardPage'));
+const ContentListPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/ContentListPage'));
+const CreateContentPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/CreateContentPage'));
+const ContentEditorPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/ContentEditorPage'));
+const TeacherContentCreatePage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/TeacherContentCreatePage'));
 
 // Teacher Pages - Tools
-const GenerateQuizPage = lazy(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/GenerateQuizPage'));
-const GenerateFlashcardsPage = lazy(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/GenerateFlashcardsPage'));
-const AudioUpdatesPage = lazy(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/AudioUpdatesPage'));
-const SubPlansPage = lazy(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/SubPlansPage'));
-const SubPlanDetailPage = lazy(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/SubPlanDetailPage'));
-const IEPGoalsPage = lazy(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/IEPGoalsPage'));
-const IEPGoalDetailPage = lazy(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/IEPGoalDetailPage'));
+const GenerateQuizPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/GenerateQuizPage'));
+const GenerateFlashcardsPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/GenerateFlashcardsPage'));
+const AudioUpdatesPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/AudioUpdatesPage'));
+const SubPlansPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/SubPlansPage'));
+const SubPlanDetailPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/SubPlanDetailPage'));
+const IEPGoalsPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/IEPGoalsPage'));
+const IEPGoalDetailPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/IEPGoalDetailPage'));
 
 // Teacher Pages - Settings & Billing
-const TeacherUsagePage = lazy(() => import(/* webpackChunkName: "teacher-settings" */ './pages/teacher/TeacherUsagePage'));
-const TeacherBillingPage = lazy(() => import(/* webpackChunkName: "teacher-billing" */ './pages/teacher/TeacherBillingPage'));
-const TeacherSettingsPage = lazy(() => import(/* webpackChunkName: "teacher-settings" */ './pages/teacher/TeacherSettingsPage'));
-const TeacherHelpPage = lazy(() => import(/* webpackChunkName: "teacher-settings" */ './pages/teacher/TeacherHelpPage'));
-const TeacherGradingPage = lazy(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/TeacherGradingPage'));
-const GoogleDriveCallbackPage = lazy(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/GoogleDriveCallbackPage'));
-const SamplePreviewPage = lazy(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/SamplePreviewPage'));
+const TeacherUsagePage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-settings" */ './pages/teacher/TeacherUsagePage'));
+const TeacherBillingPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-billing" */ './pages/teacher/TeacherBillingPage'));
+const TeacherSettingsPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-settings" */ './pages/teacher/TeacherSettingsPage'));
+const TeacherHelpPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-settings" */ './pages/teacher/TeacherHelpPage'));
+const TeacherGradingPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/TeacherGradingPage'));
+const GoogleDriveCallbackPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/GoogleDriveCallbackPage'));
+const SamplePreviewPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/SamplePreviewPage'));
 
 // Admin Pages
-const AdminLoginPage = lazy(() => import(/* webpackChunkName: "admin" */ './pages/admin/AdminLoginPage'));
-const AnalyticsDashboard = lazy(() => import(/* webpackChunkName: "admin" */ './pages/admin/AnalyticsDashboard'));
+const AdminLoginPage = lazyWithRetry(() => import(/* webpackChunkName: "admin" */ './pages/admin/AdminLoginPage'));
+const AnalyticsDashboard = lazyWithRetry(() => import(/* webpackChunkName: "admin" */ './pages/admin/AnalyticsDashboard'));
 
 // ============================================
 // HELPER COMPONENTS

@@ -181,12 +181,12 @@ const HeroSection = () => {
           className="relative max-w-4xl mx-auto"
         >
           {/* Decorative frame elements */}
-          <div className="absolute -inset-3 md:-inset-4 bg-gradient-to-br from-nanobanana-yellow via-nanobanana-blue to-nanobanana-green rounded-[2rem] md:rounded-[2.5rem] opacity-80 blur-sm" />
-          <div className="absolute -inset-2 md:-inset-3 bg-white rounded-[1.75rem] md:rounded-[2.25rem]" />
+          <div className="absolute -inset-1 sm:-inset-3 md:-inset-4 bg-gradient-to-br from-nanobanana-yellow via-nanobanana-blue to-nanobanana-green rounded-[1.5rem] sm:rounded-[2rem] md:rounded-[2.5rem] opacity-80 blur-sm" />
+          <div className="absolute -inset-0.5 sm:-inset-2 md:-inset-3 bg-white rounded-[1.25rem] sm:rounded-[1.75rem] md:rounded-[2.25rem]" />
 
           {/* Video container with fun frame */}
           <div
-            className="relative bg-gray-900 rounded-2xl md:rounded-3xl border-4 md:border-[6px] border-black overflow-hidden shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] md:shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] cursor-pointer group"
+            className="relative bg-gray-900 rounded-2xl md:rounded-3xl border-4 md:border-[6px] border-black overflow-hidden shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] sm:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] md:shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] cursor-pointer group"
             onClick={handlePlayPause}
             onMouseEnter={() => setShowControls(true)}
             onMouseLeave={() => isPlaying && setShowControls(false)}
@@ -340,31 +340,31 @@ const HeroSection = () => {
             </div>
           </div>
 
-          {/* Floating decorative elements around video */}
+          {/* Floating decorative elements around video - hidden on very small screens */}
           <motion.div
             animate={{ y: [-5, 5, -5], rotate: [-5, 5, -5] }}
             transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -top-6 -right-4 md:-right-8 w-12 h-12 md:w-16 md:h-16"
+            className="absolute -top-6 -right-1 sm:-right-4 md:-right-8 w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16"
           >
-            <div className="w-full h-full bg-nanobanana-yellow rounded-xl border-3 md:border-4 border-black rotate-12 flex items-center justify-center shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
-              <span className="text-2xl md:text-3xl">⭐</span>
+            <div className="w-full h-full bg-nanobanana-yellow rounded-xl border-2 sm:border-3 md:border-4 border-black rotate-12 flex items-center justify-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] sm:shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+              <span className="text-xl sm:text-2xl md:text-3xl">⭐</span>
             </div>
           </motion.div>
 
           <motion.div
             animate={{ y: [5, -5, 5], rotate: [5, -5, 5] }}
             transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-            className="absolute -bottom-4 -left-4 md:-left-6 w-10 h-10 md:w-14 md:h-14"
+            className="absolute -bottom-4 -left-1 sm:-left-4 md:-left-6 w-8 h-8 sm:w-10 sm:h-10 md:w-14 md:h-14"
           >
-            <div className="w-full h-full bg-nanobanana-green rounded-full border-3 md:border-4 border-black flex items-center justify-center shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
-              <span className="text-xl md:text-2xl">🚀</span>
+            <div className="w-full h-full bg-nanobanana-green rounded-full border-2 sm:border-3 md:border-4 border-black flex items-center justify-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] sm:shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+              <span className="text-lg sm:text-xl md:text-2xl">🚀</span>
             </div>
           </motion.div>
 
           <motion.div
             animate={{ y: [-3, 7, -3], x: [2, -2, 2] }}
             transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-            className="absolute top-1/4 -left-6 md:-left-10 w-8 h-8 md:w-12 md:h-12"
+            className="hidden sm:block absolute top-1/4 -left-6 md:-left-10 w-8 h-8 md:w-12 md:h-12"
           >
             <div className="w-full h-full bg-nanobanana-blue rounded-lg border-2 md:border-3 border-black -rotate-12 flex items-center justify-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
               <span className="text-lg md:text-xl">📚</span>

@@ -26,7 +26,7 @@ export const useVoice = () => {
 };
 
 export const VoiceProvider = ({ children }) => {
-  const { isAuthenticated, sessionType, currentChild, user } = useAuth();
+  const { isAuthenticated, isChildMode, currentProfile, user } = useAuth();
 
   const [hasConsent, setHasConsent] = useState(false);
   const [isServiceAvailable, setIsServiceAvailable] = useState(false);
@@ -34,7 +34,7 @@ export const VoiceProvider = ({ children }) => {
   const [voiceConfig, setVoiceConfig] = useState(null);
 
   // Determine age group from current child or user
-  const ageGroup = currentChild?.ageGroup || user?.ageGroup || 'OLDER';
+  const ageGroup = currentProfile?.ageGroup || user?.ageGroup || 'OLDER';
 
   // Fetch voice configuration (public endpoint)
   const fetchVoiceConfig = useCallback(async () => {
@@ -56,7 +56,7 @@ export const VoiceProvider = ({ children }) => {
   // Check consent status for current child session
   const checkConsent = useCallback(async () => {
     // Only check consent for child sessions
-    if (sessionType !== 'child' || !isAuthenticated) {
+    if (!isChildMode || !isAuthenticated) {
       setHasConsent(false);
       setIsLoading(false);
       return false;
@@ -83,7 +83,7 @@ export const VoiceProvider = ({ children }) => {
       setIsLoading(false);
       return false;
     }
-  }, [sessionType, isAuthenticated]);
+  }, [isChildMode, isAuthenticated]);
 
   // Refresh consent (can be called after parent grants consent)
   const refreshConsent = useCallback(async () => {
@@ -97,16 +97,16 @@ export const VoiceProvider = ({ children }) => {
   }, [fetchVoiceConfig]);
 
   useEffect(() => {
-    if (isAuthenticated && sessionType === 'child') {
+    if (isAuthenticated && isChildMode) {
       checkConsent();
     } else {
       setHasConsent(false);
       setIsLoading(false);
     }
-  }, [isAuthenticated, sessionType, checkConsent]);
+  }, [isAuthenticated, isChildMode, checkConsent]);
 
   // Can use voice = has consent AND service is available AND is child session
-  const canUseVoice = hasConsent && isServiceAvailable && sessionType === 'child';
+  const canUseVoice = hasConsent && isServiceAvailable && isChildMode;
 
   const value = {
     canUseVoice,

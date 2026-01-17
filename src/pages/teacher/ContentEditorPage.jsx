@@ -5,6 +5,7 @@ import { teacherAPI } from '../../services/api/teacherAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import ExportMenu from '../../components/teacher/ExportMenu';
 import ExportLoadingModal from '../../components/teacher/ExportLoadingModal';
+import './ContentEditorPage.css';
 import {
   Eye,
   BookOpen,
@@ -983,9 +984,10 @@ export default function ContentEditorPage() {
 
   if (loading) {
     return (
-      <div style={styles.container}>
+      <div style={styles.container} className="content-editor-container">
         <motion.div
           style={styles.loadingContainer}
+          className="content-editor-loading"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
         >
@@ -1000,7 +1002,7 @@ export default function ContentEditorPage() {
 
   if (error && !content) {
     return (
-      <div style={styles.container}>
+      <div style={styles.container} className="content-editor-container">
         <motion.div
           style={styles.errorContainer}
           initial={{ opacity: 0, y: 20 }}
@@ -1022,20 +1024,21 @@ export default function ContentEditorPage() {
   const statusInfo = statusConfig[content?.status] || statusConfig.DRAFT;
 
   return (
-    <div style={styles.container}>
+    <div style={styles.container} className="content-editor-container">
       {/* Header Navigation */}
       <motion.div
         style={styles.header}
+        className="content-editor-header"
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
       >
-        <Link to={buildPath('/teacher/content')} style={styles.backLink}>
+        <Link to={buildPath('/teacher/content')} style={styles.backLink} className="content-editor-back-link">
           <BackIcon />
           <span>Back to Content</span>
         </Link>
 
-        <div style={styles.headerActions}>
+        <div style={styles.headerActions} className="content-editor-header-actions">
           {!isEditing ? (
             <>
               <ExportMenu
@@ -1123,6 +1126,7 @@ export default function ContentEditorPage() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
             style={styles.successBanner}
+            className="content-editor-banner"
           >
             <CheckCircleIcon />
             <span>{successMessage}</span>
@@ -1189,12 +1193,13 @@ export default function ContentEditorPage() {
       {/* Content Header Card */}
       <motion.div
         style={styles.contentHeader}
+        className="content-editor-content-header"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.1 }}
       >
         <div style={styles.typeIconWrapper}>
-          <div style={{ ...styles.typeIcon, background: typeConfig.gradient }}>
+          <div style={{ ...styles.typeIcon, background: typeConfig.gradient }} className="content-editor-type-icon">
             <TypeIcon />
           </div>
         </div>
@@ -1206,13 +1211,14 @@ export default function ContentEditorPage() {
               value={editedFields.title}
               onChange={(e) => setEditedFields({ ...editedFields, title: e.target.value })}
               style={styles.titleInput}
+              className="content-editor-title-input"
               placeholder="Content title"
             />
           ) : (
-            <h1 style={styles.contentTitle}>{content.title}</h1>
+            <h1 style={styles.contentTitle} className="content-editor-title">{content.title}</h1>
           )}
 
-          <div style={styles.metaRow}>
+          <div style={styles.metaRow} className="content-editor-meta-row">
             <span style={{
               ...styles.typeBadge,
               backgroundColor: `${typeConfig.color}15`,
@@ -1244,7 +1250,7 @@ export default function ContentEditorPage() {
         </div>
 
         {/* Status Actions */}
-        <div style={styles.statusActions}>
+        <div style={styles.statusActions} className="content-editor-status-actions">
           {content.status === 'DRAFT' && (
             <button
               onClick={() => handleStatusChange('PUBLISHED')}
@@ -1276,10 +1282,11 @@ export default function ContentEditorPage() {
       </motion.div>
 
       {/* Main Content Grid */}
-      <div style={styles.contentGrid}>
+      <div style={styles.contentGrid} className="content-editor-grid">
         {/* Left Column - Details with Tabbed Interface */}
         <motion.div
           style={styles.detailsColumn}
+          className="content-editor-details-column"
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.4, delay: 0.2 }}
@@ -1288,8 +1295,8 @@ export default function ContentEditorPage() {
           {isEditing && (
             <>
               {/* Description */}
-              <div style={styles.section}>
-                <h3 style={styles.sectionTitle}>
+              <div style={styles.section} className="content-editor-section">
+                <h3 style={styles.sectionTitle} className="content-editor-section-title">
                   <span style={styles.sectionTitleIcon}>📝</span>
                   Description
                 </h3>
@@ -1303,12 +1310,12 @@ export default function ContentEditorPage() {
               </div>
 
               {/* Subject & Grade */}
-              <div style={styles.section}>
-                <h3 style={styles.sectionTitle}>
+              <div style={styles.section} className="content-editor-section">
+                <h3 style={styles.sectionTitle} className="content-editor-section-title">
                   <span style={styles.sectionTitleIcon}>⚙️</span>
                   Details
                 </h3>
-                <div style={styles.formRow}>
+                <div style={styles.formRow} className="content-editor-form-row">
                   <div style={styles.formGroup}>
                     <label style={styles.label}>Subject</label>
                     <select
@@ -1670,6 +1677,7 @@ export default function ContentEditorPage() {
         {/* Right Column - Actions & Info */}
         <motion.div
           style={styles.actionsColumn}
+          className="content-editor-actions-column"
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.4, delay: 0.3 }}
@@ -1895,6 +1903,7 @@ export default function ContentEditorPage() {
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
               style={styles.modal}
+              className="content-editor-modal"
               onClick={(e) => e.stopPropagation()}
             >
               <div style={styles.modalHeader}>
@@ -1951,6 +1960,7 @@ export default function ContentEditorPage() {
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
               style={styles.modal}
+              className="content-editor-modal"
               onClick={(e) => e.stopPropagation()}
             >
               <div style={styles.modalHeader}>

@@ -5,6 +5,7 @@ import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
+import './CreateContentPage.css';
 import {
   ArrowLeft,
   Send,
@@ -606,7 +607,7 @@ const CreateContentPage = () => {
     >
       <div className="max-w-4xl mx-auto">
         {/* Chat Container */}
-        <div className="teacher-card overflow-hidden flex flex-col" style={{ minHeight: '600px' }}>
+        <div className="teacher-card overflow-hidden flex flex-col create-content-chat-container">
           {/* Chat Header */}
           <div className="px-4 sm:px-6 py-4 border-b border-teacher-ink/5 bg-gradient-to-r from-teacher-chalk to-teacher-chalkLight">
             <div className="flex items-center gap-3">
@@ -751,7 +752,7 @@ const CreateContentPage = () => {
           </div>
 
           {/* Chat Messages */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4" style={{ minHeight: '250px', maxHeight: '350px' }}>
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 create-content-messages">
             {messages.map((message) => (
               <motion.div
                 key={message.id}

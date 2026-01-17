@@ -1,0 +1,67 @@
+/* CreateContentPage Responsive Styles */
+
+/* Chat container responsive height */
+.create-content-chat-container {
+  min-height: 600px;
+}
+
+@media (max-width: 640px) {
+  .create-content-chat-container {
+    min-height: 500px;
+  }
+}
+
+@media (max-height: 700px) {
+  .create-content-chat-container {
+    min-height: 400px;
+  }
+}
+
+/* Messages area responsive */
+.create-content-messages {
+  min-height: 250px;
+  max-height: 350px;
+}
+
+@media (max-width: 640px) {
+  .create-content-messages {
+    min-height: 180px;
+    max-height: 280px;
+  }
+}
+
+@media (max-height: 700px) {
+  .create-content-messages {
+    min-height: 150px;
+    max-height: 220px;
+  }
+}
+
+/* Options panel responsive */
+.create-content-options {
+  max-height: none;
+  overflow-y: visible;
+}
+
+@media (max-height: 800px) {
+  .create-content-options {
+    max-height: 350px;
+    overflow-y: auto;
+  }
+}
+
+/* Generation progress responsive */
+.create-content-progress {
+  padding: 16px;
+}
+
+@media (max-width: 480px) {
+  .create-content-progress {
+    padding: 12px;
+  }
+
+  .create-content-progress .progress-avatar {
+    width: 48px;
+    height: 48px;
+  }
+}

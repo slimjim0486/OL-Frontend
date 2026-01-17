@@ -118,17 +118,58 @@
 
 /* Header */
 .child-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 32px;
   background: rgba(255, 255, 255, 0.98);
   backdrop-filter: blur(8px);
   border-bottom: 4px solid #000;
   position: sticky;
   top: 0;
   z-index: 100;
-  height: 88px; /* Increased header height */
+}
+
+/* Mobile Header - shown on small screens */
+.child-header-mobile {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  height: 60px;
+  gap: 8px;
+}
+
+.mobile-left {
+  flex-shrink: 0;
+}
+
+.mobile-logo {
+  height: 44px;
+  width: 44px;
+  border-radius: 10px;
+  object-fit: contain;
+  border: 2px solid #000;
+  box-shadow: 2px 2px 0px 0px rgba(0,0,0,1);
+}
+
+.mobile-center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.mobile-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* Desktop Header - shown on larger screens */
+.child-header-desktop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  height: 88px;
 }
 
 .child-header-left {
@@ -146,14 +187,14 @@
 }
 
 .logo-image {
-  height: 72px; /* Fits inside header with padding */
+  height: 72px;
   width: auto;
   object-fit: contain;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
 }
 
 .logo-spacer {
-  display: none; /* No longer needed */
+  display: none;
 }
 
 .logo-icon {
@@ -303,21 +344,13 @@
   }
 }
 
-/* Responsive */
+/* Responsive - Mobile */
 @media (max-width: 768px) {
-  .child-header {
-    padding: 10px 16px;
-    flex-wrap: wrap;
-    gap: 8px;
+  .child-header-mobile {
+    display: flex;
   }
 
-  .child-header-center {
-    order: 3;
-    width: 100%;
-    justify-content: center;
-  }
-
-  .logo-text {
+  .child-header-desktop {
     display: none;
   }
 
@@ -341,6 +374,79 @@
   .help-button {
     font-size: 0.75rem;
     padding: 6px 12px;
+  }
+
+  /* Mobile navigation - icon only, compact */
+  .mobile-right .child-navigation {
+    gap: 2px;
+  }
+
+  .mobile-right .child-nav-item {
+    padding: 8px;
+    border-radius: 12px;
+    background: #f5f5f5;
+    border: 2px solid transparent;
+  }
+
+  .mobile-right .child-nav-item:hover {
+    background: #fff3e0;
+    border-color: #ffc107;
+  }
+
+  .mobile-right .child-nav-item.active {
+    background: #ffc107;
+    border-color: #000;
+    box-shadow: 2px 2px 0px 0px rgba(0,0,0,1);
+  }
+
+  .mobile-right .nav-icon {
+    font-size: 1.25rem;
+  }
+
+  /* Mobile profile switcher - smaller, bordered */
+  .mobile-center .profile-switcher .current-profile-btn {
+    padding: 4px;
+    border: 2px solid #000;
+    box-shadow: 2px 2px 0px 0px rgba(0,0,0,1);
+    background: #ffc107;
+  }
+
+  .mobile-center .profile-switcher .profile-avatar {
+    width: 28px;
+    height: 28px;
+    background: white;
+    border: 2px solid #000;
+  }
+
+  .mobile-center .profile-switcher .avatar-emoji {
+    font-size: 1rem;
+  }
+
+  /* Mobile mode switcher - compact */
+  .mobile-right .mode-switcher .mode-switch-button {
+    padding: 8px;
+    border-radius: 12px;
+    background: #f0f0f0;
+    border: 2px solid transparent;
+  }
+
+  .mobile-right .mode-switcher .mode-switch-button:hover {
+    background: #e8f5e9;
+    border-color: #4caf50;
+  }
+
+  .mobile-right .mode-switcher .mode-label {
+    display: none;
+  }
+
+  .mobile-right .mode-switcher .mode-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .mobile-right .mode-switcher .mode-icon svg {
+    width: 20px;
+    height: 20px;
   }
 }
 

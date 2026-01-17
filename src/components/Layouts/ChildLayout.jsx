@@ -105,37 +105,20 @@ const ChildLayout = () => {
 
       {/* Header */}
       <header className="child-header">
-        {/* Mobile Header - single row, clean layout */}
-        <div className="child-header-mobile">
-          <div className="mobile-left">
-            <img src="/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png" alt="Orbit Learn" className="mobile-logo" />
-          </div>
-          <div className="mobile-center">
-            <ProfileSwitcher compact />
-          </div>
-          <div className="mobile-right">
-            <ChildNavigation />
-            <ModeSwitcher />
+        <div className="child-header-left">
+          <div className="app-logo">
+            <img src="/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png" alt="Orbit Learn" className="logo-image" style={{ borderRadius: '12px' }} />
           </div>
         </div>
 
-        {/* Desktop Header - full layout */}
-        <div className="child-header-desktop">
-          <div className="child-header-left">
-            <div className="app-logo">
-              <img src="/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png" alt="Orbit Learn" className="logo-image" style={{ borderRadius: '12px' }} />
-            </div>
-          </div>
+        <div className="child-header-center">
+          <ChildNavigation />
+        </div>
 
-          <div className="child-header-center">
-            <ChildNavigation />
-          </div>
-
-          <div className="child-header-right">
-            <LanguageSwitcher variant="icon" />
-            <ProfileSwitcher compact />
-            <ModeSwitcher />
-          </div>
+        <div className="child-header-right">
+          <LanguageSwitcher variant="icon" className="hide-mobile" />
+          <ProfileSwitcher compact />
+          <ModeSwitcher />
         </div>
       </header>
 

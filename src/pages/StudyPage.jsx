@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { LayoutDashboard, TrendingUp } from 'lucide-react';
+import { LayoutDashboard, TrendingUp, PlusCircle } from 'lucide-react';
 import MainLayout from '../components/Layout/MainLayout';
 import './StudyPage.css';
 import LessonView from '../components/Lesson/LessonView';
 import ChatInterface from '../components/Chat/ChatInterface';
-import UploadButton from '../components/Upload/UploadButton';
 import UploadModal from '../components/Upload/UploadModal';
 import { ProgressWidget } from '../components/Gamification';
 import { PDFViewer, SelectedTextPreview } from '../components/PDF';
@@ -290,6 +289,15 @@ const StudyPage = () => {
                             <TrendingUp className="w-3.5 h-3.5 md:w-4 md:h-4" />
                             <span className="hidden sm:inline">{t('study.progress')}</span>
                         </Link>
+                        {!isSampleLesson && (
+                            <button
+                                onClick={() => setIsUploadModalOpen(true)}
+                                className="flex items-center gap-1.5 md:gap-2 px-2.5 md:px-3 py-1.5 md:py-2 bg-nanobanana-green rounded-full border-2 border-black font-bold text-xs md:text-sm text-white hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-shadow"
+                            >
+                                <PlusCircle className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                                <span className="hidden sm:inline">{t('study.newLesson', 'New Lesson')}</span>
+                            </button>
+                        )}
                     </div>
                 </div>
             </div>
@@ -354,14 +362,6 @@ const StudyPage = () => {
                     </HighlightProvider>
                 ) : null}
             </div>
-
-            {/* Floating upload button when lesson is active - only for real lessons */}
-            {activeLesson && !isSampleLesson && (
-                <UploadButton
-                    variant="floating"
-                    onClick={() => setIsUploadModalOpen(true)}
-                />
-            )}
 
             <UploadModal
                 isOpen={isUploadModalOpen}

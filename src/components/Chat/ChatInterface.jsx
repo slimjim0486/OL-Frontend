@@ -735,14 +735,18 @@ const ChatInterface = ({
 
             if (response.success && response.data?.text) {
                 const transcribedText = response.data.text;
-                // Set the transcribed text as the input and auto-send
+                const confidence = response.data.confidence || 0;
+
+                // Set the transcribed text as the input
                 handleInputChange(transcribedText);
-                // Auto-send after a brief delay to show the transcription
-                setTimeout(() => {
-                    if (transcribedText.trim()) {
+
+                // Auto-send if confidence is high (≥80%), otherwise let user review
+                if (confidence >= 0.8 && transcribedText.trim()) {
+                    setTimeout(() => {
                         handleSend();
-                    }
-                }, 300);
+                    }, 300);
+                }
+                // If low confidence, text is in input for user to review/edit
             }
         } catch (error) {
             console.error('Voice transcription error:', error);

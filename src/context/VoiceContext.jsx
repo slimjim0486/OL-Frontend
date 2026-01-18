@@ -40,6 +40,7 @@ export const VoiceProvider = ({ children }) => {
   const fetchVoiceConfig = useCallback(async () => {
     try {
       const response = await api.get('/voice/config');
+      console.log('[VoiceContext] /voice/config response:', response);
       if (response.success) {
         setVoiceConfig({
           ...response.data,
@@ -55,8 +56,10 @@ export const VoiceProvider = ({ children }) => {
 
   // Check consent status for current child session
   const checkConsent = useCallback(async () => {
+    console.log('[VoiceContext] checkConsent called, isChildMode:', isChildMode, 'isAuthenticated:', isAuthenticated);
     // Only check consent for child sessions
     if (!isChildMode || !isAuthenticated) {
+      console.log('[VoiceContext] Skipping consent check - not in child mode or not authenticated');
       setHasConsent(false);
       setIsLoading(false);
       return false;
@@ -65,6 +68,7 @@ export const VoiceProvider = ({ children }) => {
     try {
       setIsLoading(true);
       const response = await api.get('/voice/consent-status');
+      console.log('[VoiceContext] /voice/consent-status response:', response);
 
       if (response.success) {
         const { hasConsent: consent, canUseVoice, serviceAvailable } = response.data;
@@ -107,6 +111,16 @@ export const VoiceProvider = ({ children }) => {
 
   // Can use voice = has consent AND service is available AND is child session
   const canUseVoice = hasConsent && isServiceAvailable && isChildMode;
+
+  // Debug logging - remove after fixing
+  console.log('[VoiceContext] Debug:', {
+    canUseVoice,
+    hasConsent,
+    isServiceAvailable,
+    isChildMode,
+    isAuthenticated,
+    isLoading,
+  });
 
   const value = {
     canUseVoice,

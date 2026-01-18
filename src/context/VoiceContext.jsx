@@ -40,12 +40,12 @@ export const VoiceProvider = ({ children }) => {
   const fetchVoiceConfig = useCallback(async () => {
     try {
       const response = await api.get('/voice/config');
-      if (response.data.success) {
+      if (response.success) {
         setVoiceConfig({
-          ...response.data.data,
+          ...response.data,
           ageGroup,
         });
-        setIsServiceAvailable(response.data.data.enabled);
+        setIsServiceAvailable(response.data?.enabled);
       }
     } catch (error) {
       console.error('Failed to fetch voice config:', error);
@@ -66,8 +66,8 @@ export const VoiceProvider = ({ children }) => {
       setIsLoading(true);
       const response = await api.get('/voice/consent-status');
 
-      if (response.data.success) {
-        const { hasConsent: consent, canUseVoice, serviceAvailable } = response.data.data;
+      if (response.success) {
+        const { hasConsent: consent, canUseVoice, serviceAvailable } = response.data;
         setHasConsent(consent);
         setIsServiceAvailable(serviceAvailable);
         setIsLoading(false);

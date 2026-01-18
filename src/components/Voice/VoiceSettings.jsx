@@ -18,8 +18,8 @@ const VoiceSettings = ({ children = [], onSuccess, onError }) => {
     setIsLoading(true);
     try {
       const response = await api.get('/parent/voice-consent');
-      if (response.data.success) {
-        setVoiceConsents(response.data.data?.children || []);
+      if (response.success) {
+        setVoiceConsents(response.data?.children || []);
       }
     } catch (err) {
       console.error('Error fetching voice consents:', err);

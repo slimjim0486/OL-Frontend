@@ -4,6 +4,16 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Utility class to hide scrollbars while maintaining scroll functionality */
+.no-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;  /* Chrome, Safari, Opera */
+}
+
 body {
   font-family: 'Outfit', sans-serif;
 }

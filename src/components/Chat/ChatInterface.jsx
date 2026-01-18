@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Image, FileText, Sparkles, Clock, RefreshCw, Trash2, BookOpen, Loader2, HelpCircle, ZoomIn, ChevronDown, ChevronUp, ArrowRight, Volume2, Play, Pause, RotateCcw, Mic } from 'lucide-react';
+import { Send, Image, Sparkles, Clock, RefreshCw, Trash2, Loader2, ZoomIn, ChevronDown, ChevronUp, ArrowRight, Mic, FileText, BookOpen, HelpCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import Ollie from '../Avatar/Ollie';
@@ -9,6 +9,7 @@ import FlashcardInline from './FlashcardInline';
 import SummaryInline from './SummaryInline';
 import QuizInline from './QuizInline';
 import ExpandedViewModal from './ExpandedViewModal';
+import CompactActionBar from './CompactActionBar';
 import { VoiceButton } from '../Voice';
 import { useVoice } from '../../context/VoiceContext';
 import { useLessonContext } from '../../context/LessonContext';
@@ -105,7 +106,6 @@ const ChatInterface = ({
     const [audioCurrentTime, setAudioCurrentTime] = useState(0);
     const [audioDuration, setAudioDuration] = useState(0);
     const audioRef = useRef(null);
-    const progressBarRef = useRef(null);
 
     // Voice input state
     const { canUseVoice } = useVoice();
@@ -700,22 +700,21 @@ const ChatInterface = ({
         setIsAudioPlaying(true);
     };
 
-    // Handle seeking in the progress bar
-    const handleSeek = (e) => {
-        if (!audioRef.current || !progressBarRef.current) return;
-        const rect = progressBarRef.current.getBoundingClientRect();
-        const clickX = e.clientX - rect.left;
-        const percentage = Math.max(0, Math.min(1, clickX / rect.width));
-        const newTime = percentage * audioDuration;
-        audioRef.current.currentTime = newTime;
-        setAudioCurrentTime(newTime);
+    // Handle seeking by time value (for CompactActionBar)
+    const seekAudioTo = (timeInSeconds) => {
+        if (!audioRef.current) return;
+        audioRef.current.currentTime = timeInSeconds;
+        setAudioCurrentTime(timeInSeconds);
     };
 
-    // Format time as mm:ss
-    const formatTime = (seconds) => {
-        const mins = Math.floor(seconds / 60);
-        const secs = Math.floor(seconds % 60);
-        return `${mins}:${secs.toString().padStart(2, '0')}`;
+    // Dismiss/close the audio player
+    const dismissAudio = () => {
+        if (audioRef.current) {
+            audioRef.current.pause();
+        }
+        setIsAudioPlaying(false);
+        setAudioSummary(null);
+        setAudioCurrentTime(0);
     };
 
     // Check if any tool is loading
@@ -1155,139 +1154,48 @@ const ChatInterface = ({
                 </div>
             )}
 
-            {/* Gemini Tools - iPad touch optimized */}
+            {/* Compact Action Bar - Space-efficient tools */}
             {!demoMode && (
-                <div className="p-1.5 md:p-2 bg-gray-50 border-t-2 md:border-t-4 border-black space-y-1.5 md:space-y-2">
-                    {/* Top row - 3 buttons */}
-                    <div className="grid grid-cols-3 gap-1.5 md:gap-2">
-                        <button
-                            onClick={handleGenerateFlashcards}
-                            className="flex flex-col items-center justify-center p-2 md:p-3 min-h-[52px] md:min-h-[60px] bg-white border-2 border-black rounded-xl hover:bg-nanobanana-yellow transition-colors shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:shadow-none disabled:opacity-50 disabled:cursor-not-allowed"
-                            disabled={isChatDisabled || isToolLoading}
-                        >
-                            {isGeneratingFlashcards ? (
-                                <Loader2 className="w-5 h-5 md:w-6 md:h-6 mb-1 animate-spin" />
-                            ) : (
-                                <FileText className="w-5 h-5 md:w-6 md:h-6 mb-1" />
-                            )}
-                            <span className="text-[10px] md:text-xs font-bold">Flashcards</span>
-                        </button>
-                        <button
-                            onClick={handleGenerateInfographic}
-                            className="flex flex-col items-center justify-center p-2 md:p-3 min-h-[52px] md:min-h-[60px] bg-white border-2 border-black rounded-xl hover:bg-nanobanana-green transition-colors shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:shadow-none disabled:opacity-50 disabled:cursor-not-allowed"
-                            disabled={isChatDisabled || isToolLoading}
-                        >
-                            {isGeneratingInfographic ? (
-                                <Loader2 className="w-5 h-5 md:w-6 md:h-6 mb-1 animate-spin" />
-                            ) : (
-                                <Image className="w-5 h-5 md:w-6 md:h-6 mb-1" />
-                            )}
-                            <span className="text-[10px] md:text-xs font-bold">Infographic</span>
-                        </button>
-                        <button
-                            onClick={handleGenerateSummary}
-                            className="flex flex-col items-center justify-center p-2 md:p-3 min-h-[52px] md:min-h-[60px] bg-white border-2 border-black rounded-xl hover:bg-pink-400 transition-colors shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:shadow-none disabled:opacity-50 disabled:cursor-not-allowed"
-                            disabled={isChatDisabled || isToolLoading}
-                        >
-                            {isGeneratingSummary ? (
-                                <Loader2 className="w-5 h-5 md:w-6 md:h-6 mb-1 animate-spin" />
-                            ) : (
-                                <BookOpen className="w-5 h-5 md:w-6 md:h-6 mb-1" />
-                            )}
-                            <span className="text-[10px] md:text-xs font-bold">Summarize</span>
-                        </button>
-                    </div>
-                    {/* Ollie's Summary + Quiz buttons - split width */}
-                    <div className="grid grid-cols-2 gap-2">
-                        <button
-                            onClick={handleGenerateAudioSummary}
-                            className="flex items-center justify-center gap-2 p-2.5 md:p-3 min-h-[48px] md:min-h-[52px] bg-teal-500 text-white border-2 border-black rounded-xl hover:bg-teal-600 transition-colors shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:shadow-none disabled:opacity-50 disabled:cursor-not-allowed"
-                            disabled={isChatDisabled || isToolLoading}
-                        >
-                            {isGeneratingAudioSummary ? (
-                                <Loader2 className="w-5 h-5 animate-spin" />
-                            ) : (
-                                <Volume2 className="w-5 h-5" />
-                            )}
-                            <span className="font-bold text-sm md:text-base">Ollie's Summary</span>
-                        </button>
-                        <button
-                            onClick={handleGenerateQuiz}
-                            className="flex items-center justify-center gap-2 p-2.5 md:p-3 min-h-[48px] md:min-h-[52px] bg-purple-500 text-white border-2 border-black rounded-xl hover:bg-purple-600 transition-colors shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:shadow-none disabled:opacity-50 disabled:cursor-not-allowed"
-                            disabled={isChatDisabled || isToolLoading}
-                        >
-                            {isGeneratingQuiz ? (
-                                <Loader2 className="w-5 h-5 animate-spin" />
-                            ) : (
-                                <HelpCircle className="w-5 h-5" />
-                            )}
-                            <span className="font-bold text-sm md:text-base">Take a Quiz</span>
-                        </button>
-                    </div>
-                    {/* Audio Player - shows when audio summary is available */}
+                <>
+                    <CompactActionBar
+                        onGenerateFlashcards={handleGenerateFlashcards}
+                        onGenerateInfographic={handleGenerateInfographic}
+                        onGenerateSummary={handleGenerateSummary}
+                        onGenerateAudioSummary={handleGenerateAudioSummary}
+                        onGenerateQuiz={handleGenerateQuiz}
+                        isGeneratingFlashcards={isGeneratingFlashcards}
+                        isGeneratingInfographic={isGeneratingInfographic}
+                        isGeneratingSummary={isGeneratingSummary}
+                        isGeneratingAudioSummary={isGeneratingAudioSummary}
+                        isGeneratingQuiz={isGeneratingQuiz}
+                        isChatDisabled={isChatDisabled}
+                        audioSummary={audioSummary}
+                        audioRef={audioRef}
+                        isAudioPlaying={isAudioPlaying}
+                        audioCurrentTime={audioCurrentTime}
+                        audioDuration={audioDuration}
+                        onToggleAudioPlayback={toggleAudioPlayback}
+                        onRestartAudio={restartAudio}
+                        onSeekAudio={seekAudioTo}
+                        onDismissAudio={dismissAudio}
+                    />
+                    {/* Hidden audio element for playback */}
                     {audioSummary?.audioUrl && (
-                        <div className="mt-2 p-3 bg-teal-50 border-2 border-teal-200 rounded-xl">
-                            <div className="flex items-center gap-3 mb-2">
-                                <button
-                                    onClick={toggleAudioPlayback}
-                                    className="flex-shrink-0 flex items-center justify-center w-10 h-10 bg-teal-500 text-white rounded-full hover:bg-teal-600 transition-colors shadow-md"
-                                >
-                                    {isAudioPlaying ? (
-                                        <Pause className="w-5 h-5" />
-                                    ) : (
-                                        <Play className="w-5 h-5 ml-0.5" />
-                                    )}
-                                </button>
-                                <div className="flex-1 min-w-0">
-                                    <p className="text-sm font-bold text-teal-800 truncate">Ollie's Lesson Summary</p>
-                                </div>
-                                <button
-                                    onClick={restartAudio}
-                                    className="flex-shrink-0 flex items-center justify-center w-8 h-8 text-teal-600 hover:text-teal-800 transition-colors"
-                                    title="Restart"
-                                >
-                                    <RotateCcw className="w-4 h-4" />
-                                </button>
-                            </div>
-                            {/* Progress Bar */}
-                            <div className="flex items-center gap-2">
-                                <span className="text-xs text-teal-600 font-mono w-10 text-right">
-                                    {formatTime(audioCurrentTime)}
-                                </span>
-                                <div
-                                    ref={progressBarRef}
-                                    onClick={handleSeek}
-                                    className="flex-1 h-2 bg-teal-200 rounded-full cursor-pointer relative overflow-hidden group"
-                                >
-                                    <div
-                                        className="absolute top-0 left-0 h-full bg-teal-500 rounded-full transition-all duration-100"
-                                        style={{ width: `${audioDuration > 0 ? (audioCurrentTime / audioDuration) * 100 : 0}%` }}
-                                    />
-                                    <div
-                                        className="absolute top-1/2 -translate-y-1/2 w-3 h-3 bg-teal-600 rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
-                                        style={{ left: `calc(${audioDuration > 0 ? (audioCurrentTime / audioDuration) * 100 : 0}% - 6px)` }}
-                                    />
-                                </div>
-                                <span className="text-xs text-teal-600 font-mono w-10">
-                                    {formatTime(audioDuration)}
-                                </span>
-                            </div>
-                            <audio
-                                ref={audioRef}
-                                src={audioSummary.audioUrl}
-                                onEnded={() => {
-                                    setIsAudioPlaying(false);
-                                    setAudioCurrentTime(0);
-                                }}
-                                onPause={() => setIsAudioPlaying(false)}
-                                onPlay={() => setIsAudioPlaying(true)}
-                                onTimeUpdate={(e) => setAudioCurrentTime(e.target.currentTime)}
-                                onLoadedMetadata={(e) => setAudioDuration(e.target.duration)}
-                                className="hidden"
-                            />
-                        </div>
+                        <audio
+                            ref={audioRef}
+                            src={audioSummary.audioUrl}
+                            onEnded={() => {
+                                setIsAudioPlaying(false);
+                                setAudioCurrentTime(0);
+                            }}
+                            onPause={() => setIsAudioPlaying(false)}
+                            onPlay={() => setIsAudioPlaying(true)}
+                            onTimeUpdate={(e) => setAudioCurrentTime(e.target.currentTime)}
+                            onLoadedMetadata={(e) => setAudioDuration(e.target.duration)}
+                            className="hidden"
+                        />
                     )}
-                </div>
+                </>
             )}
 
             {/* Input Area */}

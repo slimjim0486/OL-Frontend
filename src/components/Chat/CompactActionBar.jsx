@@ -37,8 +37,8 @@ const ActionPill = ({
             onClick={onClick}
             disabled={disabled || isLoading}
             className={`
-                flex items-center gap-1.5 px-3 py-2
-                text-xs font-semibold whitespace-nowrap
+                flex items-center gap-2 px-4 py-2.5
+                text-sm font-semibold whitespace-nowrap
                 border rounded-full
                 transition-all duration-200
                 disabled:opacity-50 disabled:cursor-not-allowed
@@ -48,9 +48,9 @@ const ActionPill = ({
             `}
         >
             {isLoading ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-4 h-4" />
             )}
             <span>{label}</span>
         </motion.button>

@@ -858,7 +858,7 @@ const ChatInterface = ({
                                 className="w-8 h-8 rounded-full border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] flex-shrink-0"
                             />
                             <div className="max-w-[80%] p-3 rounded-2xl border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] bg-gray-100 text-black rounded-bl-none">
-                                <p className="font-medium text-sm whitespace-pre-wrap">
+                                <p className="font-medium text-base whitespace-pre-wrap">
                                     {chatContext.welcomeMessage}
                                 </p>
                             </div>
@@ -893,7 +893,7 @@ const ChatInterface = ({
                                                 : 'bg-gray-100 text-black rounded-bl-none'
                                     }`}
                                 >
-                                    <p className="font-medium text-sm whitespace-pre-wrap">
+                                    <p className="font-medium text-base whitespace-pre-wrap">
                                         {msg.text}
                                         {msg.isStreaming && (
                                             <span className="inline-block w-1.5 h-4 ml-1 bg-current animate-pulse" />
@@ -990,7 +990,7 @@ const ChatInterface = ({
                                         className="w-full rounded-xl border-2 border-black"
                                     />
                                     {msg.text && (
-                                        <p className="mt-2 text-sm text-gray-600">{msg.text}</p>
+                                        <p className="mt-2 text-base text-gray-600">{msg.text}</p>
                                     )}
                                 </div>
                             </div>
@@ -1024,7 +1024,7 @@ const ChatInterface = ({
                                         className="w-full rounded-xl border-2 border-black"
                                     />
                                     {msg.text && (
-                                        <p className="mt-3 text-sm text-gray-700 font-medium">{msg.text}</p>
+                                        <p className="mt-3 text-base text-gray-700 font-medium">{msg.text}</p>
                                     )}
                                 </div>
                             </div>

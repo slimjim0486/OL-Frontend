@@ -143,7 +143,42 @@ export const teacherTokenManager = {
 };
 
 /**
- * Make a teacher-authenticated API request
+ * Default request timeout in milliseconds (30 seconds)
+ */
+const DEFAULT_TIMEOUT = 30000;
+
+/**
+ * Map HTTP status codes to user-friendly error messages with workarounds
+ */
+function getErrorMessageForStatus(status, serverMessage) {
+  switch (status) {
+    case 400:
+      return serverMessage || 'Invalid request. Please check your input and try again.';
+    case 401:
+      return 'Your session has expired. Please sign in again to continue.';
+    case 402:
+      return serverMessage || 'Credit limit reached. Purchase more credits at Settings → Billing.';
+    case 403:
+      return serverMessage || 'You don\'t have permission for this action. Contact support if you think this is an error.';
+    case 404:
+      return serverMessage || 'The requested item was not found. It may have been deleted.';
+    case 409:
+      return serverMessage || 'This conflicts with existing data. Please refresh and try again.';
+    case 429:
+      return 'Too many requests. Please wait a moment and try again.';
+    case 500:
+      return 'Server error. Our team has been notified. Please try again in a few minutes.';
+    case 502:
+    case 503:
+    case 504:
+      return 'Service temporarily unavailable. Please try again in a few minutes.';
+    default:
+      return serverMessage || 'Something went wrong. Please try again.';
+  }
+}
+
+/**
+ * Make a teacher-authenticated API request with timeout and better error handling
  */
 async function teacherRequest(endpoint, options = {}, retryCount = 0) {
   const headers = {
@@ -156,14 +191,21 @@ async function teacherRequest(endpoint, options = {}, retryCount = 0) {
     headers.Authorization = `Bearer ${token}`;
   }
 
+  // Set up timeout with AbortController
+  const controller = new AbortController();
+  const timeout = options.timeout || DEFAULT_TIMEOUT;
+  const timeoutId = setTimeout(() => controller.abort(), timeout);
+
   const fetchConfig = {
     ...options,
     headers,
     credentials: 'include',
+    signal: controller.signal,
   };
 
   try {
     const response = await fetch(`${API_BASE_URL}/api/teacher${endpoint}`, fetchConfig);
+    clearTimeout(timeoutId);
 
     // Handle 401 Unauthorized
     if (response.status === 401 && retryCount === 0 && !endpoint.includes('/auth/refresh')) {
@@ -185,7 +227,7 @@ async function teacherRequest(endpoint, options = {}, retryCount = 0) {
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      let userMessage = errorData.error || errorData.message || `Something went wrong. Please try again.`;
+      let userMessage = errorData.error || errorData.message;
 
       // Handle validation errors with details - extract the actual field error messages
       if (errorData.details && Array.isArray(errorData.details) && errorData.details.length > 0) {
@@ -195,12 +237,13 @@ async function teacherRequest(endpoint, options = {}, retryCount = 0) {
         userMessage = fieldErrors;
       }
 
-      // Map technical errors to user-friendly messages
+      // Get user-friendly message based on status code if no specific message
+      userMessage = getErrorMessageForStatus(response.status, userMessage);
+
+      // Handle session expiry indicators
       if (userMessage.toLowerCase().includes('invalid token') ||
-          userMessage.toLowerCase().includes('unauthorized') ||
           userMessage.toLowerCase().includes('token expired')) {
         teacherTokenManager.clearTokens();
-        // Trigger global session expired handler for auto-redirect
         if (onSessionExpiredCallback) {
           onSessionExpiredCallback();
         }
@@ -213,14 +256,26 @@ async function teacherRequest(endpoint, options = {}, retryCount = 0) {
 
       const error = new Error(userMessage);
       error.status = response.status;
+      error.code = response.status === 402 ? 'QUOTA_EXCEEDED' : undefined;
       error.data = errorData;
       throw error;
     }
 
     return response.json();
   } catch (error) {
+    clearTimeout(timeoutId);
+
+    // Handle timeout errors
+    if (error.name === 'AbortError') {
+      const timeoutError = new Error('Request timed out. Please check your connection and try again.');
+      timeoutError.code = 'TIMEOUT';
+      throw timeoutError;
+    }
+
+    // Handle network errors with retry suggestion
     if (!error.status) {
-      error.message = error.message || 'Network error. Please check your connection.';
+      error.message = 'Unable to connect. Please check your internet connection and try again.';
+      error.code = 'NETWORK_ERROR';
     }
     throw error;
   }

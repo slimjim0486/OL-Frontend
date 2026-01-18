@@ -187,6 +187,14 @@ async function teacherRequest(endpoint, options = {}, retryCount = 0) {
       const errorData = await response.json().catch(() => ({}));
       let userMessage = errorData.error || errorData.message || `Something went wrong. Please try again.`;
 
+      // Handle validation errors with details - extract the actual field error messages
+      if (errorData.details && Array.isArray(errorData.details) && errorData.details.length > 0) {
+        const fieldErrors = errorData.details
+          .map((d) => d.message || `${d.field}: invalid`)
+          .join('. ');
+        userMessage = fieldErrors;
+      }
+
       // Map technical errors to user-friendly messages
       if (userMessage.toLowerCase().includes('invalid token') ||
           userMessage.toLowerCase().includes('unauthorized') ||
@@ -894,6 +902,15 @@ export const teacherAPI = {
       const errorData = await response.json().catch(() => ({}));
       // Map technical errors to user-friendly messages
       let userMessage = errorData.error || 'Failed to generate lesson';
+
+      // Handle validation errors with details - extract the actual field error messages
+      if (errorData.details && Array.isArray(errorData.details) && errorData.details.length > 0) {
+        const fieldErrors = errorData.details
+          .map((d) => d.message || `${d.field}: invalid`)
+          .join('. ');
+        userMessage = fieldErrors;
+      }
+
       if (userMessage.toLowerCase().includes('invalid token') || userMessage.toLowerCase().includes('unauthorized')) {
         teacherTokenManager.clearTokens();
         userMessage = 'Your session has expired. Please sign in again to continue.';

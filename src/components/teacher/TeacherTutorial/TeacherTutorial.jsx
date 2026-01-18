@@ -174,6 +174,9 @@ const getBubblePosition = (spotlight, viewport) => {
  * @param {function} props.onComplete - Handler for completion
  * @param {Object} props.targets - Refs to target elements
  */
+// Minimum width for tutorial (iPad portrait and above)
+const MIN_TUTORIAL_WIDTH = 768;
+
 const TeacherTutorial = ({
   isActive,
   currentStep,
@@ -186,9 +189,20 @@ const TeacherTutorial = ({
   const [spotlight, setSpotlight] = useState(null);
   const [viewport, setViewport] = useState({ width: window.innerWidth, height: window.innerHeight });
   const [isSkipping, setIsSkipping] = useState(false);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < MIN_TUTORIAL_WIDTH);
 
   const step = TUTORIAL_STEPS[currentStep] || TUTORIAL_STEPS[0];
   const isLastStep = currentStep === TUTORIAL_STEPS.length - 1;
+
+  // Check for mobile on mount and resize
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < MIN_TUTORIAL_WIDTH);
+    };
+
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   // Update viewport on resize
   useEffect(() => {
@@ -276,12 +290,13 @@ const TeacherTutorial = ({
     )`;
   }, [spotlight, viewport]);
 
-  if (!isActive) return null;
+  // Don't render on mobile devices - tutorial is for iPad/tablet and larger only
+  if (!isActive || isMobile) return null;
 
   return (
     <AnimatePresence>
       <div className="teacher-tutorial-container">
-        {/* Dark overlay with spotlight cutout */}
+        {/* Dark overlay with spotlight cutout - tap to dismiss */}
         <motion.div
           className="teacher-tutorial-overlay"
           initial={{ opacity: 0 }}
@@ -291,7 +306,7 @@ const TeacherTutorial = ({
           style={{
             clipPath: spotlight ? clipPath : 'none',
           }}
-          onClick={(e) => e.stopPropagation()}
+          onClick={handleSkip}
         />
 
         {/* Spotlight border glow effect */}
@@ -336,6 +351,7 @@ const TeacherTutorial = ({
             exit={{ opacity: 0, scale: 0.9 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
             style={bubblePosition.style}
+            onClick={(e) => e.stopPropagation()}
           >
             {/* Decorative accent line */}
             <div className="teacher-tutorial-accent-line" />

@@ -30,6 +30,7 @@
   );
   backdrop-filter: blur(2px);
   transition: clip-path 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
 }
 
 /* ============================================
@@ -91,6 +92,7 @@
     0 25px 50px -12px rgba(30, 25, 35, 0.25);
   z-index: 10001;
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 /* Accent line at top */
@@ -139,6 +141,9 @@
 .teacher-tutorial-content {
   flex: 1;
   min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 
 /* Step indicator */
@@ -394,9 +399,37 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-    max-width: calc(100vw - 24px);
-    padding: 20px;
+    max-width: calc(100vw - 32px);
+    width: calc(100vw - 32px);
+    padding: 20px 16px;
     gap: 16px;
+    /* Override any inline positioning for mobile */
+    left: 16px !important;
+    right: 16px !important;
+    transform: none !important;
+    margin: 0 auto;
+  }
+
+  /* Centered bubble (welcome step) on mobile */
+  .teacher-tutorial-bubble.center {
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translate(-50%, -50%) !important;
+    max-width: calc(100vw - 32px);
+    width: calc(100vw - 32px);
+  }
+
+  /* Non-centered bubbles (below/above spotlight) on mobile */
+  .teacher-tutorial-bubble.below,
+  .teacher-tutorial-bubble.above,
+  .teacher-tutorial-bubble.left,
+  .teacher-tutorial-bubble.right {
+    left: 16px !important;
+    right: 16px !important;
+    transform: none !important;
+    max-width: calc(100vw - 32px);
+    width: auto;
   }
 
   [dir='rtl'] .teacher-tutorial-bubble {
@@ -408,9 +441,29 @@
     padding-top: 0;
   }
 
+  .teacher-tutorial-close-btn {
+    top: 12px;
+    right: 12px;
+  }
+
+  [dir='rtl'] .teacher-tutorial-close-btn {
+    right: auto;
+    left: 12px;
+  }
+
+  .teacher-tutorial-content {
+    padding-right: 24px; /* Make room for close button */
+  }
+
+  [dir='rtl'] .teacher-tutorial-content {
+    padding-right: 0;
+    padding-left: 24px;
+  }
+
   .teacher-tutorial-title {
     justify-content: center;
     font-size: 1.125rem;
+    padding-right: 0;
   }
 
   .teacher-tutorial-message {
@@ -439,6 +492,43 @@
   .teacher-tutorial-skip-btn {
     width: 100%;
     text-align: center;
+  }
+}
+
+/* Extra small mobile adjustments (iPhone SE, etc.) */
+@media (max-width: 375px) {
+  .teacher-tutorial-bubble {
+    padding: 16px 12px;
+    gap: 12px;
+    max-width: calc(100vw - 24px);
+    width: calc(100vw - 24px);
+  }
+
+  .teacher-tutorial-bubble.center {
+    max-width: calc(100vw - 24px);
+    width: calc(100vw - 24px);
+    left: 12px !important;
+  }
+
+  .teacher-tutorial-bubble.below,
+  .teacher-tutorial-bubble.above,
+  .teacher-tutorial-bubble.left,
+  .teacher-tutorial-bubble.right {
+    left: 12px !important;
+    right: 12px !important;
+  }
+
+  .teacher-tutorial-title {
+    font-size: 1rem;
+  }
+
+  .teacher-tutorial-message {
+    font-size: 0.85rem;
+  }
+
+  .teacher-tutorial-avatar > div img {
+    width: 60px !important;
+    height: 60px !important;
   }
 }
 

@@ -8,11 +8,69 @@
  * - Unified error handling
  * - Support for both parent and child tokens
  * - Request deduplication for concurrent identical requests
+ * - Request timeout handling (30s default)
+ * - HTTP status code mapping for user-friendly messages
  */
 
 import { tokenManager } from './tokenManager.js';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+const DEFAULT_TIMEOUT = 30000; // 30 seconds
+
+/**
+ * Error codes for frontend handling
+ */
+export const ERROR_CODES = {
+  TIMEOUT: 'TIMEOUT',
+  NETWORK_ERROR: 'NETWORK_ERROR',
+  SESSION_EXPIRED: 'SESSION_EXPIRED',
+  VALIDATION_ERROR: 'VALIDATION_ERROR',
+  LESSON_LIMIT_REACHED: 'LESSON_LIMIT_REACHED',
+  SERVER_ERROR: 'SERVER_ERROR',
+};
+
+/**
+ * Map HTTP status codes to user-friendly error messages
+ */
+function getErrorMessageForStatus(status, serverMessage) {
+  switch (status) {
+    case 400:
+      return serverMessage || 'Invalid request. Please check your input and try again.';
+    case 401:
+      return 'Your session has expired. Please sign in again to continue.';
+    case 402:
+      return serverMessage || 'You\'ve reached your limit. Upgrade your plan to continue.';
+    case 403:
+      return serverMessage || 'You don\'t have permission for this action.';
+    case 404:
+      return serverMessage || 'The requested item was not found. It may have been deleted.';
+    case 409:
+      return serverMessage || 'This conflicts with existing data. Please refresh and try again.';
+    case 429:
+      return 'Too many requests. Please wait a moment and try again.';
+    case 500:
+      return 'Server error. Our team has been notified. Please try again in a few minutes.';
+    case 502:
+    case 503:
+    case 504:
+      return 'Service temporarily unavailable. Please try again in a few minutes.';
+    default:
+      return serverMessage || 'Something went wrong. Please try again.';
+  }
+}
+
+/**
+ * Extract validation error details from error response
+ */
+function extractValidationErrors(errorData) {
+  if (errorData.details && Array.isArray(errorData.details)) {
+    return errorData.details
+      .map(d => d.message || d)
+      .filter(Boolean)
+      .join('. ');
+  }
+  return null;
+}
 
 // Request queue for requests that failed during token refresh
 let failedRequestQueue = [];
@@ -40,10 +98,15 @@ function processQueue(error, token = null) {
  * @param {boolean} config.skipAuth - Skip authentication header
  * @param {boolean} config.useChildToken - Force use of child token
  * @param {number} config.retryCount - Internal retry counter
+ * @param {number} config.timeout - Request timeout in ms (default: 30000)
  * @returns {Promise<Object>} Response data
  */
 export async function apiRequest(endpoint, options = {}, config = {}) {
-  const { skipAuth = false, useChildToken = false, retryCount = 0 } = config;
+  const { skipAuth = false, useChildToken = false, retryCount = 0, timeout = DEFAULT_TIMEOUT } = config;
+
+  // Set up request timeout with AbortController
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeout);
 
   // Build headers
   const headers = {
@@ -66,10 +129,12 @@ export async function apiRequest(endpoint, options = {}, config = {}) {
     ...options,
     headers,
     credentials: 'include', // For httpOnly cookie support
+    signal: controller.signal,
   };
 
   try {
     const response = await fetch(`${API_BASE_URL}/api${endpoint}`, fetchConfig);
+    clearTimeout(timeoutId);
 
     // Handle 401 Unauthorized - but skip token refresh for public requests
     if (response.status === 401 && retryCount === 0 && !endpoint.includes('/auth/refresh') && !skipAuth) {
@@ -110,18 +175,36 @@ export async function apiRequest(endpoint, options = {}, config = {}) {
     // Handle other errors
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      const error = new Error(errorData.error || errorData.message || `HTTP error! status: ${response.status}`);
+
+      // Extract server message, checking for validation details
+      const serverMessage = extractValidationErrors(errorData) || errorData.error || errorData.message;
+
+      // Get user-friendly message based on status code
+      const userMessage = getErrorMessageForStatus(response.status, serverMessage);
+
+      const error = new Error(userMessage);
       error.status = response.status;
       error.data = errorData;
+      error.code = errorData.code || (response.status >= 500 ? ERROR_CODES.SERVER_ERROR : ERROR_CODES.VALIDATION_ERROR);
       throw error;
     }
 
     // Return JSON response
     return response.json();
   } catch (error) {
-    // Network errors
-    if (!error.status) {
-      error.message = error.message || 'Network error. Please check your connection.';
+    clearTimeout(timeoutId);
+
+    // Handle timeout errors
+    if (error.name === 'AbortError') {
+      const timeoutError = new Error('Request timed out. Please check your connection and try again.');
+      timeoutError.code = ERROR_CODES.TIMEOUT;
+      throw timeoutError;
+    }
+
+    // Handle network errors
+    if (!error.status && !error.code) {
+      error.message = 'Network error. Please check your connection and try again.';
+      error.code = ERROR_CODES.NETWORK_ERROR;
     }
     throw error;
   }

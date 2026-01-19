@@ -166,7 +166,17 @@ const ChatInterface = ({
     const isStreaming = demoMode ? false : (chatContext?.isStreaming || false);
     const safetyFlags = demoMode ? [] : (chatContext?.safetyFlags || []);
     const error = demoMode ? null : chatContext?.error;
-    const suggestedQuestions = demoMode ? [] : (chatContext?.suggestedQuestions || []);
+
+    // Ollie's Memory - Use personalized greeting suggestions if available, fall back to default
+    const greetingSuggestions = demoMode ? [] : (chatContext?.greetingSuggestions || []);
+    const suggestedQuestions = demoMode
+        ? []
+        : greetingSuggestions.length > 0
+            ? greetingSuggestions
+            : (chatContext?.suggestedQuestions || []);
+    const isPersonalized = demoMode ? false : (chatContext?.hasPersonalizedGreeting || false);
+    const isSessionStarting = demoMode ? false : (chatContext?.isSessionStarting || false);
+    const sessionContext = demoMode ? null : chatContext?.sessionContext;
 
     // Sync with external input
     useEffect(() => {
@@ -844,8 +854,8 @@ const ChatInterface = ({
 
             {/* Messages Area */}
             <div className="flex-1 overflow-y-auto p-4 space-y-4 no-scrollbar">
-                {/* Welcome message if no messages */}
-                {displayMessages.length === 0 && chatContext?.welcomeMessage && (
+                {/* Welcome message if no messages - shows personalized greeting naturally */}
+                {displayMessages.length === 0 && !isSessionStarting && chatContext?.welcomeMessage && (
                     <motion.div
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -857,7 +867,7 @@ const ChatInterface = ({
                                 alt="Ollie"
                                 className="w-8 h-8 rounded-full border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] flex-shrink-0"
                             />
-                            <div className="max-w-[80%] p-3 rounded-2xl border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] bg-gray-100 text-black rounded-bl-none">
+                            <div className="max-w-[80%] p-3 rounded-2xl border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] rounded-bl-none bg-gray-100 text-black">
                                 <p className="font-medium text-base whitespace-pre-wrap">
                                     {chatContext.welcomeMessage}
                                 </p>
@@ -1119,7 +1129,7 @@ const ChatInterface = ({
             </div>
 
             {/* Suggested Questions - Collapsible */}
-            {!demoMode && activeLesson && displayMessages.length <= 2 && suggestedQuestions.length > 0 && (
+            {!demoMode && displayMessages.length <= 2 && suggestedQuestions.length > 0 && (
                 <div className="px-4 pb-2">
                     <button
                         onClick={() => setShowSuggestedQuestions(!showSuggestedQuestions)}

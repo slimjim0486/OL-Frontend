@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { ChatService } from '../services/chat/chatService';
+import { chatAPI } from '../services/api/chatAPI';
 import { useLessonContext } from './LessonContext';
 import { useGamificationContext } from './GamificationContext';
 import { useAuth } from './AuthContext';
@@ -29,6 +30,12 @@ export function ChatProvider({ children, userProfile: propUserProfile }) {
   const [safetyFlags, setSafetyFlags] = useState([]);
   const [lastUserMessage, setLastUserMessage] = useState('');
   const [suggestedQuestions, setSuggestedQuestions] = useState([]);
+
+  // Ollie's Memory - Personalized greeting state
+  const [personalizedGreeting, setPersonalizedGreeting] = useState(null);
+  const [greetingSuggestions, setGreetingSuggestions] = useState([]);
+  const [sessionContext, setSessionContext] = useState(null);
+  const [isSessionStarting, setIsSessionStarting] = useState(false);
 
   // Refs
   const chatServiceRef = useRef(null);
@@ -126,6 +133,53 @@ export function ChatProvider({ children, userProfile: propUserProfile }) {
     };
   }, [messages, streak, currentXP, currentLesson]);
 
+  // Start personalized session with Ollie's Memory
+  // This fetches a personalized greeting and suggestions based on child's history
+  const startPersonalizedSession = useCallback(async (lessonCtx = null) => {
+    // Only start session if we have a real authenticated user (not demo)
+    if (!authContext?.currentProfile?.id || userProfile.id === 'demo-user-001') {
+      // For demo mode, use default greeting
+      setPersonalizedGreeting(null);
+      setGreetingSuggestions([]);
+      setSessionContext(null);
+      return null;
+    }
+
+    setIsSessionStarting(true);
+    try {
+      const response = await chatAPI.startSession({
+        childId: authContext.currentProfile.id,
+        lessonContext: lessonCtx ? {
+          lessonId: lessonCtx.lessonId,
+          title: lessonCtx.title,
+          subject: lessonCtx.subject,
+          topic: lessonCtx.topic,
+        } : undefined,
+      });
+
+      if (response?.greeting) {
+        setPersonalizedGreeting(response.greeting);
+      }
+      if (response?.suggestions) {
+        setGreetingSuggestions(response.suggestions);
+      }
+      if (response?.context) {
+        setSessionContext(response.context);
+      }
+
+      return response;
+    } catch (err) {
+      console.warn('[ChatContext] Failed to start personalized session:', err.message);
+      // Fail silently - fall back to default greeting
+      setPersonalizedGreeting(null);
+      setGreetingSuggestions([]);
+      setSessionContext(null);
+      return null;
+    } finally {
+      setIsSessionStarting(false);
+    }
+  }, [authContext?.currentProfile?.id, userProfile.id]);
+
   // Initialize ChatService
   useEffect(() => {
     const config = {
@@ -161,7 +215,12 @@ export function ChatProvider({ children, userProfile: propUserProfile }) {
         setMessages([]);
       }
     }
-  }, [userProfile.id]);
+
+    // Start a personalized session when profile changes (for authenticated users)
+    // This fetches Ollie's personalized greeting based on child's memory
+    const lessonCtx = buildLessonContext();
+    startPersonalizedSession(lessonCtx);
+  }, [userProfile.id, buildLessonContext, startPersonalizedSession]);
 
   // Track previous lesson ID to detect lesson changes
   const previousLessonIdRef = useRef(currentLesson?.id);
@@ -379,12 +438,21 @@ export function ChatProvider({ children, userProfile: propUserProfile }) {
   }, []);
 
   // Get welcome message based on context
+  // Prioritizes personalized greeting from Ollie's Memory when available
   const getWelcomeMessage = useCallback(() => {
+    // Use personalized greeting if available (from Ollie's Memory)
+    if (personalizedGreeting) {
+      return personalizedGreeting;
+    }
+
+    // Fall back to lesson-based greeting
     if (currentLesson) {
       return `Hi! I'm Ollie, your learning buddy! I see you're studying "${currentLesson.title || currentLesson.subject}". What would you like to know about it?`;
     }
+
+    // Default greeting for demo/new users
     return "Hi there! I'm Ollie, your learning buddy! Upload a lesson or ask me anything you'd like to learn about!";
-  }, [currentLesson]);
+  }, [currentLesson, personalizedGreeting]);
 
   // Derived state
   const derivedState = useMemo(() => ({
@@ -393,7 +461,10 @@ export function ChatProvider({ children, userProfile: propUserProfile }) {
     hasSafetyFlags: safetyFlags.length > 0,
     isReady: !isLoading && chatServiceRef.current !== null,
     welcomeMessage: getWelcomeMessage(),
-  }), [messages, safetyFlags, isLoading, getWelcomeMessage]);
+    // Ollie's Memory state
+    hasPersonalizedGreeting: !!personalizedGreeting,
+    isPersonalized: !!sessionContext,
+  }), [messages, safetyFlags, isLoading, getWelcomeMessage, personalizedGreeting, sessionContext]);
 
   // Context value
   const value = useMemo(() => ({
@@ -406,6 +477,12 @@ export function ChatProvider({ children, userProfile: propUserProfile }) {
     suggestedQuestions,
     ...derivedState,
 
+    // Ollie's Memory - Personalization state
+    personalizedGreeting,
+    greetingSuggestions,
+    sessionContext,
+    isSessionStarting,
+
     // Actions
     sendMessage,
     retryLastMessage,
@@ -413,6 +490,7 @@ export function ChatProvider({ children, userProfile: propUserProfile }) {
     addSystemMessage,
     addMessage,
     addMessages,
+    startPersonalizedSession,
 
     // Utility
     getWelcomeMessage,
@@ -424,12 +502,17 @@ export function ChatProvider({ children, userProfile: propUserProfile }) {
     safetyFlags,
     suggestedQuestions,
     derivedState,
+    personalizedGreeting,
+    greetingSuggestions,
+    sessionContext,
+    isSessionStarting,
     sendMessage,
     retryLastMessage,
     clearChat,
     addSystemMessage,
     addMessage,
     addMessages,
+    startPersonalizedSession,
     getWelcomeMessage,
   ]);
 

@@ -41,6 +41,28 @@ export const chatAPI = {
   },
 
   /**
+   * Start a new chat session with Ollie AI
+   * Gets personalized greeting and context based on child's memory
+   * @param {Object} data - Session data
+   * @param {string} data.childId - The child's ID
+   * @param {Object} [data.lessonContext] - Current lesson context (optional)
+   * @param {string} [data.lessonContext.lessonId] - Lesson ID
+   * @param {string} [data.lessonContext.title] - Lesson title
+   * @param {string} [data.lessonContext.subject] - Subject area
+   * @param {string} [data.lessonContext.topic] - Topic being studied
+   * @returns {Promise<Object>} Response with greeting, suggestions, and context
+   */
+  startSession: async ({ childId, lessonContext }) => {
+    return makeRequest('/chat/session', {
+      method: 'POST',
+      body: JSON.stringify({
+        childId,
+        lessonContext,
+      }),
+    });
+  },
+
+  /**
    * Send a message to Ollie AI assistant
    * @param {Object} data - Message data
    * @param {string} data.message - The user's message

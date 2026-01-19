@@ -160,6 +160,7 @@ function LanguageWrapper({ children }) {
     const { lang } = useParams();
     const { i18n } = useTranslation();
     const [isLanguageReady, setIsLanguageReady] = useState(false);
+    const allNamespaces = ['common', 'parent', 'child', 'auth', 'landing', 'teacher'];
 
     useEffect(() => {
         const supportedLangs = ['en', 'ar'];
@@ -172,19 +173,17 @@ function LanguageWrapper({ children }) {
         // Store preference
         localStorage.setItem('i18nextLng', effectiveLang);
 
-        // Get current i18n language (handle regional codes like 'en-US')
-        const currentLang = i18n.language?.split('-')[0] || 'en';
-
-        // Always ensure namespaces are loaded for the target language
+        // Always ensure language is set and all namespaces are loaded
         const loadTranslations = async () => {
             setIsLanguageReady(false);
             try {
-                // Change language if needed
-                if (currentLang !== effectiveLang) {
-                    await i18n.changeLanguage(effectiveLang);
-                }
-                // Always load all namespaces to ensure they're available
-                await i18n.loadNamespaces(['common', 'parent', 'child', 'auth', 'landing', 'teacher']);
+                // Always change language to ensure it's set correctly
+                // This also triggers loading of namespaces for the new language
+                await i18n.changeLanguage(effectiveLang);
+
+                // Force reload all resources for the target language to ensure fresh translations
+                await i18n.reloadResources(effectiveLang, allNamespaces);
+
                 setIsLanguageReady(true);
             } catch (err) {
                 console.error('Error loading translations:', err);

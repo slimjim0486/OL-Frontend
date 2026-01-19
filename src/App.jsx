@@ -160,6 +160,7 @@ function LanguageWrapper({ children }) {
     const { lang } = useParams();
     const { i18n } = useTranslation();
     const [isLanguageReady, setIsLanguageReady] = useState(false);
+    const [currentLang, setCurrentLang] = useState(null);
     const allNamespaces = ['common', 'parent', 'child', 'auth', 'landing', 'teacher'];
 
     useEffect(() => {
@@ -177,16 +178,19 @@ function LanguageWrapper({ children }) {
         const loadTranslations = async () => {
             setIsLanguageReady(false);
             try {
-                // Always change language to ensure it's set correctly
-                // This also triggers loading of namespaces for the new language
+                // First, load all namespaces for the target language
+                await i18n.loadLanguages(effectiveLang);
+                await i18n.loadNamespaces(allNamespaces);
+
+                // Then change the language (this will use the loaded resources)
                 await i18n.changeLanguage(effectiveLang);
 
-                // Force reload all resources for the target language to ensure fresh translations
-                await i18n.reloadResources(effectiveLang, allNamespaces);
-
+                // Update current language state to force re-render with key
+                setCurrentLang(effectiveLang);
                 setIsLanguageReady(true);
             } catch (err) {
                 console.error('Error loading translations:', err);
+                setCurrentLang(effectiveLang);
                 setIsLanguageReady(true); // Continue even on error
             }
         };
@@ -195,7 +199,7 @@ function LanguageWrapper({ children }) {
     }, [lang, i18n]);
 
     // Wait for language to be fully loaded
-    if (!isLanguageReady) {
+    if (!isLanguageReady || !currentLang) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-gray-50">
                 <div className="flex flex-col items-center gap-3">
@@ -205,7 +209,8 @@ function LanguageWrapper({ children }) {
         );
     }
 
-    return children;
+    // Use key to force re-mount children when language changes
+    return <div key={currentLang}>{children}</div>;
 }
 
 // Redirect root to language-prefixed route

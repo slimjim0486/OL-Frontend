@@ -6,6 +6,7 @@ import TeacherLayout from '../../components/teacher/TeacherLayout';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import { useCurrency } from '../../hooks/useCurrency';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import {
   Crown,
   Zap,
@@ -230,6 +231,7 @@ const CREDIT_PACKS = [
 const TeacherBillingPage = () => {
   const { teacher, quota, refreshAuth } = useTeacherAuth();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { buildPath } = useLocalizedPath();
   const [billingPeriod, setBillingPeriod] = useState('monthly');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -333,8 +335,8 @@ const TeacherBillingPage = () => {
     setError(null);
 
     try {
-      const successUrl = `${window.location.origin}/teacher/billing?success=true&tier=${tier}`;
-      const cancelUrl = `${window.location.origin}/teacher/billing?cancelled=true`;
+      const successUrl = `${window.location.origin}${buildPath('/teacher/billing')}?success=true&tier=${tier}`;
+      const cancelUrl = `${window.location.origin}${buildPath('/teacher/billing')}?cancelled=true`;
 
       const response = await teacherAPI.createCheckoutSession(
         tier,
@@ -361,8 +363,8 @@ const TeacherBillingPage = () => {
     setError(null);
 
     try {
-      const successUrl = `${window.location.origin}/teacher/billing?credits=success`;
-      const cancelUrl = `${window.location.origin}/teacher/billing?credits=cancelled`;
+      const successUrl = `${window.location.origin}${buildPath('/teacher/billing')}?credits=success`;
+      const cancelUrl = `${window.location.origin}${buildPath('/teacher/billing')}?credits=cancelled`;
 
       const response = await teacherAPI.createCreditPackCheckout(
         packId,
@@ -388,7 +390,7 @@ const TeacherBillingPage = () => {
     setError(null);
 
     try {
-      const returnUrl = `${window.location.origin}/teacher/billing`;
+      const returnUrl = `${window.location.origin}${buildPath('/teacher/billing')}`;
       const response = await teacherAPI.createPortalSession(returnUrl);
 
       if (response.success && response.data?.url) {

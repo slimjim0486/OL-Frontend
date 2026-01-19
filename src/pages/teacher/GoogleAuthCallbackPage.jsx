@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import teacherAPI from '../../services/api/teacherAPI';
 
 // This must match what we use when initiating the OAuth flow
@@ -19,6 +20,7 @@ export default function GoogleAuthCallbackPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { refreshAuth } = useTeacherAuth();
+  const { buildPath } = useLocalizedPath();
   const [status, setStatus] = useState('processing');
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -54,7 +56,7 @@ export default function GoogleAuthCallbackPage() {
           await refreshAuth();
           // Redirect to dashboard after a brief delay
           setTimeout(() => {
-            navigate('/teacher/dashboard', { replace: true });
+            navigate(buildPath('/teacher/dashboard'), { replace: true });
           }, 1500);
         } else {
           throw new Error(response.error || 'Sign-in failed');
@@ -70,7 +72,7 @@ export default function GoogleAuthCallbackPage() {
   }, [searchParams, navigate, refreshAuth]);
 
   const handleRetry = () => {
-    navigate('/teacher/login', { replace: true });
+    navigate(buildPath('/teacher/login'), { replace: true });
   };
 
   return (

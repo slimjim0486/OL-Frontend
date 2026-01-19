@@ -34,7 +34,9 @@ export default function GoogleDriveCallbackPage() {
         // If no opener (direct navigation), redirect to content page
         setStatus('redirect');
         setTimeout(() => {
-          window.location.href = '/teacher/content';
+          // Get language from localStorage for localized redirect
+          const lang = localStorage.getItem('i18nextLng') || 'en';
+          window.location.href = `/${lang}/teacher/content`;
         }, 2000);
       }
     } else {

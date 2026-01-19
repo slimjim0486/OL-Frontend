@@ -332,6 +332,10 @@
     "createFirstContent": "Create Your First Content",
     "ollieTip": "Ollie's Tip",
     "tryAudioUpdates": "Try the new Audio Updates feature! Create podcast-style summaries of your lessons to share with parents.",
+    "teacherToolkit": "Teacher Toolkit",
+    "audioUpdatesDesc": "Podcast-style updates for parents",
+    "subPlansDesc": "Ready-to-use substitute plans",
+    "iepGoalsDesc": "SMART goals & accommodations",
     "emailVerification": {
       "title": "Verify your email to unlock all features",
       "description": "Check your inbox for a verification link. Verified emails unlock subscription upgrades and credit pack purchases.",

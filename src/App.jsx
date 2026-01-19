@@ -136,6 +136,7 @@ const SamplePreviewPage = lazyWithRetry(() => import(/* webpackChunkName: "teach
 // Admin Pages
 const AdminLoginPage = lazyWithRetry(() => import(/* webpackChunkName: "admin" */ './pages/admin/AdminLoginPage'));
 const AnalyticsDashboard = lazyWithRetry(() => import(/* webpackChunkName: "admin" */ './pages/admin/AnalyticsDashboard'));
+const ReportsPage = lazyWithRetry(() => import(/* webpackChunkName: "admin" */ './pages/admin/ReportsPage'));
 
 // ============================================
 // HELPER COMPONENTS
@@ -827,6 +828,18 @@ const router = createBrowserRouter([
                     <ProtectedAdminRoute requireSuperAdmin>
                         <AdminLayout>
                             <AnalyticsDashboard />
+                        </AdminLayout>
+                    </ProtectedAdminRoute>
+                ),
+            },
+
+            // Reports - User Management
+            {
+                path: 'reports',
+                element: (
+                    <ProtectedAdminRoute>
+                        <AdminLayout>
+                            <ReportsPage />
                         </AdminLayout>
                     </ProtectedAdminRoute>
                 ),

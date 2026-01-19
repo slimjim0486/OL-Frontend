@@ -354,6 +354,101 @@ export const adminAPI = {
       method: 'POST',
     });
   },
+
+  // ============================================
+  // REPORTS - USER MANAGEMENT
+  // ============================================
+
+  /**
+   * Get reports summary stats
+   */
+  async getReportsSummary() {
+    return adminRequest('/api/admin/reports/summary');
+  },
+
+  /**
+   * Get paginated list of parents
+   * @param {Object} options - Query options
+   * @param {number} options.page - Page number
+   * @param {number} options.limit - Items per page
+   * @param {string} options.search - Search term
+   * @param {string} options.sortBy - Sort field
+   * @param {string} options.sortOrder - Sort order (asc/desc)
+   * @param {string} options.subscriptionTier - Filter by tier
+   */
+  async getParents({ page = 1, limit = 20, search, sortBy, sortOrder, subscriptionTier, dateFrom, dateTo } = {}) {
+    const params = new URLSearchParams();
+    params.append('page', page.toString());
+    params.append('limit', limit.toString());
+    if (search) params.append('search', search);
+    if (sortBy) params.append('sortBy', sortBy);
+    if (sortOrder) params.append('sortOrder', sortOrder);
+    if (subscriptionTier) params.append('subscriptionTier', subscriptionTier);
+    if (dateFrom) params.append('dateFrom', dateFrom);
+    if (dateTo) params.append('dateTo', dateTo);
+
+    return adminRequest(`/api/admin/reports/parents?${params.toString()}`);
+  },
+
+  /**
+   * Get detailed information for a single parent
+   * @param {string} parentId - Parent ID
+   */
+  async getParentDetails(parentId) {
+    return adminRequest(`/api/admin/reports/parents/${parentId}`);
+  },
+
+  /**
+   * Get paginated list of children
+   * @param {Object} options - Query options
+   */
+  async getChildren({ page = 1, limit = 20, search, sortBy, sortOrder, curriculumType, dateFrom, dateTo } = {}) {
+    const params = new URLSearchParams();
+    params.append('page', page.toString());
+    params.append('limit', limit.toString());
+    if (search) params.append('search', search);
+    if (sortBy) params.append('sortBy', sortBy);
+    if (sortOrder) params.append('sortOrder', sortOrder);
+    if (curriculumType) params.append('curriculumType', curriculumType);
+    if (dateFrom) params.append('dateFrom', dateFrom);
+    if (dateTo) params.append('dateTo', dateTo);
+
+    return adminRequest(`/api/admin/reports/children?${params.toString()}`);
+  },
+
+  /**
+   * Get detailed information for a single child
+   * @param {string} childId - Child ID
+   */
+  async getChildDetails(childId) {
+    return adminRequest(`/api/admin/reports/children/${childId}`);
+  },
+
+  /**
+   * Get paginated list of teachers
+   * @param {Object} options - Query options
+   */
+  async getTeachers({ page = 1, limit = 20, search, sortBy, sortOrder, subscriptionTier, dateFrom, dateTo } = {}) {
+    const params = new URLSearchParams();
+    params.append('page', page.toString());
+    params.append('limit', limit.toString());
+    if (search) params.append('search', search);
+    if (sortBy) params.append('sortBy', sortBy);
+    if (sortOrder) params.append('sortOrder', sortOrder);
+    if (subscriptionTier) params.append('subscriptionTier', subscriptionTier);
+    if (dateFrom) params.append('dateFrom', dateFrom);
+    if (dateTo) params.append('dateTo', dateTo);
+
+    return adminRequest(`/api/admin/reports/teachers?${params.toString()}`);
+  },
+
+  /**
+   * Get detailed information for a single teacher
+   * @param {string} teacherId - Teacher ID
+   */
+  async getTeacherDetails(teacherId) {
+    return adminRequest(`/api/admin/reports/teachers/${teacherId}`);
+  },
 };
 
 export default adminAPI;

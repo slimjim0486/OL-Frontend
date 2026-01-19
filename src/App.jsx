@@ -155,26 +155,56 @@ function AuthenticatedRotatePrompt() {
 }
 
 // Language wrapper - syncs URL lang param with i18n and document direction
+// Waits for translations to load before rendering children
 function LanguageWrapper({ children }) {
     const { lang } = useParams();
     const { i18n } = useTranslation();
+    const [isLanguageReady, setIsLanguageReady] = useState(false);
 
     useEffect(() => {
         const supportedLangs = ['en', 'ar'];
         const effectiveLang = lang && supportedLangs.includes(lang) ? lang : 'en';
 
-        // Update i18n if needed
-        if (i18n.language !== effectiveLang) {
-            i18n.changeLanguage(effectiveLang);
-        }
-
-        // Update document direction and lang
+        // Update document direction and lang immediately
         document.documentElement.dir = effectiveLang === 'ar' ? 'rtl' : 'ltr';
         document.documentElement.lang = effectiveLang;
 
         // Store preference
         localStorage.setItem('i18nextLng', effectiveLang);
+
+        // Get current i18n language (handle regional codes like 'en-US')
+        const currentLang = i18n.language?.split('-')[0] || 'en';
+
+        // Always ensure namespaces are loaded for the target language
+        const loadTranslations = async () => {
+            setIsLanguageReady(false);
+            try {
+                // Change language if needed
+                if (currentLang !== effectiveLang) {
+                    await i18n.changeLanguage(effectiveLang);
+                }
+                // Always load all namespaces to ensure they're available
+                await i18n.loadNamespaces(['common', 'parent', 'child', 'auth', 'landing', 'teacher']);
+                setIsLanguageReady(true);
+            } catch (err) {
+                console.error('Error loading translations:', err);
+                setIsLanguageReady(true); // Continue even on error
+            }
+        };
+
+        loadTranslations();
     }, [lang, i18n]);
+
+    // Wait for language to be fully loaded
+    if (!isLanguageReady) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-gray-50">
+                <div className="flex flex-col items-center gap-3">
+                    <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-violet-600"></div>
+                </div>
+            </div>
+        );
+    }
 
     return children;
 }

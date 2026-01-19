@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Menu, X, Sparkles, Users } from 'lucide-react';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
+import LanguageSwitcher from '../../LanguageSwitcher';
 
 const TeacherLandingNav = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -133,6 +134,14 @@ const TeacherLandingNav = () => {
                   <Users className="w-5 h-5" />
                   For Parents & Students
                 </Link>
+
+                {/* Language Switcher */}
+                <div className="pt-2 mt-2 border-t border-teacher-ink/10">
+                  <LanguageSwitcher
+                    variant="icon"
+                    className="w-full justify-start px-4 py-3 text-base font-semibold text-teacher-ink/70 hover:bg-teacher-chalk/10 rounded-xl"
+                  />
+                </div>
               </div>
 
               <div className="mt-4 pt-4 border-t border-teacher-ink/10 space-y-2">

@@ -1,52 +1,54 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { Clock, Target, Zap, GraduationCap, BookOpen, ClipboardCheck, Layers, Sparkles } from 'lucide-react';
 import Ollie from '../../Avatar/Ollie';
 
 const TeacherMeetOllieSection = () => {
+  const { t } = useTranslation('teacher');
   const [typedText, setTypedText] = useState('');
   const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
   const [isTyping, setIsTyping] = useState(true);
 
-  const demoMessages = [
-    "Create a 5th grade lesson about fractions with visual examples",
-    "Generate a 10-question quiz on the American Revolution",
-    "Make flashcards for Spanish vocabulary - weather terms",
-    "Create an infographic explaining photosynthesis",
-  ];
+  const demoMessages = useMemo(() => [
+    t('landing.meetOllie.demo.message1', 'Create a 5th grade lesson about fractions with visual examples'),
+    t('landing.meetOllie.demo.message2', 'Generate a 10-question quiz on the American Revolution'),
+    t('landing.meetOllie.demo.message3', 'Make flashcards for Spanish vocabulary - weather terms'),
+    t('landing.meetOllie.demo.message4', 'Create an infographic explaining photosynthesis'),
+  ], [t]);
 
-  const features = [
+  const features = useMemo(() => [
     {
       icon: Clock,
-      title: 'Saves Hours',
-      description: 'Reduce prep time by up to 80%',
+      title: t('landing.meetOllie.feature1.title', 'Saves Hours'),
+      description: t('landing.meetOllie.feature1.description', 'Reduce prep time by up to 80%'),
       color: '#2D5A4A', // chalk
     },
     {
       icon: Target,
-      title: 'Standards Aligned',
-      description: 'Content aligned to curriculum',
+      title: t('landing.meetOllie.feature2.title', 'Standards Aligned'),
+      description: t('landing.meetOllie.feature2.description', 'Content aligned to curriculum'),
       color: '#C75B39', // terracotta
     },
     {
       icon: Zap,
-      title: 'Always Ready',
-      description: 'Available 24/7 when you need it',
+      title: t('landing.meetOllie.feature3.title', 'Always Ready'),
+      description: t('landing.meetOllie.feature3.description', 'Available 24/7 when you need it'),
       color: '#D4A853', // gold
     },
     {
       icon: GraduationCap,
-      title: 'Grade-Appropriate',
-      description: 'Auto-adjusts to student level',
+      title: t('landing.meetOllie.feature4.title', 'Grade-Appropriate'),
+      description: t('landing.meetOllie.feature4.description', 'Auto-adjusts to student level'),
       color: '#7BAE7F', // sage
     },
-  ];
+  ], [t]);
 
-  const quickActions = [
-    { icon: BookOpen, label: 'Lesson', color: '#2D5A4A' },
-    { icon: ClipboardCheck, label: 'Quiz', color: '#7BAE7F' },
-    { icon: Layers, label: 'Flashcards', color: '#D4A853' },
-  ];
+  const quickActions = useMemo(() => [
+    { icon: BookOpen, label: t('landing.meetOllie.quickAction.lesson', 'Lesson'), color: '#2D5A4A' },
+    { icon: ClipboardCheck, label: t('landing.meetOllie.quickAction.quiz', 'Quiz'), color: '#7BAE7F' },
+    { icon: Layers, label: t('landing.meetOllie.quickAction.flashcards', 'Flashcards'), color: '#D4A853' },
+  ], [t]);
 
   // Typing animation effect
   useEffect(() => {
@@ -90,19 +92,19 @@ const TeacherMeetOllieSection = () => {
         >
           <span className="inline-flex items-center gap-2 bg-teacher-gold/15 text-teacher-gold px-4 py-2 rounded-full font-bold text-sm border border-teacher-gold/25 mb-6">
             <Sparkles className="w-4 h-4" />
-            Your AI Teaching Assistant
+            {t('landing.meetOllie.badge', 'Your AI Teaching Assistant')}
           </span>
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black font-display mb-4">
-            <span className="text-teacher-ink">Meet </span>
-            <span className="text-teacher-gold">Ollie</span>
-            <span className="text-teacher-ink">, Your</span>
+            <span className="text-teacher-ink">{t('landing.meetOllie.headline1', 'Meet')} </span>
+            <span className="text-teacher-gold">{t('landing.meetOllie.headlineHighlight', 'Ollie')}</span>
+            <span className="text-teacher-ink">{t('landing.meetOllie.headline2', ', Your')}</span>
             <br className="hidden sm:block" />
-            <span className="text-teacher-chalk"> Co-Teacher</span>
+            <span className="text-teacher-chalk"> {t('landing.meetOllie.headline3', 'Co-Teacher')}</span>
           </h2>
 
           <p className="text-base md:text-lg lg:text-xl text-teacher-inkLight max-w-2xl mx-auto">
-            Ollie handles the heavy lifting of content creation, so you can focus on what you love—teaching.
+            {t('landing.meetOllie.subheadline', 'Ollie handles the heavy lifting of content creation, so you can focus on what you love—teaching.')}
           </p>
         </motion.div>
 
@@ -136,8 +138,8 @@ const TeacherMeetOllieSection = () => {
                 className="absolute -top-3 md:-top-4 right-4 md:right-0 lg:-right-8 bg-white px-3 md:px-5 py-2 md:py-3 rounded-xl md:rounded-2xl border-3 md:border-4 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] md:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] max-w-[160px] md:max-w-[200px]"
               >
                 <p className="font-comic font-bold text-xs md:text-sm text-teacher-ink">
-                  Ready to help you{' '}
-                  <span className="text-teacher-chalk">create!</span>
+                  {t('landing.meetOllie.speechBubble1', 'Ready to help you')}{' '}
+                  <span className="text-teacher-chalk">{t('landing.meetOllie.speechBubble2', 'create!')}</span>
                 </p>
                 {/* Speech bubble tail */}
                 <div className="absolute bottom-0 left-6 md:left-8 translate-y-full">
@@ -191,8 +193,8 @@ const TeacherMeetOllieSection = () => {
                     />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-teacher-ink text-sm md:text-base truncate">Create with Ollie</p>
-                    <p className="text-[10px] md:text-xs text-teacher-inkLight">What would you like to create?</p>
+                    <p className="font-bold text-teacher-ink text-sm md:text-base truncate">{t('landing.meetOllie.demoHeader', 'Create with Ollie')}</p>
+                    <p className="text-[10px] md:text-xs text-teacher-inkLight">{t('landing.meetOllie.demoSubheader', 'What would you like to create?')}</p>
                   </div>
                 </div>
 
@@ -239,7 +241,7 @@ const TeacherMeetOllieSection = () => {
                     <div className="flex items-center gap-1.5 md:gap-2 mb-1.5 md:mb-2">
                       <Sparkles className="w-3 h-3 md:w-4 md:h-4 text-teacher-gold" />
                       <span className="text-[10px] md:text-xs font-bold text-teacher-chalk">
-                        {isTyping ? 'Generating...' : 'Ready to create!'}
+                        {isTyping ? t('landing.meetOllie.generating', 'Generating...') : t('landing.meetOllie.readyToCreate', 'Ready to create!')}
                       </span>
                     </div>
                     {!isTyping && (
@@ -249,13 +251,13 @@ const TeacherMeetOllieSection = () => {
                         transition={{ delay: 0.2 }}
                       >
                         <p className="text-xs md:text-sm font-semibold text-teacher-ink mb-0.5 md:mb-1">
-                          {currentMessageIndex === 0 && 'Introduction to Fractions'}
-                          {currentMessageIndex === 1 && 'American Revolution Quiz'}
-                          {currentMessageIndex === 2 && 'Spanish Weather Flashcards'}
-                          {currentMessageIndex === 3 && 'Photosynthesis Infographic'}
+                          {currentMessageIndex === 0 && t('landing.meetOllie.result1', 'Introduction to Fractions')}
+                          {currentMessageIndex === 1 && t('landing.meetOllie.result2', 'American Revolution Quiz')}
+                          {currentMessageIndex === 2 && t('landing.meetOllie.result3', 'Spanish Weather Flashcards')}
+                          {currentMessageIndex === 3 && t('landing.meetOllie.result4', 'Photosynthesis Infographic')}
                         </p>
                         <p className="text-[10px] md:text-xs text-teacher-inkLight line-clamp-2">
-                          Complete content ready for classroom use...
+                          {t('landing.meetOllie.resultDescription', 'Complete content ready for classroom use...')}
                         </p>
                       </motion.div>
                     )}
@@ -290,7 +292,7 @@ const TeacherMeetOllieSection = () => {
               className="absolute -top-3 md:-top-4 left-1/2 -translate-x-1/2 bg-teacher-terracotta text-white px-3 md:px-4 py-1.5 md:py-2 rounded-full border-2 md:border-3 border-black font-bold text-xs md:text-sm flex items-center gap-1.5 md:gap-2 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] md:shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
             >
               <Sparkles className="w-3 h-3 md:w-4 md:h-4" />
-              Try it out!
+              {t('landing.meetOllie.tryItOut', 'Try it out!')}
             </motion.div>
           </motion.div>
         </div>

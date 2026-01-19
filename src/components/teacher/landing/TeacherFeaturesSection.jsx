@@ -1,46 +1,48 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { BookOpen, ClipboardCheck, Layers, Image, Sparkles, ArrowRight } from 'lucide-react';
 import Ollie from '../../Avatar/Ollie';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 const TeacherFeaturesSection = () => {
+  const { t } = useTranslation('teacher');
   const { buildPath } = useLocalizedPath();
   const [typedText, setTypedText] = useState('');
   const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
   const [isTyping, setIsTyping] = useState(true);
 
   const demoMessages = [
-    "Create a 5th grade lesson about fractions",
-    "Generate a quiz on the American Revolution",
-    "Make flashcards for Spanish vocabulary",
-    "Create an infographic on photosynthesis",
+    t('landing.features.demo.message1', 'Create a 5th grade lesson about fractions'),
+    t('landing.features.demo.message2', 'Generate a quiz on the American Revolution'),
+    t('landing.features.demo.message3', 'Make flashcards for Spanish vocabulary'),
+    t('landing.features.demo.message4', 'Create an infographic on photosynthesis'),
   ];
 
   const features = [
     {
       icon: BookOpen,
-      title: 'Lessons',
-      description: 'Complete lesson plans in under 60 seconds',
+      title: t('landing.features.lessons.title', 'Lessons'),
+      description: t('landing.features.lessons.description', 'Complete lesson plans in under 60 seconds'),
       color: '#2D5A4A', // chalk
     },
     {
       icon: ClipboardCheck,
-      title: 'Quizzes',
-      description: '5-20 questions with auto-generated answer keys',
+      title: t('landing.features.quizzes.title', 'Quizzes'),
+      description: t('landing.features.quizzes.description', '5-20 questions with auto-generated answer keys'),
       color: '#7BAE7F', // sage
     },
     {
       icon: Layers,
-      title: 'Flashcards',
-      description: '10-30 card study decks from any content',
+      title: t('landing.features.flashcards.title', 'Flashcards'),
+      description: t('landing.features.flashcards.description', '10-30 card study decks from any content'),
       color: '#D4A853', // gold
     },
     {
       icon: Image,
-      title: 'Infographics',
-      description: 'Visual materials for K-12 subjects',
+      title: t('landing.features.infographics.title', 'Infographics'),
+      description: t('landing.features.infographics.description', 'Visual materials for K-12 subjects'),
       color: '#C75B39', // terracotta
     },
   ];
@@ -95,8 +97,8 @@ const TeacherFeaturesSection = () => {
                     <Ollie size="small" isTyping={isTyping} />
                   </div>
                   <div>
-                    <p className="font-bold text-teacher-ink text-sm">Ask Ollie anything</p>
-                    <p className="text-xs text-teacher-inkLight">Your AI teaching assistant</p>
+                    <p className="font-bold text-teacher-ink text-sm">{t('landing.features.demo.askOllie', 'Ask Ollie anything')}</p>
+                    <p className="text-xs text-teacher-inkLight">{t('landing.features.demo.aiAssistant', 'Your AI teaching assistant')}</p>
                   </div>
                 </div>
 
@@ -121,7 +123,7 @@ const TeacherFeaturesSection = () => {
                     <div className="flex items-center gap-2 mb-2">
                       <Sparkles className="w-4 h-4 text-teacher-gold" />
                       <span className="text-xs font-bold text-teacher-chalk">
-                        {isTyping ? 'Creating...' : 'Ready!'}
+                        {isTyping ? t('landing.features.demo.creating', 'Creating...') : t('landing.features.demo.ready', 'Ready!')}
                       </span>
                     </div>
                     {!isTyping && (
@@ -131,13 +133,13 @@ const TeacherFeaturesSection = () => {
                         transition={{ delay: 0.2 }}
                       >
                         <p className="text-sm font-semibold text-teacher-ink mb-1">
-                          {currentMessageIndex === 0 && 'Introduction to Fractions'}
-                          {currentMessageIndex === 1 && 'American Revolution Quiz'}
-                          {currentMessageIndex === 2 && 'Spanish Vocabulary Cards'}
-                          {currentMessageIndex === 3 && 'Photosynthesis Diagram'}
+                          {currentMessageIndex === 0 && t('landing.features.demo.result1', 'Introduction to Fractions')}
+                          {currentMessageIndex === 1 && t('landing.features.demo.result2', 'American Revolution Quiz')}
+                          {currentMessageIndex === 2 && t('landing.features.demo.result3', 'Spanish Vocabulary Cards')}
+                          {currentMessageIndex === 3 && t('landing.features.demo.result4', 'Photosynthesis Diagram')}
                         </p>
                         <p className="text-xs text-teacher-inkLight">
-                          Complete content ready for your classroom
+                          {t('landing.features.demo.contentReady', 'Complete content ready for your classroom')}
                         </p>
                       </motion.div>
                     )}
@@ -175,8 +177,8 @@ const TeacherFeaturesSection = () => {
             className="order-1 lg:order-2"
           >
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-black font-display mb-6">
-              <span className="text-teacher-ink">Four tools. </span>
-              <span className="text-teacher-chalk">Zero prep time.</span>
+              <span className="text-teacher-ink">{t('landing.features.headline', 'Four tools.')} </span>
+              <span className="text-teacher-chalk">{t('landing.features.headlineHighlight', 'Zero prep time.')}</span>
             </h2>
 
             {/* 2x2 Feature Grid - compact */}
@@ -212,13 +214,13 @@ const TeacherFeaturesSection = () => {
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-teacher-sage animate-pulse" />
                 <span className="text-sm text-teacher-inkLight">
-                  <span className="font-bold text-teacher-ink">80%</span> less prep time
+                  <span className="font-bold text-teacher-ink">{t('landing.features.stat1Value', '80%')}</span> {t('landing.features.stat1Label', 'less prep time')}
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-teacher-gold animate-pulse" />
                 <span className="text-sm text-teacher-inkLight">
-                  <span className="font-bold text-teacher-ink">Standards</span> aligned
+                  <span className="font-bold text-teacher-ink">{t('landing.features.stat2Value', 'Standards')}</span> {t('landing.features.stat2Label', 'aligned')}
                 </span>
               </div>
             </div>
@@ -245,13 +247,13 @@ const TeacherFeaturesSection = () => {
                     <span className="text-2xl">✨</span>
                     <div className="text-left">
                       <span className="block text-teacher-ink font-black text-sm tracking-wide">
-                        Try it yourself
+                        {t('landing.features.ctaTitle', 'Try it yourself')}
                       </span>
                       <span className="block text-teacher-ink/80 font-bold text-xs">
-                        Create a lesson in 60 seconds
+                        {t('landing.features.ctaSubtitle', 'Create a lesson in 60 seconds')}
                       </span>
                     </div>
-                    <ArrowRight className="w-5 h-5 text-teacher-ink group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight className="w-5 h-5 text-teacher-ink group-hover:translate-x-1 transition-transform rtl:rotate-180 rtl:group-hover:-translate-x-1" />
                   </div>
 
                   {/* Handwritten style underline */}
@@ -260,8 +262,8 @@ const TeacherFeaturesSection = () => {
                   </svg>
                 </div>
               </Link>
-              <p className="text-xs text-teacher-inkLight mt-3 ml-1 italic">
-                No credit card needed
+              <p className="text-xs text-teacher-inkLight mt-3 ml-1 rtl:mr-1 rtl:ml-0 italic">
+                {t('landing.features.noCreditCard', 'No credit card needed')}
               </p>
             </motion.div>
           </motion.div>

@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, Star, Quote } from 'lucide-react';
 
 const TeacherTestimonialsSection = () => {
+  const { t } = useTranslation('teacher');
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const testimonials = [
@@ -85,17 +87,17 @@ const TeacherTestimonialsSection = () => {
         >
           <span className="inline-flex items-center gap-2 bg-teacher-sage/15 text-teacher-sage px-4 py-2 rounded-full font-bold text-sm border border-teacher-sage/25 mb-6">
             <Star className="w-4 h-4 fill-current" />
-            Loved by Teachers
+            {t('landing.testimonials.badge', 'Loved by Teachers')}
           </span>
 
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-black font-display mb-4">
-            <span className="text-teacher-ink">Teachers </span>
-            <span className="text-teacher-chalk">Love</span>
-            <span className="text-teacher-ink"> Orbit Learn</span>
+            <span className="text-teacher-ink">{t('landing.testimonials.headline1', 'Teachers')} </span>
+            <span className="text-teacher-chalk">{t('landing.testimonials.headlineHighlight', 'Love')}</span>
+            <span className="text-teacher-ink"> {t('landing.testimonials.headline2', 'Orbit Learn')}</span>
           </h2>
 
           <p className="text-lg md:text-xl text-teacher-inkLight max-w-xl mx-auto">
-            Join thousands of educators who've transformed their teaching workflow.
+            {t('landing.testimonials.subheadline', "Join thousands of educators who've transformed their teaching workflow.")}
           </p>
         </motion.div>
 

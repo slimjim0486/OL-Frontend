@@ -1,26 +1,28 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ChevronDown, ArrowRight } from 'lucide-react';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 const TeacherFAQSection = () => {
+  const { t } = useTranslation('teacher');
   const { buildPath } = useLocalizedPath();
   const [openIndex, setOpenIndex] = useState(null);
 
   // Only 3 most essential FAQs
   const faqs = [
     {
-      question: 'What can I create with Orbit Learn?',
-      answer: 'You can create four types of content: complete lesson plans with objectives and activities, quizzes with auto-generated answer keys, flashcard study decks, and visual infographics. All content is standards-aligned and grade-appropriate.',
+      question: t('landing.faq.q1.question', 'What can I create with Orbit Learn?'),
+      answer: t('landing.faq.q1.answer', 'You can create four types of content: complete lesson plans with objectives and activities, quizzes with auto-generated answer keys, flashcard study decks, and visual infographics. All content is standards-aligned and grade-appropriate.'),
     },
     {
-      question: 'How many lessons can I create for free?',
-      answer: 'The free tier includes 100 credits per month, which typically covers 20-50 lessons depending on length. Quizzes and flashcards use fewer credits. Your credits reset monthly, and you can upgrade anytime for more.',
+      question: t('landing.faq.q2.question', 'How many lessons can I create for free?'),
+      answer: t('landing.faq.q2.answer', 'The free tier includes 100 credits per month, which typically covers 20-50 lessons depending on length. Quizzes and flashcards use fewer credits. Your credits reset monthly, and you can upgrade anytime for more.'),
     },
     {
-      question: 'Can I export and print my content?',
-      answer: 'Yes! All plans include unlimited exports to PDF and DOCX with professional, print-ready formatting. No watermarks on any plan—your materials look like you created them yourself.',
+      question: t('landing.faq.q3.question', 'Can I export and print my content?'),
+      answer: t('landing.faq.q3.answer', 'Yes! All plans include unlimited exports to PDF and DOCX with professional, print-ready formatting. No watermarks on any plan—your materials look like you created them yourself.'),
     },
   ];
 
@@ -39,8 +41,8 @@ const TeacherFAQSection = () => {
           className="text-center mb-10"
         >
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-black font-display mb-3">
-            <span className="text-teacher-ink">Quick </span>
-            <span className="text-teacher-chalk">answers</span>
+            <span className="text-teacher-ink">{t('landing.faq.headline', 'Quick')} </span>
+            <span className="text-teacher-chalk">{t('landing.faq.headlineHighlight', 'answers')}</span>
           </h2>
         </motion.div>
 
@@ -96,12 +98,12 @@ const TeacherFAQSection = () => {
           viewport={{ once: true }}
           className="text-center mt-8 text-sm text-teacher-inkLight"
         >
-          More questions?{' '}
+          {t('landing.faq.moreQuestions', 'More questions?')}{' '}
           <a
             href="mailto:support@orbitlearn.com"
             className="text-teacher-chalk font-bold hover:underline"
           >
-            Email us
+            {t('landing.faq.emailUs', 'Email us')}
           </a>
         </motion.p>
 
@@ -146,27 +148,27 @@ const TeacherFAQSection = () => {
               {/* Content */}
               <div className="text-center mt-4">
                 <h3 className="text-teacher-ink font-black text-lg mb-1">
-                  Ready to level up?
+                  {t('landing.faq.ctaTitle', 'Ready to level up?')}
                 </h3>
                 <p className="text-teacher-inkLight text-sm mb-4">
-                  Join thousands of teachers saving 10+ hours every week
+                  {t('landing.faq.ctaSubtitle', 'Join thousands of teachers saving 10+ hours every week')}
                 </p>
 
                 {/* Button */}
                 <div className="inline-flex items-center gap-2 bg-teacher-chalk text-white font-bold px-6 py-3 rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] group-hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all">
-                  <span>Start Free Today</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  <span>{t('landing.faq.ctaButton', 'Start Free Today')}</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform rtl:rotate-180 rtl:group-hover:-translate-x-1" />
                 </div>
 
                 {/* Trust badges */}
                 <div className="flex items-center justify-center gap-3 mt-4 text-xs text-teacher-inkLight">
                   <span className="flex items-center gap-1">
                     <span className="w-1.5 h-1.5 bg-teacher-sage rounded-full" />
-                    No credit card
+                    {t('landing.faq.badge1', 'No credit card')}
                   </span>
                   <span className="flex items-center gap-1">
                     <span className="w-1.5 h-1.5 bg-teacher-sage rounded-full" />
-                    Cancel anytime
+                    {t('landing.faq.badge2', 'Cancel anytime')}
                   </span>
                 </div>
               </div>

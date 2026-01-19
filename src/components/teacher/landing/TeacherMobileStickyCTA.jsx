@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowRight, X, Zap } from 'lucide-react';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
@@ -12,6 +13,7 @@ import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
  * Features a distinctive torn paper edge aesthetic.
  */
 const TeacherMobileStickyCTA = () => {
+  const { t } = useTranslation('teacher');
   const { buildPath } = useLocalizedPath();
   const [isVisible, setIsVisible] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
@@ -112,17 +114,17 @@ const TeacherMobileStickyCTA = () => {
               {/* Text */}
               <div className="flex-1 min-w-0">
                 <p className="text-teacher-ink font-black text-sm leading-tight">
-                  Create lessons in 60 seconds
+                  {t('landing.mobileCta.headline', 'Create lessons in 60 seconds')}
                 </p>
                 <p className="text-teacher-inkLight text-xs">
-                  Free to start • No credit card
+                  {t('landing.mobileCta.subheadline', 'Free to start • No credit card')}
                 </p>
               </div>
 
               {/* CTA Button */}
               <div className="flex-shrink-0 bg-teacher-chalk text-white font-bold text-sm px-4 py-2.5 rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] flex items-center gap-1.5">
-                <span>Try Free</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>{t('landing.mobileCta.ctaButton', 'Try Free')}</span>
+                <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </div>
             </Link>
 

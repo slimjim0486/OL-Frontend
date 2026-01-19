@@ -1,46 +1,48 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { PenTool, Sparkles, Share2, ArrowRight, CheckCircle } from 'lucide-react';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 const TeacherHowItWorksSection = () => {
+  const { t } = useTranslation('teacher');
   const { buildPath } = useLocalizedPath();
   const steps = [
     {
       number: '01',
       icon: PenTool,
-      title: 'Choose Your Topic',
-      description: 'Select subject, grade level, and content type. Tell Ollie what you need—be as specific or general as you like.',
+      title: t('landing.howItWorks.step1.title', 'Choose Your Topic'),
+      description: t('landing.howItWorks.step1.description', 'Select subject, grade level, and content type. Tell Ollie what you need—be as specific or general as you like.'),
       color: '#2D5A4A', // chalk
       details: [
-        'Pick from any subject area',
-        'Set appropriate grade level',
-        'Choose content format',
+        t('landing.howItWorks.step1.detail1', 'Pick from any subject area'),
+        t('landing.howItWorks.step1.detail2', 'Set appropriate grade level'),
+        t('landing.howItWorks.step1.detail3', 'Choose content format'),
       ],
     },
     {
       number: '02',
       icon: Sparkles,
-      title: 'AI Creates Content',
-      description: 'Ollie instantly generates professional, standards-aligned content tailored to your specifications.',
+      title: t('landing.howItWorks.step2.title', 'AI Creates Content'),
+      description: t('landing.howItWorks.step2.description', 'Ollie instantly generates professional, standards-aligned content tailored to your specifications.'),
       color: '#D4A853', // gold
       details: [
-        'Generated in seconds',
-        'Aligned to standards',
-        'Fully customizable output',
+        t('landing.howItWorks.step2.detail1', 'Generated in seconds'),
+        t('landing.howItWorks.step2.detail2', 'Aligned to standards'),
+        t('landing.howItWorks.step2.detail3', 'Fully customizable output'),
       ],
     },
     {
       number: '03',
       icon: Share2,
-      title: 'Use & Share',
-      description: 'Review, customize if needed, then download, print, or share directly with your students.',
+      title: t('landing.howItWorks.step3.title', 'Use & Share'),
+      description: t('landing.howItWorks.step3.description', 'Review, customize if needed, then download, print, or share directly with your students.'),
       color: '#7BAE7F', // sage
       details: [
-        'Export to PPT, PDF or DOCX',
-        'Print-ready formatting',
-        'Share with one click',
+        t('landing.howItWorks.step3.detail1', 'Export to PPT, PDF or DOCX'),
+        t('landing.howItWorks.step3.detail2', 'Print-ready formatting'),
+        t('landing.howItWorks.step3.detail3', 'Share with one click'),
       ],
     },
   ];
@@ -84,16 +86,16 @@ const TeacherHowItWorksSection = () => {
         >
           <span className="inline-flex items-center gap-2 bg-teacher-terracotta/10 text-teacher-terracotta px-4 py-2 rounded-full font-bold text-sm border border-teacher-terracotta/20 mb-6">
             <Sparkles className="w-4 h-4" />
-            Simple 3-Step Process
+            {t('landing.howItWorks.badge', 'Simple 3-Step Process')}
           </span>
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black font-display mb-4">
-            <span className="text-teacher-ink">How It </span>
-            <span className="text-teacher-chalk">Works</span>
+            <span className="text-teacher-ink">{t('landing.howItWorks.headline', 'How It')} </span>
+            <span className="text-teacher-chalk">{t('landing.howItWorks.headlineHighlight', 'Works')}</span>
           </h2>
 
           <p className="text-base md:text-lg lg:text-xl text-teacher-inkLight max-w-xl mx-auto">
-            From idea to classroom-ready content in under 2 minutes.
+            {t('landing.howItWorks.subheadline', 'From idea to classroom-ready content in under 2 minutes.')}
           </p>
         </motion.div>
 
@@ -182,9 +184,9 @@ const TeacherHowItWorksSection = () => {
           <div className="inline-flex flex-col sm:flex-row items-center gap-2 sm:gap-3 bg-teacher-chalk/10 rounded-xl md:rounded-2xl px-4 md:px-6 py-3 md:py-4 border-2 border-teacher-chalk/20">
             <div className="flex items-center gap-2">
               <div className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-teacher-sage animate-pulse" />
-              <span className="font-bold text-teacher-ink text-sm md:text-base">Average time:</span>
+              <span className="font-bold text-teacher-ink text-sm md:text-base">{t('landing.howItWorks.averageTime', 'Average time:')}</span>
             </div>
-            <span className="text-xl md:text-2xl font-black text-teacher-chalk">47 seconds</span>
+            <span className="text-xl md:text-2xl font-black text-teacher-chalk">{t('landing.howItWorks.timeValue', '47 seconds')}</span>
           </div>
 
           {/* Try for Free CTA */}
@@ -193,8 +195,8 @@ const TeacherHowItWorksSection = () => {
               to={buildPath('/teacher/signup')}
               className="inline-flex items-center gap-2 bg-teacher-chalk text-white font-bold text-lg px-8 py-4 rounded-xl border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] transition-all"
             >
-              Try for Free
-              <ArrowRight className="w-5 h-5" />
+              {t('landing.howItWorks.ctaButton', 'Try for Free')}
+              <ArrowRight className="w-5 h-5 rtl:rotate-180" />
             </Link>
           </div>
         </motion.div>

@@ -1,30 +1,32 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Mic, Headphones, Globe, Play, Pause, Volume2, Sparkles } from 'lucide-react';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 const TeacherAudioUpdatesSection = () => {
+  const { t } = useTranslation('teacher');
   const { buildPath } = useLocalizedPath();
   const [isPlaying, setIsPlaying] = useState(false);
 
   const benefits = [
     {
       icon: Mic,
-      title: 'From 30 Minutes to 3',
-      description: 'Select your lessons, and AI crafts a conversational script that sounds like you—no recording, no editing, no stress.',
+      title: t('landing.audioUpdates.benefit1.title', 'From 30 Minutes to 3'),
+      description: t('landing.audioUpdates.benefit1.description', 'Select your lessons, and AI crafts a conversational script that sounds like you—no recording, no editing, no stress.'),
       color: '#D4A853', // gold
     },
     {
       icon: Headphones,
-      title: 'Parents Listen While Life Happens',
-      description: 'Commutes, dinner prep, morning routines—your updates fit into the moments parents already have.',
+      title: t('landing.audioUpdates.benefit2.title', 'Parents Listen While Life Happens'),
+      description: t('landing.audioUpdates.benefit2.description', 'Commutes, dinner prep, morning routines—your updates fit into the moments parents already have.'),
       color: '#2D5A4A', // chalk
     },
     {
       icon: Globe,
-      title: 'Every Family Feels Included',
-      description: 'Reach parents in English, Arabic, Spanish, or French with professional-quality audio.',
+      title: t('landing.audioUpdates.benefit3.title', 'Every Family Feels Included'),
+      description: t('landing.audioUpdates.benefit3.description', 'Reach parents in English, Arabic, Spanish, or French with professional-quality audio.'),
       color: '#7BAE7F', // sage
     },
   ];
@@ -89,20 +91,19 @@ const TeacherAudioUpdatesSection = () => {
             className="inline-flex items-center gap-2 bg-teacher-gold/15 text-teacher-gold px-4 py-2 rounded-full font-bold text-sm border-2 border-teacher-gold/30 mb-6"
           >
             <Mic className="w-4 h-4" />
-            NEW FEATURE
+            {t('landing.audioUpdates.badge', 'NEW FEATURE')}
           </motion.div>
 
           {/* Headline */}
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black font-display mb-5 leading-tight">
-            <span className="text-teacher-ink">Turn Lesson Plans Into</span>
+            <span className="text-teacher-ink">{t('landing.audioUpdates.headline', 'Turn Lesson Plans Into')}</span>
             <br />
-            <span className="text-teacher-chalk">Parent Conversations</span>
+            <span className="text-teacher-chalk">{t('landing.audioUpdates.headlineHighlight', 'Parent Conversations')}</span>
           </h2>
 
           {/* Subheadline */}
           <p className="text-lg md:text-xl text-teacher-inkLight max-w-2xl mx-auto leading-relaxed">
-            Create warm, podcast-style class summaries in minutes—so parents can finally hear
-            what their child is learning, even on their busiest days.
+            {t('landing.audioUpdates.subheadline', "Create warm, podcast-style class summaries in minutes—so parents can finally hear what their child is learning, even on their busiest days.")}
           </p>
         </motion.div>
 
@@ -123,10 +124,10 @@ const TeacherAudioUpdatesSection = () => {
                 </div>
                 <div>
                   <h3 className="font-bold text-teacher-ink text-lg leading-tight">
-                    Week of December 23rd
+                    {t('landing.audioUpdates.demo.title', 'Week of December 23rd')}
                   </h3>
                   <p className="text-teacher-inkLight text-sm">
-                    Fractions & Solar System
+                    {t('landing.audioUpdates.demo.subtitle', 'Fractions & Solar System')}
                   </p>
                 </div>
               </div>
@@ -163,12 +164,12 @@ const TeacherAudioUpdatesSection = () => {
 
               {/* Share indicator */}
               <div className="hidden sm:flex items-center gap-2 text-sm text-teacher-inkLight">
-                <div className="flex -space-x-2">
+                <div className="flex -space-x-2 rtl:space-x-reverse">
                   <div className="w-7 h-7 rounded-full bg-teacher-chalk/20 border-2 border-white flex items-center justify-center text-xs font-bold text-teacher-chalk">S</div>
                   <div className="w-7 h-7 rounded-full bg-teacher-gold/20 border-2 border-white flex items-center justify-center text-xs font-bold text-teacher-gold">M</div>
                   <div className="w-7 h-7 rounded-full bg-teacher-sage/20 border-2 border-white flex items-center justify-center text-xs font-bold text-teacher-sage">J</div>
                 </div>
-                <span>24 parents listened</span>
+                <span>{t('landing.audioUpdates.demo.listeners', '24 parents listened')}</span>
               </div>
             </div>
           </div>
@@ -216,9 +217,9 @@ const TeacherAudioUpdatesSection = () => {
             <div className="absolute -bottom-8 -right-2 text-6xl text-teacher-gold/20 font-serif leading-none rotate-180">"</div>
 
             <p className="text-xl md:text-2xl text-teacher-ink font-medium leading-relaxed px-8">
-              You became a teacher to make a difference—not to spend Sunday nights drafting newsletters.
-              <span className="text-teacher-chalk"> Audio Updates gives parents a front-row seat to their child's classroom</span>,
-              and gives you back your time.
+              {t('landing.audioUpdates.quote1', 'You became a teacher to make a difference—not to spend Sunday nights drafting newsletters.')}
+              <span className="text-teacher-chalk"> {t('landing.audioUpdates.quote2', "Audio Updates gives parents a front-row seat to their child's classroom")}</span>,
+              {t('landing.audioUpdates.quote3', ' and gives you back your time.')}
             </p>
           </div>
         </motion.div>
@@ -236,10 +237,10 @@ const TeacherAudioUpdatesSection = () => {
             className="inline-flex items-center gap-2 bg-teacher-gold text-white font-bold text-lg px-8 py-4 rounded-full border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-1 active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-0 transition-all"
           >
             <Sparkles className="w-5 h-5" />
-            Create Your First Audio Update
+            {t('landing.audioUpdates.ctaButton', 'Create Your First Audio Update')}
           </Link>
           <p className="text-teacher-inkLight text-sm mt-4">
-            Free to try • No credit card required
+            {t('landing.audioUpdates.ctaNote', 'Free to try • No credit card required')}
           </p>
         </motion.div>
       </div>

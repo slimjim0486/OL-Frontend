@@ -1,10 +1,12 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 const TeacherFinalCTASection = () => {
+  const { t } = useTranslation('teacher');
   const { buildPath } = useLocalizedPath();
   return (
     <section className="relative py-16 lg:py-20 overflow-hidden">
@@ -43,7 +45,7 @@ const TeacherFinalCTASection = () => {
           viewport={{ once: true }}
           className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black font-display text-white leading-tight mb-4"
         >
-          Ready to save hours every week?
+          {t('landing.finalCta.headline', 'Ready to save hours every week?')}
         </motion.h2>
 
         {/* Simple subtext */}
@@ -54,7 +56,7 @@ const TeacherFinalCTASection = () => {
           transition={{ delay: 0.1 }}
           className="text-base md:text-lg text-white/90 mb-8"
         >
-          Reclaim your prep time. Start creating in seconds.
+          {t('landing.finalCta.subheadline', 'Reclaim your prep time. Start creating in seconds.')}
         </motion.p>
 
         {/* Single CTA */}
@@ -69,8 +71,8 @@ const TeacherFinalCTASection = () => {
             className="group inline-flex items-center justify-center gap-2 bg-teacher-gold text-teacher-ink text-base md:text-lg font-black px-8 py-4 rounded-2xl border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,0.3)] hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,0.3)] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,0.3)] transition-all"
           >
             <Sparkles className="w-5 h-5" />
-            Start Free Today
-            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            {t('landing.finalCta.ctaButton', 'Start Free Today')}
+            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform rtl:rotate-180 rtl:group-hover:-translate-x-1" />
           </Link>
         </motion.div>
 
@@ -82,7 +84,7 @@ const TeacherFinalCTASection = () => {
           transition={{ delay: 0.3 }}
           className="mt-6 text-sm text-white/70"
         >
-          Free forever tier • No credit card required
+          {t('landing.finalCta.footerNote', 'Free forever tier • No credit card required')}
         </motion.p>
       </div>
     </section>

@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Menu, X, Sparkles, Users } from 'lucide-react';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 import LanguageSwitcher from '../../LanguageSwitcher';
 
 const TeacherLandingNav = () => {
+  const { t } = useTranslation('teacher');
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { buildPath } = useLocalizedPath();
@@ -28,7 +30,7 @@ const TeacherLandingNav = () => {
   };
 
   const navLinks = [
-    { label: 'Pricing', sectionId: 'pricing' },
+    { label: t('landing.nav.pricing', 'Pricing'), sectionId: 'pricing' },
   ];
 
   return (
@@ -77,24 +79,25 @@ const TeacherLandingNav = () => {
               className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-teacher-ink/50 hover:text-teacher-terracotta transition-colors"
             >
               <Users className="w-4 h-4" />
-              For Parents
+              {t('landing.nav.forParents', 'For Parents')}
             </Link>
           </div>
 
           {/* Desktop Auth Buttons */}
           <div className="hidden md:flex items-center gap-3">
+            <LanguageSwitcher variant="minimal" />
             <Link
               to={buildPath('/teacher/login')}
               className="px-4 py-2 text-sm font-bold text-teacher-ink hover:text-teacher-chalk transition-colors"
             >
-              Sign In
+              {t('landing.nav.signIn', 'Sign In')}
             </Link>
             <Link
               to={buildPath('/teacher/signup')}
               className="flex items-center gap-2 px-5 py-2.5 bg-teacher-chalk text-white text-sm font-bold rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] transition-all"
             >
               <Sparkles className="w-4 h-4" />
-              Get Started
+              {t('landing.nav.getStarted', 'Get Started')}
             </Link>
           </div>
 
@@ -132,7 +135,7 @@ const TeacherLandingNav = () => {
                   className="flex items-center gap-2 w-full px-4 py-3 text-base font-semibold text-teacher-ink/60 hover:bg-teacher-terracotta/10 rounded-xl transition-colors"
                 >
                   <Users className="w-5 h-5" />
-                  For Parents & Students
+                  {t('landing.nav.forParentsStudents', 'For Parents & Students')}
                 </Link>
 
                 {/* Language Switcher */}
@@ -149,14 +152,14 @@ const TeacherLandingNav = () => {
                   to={buildPath('/teacher/login')}
                   className="block w-full text-center px-4 py-3 text-base font-bold text-teacher-ink hover:bg-teacher-chalk/10 rounded-xl transition-colors"
                 >
-                  Sign In
+                  {t('landing.nav.signIn', 'Sign In')}
                 </Link>
                 <Link
                   to={buildPath('/teacher/signup')}
                   className="flex items-center justify-center gap-2 w-full px-4 py-3 bg-teacher-chalk text-white text-base font-bold rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
                 >
                   <Sparkles className="w-5 h-5" />
-                  Get Started Free
+                  {t('landing.nav.getStartedFree', 'Get Started Free')}
                 </Link>
               </div>
             </motion.div>

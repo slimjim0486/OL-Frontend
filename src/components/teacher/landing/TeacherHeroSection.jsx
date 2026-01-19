@@ -1,10 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowRight, Zap, Play, Pause, Volume2, VolumeX, RotateCcw } from 'lucide-react';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 const TeacherHeroSection = () => {
+  const { t } = useTranslation('teacher');
   const { buildPath } = useLocalizedPath();
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
@@ -129,9 +131,9 @@ const TeacherHeroSection = () => {
             transition={{ duration: 0.5 }}
             className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black font-display leading-[1.1] mb-5"
           >
-            <span className="text-teacher-ink">Create Lessons in </span>
+            <span className="text-teacher-ink">{t('landing.hero.headline', 'Create Lessons in ')} </span>
             <span className="relative inline-block">
-              <span className="text-teacher-chalk">47 Seconds</span>
+              <span className="text-teacher-chalk">{t('landing.hero.headlineHighlight', '47 Seconds')}</span>
               <motion.svg
                 initial={{ pathLength: 0 }}
                 animate={{ pathLength: 1 }}
@@ -158,7 +160,7 @@ const TeacherHeroSection = () => {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-base md:text-lg lg:text-xl text-teacher-inkLight mb-8 max-w-2xl mx-auto"
           >
-            AI-powered lesson plans, quizzes, flashcards, and IEP goals. Free tier includes 100 credits/month.
+            {t('landing.hero.subheadline', 'AI-powered lesson plans, quizzes, flashcards, and IEP goals. Free tier includes 100 credits/month.')}
           </motion.p>
 
           {/* Single CTA */}
@@ -173,8 +175,8 @@ const TeacherHeroSection = () => {
               className="group inline-flex items-center justify-center gap-2 bg-teacher-chalk text-white text-base md:text-lg font-bold px-8 py-4 rounded-2xl border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all"
             >
               <Zap className="w-5 h-5" />
-              Start Free — No Credit Card
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              {t('landing.hero.ctaButton', 'Start Free — No Credit Card')}
+              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform rtl:rotate-180 rtl:group-hover:-translate-x-1" />
             </Link>
           </motion.div>
         </div>
@@ -225,7 +227,7 @@ const TeacherHeroSection = () => {
                   >
                     <img
                       src="/assets/images/teacher-video-poster.jpg"
-                      alt="Orbit Learn for Teachers - Watch how it works"
+                      alt={t('landing.hero.videoPosterAlt', 'Orbit Learn for Teachers - Watch how it works')}
                       className="w-full h-full object-cover"
                     />
                   </motion.div>
@@ -241,11 +243,11 @@ const TeacherHeroSection = () => {
                 onPlay={handleVideoPlay}
                 onEnded={handleVideoEnd}
                 preload="auto"
-                aria-label="Orbit Learn for Teachers explainer video showing how educators can create AI-powered lessons, quizzes, and flashcards"
-                title="How Orbit Learn for Teachers Works"
+                aria-label={t('landing.hero.videoAriaLabel', 'Orbit Learn for Teachers explainer video showing how educators can create AI-powered lessons, quizzes, and flashcards')}
+                title={t('landing.hero.videoTitle', 'How Orbit Learn for Teachers Works')}
               >
                 <source src="https://cdn.orbitlearn.app/static/marketing/teacher-explainer.mp4" type="video/mp4" />
-                Your browser does not support the video tag.
+                {t('landing.hero.videoNotSupported', 'Your browser does not support the video tag.')}
               </video>
 
               {/* Play/Pause/Replay overlay */}
@@ -312,12 +314,12 @@ const TeacherHeroSection = () => {
                           {hasEnded ? (
                             <>
                               <RotateCcw className="w-4 h-4" />
-                              Watch Again
+                              {t('landing.hero.watchAgain', 'Watch Again')}
                             </>
                           ) : (
                             <>
                               <span className="w-2 h-2 bg-teacher-terracotta rounded-full animate-pulse" />
-                              See How It Works
+                              {t('landing.hero.seeHowItWorks', 'See How It Works')}
                             </>
                           )}
                         </span>
@@ -398,9 +400,9 @@ const TeacherHeroSection = () => {
           className="mt-8 md:mt-12 text-center"
         >
           <p className="text-sm md:text-base text-teacher-inkLight font-medium">
-            <span className="text-teacher-chalk font-bold">Save 10+ hours/week</span> •
-            Works with <span className="text-teacher-gold font-bold">any curriculum</span> •
-            <span className="text-teacher-ink font-bold">100% free to start</span>
+            <span className="text-teacher-chalk font-bold">{t('landing.hero.badge1', 'Save 10+ hours/week')}</span> •
+            {t('landing.hero.badge2Prefix', 'Works with ')} <span className="text-teacher-gold font-bold">{t('landing.hero.badge2Highlight', 'any curriculum')}</span> •
+            <span className="text-teacher-ink font-bold">{t('landing.hero.badge3', '100% free to start')}</span>
           </p>
         </motion.div>
       </div>

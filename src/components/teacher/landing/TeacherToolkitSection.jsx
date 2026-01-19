@@ -1,31 +1,33 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Mic, FileText, Target, Sparkles, ArrowRight } from 'lucide-react';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 const TeacherToolkitSection = () => {
+  const { t } = useTranslation('teacher');
   const { buildPath } = useLocalizedPath();
 
   const tools = [
     {
       icon: Mic,
-      title: 'Audio Updates',
-      description: '2-5 minute podcast-style class summaries for parents',
+      title: t('landing.toolkit.audioUpdates.title', 'Audio Updates'),
+      description: t('landing.toolkit.audioUpdates.description', '2-5 minute podcast-style class summaries for parents'),
       color: '#D4A853', // gold
       isNew: true,
     },
     {
       icon: FileText,
-      title: 'Sub Plans',
-      description: 'Complete substitute plans generated in under 60 seconds',
+      title: t('landing.toolkit.subPlans.title', 'Sub Plans'),
+      description: t('landing.toolkit.subPlans.description', 'Complete substitute plans generated in under 60 seconds'),
       color: '#2D5A4A', // chalk
       isNew: true,
     },
     {
       icon: Target,
-      title: 'IEP Goals',
-      description: 'SMART goals with accommodations for 13+ disability categories',
+      title: t('landing.toolkit.iepGoals.title', 'IEP Goals'),
+      description: t('landing.toolkit.iepGoals.description', 'SMART goals with accommodations for 13+ disability categories'),
       color: '#7BAE7F', // sage
       isNew: true,
     },
@@ -43,11 +45,11 @@ const TeacherToolkitSection = () => {
         >
           <div className="inline-flex items-center gap-2 bg-teacher-gold/15 text-teacher-gold px-3 py-1.5 rounded-full font-bold text-xs border border-teacher-gold/25 mb-4">
             <Sparkles className="w-3 h-3" />
-            Teacher Toolkit
+            {t('landing.toolkit.badge', 'Teacher Toolkit')}
           </div>
           <h2 className="text-xl sm:text-2xl md:text-3xl font-black font-display">
-            <span className="text-teacher-ink">Beyond lessons. </span>
-            <span className="text-teacher-chalk">Real teacher tools.</span>
+            <span className="text-teacher-ink">{t('landing.toolkit.headline', 'Beyond lessons.')} </span>
+            <span className="text-teacher-chalk">{t('landing.toolkit.headlineHighlight', 'Real teacher tools.')}</span>
           </h2>
         </motion.div>
 
@@ -65,8 +67,8 @@ const TeacherToolkitSection = () => {
             >
               {/* New badge */}
               {tool.isNew && (
-                <span className="absolute -top-2 -right-2 bg-teacher-terracotta text-white text-[10px] font-bold px-2 py-0.5 rounded-full border-2 border-black">
-                  NEW
+                <span className="absolute -top-2 -right-2 rtl:-right-auto rtl:-left-2 bg-teacher-terracotta text-white text-[10px] font-bold px-2 py-0.5 rounded-full border-2 border-black">
+                  {t('landing.toolkit.newBadge', 'NEW')}
                 </span>
               )}
 
@@ -122,13 +124,13 @@ const TeacherToolkitSection = () => {
                   <span className="text-lg">🎯</span>
                 </div>
 
-                <div className="text-left">
+                <div className="text-left rtl:text-right">
                   <span className="block text-white font-black text-sm tracking-wide" style={{ fontFamily: 'inherit' }}>
-                    Included free on all plans
+                    {t('landing.toolkit.ctaTitle', 'Included free on all plans')}
                   </span>
                   <span className="flex items-center gap-1.5 text-white/80 font-medium text-xs mt-0.5">
-                    Try the full toolkit
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                    {t('landing.toolkit.ctaSubtitle', 'Try the full toolkit')}
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform rtl:rotate-180 rtl:group-hover:-translate-x-1" />
                   </span>
                 </div>
               </div>

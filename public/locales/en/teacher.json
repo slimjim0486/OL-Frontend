@@ -1,4 +1,313 @@
 {
+  "landing": {
+    "nav": {
+      "features": "Features",
+      "pricing": "Pricing",
+      "howItWorks": "How It Works",
+      "getStarted": "Get Started"
+    },
+    "hero": {
+      "badge": "For Teachers, By Teachers",
+      "headline": "Create Engaging",
+      "headlineHighlight": "Lessons in Seconds",
+      "subheadline": "Say goodbye to hours of prep work. Ollie, your AI teaching assistant, transforms your ideas into professional lessons, quizzes, flashcards, and more.",
+      "ctaButton": "Try for Free",
+      "ctaNote": "No credit card required",
+      "seeHowItWorks": "See how it works",
+      "videoLabel": "Watch: Create a full lesson in 60 seconds",
+      "ollieSays": "Hi! I'm Ollie, your AI assistant.",
+      "recentBadge": "⚡ Recently created:",
+      "trustedBy": "Trusted by",
+      "teachers": "teachers worldwide"
+    },
+    "features": {
+      "badge": "What Ollie Can Create",
+      "headline": "Create",
+      "headlineHighlight": "Anything",
+      "headline2": "for Your Classroom",
+      "subheadline": "From full lesson plans to quick quizzes—Ollie generates professional, engaging content in seconds.",
+      "demo": {
+        "message1": "Create a 5th grade lesson about fractions with visual examples",
+        "message2": "Generate a 10-question quiz on the American Revolution",
+        "message3": "Make flashcards for Spanish vocabulary - weather terms",
+        "message4": "Design an infographic about the water cycle"
+      },
+      "lessons": {
+        "label": "Lessons",
+        "title": "Full Lesson Plans",
+        "description": "Complete, structured lessons with learning objectives, activities, and assessments—all aligned to your curriculum."
+      },
+      "quizzes": {
+        "label": "Quizzes",
+        "title": "Engaging Quizzes",
+        "description": "Multiple choice, true/false, short answer—mix question types for comprehensive assessment."
+      },
+      "flashcards": {
+        "label": "Flashcards",
+        "title": "Study Flashcards",
+        "description": "Perfect for vocabulary, key concepts, and review. Export to print or share digitally."
+      },
+      "infographics": {
+        "label": "Infographics",
+        "title": "Visual Infographics",
+        "description": "Beautiful, educational graphics that explain complex topics in a visual, engaging way."
+      },
+      "stat": {
+        "hours": "hours saved/week by teachers using Ollie",
+        "educators": "educators trust Orbit Learn"
+      },
+      "ctaButton": "Start Creating for Free"
+    },
+    "toolkit": {
+      "badge": "Teacher Toolkit",
+      "headline": "Tools Built for",
+      "headlineHighlight": "Real Teachers",
+      "subheadline": "Beyond content creation—Ollie helps with the tasks that eat into your personal time.",
+      "audioUpdates": {
+        "title": "Audio Class Updates",
+        "description": "Create podcast-style summaries of what your class is learning. Parents can listen on their commute!",
+        "badge": "New"
+      },
+      "subPlans": {
+        "title": "Sub Plan Generator",
+        "description": "Generate comprehensive substitute teacher plans from your existing lessons in seconds.",
+        "badge": "Popular"
+      },
+      "iepGoals": {
+        "title": "IEP Goal Writer",
+        "description": "Generate SMART IEP goals with accommodations suggestions based on student needs.",
+        "badge": "Helpful"
+      },
+      "ctaButton": "Explore All Tools"
+    },
+    "pricing": {
+      "badge": "Simple Pricing",
+      "headline": "Start Free,",
+      "headlineHighlight": "Upgrade When Ready",
+      "subheadline": "Try everything for free. Upgrade when you need more power.",
+      "free": {
+        "name": "Teacher Starter",
+        "tagline": "Try Ollie Risk-Free",
+        "price": "$0",
+        "period": "/month",
+        "highlight": "No credit card required",
+        "features": [
+          "100 AI credits/month",
+          "Lessons, quizzes & flashcards",
+          "Basic export options",
+          "Email support"
+        ],
+        "cta": "Start Free"
+      },
+      "basic": {
+        "name": "Teacher Plus",
+        "tagline": "For Everyday Teaching",
+        "price": "$9.99",
+        "period": "/month",
+        "highlight": "Most popular choice",
+        "features": [
+          "500 AI credits/month",
+          "All content types",
+          "Credit rollover (up to 500)",
+          "Priority email support",
+          "7-day free trial"
+        ],
+        "cta": "Start Free Trial"
+      },
+      "pro": {
+        "name": "Teacher Pro",
+        "tagline": "Maximum Productivity",
+        "price": "$24.99",
+        "period": "/month",
+        "highlight": "Everything unlimited",
+        "features": [
+          "2,000 AI credits/month",
+          "AI-powered grading",
+          "Infographic generation",
+          "Priority processing",
+          "Credit rollover (up to 2,000)",
+          "7-day free trial"
+        ],
+        "cta": "Start Free Trial"
+      },
+      "annualSave": "Save ~20% with annual billing",
+      "footer1": "All plans include a 7-day free trial for paid tiers.",
+      "footer2": "Cancel anytime. No hidden fees."
+    },
+    "faq": {
+      "badge": "Questions?",
+      "headline": "Frequently",
+      "headlineHighlight": "Asked Questions",
+      "q1": {
+        "question": "How does Ollie create content?",
+        "answer": "Ollie uses advanced AI to understand your topic and grade level, then generates educational content following pedagogical best practices. You can customize everything before using it in class."
+      },
+      "q2": {
+        "question": "Is the content aligned to standards?",
+        "answer": "Yes! Ollie generates content aligned to Common Core, state standards, and international curricula. You can specify your curriculum when creating content."
+      },
+      "q3": {
+        "question": "Can I edit the generated content?",
+        "answer": "Absolutely! All content is fully editable. Add, remove, or modify anything to match your teaching style and classroom needs."
+      },
+      "q4": {
+        "question": "What subjects and grade levels are supported?",
+        "answer": "Ollie supports all K-12 subjects including Math, Science, English, Social Studies, Languages, and more. Content adapts to any grade level from Kindergarten through 12th grade."
+      },
+      "q5": {
+        "question": "How do credits work?",
+        "answer": "Credits are used when you generate content. A typical lesson uses about 50 credits. Free accounts get 100 credits per month, and unused credits roll over on paid plans."
+      },
+      "q6": {
+        "question": "Can I cancel anytime?",
+        "answer": "Yes! You can cancel your subscription at any time. You'll keep access until the end of your billing period. No questions asked, no hidden fees."
+      },
+      "ctaTitle": "Still have questions?",
+      "ctaDescription": "We're here to help! Reach out to our support team.",
+      "ctaButton": "Contact Support"
+    },
+    "finalCta": {
+      "headline": "Ready to Save",
+      "headlineHighlight": "Hours Every Week?",
+      "subheadline": "Join thousands of teachers who've already transformed their workflow with Ollie.",
+      "ctaButton": "Get Started Free",
+      "ctaNote": "No credit card required • Cancel anytime"
+    },
+    "howItWorks": {
+      "badge": "Simple 3-Step Process",
+      "headline": "How It",
+      "headlineHighlight": "Works",
+      "subheadline": "From idea to classroom-ready content in under 2 minutes.",
+      "step1": {
+        "title": "Choose Your Topic",
+        "description": "Select subject, grade level, and content type. Tell Ollie what you need—be as specific or general as you like.",
+        "detail1": "Pick from any subject area",
+        "detail2": "Set appropriate grade level",
+        "detail3": "Choose content format"
+      },
+      "step2": {
+        "title": "AI Creates Content",
+        "description": "Ollie instantly generates professional, standards-aligned content tailored to your specifications.",
+        "detail1": "Generated in seconds",
+        "detail2": "Aligned to standards",
+        "detail3": "Fully customizable output"
+      },
+      "step3": {
+        "title": "Use & Share",
+        "description": "Review, customize if needed, then download, print, or share directly with your students.",
+        "detail1": "Export to PPT, PDF or DOCX",
+        "detail2": "Print-ready formatting",
+        "detail3": "Share with one click"
+      },
+      "averageTime": "Average time:",
+      "timeValue": "47 seconds",
+      "ctaButton": "Try for Free"
+    },
+    "testimonials": {
+      "badge": "Loved by Teachers",
+      "headline1": "Teachers",
+      "headlineHighlight": "Love",
+      "headline2": "Orbit Learn",
+      "subheadline": "Join thousands of educators who've transformed their teaching workflow."
+    },
+    "audioUpdates": {
+      "badge": "NEW FEATURE",
+      "headline": "Turn Lesson Plans Into",
+      "headlineHighlight": "Parent Conversations",
+      "subheadline": "Create warm, podcast-style class summaries in minutes—so parents can finally hear what their child is learning, even on their busiest days.",
+      "benefit1": {
+        "title": "From 30 Minutes to 3",
+        "description": "Select your lessons, and AI crafts a conversational script that sounds like you—no recording, no editing, no stress."
+      },
+      "benefit2": {
+        "title": "Parents Listen While Life Happens",
+        "description": "Commutes, dinner prep, morning routines—your updates fit into the moments parents already have."
+      },
+      "benefit3": {
+        "title": "Every Family Feels Included",
+        "description": "Reach parents in English, Arabic, Spanish, or French with professional-quality audio."
+      },
+      "demo": {
+        "title": "Week of December 23rd",
+        "subtitle": "Fractions & Solar System",
+        "listeners": "24 parents listened"
+      },
+      "quote1": "You became a teacher to make a difference—not to spend Sunday nights drafting newsletters.",
+      "quote2": "Audio Updates gives parents a front-row seat to their child's classroom",
+      "quote3": " and gives you back your time.",
+      "ctaButton": "Create Your First Audio Update",
+      "ctaNote": "Free to try • No credit card required"
+    },
+    "meetOllie": {
+      "badge": "Your AI Teaching Assistant",
+      "headline1": "Meet",
+      "headlineHighlight": "Ollie",
+      "headline2": ", Your",
+      "headline3": "Co-Teacher",
+      "subheadline": "Ollie handles the heavy lifting of content creation, so you can focus on what you love—teaching.",
+      "speechBubble1": "Ready to help you",
+      "speechBubble2": "create!",
+      "feature1": {
+        "title": "Saves Hours",
+        "description": "Reduce prep time by up to 80%"
+      },
+      "feature2": {
+        "title": "Standards Aligned",
+        "description": "Content aligned to curriculum"
+      },
+      "feature3": {
+        "title": "Always Ready",
+        "description": "Available 24/7 when you need it"
+      },
+      "feature4": {
+        "title": "Grade-Appropriate",
+        "description": "Auto-adjusts to student level"
+      },
+      "quickAction": {
+        "lesson": "Lesson",
+        "quiz": "Quiz",
+        "flashcards": "Flashcards"
+      },
+      "demo": {
+        "message1": "Create a 5th grade lesson about fractions with visual examples",
+        "message2": "Generate a 10-question quiz on the American Revolution",
+        "message3": "Make flashcards for Spanish vocabulary - weather terms",
+        "message4": "Create an infographic explaining photosynthesis"
+      },
+      "demoHeader": "Create with Ollie",
+      "demoSubheader": "What would you like to create?",
+      "generating": "Generating...",
+      "readyToCreate": "Ready to create!",
+      "result1": "Introduction to Fractions",
+      "result2": "American Revolution Quiz",
+      "result3": "Spanish Weather Flashcards",
+      "result4": "Photosynthesis Infographic",
+      "resultDescription": "Complete content ready for classroom use...",
+      "tryItOut": "Try it out!"
+    },
+    "mobileCta": {
+      "headline": "Create lessons in 60 seconds",
+      "subheadline": "Free to start • No credit card",
+      "ctaButton": "Try Free"
+    },
+    "exitPopup": {
+      "badge": "Before you go...",
+      "headline": "Get Your Free",
+      "headlineHighlight": "Teacher Toolkit",
+      "subheadline": "Join 10,000+ educators who get our weekly tips, templates, and teaching strategies.",
+      "feature1": "Weekly lesson planning tips",
+      "feature2": "Free downloadable templates",
+      "feature3": "AI teaching strategies",
+      "feature4": "Exclusive early access",
+      "emailPlaceholder": "your.email@school.edu",
+      "submitButton": "Get Free Resources",
+      "submitting": "Joining...",
+      "privacyNote": "No spam, ever. Unsubscribe anytime.",
+      "noThanks": "No thanks, I'll skip",
+      "successTitle": "You're in!",
+      "successMessage": "Check your email for your free Teacher Toolkit. Welcome to the Orbit Learn community!"
+    }
+  },
   "dashboard": {
     "title": "Teacher Dashboard",
     "welcome": "Welcome back, {{name}}!",

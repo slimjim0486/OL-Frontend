@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { X, Download, Mail, Sparkles, FileText, CheckCircle, ArrowRight, BookOpen, Clock, Zap } from 'lucide-react';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
@@ -9,6 +10,7 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
  * Sophisticated, warm academic aesthetic matching teacher portal
  */
 const TeacherExitIntentPopup = () => {
+  const { t } = useTranslation('teacher');
   const [isVisible, setIsVisible] = useState(false);
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -179,10 +181,10 @@ const TeacherExitIntentPopup = () => {
   };
 
   const toolkitFeatures = [
-    { icon: FileText, text: 'Lesson plan templates' },
-    { icon: Clock, text: 'Time-saving strategies' },
-    { icon: Zap, text: 'AI prompt guides' },
-    { icon: BookOpen, text: 'Assessment frameworks' },
+    { icon: FileText, text: t('landing.exitPopup.feature1', 'Lesson plan templates') },
+    { icon: Clock, text: t('landing.exitPopup.feature2', 'Time-saving strategies') },
+    { icon: Zap, text: t('landing.exitPopup.feature3', 'AI prompt guides') },
+    { icon: BookOpen, text: t('landing.exitPopup.feature4', 'Assessment frameworks') },
   ];
 
   return (
@@ -264,10 +266,10 @@ const TeacherExitIntentPopup = () => {
                     initial={{ rotate: -8, scale: 0 }}
                     animate={{ rotate: -8, scale: 1 }}
                     transition={{ delay: 0.2, type: 'spring' }}
-                    className="absolute -top-1 -left-1 bg-teacher-gold text-teacher-ink px-3 py-1.5 rounded-lg border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] font-bold text-xs flex items-center gap-1.5"
+                    className="absolute -top-1 -left-1 rtl:-left-auto rtl:-right-1 bg-teacher-gold text-teacher-ink px-3 py-1.5 rounded-lg border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] font-bold text-xs flex items-center gap-1.5"
                   >
                     <Sparkles className="w-3 h-3" />
-                    FREE TOOLKIT
+                    {t('landing.exitPopup.badge', 'FREE TOOLKIT')}
                   </motion.div>
 
                   <div className="relative z-10 text-center pt-3">
@@ -277,12 +279,12 @@ const TeacherExitIntentPopup = () => {
                       transition={{ delay: 0.1 }}
                     >
                       <h2 className="text-2xl sm:text-3xl font-black font-display text-white mb-2 leading-tight tracking-tight">
-                        Wait! Grab Your Free
+                        {t('landing.exitPopup.headline', 'Wait! Grab Your Free')}
                         <br />
-                        <span className="text-teacher-gold">AI Teaching Toolkit</span>
+                        <span className="text-teacher-gold">{t('landing.exitPopup.headlineHighlight', 'AI Teaching Toolkit')}</span>
                       </h2>
                       <p className="text-teacher-sage/90 text-sm font-medium">
-                        Save hours on lesson prep every week
+                        {t('landing.exitPopup.subheadline', 'Save hours on lesson prep every week')}
                       </p>
                     </motion.div>
                   </div>
@@ -304,10 +306,10 @@ const TeacherExitIntentPopup = () => {
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-bold text-teacher-ink text-base leading-snug mb-1">
-                          The AI Teaching Toolkit
+                          {t('landing.exitPopup.resourceTitle', 'The AI Teaching Toolkit')}
                         </h3>
                         <p className="text-sm text-teacher-inkLight leading-relaxed">
-                          Templates, prompts, and strategies to supercharge your teaching with AI.
+                          {t('landing.exitPopup.resourceDescription', 'Templates, prompts, and strategies to supercharge your teaching with AI.')}
                         </p>
                       </div>
                     </div>
@@ -349,8 +351,8 @@ const TeacherExitIntentPopup = () => {
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="Enter your email"
-                            className="w-full pl-12 pr-4 py-3.5 text-base rounded-xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] focus:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:translate-x-[-1px] focus:translate-y-[-1px] transition-all outline-none font-medium bg-white text-teacher-ink placeholder:text-teacher-inkLight/40"
+                            placeholder={t('landing.exitPopup.emailPlaceholder', 'Enter your email')}
+                            className="w-full pl-12 pr-4 py-3.5 text-base rounded-xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] focus:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:translate-x-[-1px] focus:translate-y-[-1px] transition-all outline-none font-medium bg-white text-teacher-ink placeholder:text-teacher-inkLight/40 rtl:pl-4 rtl:pr-12"
                             disabled={isLoading}
                           />
                         </div>
@@ -379,19 +381,19 @@ const TeacherExitIntentPopup = () => {
                                 transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
                                 className="w-5 h-5 border-2 border-white border-t-transparent rounded-full"
                               />
-                              Sending...
+                              {t('landing.exitPopup.sending', 'Sending...')}
                             </>
                           ) : (
                             <>
                               <Download className="w-4 h-4" />
-                              Get Free Toolkit
-                              <ArrowRight className="w-4 h-4" />
+                              {t('landing.exitPopup.submitButton', 'Get Free Toolkit')}
+                              <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                             </>
                           )}
                         </motion.button>
 
                         <p className="text-xs text-teacher-inkLight/60 text-center">
-                          Join 2,000+ teachers. No spam, unsubscribe anytime.
+                          {t('landing.exitPopup.disclaimer', 'Join 2,000+ teachers. No spam, unsubscribe anytime.')}
                         </p>
                       </motion.form>
                     ) : (
@@ -412,10 +414,10 @@ const TeacherExitIntentPopup = () => {
 
                         <div>
                           <h3 className="text-xl font-black font-display text-teacher-ink mb-1">
-                            You're All Set!
+                            {t('landing.exitPopup.successTitle', "You're All Set!")}
                           </h3>
                           <p className="text-teacher-inkLight text-sm">
-                            Your toolkit is ready to download.
+                            {t('landing.exitPopup.successSubtitle', 'Your toolkit is ready to download.')}
                           </p>
                         </div>
 
@@ -426,14 +428,14 @@ const TeacherExitIntentPopup = () => {
                           className="w-full bg-teacher-terracotta text-white text-base font-bold py-3.5 rounded-xl border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] transition-all flex items-center justify-center gap-2"
                         >
                           <Download className="w-4 h-4" />
-                          Download Toolkit
+                          {t('landing.exitPopup.downloadButton', 'Download Toolkit')}
                         </motion.button>
 
                         <button
                           onClick={handleClose}
                           className="text-teacher-inkLight hover:text-teacher-ink text-sm font-medium transition-colors"
                         >
-                          I'll download later
+                          {t('landing.exitPopup.downloadLater', "I'll download later")}
                         </button>
                       </motion.div>
                     )}

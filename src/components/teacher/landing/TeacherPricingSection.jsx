@@ -1,10 +1,12 @@
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Star, Zap, Crown, Check, ArrowRight, Globe } from 'lucide-react';
 import { useCurrency } from '../../../hooks/useCurrency';
 
 const TeacherPricingSection = () => {
+  const { t } = useTranslation('teacher');
   // Currency detection hook
   const {
     currencyCode,
@@ -33,60 +35,60 @@ const TeacherPricingSection = () => {
 
   const tiers = useMemo(() => [
     {
-      name: 'Free',
+      name: t('landing.pricing.free.name', 'Free'),
       priceUSD: basePricing.free.monthly,
-      period: '/mo',
-      tagline: 'Try it out',
+      period: t('landing.pricing.perMonth', '/mo'),
+      tagline: t('landing.pricing.free.tagline', 'Try it out'),
       icon: Star,
       color: '#7BAE7F', // sage
       shadowColor: 'rgba(123,174,127,0.5)',
       credits: '100',
       features: [
-        'All 4 creation tools',
-        'PDF & DOCX exports',
-        'Standards aligned',
+        t('landing.pricing.free.feature1', 'All 4 creation tools'),
+        t('landing.pricing.free.feature2', 'PDF & DOCX exports'),
+        t('landing.pricing.free.feature3', 'Standards aligned'),
       ],
-      cta: 'Start Free',
+      cta: t('landing.pricing.free.cta', 'Start Free'),
       ctaLink: '/teacher/signup',
       popular: false,
     },
     {
-      name: 'Basic',
+      name: t('landing.pricing.basic.name', 'Basic'),
       priceUSD: basePricing.basic.monthly,
-      period: '/mo',
-      tagline: '5x more content',
+      period: t('landing.pricing.perMonth', '/mo'),
+      tagline: t('landing.pricing.basic.tagline', '5x more content'),
       icon: Zap,
       color: '#2D5A4A', // chalk
       shadowColor: 'rgba(45,90,74,0.5)',
       credits: '500',
       features: [
-        'Everything in Free',
-        'Priority speed',
-        'Advanced customization',
+        t('landing.pricing.basic.feature1', 'Everything in Free'),
+        t('landing.pricing.basic.feature2', 'Priority speed'),
+        t('landing.pricing.basic.feature3', 'Advanced customization'),
       ],
-      cta: 'Start Trial',
+      cta: t('landing.pricing.basic.cta', 'Start Trial'),
       ctaLink: '/teacher/signup?plan=basic',
       popular: true,
     },
     {
-      name: 'Pro',
+      name: t('landing.pricing.pro.name', 'Pro'),
       priceUSD: basePricing.professional.monthly,
-      period: '/mo',
-      tagline: 'Power users',
+      period: t('landing.pricing.perMonth', '/mo'),
+      tagline: t('landing.pricing.pro.tagline', 'Power users'),
       icon: Crown,
       color: '#D4A853', // gold
       shadowColor: 'rgba(212,168,83,0.5)',
       credits: '2,000',
       features: [
-        'Everything in Basic',
-        'Grading Center access',
-        'Premium support',
+        t('landing.pricing.pro.feature1', 'Everything in Basic'),
+        t('landing.pricing.pro.feature2', 'Grading Center access'),
+        t('landing.pricing.pro.feature3', 'Premium support'),
       ],
-      cta: 'Start Trial',
+      cta: t('landing.pricing.pro.cta', 'Start Trial'),
       ctaLink: '/teacher/signup?plan=professional',
       popular: false,
     },
-  ], []);
+  ], [t]);
 
   return (
     <section id="pricing" className="py-16 lg:py-20 bg-gradient-to-b from-teacher-paper to-white relative overflow-hidden">
@@ -103,12 +105,12 @@ const TeacherPricingSection = () => {
           className="text-center mb-12"
         >
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-black font-display mb-3">
-            <span className="text-teacher-ink">Simple pricing. </span>
-            <span className="text-teacher-chalk">Start free.</span>
+            <span className="text-teacher-ink">{t('landing.pricing.headline', 'Simple pricing.')} </span>
+            <span className="text-teacher-chalk">{t('landing.pricing.headlineHighlight', 'Start free.')}</span>
           </h2>
 
           <p className="text-base text-teacher-inkLight max-w-lg mx-auto">
-            No credit card required. Upgrade when you need more.
+            {t('landing.pricing.subheadline', 'No credit card required. Upgrade when you need more.')}
           </p>
 
           {/* Currency indicator */}
@@ -118,8 +120,8 @@ const TeacherPricingSection = () => {
               animate={{ opacity: 1 }}
               className="mt-3 text-xs text-teacher-inkLight"
             >
-              <Globe className="w-3 h-3 inline mr-1" />
-              Prices in {currencyCode} for {countryName}
+              <Globe className="w-3 h-3 inline mr-1 rtl:ml-1 rtl:mr-0" />
+              {t('landing.pricing.currencyNote', 'Prices in {{currency}} for {{country}}', { currency: currencyCode, country: countryName })}
             </motion.p>
           )}
         </motion.div>
@@ -143,7 +145,7 @@ const TeacherPricingSection = () => {
                     className="px-3 py-1 rounded-full font-bold text-xs text-white border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
                     style={{ backgroundColor: tier.color }}
                   >
-                    Popular
+                    {t('landing.pricing.popularBadge', 'Popular')}
                   </span>
                 </div>
               )}
@@ -191,7 +193,7 @@ const TeacherPricingSection = () => {
                     <span className="font-bold text-sm" style={{ color: tier.color }}>
                       {tier.credits}
                     </span>
-                    <span className="text-xs text-teacher-inkLight">credits/mo</span>
+                    <span className="text-xs text-teacher-inkLight">{t('landing.pricing.creditsPerMonth', 'credits/mo')}</span>
                   </div>
                 </div>
 
@@ -228,7 +230,7 @@ const TeacherPricingSection = () => {
                     }`}
                   >
                     {tier.cta}
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform rtl:rotate-180 rtl:group-hover:-translate-x-1" />
                   </Link>
                 </div>
               </div>
@@ -244,12 +246,12 @@ const TeacherPricingSection = () => {
           className="text-center"
         >
           <p className="text-sm text-teacher-inkLight">
-            All plans include unlimited exports • No watermarks • Cancel anytime
+            {t('landing.pricing.footerNote1', 'All plans include unlimited exports • No watermarks • Cancel anytime')}
           </p>
           <p className="text-xs text-teacher-inkLight/60 mt-2">
-            7-day free trial on paid plans •
-            <a href="mailto:support@orbitlearn.app" className="text-teacher-chalk hover:underline ml-1">
-              School pricing available
+            {t('landing.pricing.footerNote2', '7-day free trial on paid plans')} •
+            <a href="mailto:support@orbitlearn.app" className="text-teacher-chalk hover:underline ltr:ml-1 rtl:mr-1">
+              {t('landing.pricing.schoolPricing', 'School pricing available')}
             </a>
           </p>
         </motion.div>

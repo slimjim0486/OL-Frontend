@@ -130,6 +130,7 @@ const TeacherSettingsPage = lazyWithRetry(() => import(/* webpackChunkName: "tea
 const TeacherHelpPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-settings" */ './pages/teacher/TeacherHelpPage'));
 const TeacherGradingPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/TeacherGradingPage'));
 const GoogleDriveCallbackPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/GoogleDriveCallbackPage'));
+const GoogleAuthCallbackPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-auth" */ './pages/teacher/GoogleAuthCallbackPage'));
 const SamplePreviewPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/SamplePreviewPage'));
 
 // Admin Pages
@@ -553,6 +554,12 @@ const teacherRoutes = [
     {
         path: 'google-drive/callback',
         element: <GoogleDriveCallbackPage />,
+    },
+
+    // Google Auth OAuth callback (fallback for regions where GIS doesn't load)
+    {
+        path: 'auth/google/callback',
+        element: <GoogleAuthCallbackPage />,
     },
 
     // 404 Page for unmatched teacher routes

@@ -392,6 +392,31 @@ export const teacherAPI = {
   },
 
   /**
+   * Google Sign-In using authorization code (fallback for regions where GIS doesn't load)
+   * @param {string} code - Authorization code from Google OAuth redirect
+   * @param {string} redirectUri - The redirect URI used in the OAuth flow
+   * @returns {Promise<Object>} { success, data: { token, refreshToken, teacher, quota, isNewUser } }
+   */
+  googleSignInWithCode: async (code, redirectUri) => {
+    const response = await teacherPublicRequest('/auth/google/code', {
+      method: 'POST',
+      body: JSON.stringify({ code, redirectUri }),
+    });
+
+    if (response.success) {
+      const data = response.data || response;
+      if (data.token) {
+        teacherTokenManager.setTokens({
+          token: data.token,
+          refreshToken: data.refreshToken,
+        });
+      }
+    }
+
+    return response;
+  },
+
+  /**
    * Sign out the current teacher
    */
   logout: async () => {

@@ -1,7 +1,26 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Capacitor } from '@capacitor/core';
+import { useLocation } from 'react-router-dom';
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+
+// Generate Google OAuth URL for fallback redirect flow
+const getGoogleOAuthUrl = (isTeacherPortal) => {
+  const redirectUri = isTeacherPortal
+    ? `${window.location.origin}/teacher/auth/google/callback`
+    : `${window.location.origin}/auth/google/callback`;
+
+  const params = new URLSearchParams({
+    client_id: GOOGLE_CLIENT_ID,
+    redirect_uri: redirectUri,
+    response_type: 'code',
+    scope: 'openid email profile',
+    access_type: 'offline',
+    prompt: 'select_account',
+  });
+
+  return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+};
 // iOS client ID (from Google Cloud Console - iOS app type)
 const IOS_CLIENT_ID = '68364167744-uj0jvsgh46ug74710reervgchge14r3s.apps.googleusercontent.com';
 // Web client ID (for web browser sign-in)
@@ -70,6 +89,10 @@ const GoogleSignInButton = ({ onSuccess, onError, disabled, text = 'continue_wit
   const [scriptError, setScriptError] = useState(false);
   const [isNative] = useState(Capacitor.isNativePlatform());
   const [isSigningIn, setIsSigningIn] = useState(false);
+  const location = useLocation();
+
+  // Detect if we're on the teacher portal
+  const isTeacherPortal = location.pathname.includes('/teacher');
 
   // Use refs to store callbacks to avoid stale closures
   const onSuccessRef = useRef(onSuccess);
@@ -231,14 +254,14 @@ const GoogleSignInButton = ({ onSuccess, onError, disabled, text = 'continue_wit
       };
       document.head.appendChild(script);
 
-      // Timeout fallback - if script doesn't load in 15 seconds, show error
-      // Extended timeout for regions with slower Google CDN access (e.g., Middle East)
+      // Timeout fallback - if script doesn't load in 30 seconds, show fallback button
+      // Extended timeout for regions with slower Google CDN access (e.g., Middle East, Saudi Arabia)
       setTimeout(() => {
         if (isMounted && !window.google?.accounts?.id) {
           console.warn('Google Sign-In script load timeout - may be blocked or slow network');
           setScriptError(true);
         }
-      }, 15000);
+      }, 30000);
     };
 
     loadGoogleScript();
@@ -312,13 +335,20 @@ const GoogleSignInButton = ({ onSuccess, onError, disabled, text = 'continue_wit
     );
   }
 
-  // Show error state with helpful message (web only)
+  // Handle fallback OAuth redirect
+  const handleFallbackSignIn = useCallback(() => {
+    const oauthUrl = getGoogleOAuthUrl(isTeacherPortal);
+    window.location.href = oauthUrl;
+  }, [isTeacherPortal]);
+
+  // Show error state with fallback OAuth redirect (web only)
   if (scriptError) {
     return (
       <div className="google-signin-error" style={{ width: '100%' }}>
         <button
           type="button"
-          onClick={() => window.location.reload()}
+          onClick={handleFallbackSignIn}
+          disabled={disabled}
           className="google-signin-fallback"
           style={{
             display: 'flex',
@@ -326,14 +356,28 @@ const GoogleSignInButton = ({ onSuccess, onError, disabled, text = 'continue_wit
             justifyContent: 'center',
             gap: '12px',
             width: '100%',
-            padding: '10px 24px',
+            padding: '12px 24px',
             border: '1px solid #dadce0',
             borderRadius: '4px',
             background: 'white',
-            fontFamily: "'Roboto', sans-serif",
+            fontFamily: "'Google Sans', Roboto, arial, sans-serif",
             fontSize: '14px',
-            color: '#3c4043',
-            cursor: 'pointer',
+            fontWeight: 500,
+            color: '#1f1f1f',
+            cursor: disabled ? 'not-allowed' : 'pointer',
+            opacity: disabled ? 0.6 : 1,
+            minHeight: '44px',
+            transition: 'background-color 0.2s, border-color 0.2s',
+          }}
+          onMouseOver={(e) => {
+            if (!disabled) {
+              e.currentTarget.style.backgroundColor = '#f8faff';
+              e.currentTarget.style.borderColor = '#d2e3fc';
+            }
+          }}
+          onMouseOut={(e) => {
+            e.currentTarget.style.backgroundColor = 'white';
+            e.currentTarget.style.borderColor = '#dadce0';
           }}
         >
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -342,17 +386,18 @@ const GoogleSignInButton = ({ onSuccess, onError, disabled, text = 'continue_wit
             <path d="M3.964 10.712A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.33z" fill="#FBBC05"/>
             <path d="M9.003 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.464.891 11.428 0 9.002 0A8.997 8.997 0 00.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9.002 3.58z" fill="#EA4335"/>
           </svg>
-          <span>Retry Google Sign-In</span>
+          <span>
+            {text === 'signup_with' ? 'Sign up with Google' : 'Continue with Google'}
+          </span>
         </button>
         <p style={{
-          fontSize: '12px',
-          color: '#666',
-          marginTop: '8px',
+          fontSize: '11px',
+          color: '#888',
+          marginTop: '6px',
           textAlign: 'center',
           lineHeight: '1.4',
         }}>
-          Google Sign-In couldn't load. This may be caused by an ad blocker or privacy extension.
-          Try disabling it or use email sign-up instead.
+          Using alternative sign-in method
         </p>
       </div>
     );

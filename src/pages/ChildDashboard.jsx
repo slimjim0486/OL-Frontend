@@ -15,7 +15,7 @@ import UploadModal from '../components/Upload/UploadModal';
 import LessonLimitModal from '../components/Parent/LessonLimitModal';
 import OllieTutorial from '../components/Onboarding/OllieTutorial';
 import { SuggestionBox } from '../components/SuggestionBox';
-import { AnimatedStat, SampleLessonCarousel } from '../components/Dashboard';
+import { AnimatedStat, SampleLessonCarousel, OllieWelcome } from '../components/Dashboard';
 
 const ChildDashboard = () => {
     const { t } = useTranslation('child');
@@ -195,24 +195,61 @@ const ChildDashboard = () => {
 
     const childName = currentProfile?.displayName || currentProfile?.name || 'Learner';
 
+    // Handle suggestion clicks from Ollie's welcome
+    const handleOllieSuggestionClick = (suggestion) => {
+        // Navigate based on the suggestion type
+        const lowerSuggestion = suggestion.toLowerCase();
+        if (lowerSuggestion.includes('flashcard')) {
+            navigate(buildPath('/learn/flashcards'));
+        } else if (lowerSuggestion.includes('achievement') || lowerSuggestion.includes('badge')) {
+            navigate(buildPath('/learn/achievements'));
+        } else if (lowerSuggestion.includes('continue') || lowerSuggestion.includes('lesson')) {
+            // If there's a recent lesson, navigate to it
+            if (recentLessons && recentLessons.length > 0) {
+                navigate(buildPath(`/learn/study/${recentLessons[0].id}`));
+            } else {
+                handleStartNewLesson();
+            }
+        } else if (lowerSuggestion.includes('upload') || lowerSuggestion.includes('new')) {
+            handleStartNewLesson();
+        } else if (lowerSuggestion.includes('notebook')) {
+            navigate(buildPath('/learn/notebook'));
+        } else {
+            // Default: open upload modal
+            handleStartNewLesson();
+        }
+    };
+
     // Determine loading state
     const isLoading = isLoadingLessons && !lessonsLoaded;
 
     return (
         <div className="min-h-full p-6 relative">
-            {/* Welcome Section */}
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mb-8"
-            >
-                <h1 className="text-3xl md:text-4xl font-black font-comic mb-2">
-                    {t('dashboard.greeting', { name: childName })}
-                </h1>
-                <p className="text-lg text-gray-600">
-                    {t('dashboard.readyToLearn')}
-                </p>
-            </motion.div>
+            {/* Ollie's Personalized Welcome */}
+            {currentProfile?.id && (
+                <OllieWelcome
+                    childId={currentProfile.id}
+                    childName={childName}
+                    ageGroup={currentProfile?.ageGroup || 'OLDER'}
+                    onSuggestionClick={handleOllieSuggestionClick}
+                />
+            )}
+
+            {/* Fallback Welcome Section (when OllieWelcome is dismissed or no profile) */}
+            {!currentProfile?.id && (
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mb-8"
+                >
+                    <h1 className="text-3xl md:text-4xl font-black font-comic mb-2">
+                        {t('dashboard.greeting', { name: childName })}
+                    </h1>
+                    <p className="text-lg text-gray-600">
+                        {t('dashboard.readyToLearn')}
+                    </p>
+                </motion.div>
+            )}
 
             {/* Quick Actions */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">

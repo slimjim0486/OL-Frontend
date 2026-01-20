@@ -9,7 +9,8 @@ import LanguageSwitcher from '../components/LanguageSwitcher';
 import {
   HeroSection,
   ProblemSection,
-  MeetOllieSection,
+  ProductShowcaseSection,
+  // MeetOllieSection, // Commented out - replaced by ProductShowcaseSection
   CurriculumSection,
   ParentDashboardSection,
   TestimonialsSection,
@@ -613,10 +614,13 @@ const HomePage = () => {
         {/* 2. Problem Section - validate the struggle */}
         <ProblemSection />
 
-        {/* 3. Meet Ollie - the solution */}
-        <MeetOllieSection />
+        {/* 3. Product Showcase - show actual screenshots */}
+        <ProductShowcaseSection />
 
-        {/* 3. Curriculum-Specific Tutoring - key differentiator */}
+        {/* OLD: Meet Ollie - the solution (replaced with ProductShowcaseSection) */}
+        {/* <MeetOllieSection /> */}
+
+        {/* 4. Curriculum-Specific Tutoring - key differentiator */}
         <CurriculumSection />
 
         {/* 4. Parent Features - merged with safety */}

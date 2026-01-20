@@ -124,6 +124,28 @@
     "lessons": "lessons created",
     "rating": "avg rating"
   },
+  "productShowcase": {
+    "badge": "See It In Action",
+    "title": "What Learning Looks Like Now",
+    "subtitle": "(From homework battles to \"Can I do one more?\")",
+    "childCard": {
+      "badge": "Learning View",
+      "title": "What Maya Sees",
+      "subtitle": "A beautiful, focused learning space that kids actually want to use"
+    },
+    "parentCard": {
+      "badge": "Parent Dashboard",
+      "title": "What You See",
+      "subtitle": "Full visibility. Complete control. Zero guesswork."
+    },
+    "testimonial": {
+      "quote": "I checked the app after bedtime—she'd done 45 minutes of extra practice. On her own. I nearly cried.",
+      "author": "Sarah M.",
+      "location": "Dubai"
+    },
+    "cta": "Try Free — See For Yourself",
+    "ctaSubtext": "No credit card required • Set up in under 2 minutes"
+  },
   "meetOllie": {
     "badge": "More than an app—a learning companion",
     "title": "Meet",

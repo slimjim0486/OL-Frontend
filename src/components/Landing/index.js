@@ -1,5 +1,6 @@
 export { default as HeroSection } from './HeroSection';
 export { default as ProblemSection } from './ProblemSection';
+export { default as ProductShowcaseSection } from './ProductShowcaseSection';
 export { default as SocialProofBar } from './SocialProofBar';
 export { default as MeetJeffreySection } from './MeetJeffreySection';
 export { default as MeetOllieSection } from './MeetJeffreySection'; // Alias for compatibility

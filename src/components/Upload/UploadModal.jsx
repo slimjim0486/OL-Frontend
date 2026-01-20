@@ -7,6 +7,7 @@ import TextInput from './TextInput';
 import ProcessingAnimation from './ProcessingAnimation';
 import SubjectSelector from './SubjectSelector';
 import GradeLevelSelector from './GradeLevelSelector';
+import ModelFallbackToast from '../common/ModelFallbackToast';
 import { useLessonContext } from '../../context/LessonContext';
 import { useLessonProcessor } from '../../hooks/useLessonProcessor';
 
@@ -30,7 +31,13 @@ const UploadModal = ({ isOpen, onClose, onSuccess }) => {
     const hasNavigatedRef = useRef(false);
 
     const { isProcessing, processingStage, processingProgress, error: contextError, setCurrentLesson, clearError, resetProcessing } = useLessonContext();
-    const { processFile, processText } = useLessonProcessor();
+    const {
+        processFile,
+        processText,
+        showFallbackToast,
+        fallbackReason,
+        dismissFallbackToast
+    } = useLessonProcessor();
 
     // Clear local error when tab changes
     useEffect(() => {
@@ -374,6 +381,13 @@ const UploadModal = ({ isOpen, onClose, onSuccess }) => {
                     </motion.div>
                 </motion.div>
             )}
+
+            {/* Model Fallback Toast - shows when advanced AI is used */}
+            <ModelFallbackToast
+                isVisible={showFallbackToast}
+                onClose={dismissFallbackToast}
+                fallbackReason={fallbackReason}
+            />
         </AnimatePresence>
     );
 };

@@ -72,6 +72,11 @@ export async function analyzeContent(text, options = {}) {
       suggestedQuestions: analysis.suggestedQuestions || [],
       relatedTopics: analysis.relatedTopics || [],
       estimatedReadTime: Math.ceil(text.split(/\s+/).length / 200),
+
+      // Model tracking for Flash-first with Pro fallback
+      modelUsed: analysis.modelUsed || 'flash',
+      fallbackTriggered: analysis.fallbackTriggered || false,
+      fallbackReason: analysis.fallbackReason || null,
     };
   } catch (error) {
     console.error('Content analysis error:', error);

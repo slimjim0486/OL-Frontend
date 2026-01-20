@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useLessonContext } from '../context/LessonContext';
 import { extractText, validateFile, getFileTypeCategory } from '../utils/fileProcessors';
 import { getYouTubeTranscript, getVideoMetadata, getYouTubeThumbnail } from '../utils/youtubeUtils';
@@ -18,6 +18,24 @@ export function useLessonProcessor() {
         setError,
         resetProcessing,
     } = useLessonContext();
+
+    // State for model fallback notification
+    const [showFallbackToast, setShowFallbackToast] = useState(false);
+    const [fallbackReason, setFallbackReason] = useState(null);
+
+    // Helper to handle fallback notification
+    const handleFallbackNotification = useCallback((analysis) => {
+        if (analysis.fallbackTriggered && analysis.fallbackReason) {
+            setFallbackReason(analysis.fallbackReason);
+            setShowFallbackToast(true);
+        }
+    }, []);
+
+    // Dismiss the fallback toast
+    const dismissFallbackToast = useCallback(() => {
+        setShowFallbackToast(false);
+        setFallbackReason(null);
+    }, []);
 
     /**
      * Process a file upload and create a lesson
@@ -170,6 +188,9 @@ export function useLessonProcessor() {
                 },
             });
 
+            // Show fallback notification if advanced model was used
+            handleFallbackNotification(analysis);
+
             updateProgress(70);
 
             // Stage 4: Generate study materials
@@ -286,6 +307,9 @@ export function useLessonProcessor() {
                 },
             });
 
+            // Show fallback notification if advanced model was used
+            handleFallbackNotification(analysis);
+
             updateProgress(70);
 
             // Stage 4: Generate study materials
@@ -401,6 +425,9 @@ export function useLessonProcessor() {
                 },
             });
 
+            // Show fallback notification if advanced model was used
+            handleFallbackNotification(analysis);
+
             updateProgress(70);
 
             // Stage 4: Generate study materials
@@ -469,6 +496,10 @@ export function useLessonProcessor() {
         processFile,
         processYouTube,
         processText,
+        // Model fallback notification state and handlers
+        showFallbackToast,
+        fallbackReason,
+        dismissFallbackToast,
     };
 }
 

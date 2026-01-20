@@ -71,6 +71,7 @@ const HomePage = lazyWithRetry(() => import(/* webpackChunkName: "home" */ './pa
 const LoginPage = lazyWithRetry(() => import(/* webpackChunkName: "auth" */ './pages/LoginPage'));
 const OnboardingPage = lazyWithRetry(() => import(/* webpackChunkName: "onboarding" */ './pages/OnboardingPage'));
 const AboutPage = lazyWithRetry(() => import(/* webpackChunkName: "static" */ './pages/AboutPage'));
+const HowItWorksPage = lazyWithRetry(() => import(/* webpackChunkName: "static" */ './pages/HowItWorksPage'));
 const ContactPage = lazyWithRetry(() => import(/* webpackChunkName: "static" */ './pages/ContactPage'));
 const BlogPage = lazyWithRetry(() => import(/* webpackChunkName: "blog" */ './pages/BlogPage'));
 const BlogPostPage = lazyWithRetry(() => import(/* webpackChunkName: "blog" */ './pages/BlogPostPage'));
@@ -620,6 +621,7 @@ const mainRoutes = [
 
     // Public informational pages
     { path: 'about', element: <AboutPage /> },
+    { path: 'how-it-works', element: <HowItWorksPage /> },
     { path: 'contact', element: <ContactPage /> },
     { path: 'blog', element: <BlogPage /> },
     { path: 'blog/:slug', element: <BlogPostPage /> },
@@ -740,6 +742,7 @@ const router = createBrowserRouter([
     { path: '/login', element: <LegacyRouteRedirect /> },
     { path: '/onboarding', element: <LegacyRouteRedirect /> },
     { path: '/about', element: <LegacyRouteRedirect /> },
+    { path: '/how-it-works', element: <LegacyRouteRedirect /> },
     { path: '/contact', element: <LegacyRouteRedirect /> },
     { path: '/privacy-policy', element: <LegacyRouteRedirect /> },
     { path: '/terms', element: <LegacyRouteRedirect /> },

@@ -192,7 +192,7 @@ const LandingFooter = () => {
       { name: t('footer.links.pricing'), href: '#pricing' },
       ...(isTeacherPage ? [] : [
         { name: t('footer.links.forParents'), href: '#for-parents' },
-        { name: t('footer.links.howItWorks'), href: '#how-it-works' },
+        { name: t('footer.links.howItWorks'), href: `/${lang || 'en'}/how-it-works` },
       ]),
     ],
     [t('footer.company')]: [

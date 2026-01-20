@@ -13,9 +13,11 @@ import { ModeProvider } from './context/ModeContext';
 import { SelectionProvider } from './context/SelectionContext';
 import { NotebookProvider } from './context/NotebookContext';
 import { VoiceProvider } from './context/VoiceContext';
+import { EncouragementProvider } from './context/EncouragementContext';
 
 // Components that are needed immediately (keep static imports)
 import { RewardPopup } from './components/Gamification';
+import { EncouragementOverlay } from './components/Encouragement';
 import RotateDevicePrompt from './components/UI/RotateDevicePrompt';
 import ProtectedRoute from './components/Routing/ProtectedRoute';
 import ProtectedTeacherRoute from './components/Routing/ProtectedTeacherRoute';
@@ -316,15 +318,18 @@ function RootLayout() {
                             <FlashcardProvider>
                                 <ChatProvider>
                                     <VoiceProvider>
-                                        <ScrollRestoration getKey={(location) => location.pathname} />
-                                        <ModeProvider>
-                                            <Suspense fallback={<PageLoader />}>
-                                                <Outlet />
-                                            </Suspense>
-                                        </ModeProvider>
-                                        <RewardPopup />
-                                        <NotebookModal />
-                                        <AuthenticatedRotatePrompt />
+                                        <EncouragementProvider>
+                                            <ScrollRestoration getKey={(location) => location.pathname} />
+                                            <ModeProvider>
+                                                <Suspense fallback={<PageLoader />}>
+                                                    <Outlet />
+                                                </Suspense>
+                                            </ModeProvider>
+                                            <RewardPopup />
+                                            <NotebookModal />
+                                            <EncouragementOverlay />
+                                            <AuthenticatedRotatePrompt />
+                                        </EncouragementProvider>
                                     </VoiceProvider>
                                 </ChatProvider>
                             </FlashcardProvider>

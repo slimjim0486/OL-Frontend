@@ -14,6 +14,7 @@ import { VoiceButton } from '../Voice';
 import { useVoice } from '../../context/VoiceContext';
 import { useLessonContext } from '../../context/LessonContext';
 import { useChatContext } from '../../context/ChatContext';
+import { useEncouragementSafe } from '../../context/EncouragementContext';
 import { useLessonActions } from '../../hooks/useLessonActions';
 import { chatAPI } from '../../services/api/chatAPI';
 import { quizAPI } from '../../services/api/quizAPI';
@@ -80,6 +81,9 @@ const ChatInterface = ({
         // ChatContext not available
     }
 
+    // Get encouragement context for showing celebrations
+    const encouragementContext = useEncouragementSafe();
+
     // In demo mode, null out all context values to avoid any auth-related side effects
     const lessonContext = demoMode ? null : lessonContextRaw;
     const { isReady, currentStageInfo, isProcessing } = lessonContext || {};
@@ -127,13 +131,18 @@ const ChatInterface = ({
 
     /**
      * Handle quiz completion - submit results to backend for progress tracking
+     * Also shows Ollie's personalized encouragement celebration
      * @param {Object} quiz - The quiz object from the message
      * @param {Array} answers - Array of answer results from QuizInline
      */
     const handleQuizComplete = async (quiz, answers) => {
-        // Skip in demo mode or if no lesson
+        const correctCount = answers.filter(a => a.isCorrect).length;
+        const totalQuestions = answers.length;
+        const score = Math.round((correctCount / totalQuestions) * 100);
+
+        // Skip API call in demo mode or if no lesson
         if (demoMode || !activeLesson?.id) {
-            console.log('Quiz completed (demo/no lesson):', { score: answers.filter(a => a.isCorrect).length, total: answers.length });
+            console.log('Quiz completed (demo/no lesson):', { score: correctCount, total: totalQuestions });
             return;
         }
 
@@ -145,13 +154,29 @@ const ChatInterface = ({
                     selectedAnswer: a.selected,
                     isCorrect: a.isCorrect,
                 })),
-                totalQuestions: answers.length,
+                totalQuestions: totalQuestions,
                 timeSpentSeconds: 0, // TODO: Track actual time
             });
 
-            if (result.success) {
+            if (result.success && result.data) {
                 console.log('Quiz progress tracked:', result.data);
-                // Could show XP notification here
+
+                // Show Ollie's encouragement celebration if we have one
+                if (result.data.encouragement && encouragementContext?.showQuizEncouragement) {
+                    // Get age group from child context
+                    const { ageGroup } = getChildContext();
+
+                    encouragementContext.showQuizEncouragement({
+                        message: result.data.encouragement,
+                        score: result.data.score || score,
+                        correctCount: result.data.correctCount || correctCount,
+                        totalQuestions: result.data.totalQuestions || totalQuestions,
+                        ageGroup,
+                        xpAwarded: result.data.xp?.awarded,
+                        leveledUp: result.data.xp?.leveledUp,
+                        newLevel: result.data.xp?.newLevel,
+                    });
+                }
             }
         } catch (error) {
             console.error('Failed to submit quiz results:', error);

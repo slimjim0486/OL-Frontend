@@ -14,7 +14,9 @@ import { useLessonContext } from '../context/LessonContext';
 import { useLessonActions } from '../hooks/useLessonActions';
 import { useGameProgress } from '../hooks/useGameProgress';
 import { useFlashcardContext } from '../context/FlashcardContext';
+import { useEncouragementSafe } from '../context/EncouragementContext';
 import { useLocalizedPath } from '../hooks/useLocalizedPath';
+import { useAuth } from '../context/AuthContext';
 import { makeAuthenticatedRequest } from '../services/api/apiUtils';
 import { lessonAPI } from '../services/api/lessonAPI';
 import { isNativeApp } from '../utils/platform';
@@ -181,6 +183,8 @@ const StudyPage = () => {
     const { formatTimeSpent } = useLessonActions();
     const { recordLessonComplete, recordStudyTime, recordChatInteraction } = useGameProgress();
     const { createDeck, addCards } = useFlashcardContext();
+    const encouragementContext = useEncouragementSafe();
+    const { currentProfile } = useAuth();
     const studyStartTimeRef = useRef(null);
 
     // Determine the active lesson (sample or regular)
@@ -242,15 +246,28 @@ const StudyPage = () => {
     }, [activeLesson?.id]);
 
     // Award XP when lesson is completed
-    const handleLessonComplete = () => {
+    // Also shows Ollie's personalized encouragement celebration
+    const handleLessonComplete = async () => {
         if (activeLesson) {
             const duration = studyStartTime
                 ? Math.floor((Date.now() - studyStartTime) / 60000)
                 : 0;
 
             // Mark lesson as complete in LessonContext (persists to localStorage) - only for real lessons
+            // This also returns encouragement from Ollie's Memory
             if (!isSampleLesson && currentLesson) {
-                markLessonComplete(currentLesson.id);
+                const result = await markLessonComplete(currentLesson.id);
+
+                // Show Ollie's encouragement celebration if we have one
+                if (result?.encouragement && encouragementContext?.showLessonEncouragement) {
+                    encouragementContext.showLessonEncouragement({
+                        message: result.encouragement,
+                        ageGroup: currentProfile?.ageGroup || 'OLDER',
+                        xpAwarded: result.xp?.awarded,
+                        leveledUp: result.xp?.leveledUp,
+                        newLevel: result.xp?.newLevel,
+                    });
+                }
             }
 
             // Record for gamification (works for both sample and real lessons)

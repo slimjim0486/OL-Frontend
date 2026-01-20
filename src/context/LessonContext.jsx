@@ -493,12 +493,15 @@ export function LessonProvider({ children }) {
     // Update local state immediately for responsive UI
     updateLessonProgress(lessonId, { percentComplete: 100, completedAt: new Date().toISOString() });
 
-    // Persist to backend
+    // Persist to backend and get encouragement response
     try {
-      await api.post(`/lessons/${lessonId}/complete`);
+      const response = await api.post(`/lessons/${lessonId}/complete`);
+      // Return the full response data including encouragement from Ollie's Memory
+      return response.data || response;
     } catch (error) {
       console.error('Failed to mark lesson as complete on backend:', error);
       // Local state is already updated, so user still sees completion
+      return null;
     }
   }, [updateLessonProgress]);
 

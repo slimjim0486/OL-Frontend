@@ -157,17 +157,20 @@ export function ChatProvider({ children, userProfile: propUserProfile }) {
         } : undefined,
       });
 
-      if (response?.greeting) {
-        setPersonalizedGreeting(response.greeting);
+      // Response is wrapped in { success, data } - extract the data
+      const data = response?.data || response;
+
+      if (data?.greeting) {
+        setPersonalizedGreeting(data.greeting);
       }
-      if (response?.suggestions) {
-        setGreetingSuggestions(response.suggestions);
+      if (data?.suggestions) {
+        setGreetingSuggestions(data.suggestions);
       }
-      if (response?.context) {
-        setSessionContext(response.context);
+      if (data?.context) {
+        setSessionContext(data.context);
       }
 
-      return response;
+      return data;
     } catch (err) {
       console.warn('[ChatContext] Failed to start personalized session:', err.message);
       // Fail silently - fall back to default greeting

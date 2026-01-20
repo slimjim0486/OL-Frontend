@@ -225,14 +225,14 @@ const subjectColors = {
   GEOGRAPHY: { gradient: 'from-teacher-terracotta to-teacher-terracottaLight', bg: 'bg-teacher-terracotta/10', text: 'text-teacher-terracotta', border: 'border-teacher-terracotta', raw: colors.terracotta, rawLight: colors.terracottaLight },
 };
 
-// Flashcard component with flip animation
+// Flashcard component with flip animation - Mobile optimized
 const FlashcardItem = ({ card, subjectColor }) => {
   const [isFlipped, setIsFlipped] = useState(false);
   const colorTheme = subjectColor || subjectColors.ENGLISH;
 
   return (
     <div
-      className="relative h-48 cursor-pointer perspective-1000"
+      className="relative h-40 sm:h-48 cursor-pointer perspective-1000"
       onClick={() => setIsFlipped(!isFlipped)}
     >
       <motion.div
@@ -245,38 +245,38 @@ const FlashcardItem = ({ card, subjectColor }) => {
         <div
           className={`
             absolute inset-0 backface-hidden
-            rounded-xl border-2 p-4
+            rounded-xl border-2 p-3 sm:p-4
             ${colorTheme.bg} ${colorTheme.border}
             flex flex-col items-center justify-center text-center
           `}
           style={{ backfaceVisibility: 'hidden' }}
         >
           {card.category && (
-            <span className={`text-[10px] font-semibold uppercase tracking-wide ${colorTheme.text} mb-2`}>
+            <span className={`text-[9px] sm:text-[10px] font-semibold uppercase tracking-wide ${colorTheme.text} mb-1.5 sm:mb-2`}>
               {card.category}
             </span>
           )}
-          <p className="font-medium text-teacher-ink text-sm leading-relaxed">
+          <p className="font-medium text-teacher-ink text-xs sm:text-sm leading-relaxed px-1">
             {card.front || card.term}
           </p>
-          <p className="text-xs text-teacher-inkLight mt-3">Click to flip</p>
+          <p className="text-[10px] sm:text-xs text-teacher-inkLight mt-2 sm:mt-3">Tap to flip</p>
         </div>
 
         {/* Back */}
         <div
           className={`
             absolute inset-0 backface-hidden
-            rounded-xl border-2 p-4
+            rounded-xl border-2 p-3 sm:p-4
             bg-gradient-to-br ${colorTheme.gradient} text-white
             flex flex-col items-center justify-center text-center
           `}
           style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
         >
-          <p className="font-medium text-sm leading-relaxed">
+          <p className="font-medium text-xs sm:text-sm leading-relaxed px-1">
             {card.back || card.definition}
           </p>
           {card.hint && (
-            <p className="text-xs mt-2 opacity-80">
+            <p className="text-[10px] sm:text-xs mt-1.5 sm:mt-2 opacity-80">
               Hint: {card.hint}
             </p>
           )}
@@ -286,42 +286,42 @@ const FlashcardItem = ({ card, subjectColor }) => {
   );
 };
 
-// Interactive Quiz question component
+// Interactive Quiz question component - Mobile optimized
 const InteractiveQuizQuestion = ({ question, index, subjectColor }) => {
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const colorTheme = subjectColor || subjectColors.ENGLISH;
   const isCorrect = selectedAnswer === question.correctAnswer;
 
   return (
-    <div className="p-5 border border-teacher-ink/10 rounded-xl bg-white">
-      <div className="flex items-start gap-3 mb-4">
+    <div className="p-3 sm:p-5 border border-teacher-ink/10 rounded-xl bg-white">
+      <div className="flex items-start gap-2 sm:gap-3 mb-3 sm:mb-4">
         <span className={`
-          w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0
-          ${colorTheme.bg} ${colorTheme.text} text-sm font-bold
+          w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center flex-shrink-0
+          ${colorTheme.bg} ${colorTheme.text} text-xs sm:text-sm font-bold
         `}>
           {index + 1}
         </span>
-        <div className="flex-1">
-          <div className="flex items-center gap-2 mb-1">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1 flex-wrap">
             <span className={`
-              text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full
+              text-[9px] sm:text-[10px] font-semibold uppercase tracking-wide px-1.5 sm:px-2 py-0.5 rounded-full
               ${question.difficulty === 'easy' ? 'bg-green-100 text-green-700' :
                 question.difficulty === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                 'bg-red-100 text-red-700'}
             `}>
               {question.difficulty || 'medium'}
             </span>
-            <span className="text-[10px] text-teacher-inkLight">
-              {question.points || 1} {(question.points || 1) === 1 ? 'point' : 'points'}
+            <span className="text-[9px] sm:text-[10px] text-teacher-inkLight">
+              {question.points || 1} {(question.points || 1) === 1 ? 'pt' : 'pts'}
             </span>
           </div>
-          <p className="font-medium text-teacher-ink">{question.question}</p>
+          <p className="font-medium text-teacher-ink text-sm sm:text-base">{question.question}</p>
         </div>
       </div>
 
-      {/* Options */}
+      {/* Options - Responsive margin */}
       {question.options && (
-        <div className="space-y-2 ml-11">
+        <div className="space-y-2 ml-0 sm:ml-11 mt-3">
           {question.options.map((option, i) => {
             const isSelected = selectedAnswer === option;
             const isCorrectOption = option === question.correctAnswer || i === question.correctIndex;
@@ -333,7 +333,7 @@ const InteractiveQuizQuestion = ({ question, index, subjectColor }) => {
                 onClick={() => !showResult && setSelectedAnswer(option)}
                 disabled={showResult}
                 className={`
-                  w-full text-left px-4 py-2.5 rounded-lg border transition-all
+                  w-full text-left px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg border transition-all
                   ${showResult && isCorrectOption
                     ? 'bg-green-50 border-green-300 text-green-800'
                     : showResult && isSelected && !isCorrect
@@ -344,9 +344,9 @@ const InteractiveQuizQuestion = ({ question, index, subjectColor }) => {
                   }
                 `}
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-start sm:items-center gap-2 sm:gap-3">
                   <span className={`
-                    w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0
+                    w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 mt-0.5 sm:mt-0
                     ${showResult && isCorrectOption
                       ? 'border-green-500 bg-green-500'
                       : showResult && isSelected && !isCorrect
@@ -356,10 +356,10 @@ const InteractiveQuizQuestion = ({ question, index, subjectColor }) => {
                           : 'border-teacher-ink/20'
                     }
                   `}>
-                    {showResult && isCorrectOption && <Check className="w-3 h-3 text-white" />}
-                    {showResult && isSelected && !isCorrect && <X className="w-3 h-3 text-white" />}
+                    {showResult && isCorrectOption && <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" />}
+                    {showResult && isSelected && !isCorrect && <X className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" />}
                   </span>
-                  <span className="text-sm">{option}</span>
+                  <span className="text-xs sm:text-sm flex-1">{option}</span>
                 </div>
               </button>
             );
@@ -367,41 +367,41 @@ const InteractiveQuizQuestion = ({ question, index, subjectColor }) => {
         </div>
       )}
 
-      {/* Short answer */}
+      {/* Short answer - Responsive margin */}
       {question.type === 'short_answer' && (
-        <div className="ml-11 space-y-2">
+        <div className="ml-0 sm:ml-11 space-y-2 mt-3">
           <input
             type="text"
             placeholder="Type your answer..."
-            className="w-full px-4 py-2.5 rounded-lg border border-teacher-ink/10 focus:outline-none focus:border-teacher-chalk"
+            className="w-full px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg border border-teacher-ink/10 focus:outline-none focus:border-teacher-chalk text-sm"
             disabled={selectedAnswer !== null}
           />
           {selectedAnswer !== null && (
-            <p className="text-sm text-teacher-ink">
+            <p className="text-xs sm:text-sm text-teacher-ink">
               <strong>Answer:</strong> {question.correctAnswer}
             </p>
           )}
         </div>
       )}
 
-      {/* Explanation (shown after answering) */}
+      {/* Explanation (shown after answering) - Responsive margin */}
       {selectedAnswer && question.explanation && (
         <motion.div
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: 'auto' }}
-          className="mt-4 ml-11 p-3 rounded-lg bg-teacher-paper/50 border border-teacher-ink/5"
+          className="mt-3 sm:mt-4 ml-0 sm:ml-11 p-2.5 sm:p-3 rounded-lg bg-teacher-paper/50 border border-teacher-ink/5"
         >
-          <p className="text-sm text-teacher-inkLight">
+          <p className="text-xs sm:text-sm text-teacher-inkLight">
             <strong className="text-teacher-ink">Explanation:</strong> {question.explanation}
           </p>
         </motion.div>
       )}
 
-      {/* Reset button */}
+      {/* Reset button - Responsive margin */}
       {selectedAnswer && (
         <button
           onClick={() => setSelectedAnswer(null)}
-          className="mt-3 ml-11 text-xs text-teacher-inkLight hover:text-teacher-ink flex items-center gap-1"
+          className="mt-2 sm:mt-3 ml-0 sm:ml-11 text-xs text-teacher-inkLight hover:text-teacher-ink flex items-center gap-1"
         >
           <RotateCcw className="w-3 h-3" />
           Try again
@@ -411,7 +411,7 @@ const InteractiveQuizQuestion = ({ question, index, subjectColor }) => {
   );
 };
 
-// Full Lesson Section component with expand/collapse
+// Full Lesson Section component with expand/collapse - Mobile optimized
 const LessonSectionComponent = ({ section, index, subjectColor, isExpanded, onToggle }) => {
   const colorTheme = subjectColor || subjectColors.ENGLISH;
 
@@ -419,21 +419,21 @@ const LessonSectionComponent = ({ section, index, subjectColor, isExpanded, onTo
     <div className="border border-teacher-ink/10 rounded-xl overflow-hidden bg-white">
       <button
         onClick={onToggle}
-        className="w-full flex items-center justify-between p-4 hover:bg-teacher-paper/50 transition-colors"
+        className="w-full flex items-center justify-between p-3 sm:p-4 hover:bg-teacher-paper/50 transition-colors"
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
           <div className={`
-            w-10 h-10 rounded-xl flex items-center justify-center
-            ${colorTheme.bg} ${colorTheme.text} font-bold
+            w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0
+            ${colorTheme.bg} ${colorTheme.text} font-bold text-sm sm:text-base
           `}>
             {index + 1}
           </div>
-          <div className="text-left">
-            <span className="font-semibold text-teacher-ink block">
+          <div className="text-left min-w-0 flex-1">
+            <span className="font-semibold text-teacher-ink block text-sm sm:text-base truncate">
               {section.title}
             </span>
             {section.duration && (
-              <span className="text-xs text-teacher-inkLight flex items-center gap-1 mt-0.5">
+              <span className="text-[10px] sm:text-xs text-teacher-inkLight flex items-center gap-1 mt-0.5">
                 <Clock className="w-3 h-3" />
                 {section.duration} min
               </span>
@@ -441,7 +441,7 @@ const LessonSectionComponent = ({ section, index, subjectColor, isExpanded, onTo
           </div>
         </div>
         <ChevronDown
-          className={`w-5 h-5 text-teacher-inkLight transition-transform ${
+          className={`w-4 h-4 sm:w-5 sm:h-5 text-teacher-inkLight transition-transform flex-shrink-0 ml-2 ${
             isExpanded ? 'rotate-180' : ''
           }`}
         />
@@ -456,35 +456,35 @@ const LessonSectionComponent = ({ section, index, subjectColor, isExpanded, onTo
             transition={{ duration: 0.3 }}
             className="border-t border-teacher-ink/10 overflow-hidden"
           >
-            <div className="p-5 space-y-5">
+            <div className="p-3 sm:p-5 space-y-4 sm:space-y-5">
               {/* Main Content */}
               <div className="prose prose-sm max-w-none">
-                <div className="text-teacher-inkLight whitespace-pre-line leading-relaxed">
+                <div className="text-teacher-inkLight whitespace-pre-line leading-relaxed text-sm sm:text-base">
                   {section.content}
                 </div>
               </div>
 
               {/* Activities */}
               {section.activities && section.activities.length > 0 && (
-                <div className={`p-4 rounded-xl ${colorTheme.bg}`}>
-                  <h4 className={`font-semibold ${colorTheme.text} mb-3 flex items-center gap-2`}>
+                <div className={`p-3 sm:p-4 rounded-xl ${colorTheme.bg}`}>
+                  <h4 className={`font-semibold ${colorTheme.text} mb-2 sm:mb-3 flex items-center gap-2 text-sm sm:text-base`}>
                     <Play className="w-4 h-4" />
                     Classroom Activity
                   </h4>
                   {section.activities.map((activity, i) => (
                     <div key={i} className="space-y-2">
-                      <p className="font-medium text-teacher-ink">
+                      <p className="font-medium text-teacher-ink text-sm sm:text-base">
                         {typeof activity === 'string' ? activity : activity.name}
                       </p>
                       {typeof activity !== 'string' && activity.description && (
-                        <p className="text-sm text-teacher-inkLight">{activity.description}</p>
+                        <p className="text-xs sm:text-sm text-teacher-inkLight">{activity.description}</p>
                       )}
                       {typeof activity !== 'string' && activity.materials && activity.materials.length > 0 && (
                         <div className="mt-2">
-                          <span className="text-xs font-semibold text-teacher-ink">Materials:</span>
+                          <span className="text-[10px] sm:text-xs font-semibold text-teacher-ink">Materials:</span>
                           <div className="flex flex-wrap gap-1 mt-1">
                             {activity.materials.map((material, j) => (
-                              <span key={j} className="text-xs px-2 py-0.5 bg-white/50 rounded-full text-teacher-inkLight">
+                              <span key={j} className="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 bg-white/50 rounded-full text-teacher-inkLight">
                                 {material}
                               </span>
                             ))}
@@ -492,13 +492,13 @@ const LessonSectionComponent = ({ section, index, subjectColor, isExpanded, onTo
                         </div>
                       )}
                       {typeof activity !== 'string' && activity.discussionQuestions && activity.discussionQuestions.length > 0 && (
-                        <div className="mt-3">
-                          <span className="text-xs font-semibold text-teacher-ink">Discussion Questions:</span>
+                        <div className="mt-2 sm:mt-3">
+                          <span className="text-[10px] sm:text-xs font-semibold text-teacher-ink">Discussion Questions:</span>
                           <ul className="mt-1 space-y-1">
                             {activity.discussionQuestions.map((q, j) => (
-                              <li key={j} className="text-xs text-teacher-inkLight flex items-start gap-2">
+                              <li key={j} className="text-[10px] sm:text-xs text-teacher-inkLight flex items-start gap-2">
                                 <span className={colorTheme.text}>?</span>
-                                {q}
+                                <span className="flex-1">{q}</span>
                               </li>
                             ))}
                           </ul>
@@ -511,36 +511,36 @@ const LessonSectionComponent = ({ section, index, subjectColor, isExpanded, onTo
 
               {/* Teaching Tips */}
               {section.teachingTips && (
-                <div className="p-4 rounded-xl bg-teacher-gold/10 border border-teacher-gold/20">
-                  <h4 className="font-semibold text-teacher-gold mb-2 flex items-center gap-2">
+                <div className="p-3 sm:p-4 rounded-xl bg-teacher-gold/10 border border-teacher-gold/20">
+                  <h4 className="font-semibold text-teacher-gold mb-2 flex items-center gap-2 text-sm sm:text-base">
                     <Lightbulb className="w-4 h-4" />
                     Teaching Tips
                   </h4>
                   {Array.isArray(section.teachingTips) ? (
                     <ul className="space-y-1">
                       {section.teachingTips.map((tip, i) => (
-                        <li key={i} className="text-sm text-teacher-inkLight flex items-start gap-2">
-                          <CheckCircle className="w-4 h-4 text-teacher-gold flex-shrink-0 mt-0.5" />
-                          {tip}
+                        <li key={i} className="text-xs sm:text-sm text-teacher-inkLight flex items-start gap-2">
+                          <CheckCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teacher-gold flex-shrink-0 mt-0.5" />
+                          <span className="flex-1">{tip}</span>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-sm text-teacher-inkLight">{section.teachingTips}</p>
+                    <p className="text-xs sm:text-sm text-teacher-inkLight">{section.teachingTips}</p>
                   )}
                 </div>
               )}
 
               {/* Real World Connections */}
               {section.realWorldConnections && section.realWorldConnections.length > 0 && (
-                <div className="p-4 rounded-xl bg-teacher-sage/10 border border-teacher-sage/20">
-                  <h4 className="font-semibold text-teacher-sage mb-2 flex items-center gap-2">
+                <div className="p-3 sm:p-4 rounded-xl bg-teacher-sage/10 border border-teacher-sage/20">
+                  <h4 className="font-semibold text-teacher-sage mb-2 flex items-center gap-2 text-sm sm:text-base">
                     <Globe className="w-4 h-4" />
                     Real-World Connections
                   </h4>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
                     {section.realWorldConnections.map((connection, i) => (
-                      <span key={i} className="text-sm px-3 py-1 bg-white/50 rounded-full text-teacher-inkLight">
+                      <span key={i} className="text-xs sm:text-sm px-2 sm:px-3 py-0.5 sm:py-1 bg-white/50 rounded-full text-teacher-inkLight">
                         {connection}
                       </span>
                     ))}
@@ -1365,30 +1365,37 @@ export default function ContentEditorPage() {
 
                 return (
                   <div className="space-y-6">
-                    {/* Tab Navigation */}
-                    <div className="flex gap-1 p-1.5 bg-teacher-paper rounded-xl overflow-x-auto">
+                    {/* Tab Navigation - Mobile Optimized */}
+                    <div className="flex gap-1 sm:gap-1.5 p-1 sm:p-1.5 bg-teacher-paper rounded-xl">
                       {tabs.map((tab) => {
                         const Icon = tab.icon;
+                        const isActive = activeTab === tab.id;
                         return (
                           <button
                             key={tab.id}
                             onClick={() => setActiveTab(tab.id)}
                             className={`
-                              flex-1 flex items-center justify-center gap-2
-                              px-4 py-2.5 rounded-lg font-medium text-sm
-                              transition-all duration-200 whitespace-nowrap
-                              ${activeTab === tab.id
+                              flex-1 flex items-center justify-center gap-1.5 sm:gap-2
+                              px-2 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium
+                              text-xs sm:text-sm transition-all duration-200
+                              min-w-0
+                              ${isActive
                                 ? 'bg-white text-teacher-ink shadow-sm'
-                                : 'text-teacher-inkLight hover:text-teacher-ink'
+                                : 'text-teacher-inkLight hover:text-teacher-ink hover:bg-white/50'
                               }
                             `}
                           >
-                            <Icon className="w-4 h-4" />
-                            {tab.label}
+                            <Icon className="w-4 h-4 flex-shrink-0" />
+                            {/* Show label on sm+ screens, hide on mobile */}
+                            <span className="hidden sm:inline truncate">{tab.label}</span>
+                            {/* Show short label on mobile only when active */}
+                            <span className="sm:hidden truncate">
+                              {isActive ? tab.label.split(' ')[0] : ''}
+                            </span>
                             {tab.count > 0 && (
                               <span className={`
-                                text-[10px] px-1.5 py-0.5 rounded-full
-                                ${activeTab === tab.id ? `${currentSubjectColor.bg} ${currentSubjectColor.text}` : 'bg-teacher-ink/5 text-teacher-inkLight'}
+                                text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded-full flex-shrink-0
+                                ${isActive ? `${currentSubjectColor.bg} ${currentSubjectColor.text}` : 'bg-teacher-ink/5 text-teacher-inkLight'}
                               `}>
                                 {tab.count}
                               </span>
@@ -1398,7 +1405,7 @@ export default function ContentEditorPage() {
                       })}
                     </div>
 
-                    {/* Tab Content */}
+                    {/* Tab Content - Mobile Optimized */}
                     <AnimatePresence mode="wait">
                       {/* OVERVIEW TAB */}
                       {activeTab === 'overview' && (
@@ -1407,30 +1414,30 @@ export default function ContentEditorPage() {
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -10 }}
-                          className="space-y-6"
+                          className="space-y-4 sm:space-y-6"
                         >
                           {/* Description Card */}
-                          <div className="teacher-card p-6">
-                            <h3 className="font-display text-lg font-semibold text-teacher-ink mb-3">
+                          <div className="teacher-card p-4 sm:p-6">
+                            <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink mb-2 sm:mb-3">
                               About This Lesson
                             </h3>
-                            <p className="text-teacher-inkLight leading-relaxed">
+                            <p className="text-teacher-inkLight leading-relaxed text-sm sm:text-base">
                               {lessonContent?.summary || content?.description || 'No description provided.'}
                             </p>
                           </div>
 
                           {/* Learning Objectives */}
                           {lessonContent?.objectives && lessonContent.objectives.length > 0 && (
-                            <div className="teacher-card p-6">
-                              <h3 className="font-display text-lg font-semibold text-teacher-ink mb-4 flex items-center gap-2">
-                                <Target className="w-5 h-5 text-teacher-chalk" />
+                            <div className="teacher-card p-4 sm:p-6">
+                              <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink mb-3 sm:mb-4 flex items-center gap-2">
+                                <Target className="w-4 h-4 sm:w-5 sm:h-5 text-teacher-chalk" />
                                 Learning Objectives
                               </h3>
-                              <ul className="space-y-3">
+                              <ul className="space-y-2 sm:space-y-3">
                                 {lessonContent.objectives.map((objective, i) => (
-                                  <li key={i} className="flex items-start gap-3">
-                                    <CheckCircle className="w-5 h-5 text-teacher-sage flex-shrink-0 mt-0.5" />
-                                    <span className="text-teacher-inkLight">{objective}</span>
+                                  <li key={i} className="flex items-start gap-2 sm:gap-3">
+                                    <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-teacher-sage flex-shrink-0 mt-0.5" />
+                                    <span className="text-teacher-inkLight text-sm sm:text-base">{objective}</span>
                                   </li>
                                 ))}
                               </ul>
@@ -1439,25 +1446,25 @@ export default function ContentEditorPage() {
 
                           {/* Vocabulary Preview */}
                           {lessonContent?.vocabulary && lessonContent.vocabulary.length > 0 && (
-                            <div className="teacher-card p-6">
-                              <h3 className="font-display text-lg font-semibold text-teacher-ink mb-4 flex items-center gap-2">
-                                <Lightbulb className="w-5 h-5 text-teacher-gold" />
-                                Key Vocabulary ({lessonContent.vocabulary.length} terms)
+                            <div className="teacher-card p-4 sm:p-6">
+                              <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink mb-3 sm:mb-4 flex items-center gap-2">
+                                <Lightbulb className="w-4 h-4 sm:w-5 sm:h-5 text-teacher-gold" />
+                                <span className="truncate">Key Vocabulary ({lessonContent.vocabulary.length})</span>
                               </h3>
-                              <div className="space-y-3">
+                              <div className="space-y-2 sm:space-y-3">
                                 {lessonContent.vocabulary.slice(0, 5).map((vocab, i) => (
-                                  <div key={i} className="p-3 rounded-lg bg-teacher-paper/50">
-                                    <p className={`font-semibold ${currentSubjectColor.text}`}>{vocab.term}</p>
-                                    <p className="text-sm text-teacher-inkLight mt-1">{vocab.definition}</p>
+                                  <div key={i} className="p-2.5 sm:p-3 rounded-lg bg-teacher-paper/50">
+                                    <p className={`font-semibold text-sm sm:text-base ${currentSubjectColor.text}`}>{vocab.term}</p>
+                                    <p className="text-xs sm:text-sm text-teacher-inkLight mt-1">{vocab.definition}</p>
                                     {vocab.example && (
-                                      <p className="text-xs text-teacher-inkLight mt-1 italic">
+                                      <p className="text-[10px] sm:text-xs text-teacher-inkLight mt-1 italic">
                                         Example: {vocab.example}
                                       </p>
                                     )}
                                   </div>
                                 ))}
                                 {lessonContent.vocabulary.length > 5 && (
-                                  <p className="text-sm text-teacher-inkLight text-center">
+                                  <p className="text-xs sm:text-sm text-teacher-inkLight text-center">
                                     + {lessonContent.vocabulary.length - 5} more terms in full lesson
                                   </p>
                                 )}
@@ -1467,15 +1474,15 @@ export default function ContentEditorPage() {
 
                           {/* Prerequisites */}
                           {lessonContent?.prerequisites && lessonContent.prerequisites.length > 0 && (
-                            <div className="teacher-card p-6">
-                              <h3 className="font-display text-lg font-semibold text-teacher-ink mb-3">
+                            <div className="teacher-card p-4 sm:p-6">
+                              <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink mb-2 sm:mb-3">
                                 Prerequisites
                               </h3>
-                              <ul className="space-y-2">
+                              <ul className="space-y-1.5 sm:space-y-2">
                                 {lessonContent.prerequisites.map((prereq, i) => (
-                                  <li key={i} className="text-sm text-teacher-inkLight flex items-center gap-2">
-                                    <span className={currentSubjectColor.text}>→</span>
-                                    {prereq}
+                                  <li key={i} className="text-xs sm:text-sm text-teacher-inkLight flex items-start gap-2">
+                                    <span className={`${currentSubjectColor.text} flex-shrink-0`}>→</span>
+                                    <span className="flex-1">{prereq}</span>
                                   </li>
                                 ))}
                               </ul>
@@ -1491,20 +1498,20 @@ export default function ContentEditorPage() {
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -10 }}
-                          className="space-y-4"
+                          className="space-y-3 sm:space-y-4"
                         >
-                          <div className="teacher-card p-4">
-                            <div className="flex items-center justify-between">
-                              <h3 className="font-display text-lg font-semibold text-teacher-ink">
+                          <div className="teacher-card p-3 sm:p-4">
+                            <div className="flex items-center justify-between gap-2">
+                              <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink">
                                 Lesson Sections
                               </h3>
-                              <span className="text-sm text-teacher-inkLight">
+                              <span className="text-xs sm:text-sm text-teacher-inkLight whitespace-nowrap">
                                 {lessonContent?.sections?.length || 0} sections
                               </span>
                             </div>
                           </div>
 
-                          <div className="space-y-3">
+                          <div className="space-y-2 sm:space-y-3">
                             {lessonContent?.sections?.map((section, i) => (
                               <LessonSectionComponent
                                 key={i}
@@ -1519,12 +1526,12 @@ export default function ContentEditorPage() {
 
                           {/* Teacher Notes */}
                           {lessonContent?.teacherNotes && (
-                            <div className="teacher-card p-6 bg-gradient-to-br from-teacher-plum/5 to-transparent">
-                              <h3 className="font-display text-lg font-semibold text-teacher-ink mb-3 flex items-center gap-2">
-                                <BookOpen className="w-5 h-5 text-teacher-plum" />
+                            <div className="teacher-card p-4 sm:p-6 bg-gradient-to-br from-teacher-plum/5 to-transparent">
+                              <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink mb-2 sm:mb-3 flex items-center gap-2">
+                                <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-teacher-plum" />
                                 Teacher Notes
                               </h3>
-                              <p className="text-sm text-teacher-inkLight leading-relaxed">
+                              <p className="text-xs sm:text-sm text-teacher-inkLight leading-relaxed">
                                 {lessonContent.teacherNotes}
                               </p>
                             </div>
@@ -1532,15 +1539,15 @@ export default function ContentEditorPage() {
 
                           {/* Summary Points */}
                           {lessonContent?.summaryPoints && lessonContent.summaryPoints.length > 0 && (
-                            <div className="teacher-card p-6">
-                              <h3 className="font-display text-lg font-semibold text-teacher-ink mb-4">
+                            <div className="teacher-card p-4 sm:p-6">
+                              <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink mb-3 sm:mb-4">
                                 Key Takeaways
                               </h3>
-                              <ul className="space-y-2">
+                              <ul className="space-y-1.5 sm:space-y-2">
                                 {lessonContent.summaryPoints.map((point, i) => (
-                                  <li key={i} className="flex items-start gap-3">
-                                    <CheckCircle className={`w-5 h-5 ${currentSubjectColor.text} flex-shrink-0 mt-0.5`} />
-                                    <span className="text-teacher-inkLight text-sm">{point}</span>
+                                  <li key={i} className="flex items-start gap-2 sm:gap-3">
+                                    <CheckCircle className={`w-4 h-4 sm:w-5 sm:h-5 ${currentSubjectColor.text} flex-shrink-0 mt-0.5`} />
+                                    <span className="text-teacher-inkLight text-xs sm:text-sm flex-1">{point}</span>
                                   </li>
                                 ))}
                               </ul>
@@ -1556,26 +1563,26 @@ export default function ContentEditorPage() {
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -10 }}
-                          className="space-y-4"
+                          className="space-y-3 sm:space-y-4"
                         >
-                          <div className="teacher-card p-4">
-                            <div className="flex items-center justify-between">
-                              <div>
-                                <h3 className="font-display text-lg font-semibold text-teacher-ink">
+                          <div className="teacher-card p-3 sm:p-4">
+                            <div className="flex items-start sm:items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
+                              <div className="min-w-0 flex-1">
+                                <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink truncate">
                                   {quizContent?.title || 'Assessment Quiz'}
                                 </h3>
-                                <p className="text-sm text-teacher-inkLight">
-                                  {quizContent?.estimatedTime || 15} minutes - {quizContent?.totalPoints || quizContent?.questions?.length || 0} points total
+                                <p className="text-xs sm:text-sm text-teacher-inkLight">
+                                  {quizContent?.estimatedTime || 15} min · {quizContent?.totalPoints || quizContent?.questions?.length || 0} pts
                                 </p>
                               </div>
-                              <span className={`px-3 py-1 rounded-full text-sm font-medium ${currentSubjectColor.bg} ${currentSubjectColor.text}`}>
-                                {quizContent?.questions?.length || 0} Questions
+                              <span className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap ${currentSubjectColor.bg} ${currentSubjectColor.text}`}>
+                                {quizContent?.questions?.length || 0} Q
                               </span>
                             </div>
                           </div>
 
                           {quizContent?.questions?.length > 0 ? (
-                            <div className="space-y-4">
+                            <div className="space-y-3 sm:space-y-4">
                               {quizContent.questions.map((question, i) => (
                                 <InteractiveQuizQuestion
                                   key={question.id || i}
@@ -1586,10 +1593,10 @@ export default function ContentEditorPage() {
                               ))}
                             </div>
                           ) : (
-                            <div className="teacher-card p-8 text-center">
-                              <FileQuestion className="w-12 h-12 text-teacher-inkLight mx-auto mb-4" />
-                              <p className="text-teacher-inkLight">No quiz questions yet.</p>
-                              <p className="text-sm text-teacher-inkLight mt-1">Generate a quiz from the lesson content!</p>
+                            <div className="teacher-card p-6 sm:p-8 text-center">
+                              <FileQuestion className="w-10 h-10 sm:w-12 sm:h-12 text-teacher-inkLight mx-auto mb-3 sm:mb-4" />
+                              <p className="text-teacher-inkLight text-sm sm:text-base">No quiz questions yet.</p>
+                              <p className="text-xs sm:text-sm text-teacher-inkLight mt-1">Generate a quiz from the lesson content!</p>
                             </div>
                           )}
                         </motion.div>
@@ -1602,26 +1609,26 @@ export default function ContentEditorPage() {
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -10 }}
-                          className="space-y-4"
+                          className="space-y-3 sm:space-y-4"
                         >
-                          <div className="teacher-card p-4">
-                            <div className="flex items-center justify-between">
-                              <div>
-                                <h3 className="font-display text-lg font-semibold text-teacher-ink">
+                          <div className="teacher-card p-3 sm:p-4">
+                            <div className="flex items-start sm:items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
+                              <div className="min-w-0 flex-1">
+                                <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink truncate">
                                   {flashcardContent?.title || 'Flashcard Deck'}
                                 </h3>
-                                <p className="text-sm text-teacher-inkLight">
-                                  Click any card to flip and reveal the answer
+                                <p className="text-xs sm:text-sm text-teacher-inkLight">
+                                  Tap any card to flip
                                 </p>
                               </div>
-                              <span className={`px-3 py-1 rounded-full text-sm font-medium ${currentSubjectColor.bg} ${currentSubjectColor.text}`}>
+                              <span className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap ${currentSubjectColor.bg} ${currentSubjectColor.text}`}>
                                 {flashcardContent?.cards?.length || 0} Cards
                               </span>
                             </div>
                           </div>
 
                           {flashcardContent?.cards?.length > 0 ? (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                               {flashcardContent.cards.map((card, i) => (
                                 <FlashcardItem
                                   key={card.id || i}
@@ -1631,10 +1638,10 @@ export default function ContentEditorPage() {
                               ))}
                             </div>
                           ) : (
-                            <div className="teacher-card p-8 text-center">
-                              <Layers className="w-12 h-12 text-teacher-inkLight mx-auto mb-4" />
-                              <p className="text-teacher-inkLight">No flashcards yet.</p>
-                              <p className="text-sm text-teacher-inkLight mt-1">Generate flashcards from the lesson content!</p>
+                            <div className="teacher-card p-6 sm:p-8 text-center">
+                              <Layers className="w-10 h-10 sm:w-12 sm:h-12 text-teacher-inkLight mx-auto mb-3 sm:mb-4" />
+                              <p className="text-teacher-inkLight text-sm sm:text-base">No flashcards yet.</p>
+                              <p className="text-xs sm:text-sm text-teacher-inkLight mt-1">Generate flashcards from the lesson content!</p>
                             </div>
                           )}
                         </motion.div>

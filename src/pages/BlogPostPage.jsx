@@ -491,10 +491,11 @@ const BlogPostPage = () => {
                 <div className="hidden md:block w-px h-6" style={{ backgroundColor: 'var(--color-gold)' }} />
 
                 <Link to="/" className="hidden md:flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg flex items-center justify-center"
-                       style={{ backgroundColor: 'var(--color-teal)' }}>
-                    <Sparkles className="w-4 h-4 text-white" />
-                  </div>
+                  <img
+                    src="/assets/orbit-learn-logo-icon.png"
+                    alt="Orbit Learn"
+                    className="w-8 h-8 rounded-lg object-contain"
+                  />
                   <span className="font-editorial text-lg" style={{ color: 'var(--color-charcoal)' }}>
                     Orbit Learn
                   </span>
@@ -887,10 +888,11 @@ const BlogPostPage = () => {
           <div className="max-w-5xl mx-auto px-6">
             <div className="flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center"
-                     style={{ backgroundColor: 'var(--color-teal)' }}>
-                  <Sparkles className="w-4 h-4 text-white" />
-                </div>
+                <img
+                  src="/assets/orbit-learn-logo-icon.png"
+                  alt="Orbit Learn"
+                  className="w-8 h-8 rounded-lg object-contain"
+                />
                 <span className="font-editorial text-xl" style={{ color: 'var(--color-charcoal)' }}>
                   Orbit Learn
                 </span>

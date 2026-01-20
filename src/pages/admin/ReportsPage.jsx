@@ -3,6 +3,9 @@ import { adminAPI } from '../../services/api/adminAPI';
 import ParentsTable from '../../components/admin/reports/ParentsTable';
 import ChildrenTable from '../../components/admin/reports/ChildrenTable';
 import TeachersTable from '../../components/admin/reports/TeachersTable';
+import RetentionTab from '../../components/admin/reports/RetentionTab';
+import EngagementTab from '../../components/admin/reports/EngagementTab';
+import SegmentsTab from '../../components/admin/reports/SegmentsTab';
 
 /**
  * ReportsPage - Admin dashboard page for viewing all users
@@ -12,29 +15,51 @@ const ReportsPage = () => {
   const [activeTab, setActiveTab] = useState('parents');
   const [summary, setSummary] = useState(null);
   const [isLoadingSummary, setIsLoadingSummary] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Fetch summary stats
-  useEffect(() => {
-    const fetchSummary = async () => {
-      try {
-        const response = await adminAPI.getReportsSummary();
-        if (response?.data) {
-          setSummary(response.data);
-        }
-      } catch (error) {
-        console.error('Failed to fetch reports summary:', error);
-      } finally {
-        setIsLoadingSummary(false);
+  const fetchSummary = async () => {
+    try {
+      const response = await adminAPI.getReportsSummary();
+      if (response?.data) {
+        setSummary(response.data);
       }
-    };
+    } catch (error) {
+      console.error('Failed to fetch reports summary:', error);
+    } finally {
+      setIsLoadingSummary(false);
+    }
+  };
 
+  useEffect(() => {
     fetchSummary();
+    setLastUpdated(new Date());
   }, []);
+
+  // Manual refresh handler
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    setIsLoadingSummary(true);
+
+    // Increment refresh key to force table remount/refetch
+    setRefreshKey(prev => prev + 1);
+
+    // Re-fetch summary
+    await fetchSummary();
+
+    setLastUpdated(new Date());
+    setIsRefreshing(false);
+  };
 
   const tabs = [
     { id: 'parents', label: 'Parents', count: summary?.parents?.total },
     { id: 'children', label: 'Children', count: summary?.children?.total },
     { id: 'teachers', label: 'Teachers', count: summary?.teachers?.total },
+    { id: 'retention', label: 'Retention', icon: '📊' },
+    { id: 'engagement', label: 'Engagement', icon: '⚡' },
+    { id: 'segments', label: 'Segments', icon: '🌍' },
   ];
 
   return (
@@ -44,6 +69,21 @@ const ReportsPage = () => {
         <div className="header-content">
           <h1>User Reports</h1>
           <p>View and manage all users on the platform</p>
+        </div>
+        <div className="header-actions">
+          <div className="last-updated">
+            {lastUpdated && (
+              <span>Last updated: {lastUpdated.toLocaleTimeString()}</span>
+            )}
+          </div>
+          <button
+            className={`refresh-btn ${isRefreshing ? 'refreshing' : ''}`}
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+          >
+            <RefreshIcon />
+            {isRefreshing ? 'Refreshing...' : 'Refresh'}
+          </button>
         </div>
       </div>
 
@@ -84,6 +124,7 @@ const ReportsPage = () => {
               className={`tab ${activeTab === tab.id ? 'active' : ''}`}
               onClick={() => setActiveTab(tab.id)}
             >
+              {tab.icon && <span className="tab-icon">{tab.icon}</span>}
               {tab.label}
               {tab.count !== undefined && (
                 <span className="tab-count">{tab.count.toLocaleString()}</span>
@@ -93,12 +134,19 @@ const ReportsPage = () => {
         </div>
       </div>
 
-      {/* Table Content */}
-      <div className="table-container">
-        {activeTab === 'parents' && <ParentsTable />}
-        {activeTab === 'children' && <ChildrenTable />}
-        {activeTab === 'teachers' && <TeachersTable />}
-      </div>
+      {/* Table Content - User Management Tabs */}
+      {['parents', 'children', 'teachers'].includes(activeTab) && (
+        <div className="table-container">
+          {activeTab === 'parents' && <ParentsTable key={`parents-${refreshKey}`} />}
+          {activeTab === 'children' && <ChildrenTable key={`children-${refreshKey}`} />}
+          {activeTab === 'teachers' && <TeachersTable key={`teachers-${refreshKey}`} />}
+        </div>
+      )}
+
+      {/* Analytics Tabs Content */}
+      {activeTab === 'retention' && <RetentionTab key={`retention-${refreshKey}`} />}
+      {activeTab === 'engagement' && <EngagementTab key={`engagement-${refreshKey}`} />}
+      {activeTab === 'segments' && <SegmentsTab key={`segments-${refreshKey}`} />}
 
       <style>{`
         .reports-page {
@@ -111,6 +159,7 @@ const ReportsPage = () => {
           display: flex;
           justify-content: space-between;
           align-items: center;
+          gap: 20px;
         }
 
         .reports-header h1 {
@@ -124,6 +173,50 @@ const ReportsPage = () => {
           font-size: 0.9375rem;
           color: #9ca3af;
           margin: 0;
+        }
+
+        .header-actions {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+        }
+
+        .last-updated {
+          font-size: 0.875rem;
+          color: #6b7280;
+        }
+
+        .refresh-btn {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 10px 16px;
+          background: #2d2d44;
+          border: 2px solid #3d3d5c;
+          border-radius: 8px;
+          color: #ffffff;
+          font-size: 0.875rem;
+          font-weight: 500;
+          cursor: pointer;
+          transition: all 0.15s ease;
+        }
+
+        .refresh-btn:hover:not(:disabled) {
+          background: #3d3d5c;
+        }
+
+        .refresh-btn:disabled {
+          opacity: 0.7;
+          cursor: not-allowed;
+        }
+
+        .refresh-btn.refreshing svg {
+          animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
         }
 
         .summary-cards {
@@ -185,6 +278,10 @@ const ReportsPage = () => {
           background: rgba(255, 255, 255, 0.25);
         }
 
+        .tab-icon {
+          font-size: 1rem;
+        }
+
         .table-container {
           background: #1a1a2e;
           border: 3px solid #2d2d44;
@@ -198,6 +295,16 @@ const ReportsPage = () => {
           .summary-cards {
             grid-template-columns: 1fr;
           }
+
+          .reports-header {
+            flex-direction: column;
+            align-items: flex-start;
+          }
+
+          .header-actions {
+            width: 100%;
+            justify-content: space-between;
+          }
         }
 
         @media (max-width: 768px) {
@@ -207,6 +314,17 @@ const ReportsPage = () => {
 
           .tab {
             justify-content: flex-start;
+          }
+
+          .header-actions {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+          }
+
+          .refresh-btn {
+            width: 100%;
+            justify-content: center;
           }
         }
       `}</style>
@@ -333,6 +451,14 @@ const SummaryCard = ({ title, total, newThisWeek, icon, color, isLoading }) => (
 );
 
 // Icons
+const RefreshIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M23 4v6h-6" />
+    <path d="M1 20v-6h6" />
+    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+  </svg>
+);
+
 const ParentIcon = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />

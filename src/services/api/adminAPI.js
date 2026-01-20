@@ -338,6 +338,72 @@ export const adminAPI = {
   },
 
   // ============================================
+  // ANALYTICS - ENHANCED RETENTION
+  // ============================================
+
+  /**
+   * Get day-by-day retention curves
+   * @param {number} days - Number of days (default 30)
+   */
+  async getRetentionCurves(days = 30) {
+    return adminRequest(`/api/admin/analytics/retention-curves?days=${days}`);
+  },
+
+  /**
+   * Get at-risk users (inactive for specified days)
+   * @param {number} inactiveDays - Number of days inactive (default 7)
+   * @param {number} limit - Maximum number of results (default 50)
+   */
+  async getAtRiskUsers(inactiveDays = 7, limit = 50) {
+    return adminRequest(`/api/admin/analytics/at-risk-users?inactiveDays=${inactiveDays}&limit=${limit}`);
+  },
+
+  // ============================================
+  // ANALYTICS - ENHANCED ENGAGEMENT
+  // ============================================
+
+  /**
+   * Get session duration time series
+   * @param {number} days - Number of days (default 30)
+   */
+  async getSessionDurationSeries(days = 30) {
+    return adminRequest(`/api/admin/analytics/session-duration-series?days=${days}`);
+  },
+
+  /**
+   * Get activity breakdown by category
+   * @param {number} days - Number of days (default 30)
+   */
+  async getActivityBreakdown(days = 30) {
+    return adminRequest(`/api/admin/analytics/activity-breakdown?days=${days}`);
+  },
+
+  /**
+   * Get feature adoption rates with 7-day trends
+   */
+  async getFeatureAdoption() {
+    return adminRequest('/api/admin/analytics/feature-adoption');
+  },
+
+  // ============================================
+  // ANALYTICS - ENHANCED SEGMENTS
+  // ============================================
+
+  /**
+   * Get geographic distribution by country
+   */
+  async getGeographicBreakdown() {
+    return adminRequest('/api/admin/analytics/geographic');
+  },
+
+  /**
+   * Get cross-segment analysis (curriculum + region)
+   */
+  async getCrossSegments() {
+    return adminRequest('/api/admin/analytics/cross-segments');
+  },
+
+  // ============================================
   // ANALYTICS - TEACHERS
   // ============================================
 

@@ -43,8 +43,8 @@ const CurriculumSection = () => {
     {
       icon: BookOpenCheck,
       color: '#FF6B35',
-      title: t('curriculum.features.standards.title', '2,868 standards mapped'),
-      description: t('curriculum.features.standards.description', 'Every learning objective in Math, English, and Science. K through 8th grade. Nothing falls through.'),
+      title: t('curriculum.features.standards.title', '4,000+ standards mapped'),
+      description: t('curriculum.features.standards.description', 'Every learning objective in Math, English, Science, and Social Studies. K through 8th grade. Nothing falls through.'),
     },
   ];
 
@@ -177,8 +177,8 @@ const CurriculumSection = () => {
         >
           {/* Stats line */}
           <div className="inline-flex flex-wrap items-center justify-center gap-2 md:gap-3 px-5 py-3 bg-gray-900 rounded-2xl border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] mb-6">
-            <span className="text-nanobanana-yellow font-black text-lg md:text-xl">2,868</span>
-            <span className="text-white text-sm md:text-base">{t('curriculum.trustLine.standards', 'curriculum standards')}</span>
+            <span className="text-nanobanana-yellow font-black text-lg md:text-xl">4,000+</span>
+            <span className="text-white text-sm md:text-base">{t('curriculum.trustLine.standards', 'learning standards')}</span>
             <span className="text-gray-500 mx-1">•</span>
             <span className="text-nanobanana-green font-black text-lg md:text-xl">4</span>
             <span className="text-white text-sm md:text-base">{t('curriculum.trustLine.curricula', 'international curricula')}</span>

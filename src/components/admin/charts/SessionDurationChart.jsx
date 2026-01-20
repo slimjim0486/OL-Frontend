@@ -10,9 +10,18 @@ import {
 } from 'recharts';
 
 /**
- * SessionDurationChart - Average session duration area chart
+ * SessionDurationChart - Average session duration or token usage area chart
+ * @param {string} title - Chart title (default: 'Session Duration')
+ * @param {string} yAxisLabel - Y-axis label (default: 'Minutes')
+ * @param {string} dataKey - Data key to plot (default: 'avgDuration')
  */
-const SessionDurationChart = ({ data, isLoading }) => {
+const SessionDurationChart = ({
+  data,
+  isLoading,
+  title = 'Session Duration',
+  yAxisLabel = 'Minutes',
+  dataKey = 'avgDuration',
+}) => {
   if (isLoading) {
     return (
       <div className="chart-container loading">
@@ -43,11 +52,13 @@ const SessionDurationChart = ({ data, isLoading }) => {
     );
   }
 
+  const isTokenMode = dataKey === 'tokensUsed';
+
   if (!data || data.length === 0) {
     return (
       <div className="chart-container empty">
-        <h3>Session Duration</h3>
-        <p>No session data available yet.</p>
+        <h3>{title}</h3>
+        <p>No data available yet.</p>
         <style>{`
           .chart-container.empty {
             background: #1a1a2e;
@@ -72,28 +83,41 @@ const SessionDurationChart = ({ data, isLoading }) => {
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   };
 
-  // Transform data
+  // Format large numbers
+  const formatNumber = (num) => {
+    if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
+    if (num >= 1000) return `${(num / 1000).toFixed(1)}K`;
+    return num.toString();
+  };
+
+  // Transform data based on mode
   const chartData = data.map(d => ({
     date: formatDate(d.date),
-    duration: d.avgDuration,
-    sessions: d.totalSessions,
+    value: isTokenMode ? (d.tokensUsed || 0) : (d.avgDuration || 0),
+    secondary: isTokenMode ? (d.operationsCount || 0) : (d.totalSessions || 0),
   }));
 
   // Calculate stats
-  const avgDuration = Math.round(data.reduce((sum, d) => sum + d.avgDuration, 0) / data.length);
-  const totalSessions = data.reduce((sum, d) => sum + d.totalSessions, 0);
-  const latestDuration = data[data.length - 1]?.avgDuration || 0;
+  const avgValue = isTokenMode
+    ? Math.round(data.reduce((sum, d) => sum + (d.tokensUsed || 0), 0) / data.length)
+    : Math.round(data.reduce((sum, d) => sum + (d.avgDuration || 0), 0) / data.length);
+  const totalSecondary = isTokenMode
+    ? data.reduce((sum, d) => sum + (d.operationsCount || 0), 0)
+    : data.reduce((sum, d) => sum + (d.totalSessions || 0), 0);
+  const latestValue = isTokenMode
+    ? (data[data.length - 1]?.tokensUsed || 0)
+    : (data[data.length - 1]?.avgDuration || 0);
 
   return (
     <div className="chart-container">
       <div className="chart-header">
-        <h3>Avg Session Duration</h3>
+        <h3>{isTokenMode ? 'Token Usage Over Time' : 'Avg Session Duration'}</h3>
         <div className="chart-stats">
           <span className="stat">
-            <strong>Today:</strong> {latestDuration} min
+            <strong>Today:</strong> {isTokenMode ? formatNumber(latestValue) : `${latestValue} min`}
           </span>
           <span className="stat">
-            <strong>Avg:</strong> {avgDuration} min
+            <strong>Avg:</strong> {isTokenMode ? formatNumber(avgValue) : `${avgValue} min`}
           </span>
         </div>
       </div>
@@ -120,7 +144,7 @@ const SessionDurationChart = ({ data, isLoading }) => {
               fontSize={12}
               tickLine={false}
               axisLine={{ stroke: '#2d2d44' }}
-              tickFormatter={(value) => `${value}m`}
+              tickFormatter={(value) => isTokenMode ? formatNumber(value) : `${value}m`}
             />
             <Tooltip
               contentStyle={{
@@ -131,14 +155,22 @@ const SessionDurationChart = ({ data, isLoading }) => {
               }}
               labelStyle={{ color: '#9ca3af' }}
               formatter={(value, name) => {
-                if (name === 'duration') return [`${value} min`, 'Avg Duration'];
-                if (name === 'sessions') return [value.toLocaleString(), 'Sessions'];
+                if (name === 'value') {
+                  return isTokenMode
+                    ? [formatNumber(value), 'Tokens Used']
+                    : [`${value} min`, 'Avg Duration'];
+                }
+                if (name === 'secondary') {
+                  return isTokenMode
+                    ? [value.toLocaleString(), 'Operations']
+                    : [value.toLocaleString(), 'Sessions'];
+                }
                 return [value, name];
               }}
             />
             <Area
               type="monotone"
-              dataKey="duration"
+              dataKey="value"
               stroke="#10b981"
               strokeWidth={2}
               fill="url(#durationGradient)"
@@ -151,8 +183,10 @@ const SessionDurationChart = ({ data, isLoading }) => {
 
       <div className="session-summary">
         <div className="summary-item">
-          <span className="summary-value">{totalSessions.toLocaleString()}</span>
-          <span className="summary-label">Total Sessions (30d)</span>
+          <span className="summary-value">{totalSecondary.toLocaleString()}</span>
+          <span className="summary-label">
+            {isTokenMode ? 'Total Operations (30d)' : 'Total Sessions (30d)'}
+          </span>
         </div>
       </div>
 

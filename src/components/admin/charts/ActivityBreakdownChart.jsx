@@ -8,12 +8,15 @@ import {
   Legend,
 } from 'recharts';
 
-const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'];
+const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#ec4899'];
 
 /**
- * ActivityBreakdownChart - Activity time breakdown donut chart
+ * ActivityBreakdownChart - Activity time or operation breakdown donut chart
+ * @param {string} title - Chart title
  */
-const ActivityBreakdownChart = ({ data, isLoading }) => {
+const ActivityBreakdownChart = ({ data, isLoading, title = 'Activity Breakdown' }) => {
+  // Determine if this is teacher data (has count/operations) vs family data (has minutes)
+  const isOperationsMode = data && data.length > 0 && (data[0].count !== undefined || data[0].operations !== undefined);
   if (isLoading) {
     return (
       <div className="chart-container loading">
@@ -47,8 +50,8 @@ const ActivityBreakdownChart = ({ data, isLoading }) => {
   if (!data || data.length === 0) {
     return (
       <div className="chart-container empty">
-        <h3>Activity Breakdown</h3>
-        <p>No activity data available yet.</p>
+        <h3>{title}</h3>
+        <p>No data available yet.</p>
         <style>{`
           .chart-container.empty {
             background: #1a1a2e;
@@ -77,21 +80,36 @@ const ActivityBreakdownChart = ({ data, isLoading }) => {
     return `${minutes}m`;
   };
 
-  const totalMinutes = data.reduce((sum, d) => sum + d.minutes, 0);
+  // Format large numbers
+  const formatCount = (count) => {
+    if (count >= 1000) return `${(count / 1000).toFixed(1)}K`;
+    return count.toLocaleString();
+  };
+
+  // Normalize data structure for both modes
+  const normalizedData = data.map(d => ({
+    activity: d.activity || d.operation || d.name || 'Unknown',
+    value: isOperationsMode ? (d.count || d.operations || 0) : (d.minutes || 0),
+    percentage: d.percentage || 0,
+  }));
+
+  const totalValue = normalizedData.reduce((sum, d) => sum + d.value, 0);
 
   return (
     <div className="chart-container">
       <div className="chart-header">
-        <h3>Activity Breakdown</h3>
-        <span className="total-time">{formatTime(totalMinutes)} total</span>
+        <h3>{title}</h3>
+        <span className="total-time">
+          {isOperationsMode ? `${formatCount(totalValue)} ops` : formatTime(totalValue)} total
+        </span>
       </div>
 
       <div className="chart-wrapper">
         <ResponsiveContainer width="100%" height={250}>
           <PieChart>
             <Pie
-              data={data}
-              dataKey="minutes"
+              data={normalizedData}
+              dataKey="value"
               nameKey="activity"
               cx="50%"
               cy="50%"
@@ -99,7 +117,7 @@ const ActivityBreakdownChart = ({ data, isLoading }) => {
               outerRadius={90}
               paddingAngle={2}
             >
-              {data.map((entry, index) => (
+              {normalizedData.map((entry, index) => (
                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
               ))}
             </Pie>
@@ -110,7 +128,10 @@ const ActivityBreakdownChart = ({ data, isLoading }) => {
                 borderRadius: '8px',
                 color: '#ffffff',
               }}
-              formatter={(value, name) => [formatTime(value), name]}
+              formatter={(value, name) => [
+                isOperationsMode ? formatCount(value) : formatTime(value),
+                name
+              ]}
             />
             <Legend
               wrapperStyle={{ color: '#9ca3af', fontSize: '0.875rem' }}
@@ -121,7 +142,7 @@ const ActivityBreakdownChart = ({ data, isLoading }) => {
       </div>
 
       <div className="breakdown-list">
-        {data.map((item, idx) => (
+        {normalizedData.map((item, idx) => (
           <div key={item.activity} className="breakdown-item">
             <div className="item-left">
               <span
@@ -131,7 +152,9 @@ const ActivityBreakdownChart = ({ data, isLoading }) => {
               <span className="activity-name">{item.activity}</span>
             </div>
             <div className="item-right">
-              <span className="activity-time">{formatTime(item.minutes)}</span>
+              <span className="activity-time">
+                {isOperationsMode ? formatCount(item.value) : formatTime(item.value)}
+              </span>
               <span className="activity-percent">{item.percentage}%</span>
             </div>
           </div>

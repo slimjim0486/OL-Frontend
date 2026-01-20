@@ -404,11 +404,92 @@ export const adminAPI = {
   },
 
   // ============================================
-  // ANALYTICS - TEACHERS
+  // ANALYTICS - TEACHERS (Basic)
   // ============================================
 
   async getTeacherMetrics() {
     return adminRequest('/api/admin/analytics/teachers');
+  },
+
+  // ============================================
+  // ANALYTICS - TEACHER ANALYTICS (Full)
+  // ============================================
+
+  /**
+   * Get comprehensive teacher overview metrics
+   */
+  async getTeacherOverview() {
+    return adminRequest('/api/admin/analytics/teacher/overview');
+  },
+
+  /**
+   * Get teacher DAU time series
+   * @param {number} days - Number of days (default 30)
+   */
+  async getTeacherActiveUsers(days = 30) {
+    return adminRequest(`/api/admin/analytics/teacher/active-users?days=${days}`);
+  },
+
+  /**
+   * Get teacher retention curves
+   * @param {number} days - Number of days (default 30)
+   */
+  async getTeacherRetentionCurves(days = 30) {
+    return adminRequest(`/api/admin/analytics/teacher/retention-curves?days=${days}`);
+  },
+
+  /**
+   * Get at-risk teachers (inactive for specified days)
+   * @param {number} inactiveDays - Number of days inactive (default 7)
+   * @param {number} limit - Maximum number of results (default 50)
+   */
+  async getTeacherAtRiskUsers(inactiveDays = 7, limit = 50) {
+    return adminRequest(`/api/admin/analytics/teacher/at-risk-users?inactiveDays=${inactiveDays}&limit=${limit}`);
+  },
+
+  /**
+   * Get teacher cohort retention matrix
+   * @param {number} months - Number of months (default 12)
+   */
+  async getTeacherCohortRetention(months = 12) {
+    return adminRequest(`/api/admin/analytics/teacher/cohorts?months=${months}`);
+  },
+
+  /**
+   * Get teacher conversion funnel
+   */
+  async getTeacherConversionFunnel() {
+    return adminRequest('/api/admin/analytics/teacher/funnel');
+  },
+
+  /**
+   * Get teacher token usage time series
+   * @param {number} days - Number of days (default 30)
+   */
+  async getTeacherTokenUsageSeries(days = 30) {
+    return adminRequest(`/api/admin/analytics/teacher/token-usage-series?days=${days}`);
+  },
+
+  /**
+   * Get teacher activity breakdown by operation type
+   * @param {number} days - Number of days (default 30)
+   */
+  async getTeacherActivityBreakdown(days = 30) {
+    return adminRequest(`/api/admin/analytics/teacher/activity-breakdown?days=${days}`);
+  },
+
+  /**
+   * Get teacher feature adoption rates
+   */
+  async getTeacherFeatureAdoption() {
+    return adminRequest('/api/admin/analytics/teacher/feature-adoption');
+  },
+
+  /**
+   * Get teacher segment breakdown (by tier, subject, grade range)
+   */
+  async getTeacherSegments() {
+    return adminRequest('/api/admin/analytics/teacher/segments');
   },
 
   // ============================================

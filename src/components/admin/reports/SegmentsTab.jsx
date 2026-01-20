@@ -5,31 +5,58 @@ import SegmentPieChart from '../charts/SegmentPieChart';
 
 /**
  * SegmentsTab - Segment analysis tab for Reports page
+ * @param {string} userType - 'families' or 'teachers'
  */
-const SegmentsTab = () => {
+const SegmentsTab = ({ userType = 'families' }) => {
   const [geographicData, setGeographicData] = useState([]);
   const [curriculumData, setCurriculumData] = useState([]);
   const [ageGroupData, setAgeGroupData] = useState([]);
   const [crossSegments, setCrossSegments] = useState(null);
+  // Teacher-specific
+  const [tierData, setTierData] = useState([]);
+  const [subjectData, setSubjectData] = useState([]);
+  const [gradeRangeData, setGradeRangeData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+
+  const isTeacher = userType === 'teachers';
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [userType]);
 
   const fetchData = async () => {
     setIsLoading(true);
     try {
-      const [geoRes, segmentsRes, crossRes] = await Promise.all([
-        adminAPI.getGeographicBreakdown(),
-        adminAPI.getSegments(),
-        adminAPI.getCrossSegments(),
-      ]);
+      if (isTeacher) {
+        // Teacher-specific API call
+        const segmentsRes = await adminAPI.getTeacherSegments();
+        const data = segmentsRes?.data || {};
 
-      setGeographicData(geoRes?.data || []);
-      setCurriculumData(segmentsRes?.data?.byCurriculum || []);
-      setAgeGroupData(segmentsRes?.data?.byAgeGroup || []);
-      setCrossSegments(crossRes?.data);
+        setTierData(data.byTier || []);
+        setSubjectData(data.bySubject || []);
+        setGradeRangeData(data.byGradeRange || []);
+        // Clear family data
+        setGeographicData([]);
+        setCurriculumData([]);
+        setAgeGroupData([]);
+        setCrossSegments(null);
+      } else {
+        // Family-specific API calls
+        const [geoRes, segmentsRes, crossRes] = await Promise.all([
+          adminAPI.getGeographicBreakdown(),
+          adminAPI.getSegments(),
+          adminAPI.getCrossSegments(),
+        ]);
+
+        setGeographicData(geoRes?.data || []);
+        setCurriculumData(segmentsRes?.data?.byCurriculum || []);
+        setAgeGroupData(segmentsRes?.data?.byAgeGroup || []);
+        setCrossSegments(crossRes?.data);
+        // Clear teacher data
+        setTierData([]);
+        setSubjectData([]);
+        setGradeRangeData([]);
+      }
     } catch (error) {
       console.error('Failed to fetch segments data:', error);
     } finally {
@@ -49,121 +76,204 @@ const SegmentsTab = () => {
     count: a.count,
   }));
 
+  // Transform tier data for pie chart
+  const tierChartData = tierData.map(t => ({
+    name: t.tier || 'Unknown',
+    count: t.count || 0,
+  }));
+
+  // Transform subject data for pie chart
+  const subjectChartData = subjectData.slice(0, 6).map(s => ({
+    name: s.subject || 'Unknown',
+    count: s.count || 0,
+  }));
+
+  // Transform grade range data for pie chart
+  const gradeRangeChartData = gradeRangeData.map(g => ({
+    name: g.gradeRange || 'Unknown',
+    count: g.count || 0,
+  }));
+
   return (
     <div className="segments-tab">
-      {/* Charts Row 1 */}
-      <div className="charts-row">
-        <div className="chart-col">
-          <GeographicBarChart data={geographicData} isLoading={isLoading} />
-        </div>
-      </div>
-
-      {/* Charts Row 2 */}
-      <div className="charts-row two-col">
-        <div className="chart-col">
-          <SegmentPieChart
-            data={curriculumChartData}
-            title="Curriculum Distribution"
-            isLoading={isLoading}
-          />
-        </div>
-        <div className="chart-col">
-          <SegmentPieChart
-            data={ageGroupChartData}
-            title="Age Group Distribution"
-            isLoading={isLoading}
-          />
-        </div>
-      </div>
-
-      {/* Cross-Segment Table */}
-      <div className="cross-segment-section">
-        <div className="section-header">
-          <h3>Cross-Segment Analysis</h3>
-          <span className="subtitle">Curriculum x Country</span>
-        </div>
-        {isLoading ? (
-          <div className="loading-skeleton">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="skeleton-row" />
-            ))}
+      {isTeacher ? (
+        <>
+          {/* Teacher Segments - Row 1: Tier Distribution */}
+          <div className="charts-row">
+            <div className="chart-col">
+              <SegmentPieChart
+                data={tierChartData}
+                title="Subscription Tier Distribution"
+                isLoading={isLoading}
+              />
+            </div>
           </div>
-        ) : !crossSegments?.segments || crossSegments.segments.length === 0 ? (
-          <div className="empty-state">No cross-segment data available</div>
-        ) : (
-          <div className="table-wrapper">
-            <table className="cross-segment-table">
-              <thead>
-                <tr>
-                  <th>Curriculum</th>
-                  <th>Country</th>
-                  <th>Children</th>
-                  <th>Active (30d)</th>
-                  <th>Activity Rate</th>
-                  <th>Avg Lessons</th>
-                </tr>
-              </thead>
-              <tbody>
-                {crossSegments.segments.map((segment, idx) => {
-                  const activityRate = segment.childrenCount > 0
-                    ? Math.round((segment.activeCount / segment.childrenCount) * 100)
-                    : 0;
 
-                  return (
-                    <tr key={idx}>
-                      <td className="curriculum">
-                        <span className="curriculum-badge">{segment.curriculum}</span>
-                      </td>
-                      <td className="country">{segment.country}</td>
-                      <td className="children">{segment.childrenCount.toLocaleString()}</td>
-                      <td className="active">{segment.activeCount.toLocaleString()}</td>
-                      <td className="rate">
-                        <div className="rate-bar-container">
-                          <div
-                            className="rate-bar"
-                            style={{ width: `${activityRate}%` }}
-                          />
-                        </div>
-                        <span className="rate-value">{activityRate}%</span>
-                      </td>
-                      <td className="lessons">{segment.avgLessons}</td>
+          {/* Teacher Segments - Row 2: Subject & Grade Range */}
+          <div className="charts-row two-col">
+            <div className="chart-col">
+              <SegmentPieChart
+                data={subjectChartData}
+                title="Subject Distribution"
+                isLoading={isLoading}
+              />
+            </div>
+            <div className="chart-col">
+              <SegmentPieChart
+                data={gradeRangeChartData}
+                title="Grade Range Distribution"
+                isLoading={isLoading}
+              />
+            </div>
+          </div>
+
+          {/* Teacher Summary Cards */}
+          <div className="summary-row">
+            <div className="summary-card">
+              <h4>Teachers by Tier</h4>
+              <div className="summary-list">
+                {tierData.map((t, idx) => (
+                  <div key={t.tier} className="summary-item">
+                    <span className="rank">#{idx + 1}</span>
+                    <span className="name">
+                      <span className={`tier-badge ${t.tier?.toLowerCase()}`}>{t.tier}</span>
+                    </span>
+                    <span className="count">{(t.count || 0).toLocaleString()}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="summary-card">
+              <h4>Top Subjects</h4>
+              <div className="summary-list">
+                {subjectData.slice(0, 5).map((s, idx) => (
+                  <div key={s.subject} className="summary-item">
+                    <span className="rank">#{idx + 1}</span>
+                    <span className="name">{s.subject}</span>
+                    <span className="count">{(s.count || 0).toLocaleString()}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </>
+      ) : (
+        <>
+          {/* Family Segments - Charts Row 1 */}
+          <div className="charts-row">
+            <div className="chart-col">
+              <GeographicBarChart data={geographicData} isLoading={isLoading} />
+            </div>
+          </div>
+
+          {/* Family Segments - Charts Row 2 */}
+          <div className="charts-row two-col">
+            <div className="chart-col">
+              <SegmentPieChart
+                data={curriculumChartData}
+                title="Curriculum Distribution"
+                isLoading={isLoading}
+              />
+            </div>
+            <div className="chart-col">
+              <SegmentPieChart
+                data={ageGroupChartData}
+                title="Age Group Distribution"
+                isLoading={isLoading}
+              />
+            </div>
+          </div>
+
+          {/* Cross-Segment Table */}
+          <div className="cross-segment-section">
+            <div className="section-header">
+              <h3>Cross-Segment Analysis</h3>
+              <span className="subtitle">Curriculum x Country</span>
+            </div>
+            {isLoading ? (
+              <div className="loading-skeleton">
+                {[...Array(5)].map((_, i) => (
+                  <div key={i} className="skeleton-row" />
+                ))}
+              </div>
+            ) : !crossSegments?.segments || crossSegments.segments.length === 0 ? (
+              <div className="empty-state">No cross-segment data available</div>
+            ) : (
+              <div className="table-wrapper">
+                <table className="cross-segment-table">
+                  <thead>
+                    <tr>
+                      <th>Curriculum</th>
+                      <th>Country</th>
+                      <th>Children</th>
+                      <th>Active (30d)</th>
+                      <th>Activity Rate</th>
+                      <th>Avg Lessons</th>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                  </thead>
+                  <tbody>
+                    {crossSegments.segments.map((segment, idx) => {
+                      const activityRate = segment.childrenCount > 0
+                        ? Math.round((segment.activeCount / segment.childrenCount) * 100)
+                        : 0;
 
-      {/* Summary Cards */}
-      {crossSegments?.totals && (
-        <div className="summary-row">
-          <div className="summary-card">
-            <h4>Top Curricula</h4>
-            <div className="summary-list">
-              {crossSegments.totals.byCurriculum.slice(0, 5).map((c, idx) => (
-                <div key={c.curriculum} className="summary-item">
-                  <span className="rank">#{idx + 1}</span>
-                  <span className="name">{c.curriculum}</span>
-                  <span className="count">{c.count.toLocaleString()}</span>
-                </div>
-              ))}
-            </div>
+                      return (
+                        <tr key={idx}>
+                          <td className="curriculum">
+                            <span className="curriculum-badge">{segment.curriculum}</span>
+                          </td>
+                          <td className="country">{segment.country}</td>
+                          <td className="children">{segment.childrenCount.toLocaleString()}</td>
+                          <td className="active">{segment.activeCount.toLocaleString()}</td>
+                          <td className="rate">
+                            <div className="rate-bar-container">
+                              <div
+                                className="rate-bar"
+                                style={{ width: `${activityRate}%` }}
+                              />
+                            </div>
+                            <span className="rate-value">{activityRate}%</span>
+                          </td>
+                          <td className="lessons">{segment.avgLessons}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
-          <div className="summary-card">
-            <h4>Top Countries</h4>
-            <div className="summary-list">
-              {crossSegments.totals.byCountry.slice(0, 5).map((c, idx) => (
-                <div key={c.country} className="summary-item">
-                  <span className="rank">#{idx + 1}</span>
-                  <span className="name">{c.country}</span>
-                  <span className="count">{c.count.toLocaleString()}</span>
+
+          {/* Summary Cards */}
+          {crossSegments?.totals && (
+            <div className="summary-row">
+              <div className="summary-card">
+                <h4>Top Curricula</h4>
+                <div className="summary-list">
+                  {crossSegments.totals.byCurriculum.slice(0, 5).map((c, idx) => (
+                    <div key={c.curriculum} className="summary-item">
+                      <span className="rank">#{idx + 1}</span>
+                      <span className="name">{c.curriculum}</span>
+                      <span className="count">{c.count.toLocaleString()}</span>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              </div>
+              <div className="summary-card">
+                <h4>Top Countries</h4>
+                <div className="summary-list">
+                  {crossSegments.totals.byCountry.slice(0, 5).map((c, idx) => (
+                    <div key={c.country} className="summary-item">
+                      <span className="rank">#{idx + 1}</span>
+                      <span className="name">{c.country}</span>
+                      <span className="count">{c.count.toLocaleString()}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
+          )}
+        </>
       )}
 
       <style>{`
@@ -361,6 +471,30 @@ const SegmentsTab = () => {
           background: #2d2d44;
           padding: 2px 8px;
           border-radius: 4px;
+        }
+
+        .tier-badge {
+          display: inline-block;
+          padding: 4px 8px;
+          border-radius: 4px;
+          font-size: 0.75rem;
+          font-weight: 600;
+          text-transform: uppercase;
+        }
+
+        .tier-badge.free {
+          background: rgba(107, 114, 128, 0.2);
+          color: #9ca3af;
+        }
+
+        .tier-badge.basic {
+          background: rgba(59, 130, 246, 0.2);
+          color: #3b82f6;
+        }
+
+        .tier-badge.professional {
+          background: rgba(139, 92, 246, 0.2);
+          color: #8b5cf6;
         }
 
         @media (max-width: 1024px) {

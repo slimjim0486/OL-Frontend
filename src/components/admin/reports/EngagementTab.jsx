@@ -6,8 +6,9 @@ import PlatformBarChart from '../charts/PlatformBarChart';
 
 /**
  * EngagementTab - Engagement analytics tab for Reports page
+ * @param {string} userType - 'families' or 'teachers'
  */
-const EngagementTab = () => {
+const EngagementTab = ({ userType = 'families' }) => {
   const [sessionDuration, setSessionDuration] = useState([]);
   const [activityBreakdown, setActivityBreakdown] = useState([]);
   const [platformData, setPlatformData] = useState([]);
@@ -15,26 +16,50 @@ const EngagementTab = () => {
   const [engagementMetrics, setEngagementMetrics] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const isTeacher = userType === 'teachers';
+
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [userType]);
 
   const fetchData = async () => {
     setIsLoading(true);
     try {
-      const [sessionRes, activityRes, segmentsRes, adoptionRes, activeRes] = await Promise.all([
-        adminAPI.getSessionDurationSeries(30),
-        adminAPI.getActivityBreakdown(30),
-        adminAPI.getSegments(),
-        adminAPI.getFeatureAdoption(),
-        adminAPI.getActiveUsers(30),
-      ]);
+      if (isTeacher) {
+        // Teacher-specific API calls
+        const [tokenUsageRes, activityRes, adoptionRes, overviewRes] = await Promise.all([
+          adminAPI.getTeacherTokenUsageSeries(30),
+          adminAPI.getTeacherActivityBreakdown(30),
+          adminAPI.getTeacherFeatureAdoption(),
+          adminAPI.getTeacherOverview(),
+        ]);
 
-      setSessionDuration(sessionRes?.data || []);
-      setActivityBreakdown(activityRes?.data || []);
-      setPlatformData(segmentsRes?.data?.byPlatform || []);
-      setFeatureAdoption(adoptionRes?.data || []);
-      setEngagementMetrics(activeRes?.data?.engagement);
+        setSessionDuration(tokenUsageRes?.data || []);
+        setActivityBreakdown(activityRes?.data || []);
+        setPlatformData([]); // Teachers don't have platform tracking
+        setFeatureAdoption(adoptionRes?.data || []);
+        setEngagementMetrics({
+          totalTokensUsed: overviewRes?.data?.totalTokensUsed || 0,
+          avgOperationsPerDay: overviewRes?.data?.avgOperationsPerDay || 0,
+          contentCreated: overviewRes?.data?.contentCreated || 0,
+          activeTeachers7d: overviewRes?.data?.activeTeachers7d || 0,
+        });
+      } else {
+        // Family-specific API calls
+        const [sessionRes, activityRes, segmentsRes, adoptionRes, activeRes] = await Promise.all([
+          adminAPI.getSessionDurationSeries(30),
+          adminAPI.getActivityBreakdown(30),
+          adminAPI.getSegments(),
+          adminAPI.getFeatureAdoption(),
+          adminAPI.getActiveUsers(30),
+        ]);
+
+        setSessionDuration(sessionRes?.data || []);
+        setActivityBreakdown(activityRes?.data || []);
+        setPlatformData(segmentsRes?.data?.byPlatform || []);
+        setFeatureAdoption(adoptionRes?.data || []);
+        setEngagementMetrics(activeRes?.data?.engagement);
+      }
     } catch (error) {
       console.error('Failed to fetch engagement data:', error);
     } finally {
@@ -42,66 +67,126 @@ const EngagementTab = () => {
     }
   };
 
-  // Calculate KPI values
+  // Calculate KPI values - Family
   const avgSessionDuration = engagementMetrics?.avgSessionDuration || 0;
   const avgSessionsPerUser = engagementMetrics?.avgSessionsPerUser || 0;
   const lessonsCompleted = engagementMetrics?.lessonsCompleted || 0;
   const totalXpAwarded = engagementMetrics?.totalXpAwarded || 0;
 
+  // Calculate KPI values - Teacher
+  const totalTokensUsed = engagementMetrics?.totalTokensUsed || 0;
+  const avgOperationsPerDay = engagementMetrics?.avgOperationsPerDay || 0;
+  const contentCreated = engagementMetrics?.contentCreated || 0;
+  const activeTeachers7d = engagementMetrics?.activeTeachers7d || 0;
+
+  // Format token count
+  const formatTokens = (tokens) => {
+    if (tokens >= 1000000) return `${(tokens / 1000000).toFixed(1)}M`;
+    if (tokens >= 1000) return `${(tokens / 1000).toFixed(1)}K`;
+    return tokens.toString();
+  };
+
   return (
     <div className="engagement-tab">
       {/* KPI Cards */}
       <div className="kpi-cards">
-        <KPICard
-          title="Avg Session Duration"
-          value={`${avgSessionDuration}m`}
-          subtitle="Minutes per session"
-          color="#10b981"
-          isLoading={isLoading}
-        />
-        <KPICard
-          title="Sessions per User"
-          value={avgSessionsPerUser.toFixed(1)}
-          subtitle="Average daily sessions"
-          color="#3b82f6"
-          isLoading={isLoading}
-        />
-        <KPICard
-          title="Lessons Completed"
-          value={lessonsCompleted.toLocaleString()}
-          subtitle="Today"
-          color="#8b5cf6"
-          isLoading={isLoading}
-        />
-        <KPICard
-          title="XP Awarded"
-          value={totalXpAwarded.toLocaleString()}
-          subtitle="Today"
-          color="#f59e0b"
-          isLoading={isLoading}
-        />
+        {isTeacher ? (
+          <>
+            <KPICard
+              title="Tokens Used"
+              value={formatTokens(totalTokensUsed)}
+              subtitle="Last 30 days"
+              color="#10b981"
+              isLoading={isLoading}
+            />
+            <KPICard
+              title="Operations/Day"
+              value={avgOperationsPerDay.toFixed(1)}
+              subtitle="Average daily operations"
+              color="#3b82f6"
+              isLoading={isLoading}
+            />
+            <KPICard
+              title="Content Created"
+              value={contentCreated.toLocaleString()}
+              subtitle="Total items generated"
+              color="#8b5cf6"
+              isLoading={isLoading}
+            />
+            <KPICard
+              title="Active Teachers"
+              value={activeTeachers7d.toLocaleString()}
+              subtitle="Last 7 days"
+              color="#f59e0b"
+              isLoading={isLoading}
+            />
+          </>
+        ) : (
+          <>
+            <KPICard
+              title="Avg Session Duration"
+              value={`${avgSessionDuration}m`}
+              subtitle="Minutes per session"
+              color="#10b981"
+              isLoading={isLoading}
+            />
+            <KPICard
+              title="Sessions per User"
+              value={avgSessionsPerUser.toFixed(1)}
+              subtitle="Average daily sessions"
+              color="#3b82f6"
+              isLoading={isLoading}
+            />
+            <KPICard
+              title="Lessons Completed"
+              value={lessonsCompleted.toLocaleString()}
+              subtitle="Today"
+              color="#8b5cf6"
+              isLoading={isLoading}
+            />
+            <KPICard
+              title="XP Awarded"
+              value={totalXpAwarded.toLocaleString()}
+              subtitle="Today"
+              color="#f59e0b"
+              isLoading={isLoading}
+            />
+          </>
+        )}
       </div>
 
       {/* Charts Row 1 */}
       <div className="charts-row">
         <div className="chart-col large">
-          <SessionDurationChart data={sessionDuration} isLoading={isLoading} />
+          <SessionDurationChart
+            data={sessionDuration}
+            isLoading={isLoading}
+            title={isTeacher ? 'Token Usage Over Time' : 'Session Duration'}
+            yAxisLabel={isTeacher ? 'Tokens' : 'Minutes'}
+            dataKey={isTeacher ? 'tokensUsed' : 'avgDuration'}
+          />
         </div>
         <div className="chart-col small">
-          <ActivityBreakdownChart data={activityBreakdown} isLoading={isLoading} />
+          <ActivityBreakdownChart
+            data={activityBreakdown}
+            isLoading={isLoading}
+            title={isTeacher ? 'Operations by Type' : 'Activity Breakdown'}
+          />
         </div>
       </div>
 
       {/* Charts Row 2 */}
       <div className="charts-row">
-        <div className="chart-col">
-          <PlatformBarChart data={platformData} isLoading={isLoading} />
-        </div>
-        <div className="chart-col">
+        {!isTeacher && (
+          <div className="chart-col">
+            <PlatformBarChart data={platformData} isLoading={isLoading} />
+          </div>
+        )}
+        <div className={`chart-col ${isTeacher ? 'full-width' : ''}`}>
           {/* Feature Adoption Table */}
           <div className="adoption-section">
             <div className="section-header">
-              <h3>Feature Adoption</h3>
+              <h3>{isTeacher ? 'Tool Adoption' : 'Feature Adoption'}</h3>
               <span className="subtitle">7-day trend</span>
             </div>
             {isLoading ? (
@@ -118,7 +203,9 @@ const EngagementTab = () => {
                   <div key={feature.feature} className="adoption-item">
                     <div className="adoption-info">
                       <span className="feature-name">{feature.feature}</span>
-                      <span className="feature-users">{feature.usersCount.toLocaleString()} users</span>
+                      <span className="feature-users">
+                        {feature.usersCount.toLocaleString()} {isTeacher ? 'teachers' : 'users'}
+                      </span>
                     </div>
                     <div className="adoption-metrics">
                       <div className="adoption-bar-container">
@@ -165,6 +252,10 @@ const EngagementTab = () => {
 
         .charts-row .chart-col.small {
           grid-column: span 1;
+        }
+
+        .charts-row .chart-col.full-width {
+          grid-column: span 2;
         }
 
         .adoption-section {

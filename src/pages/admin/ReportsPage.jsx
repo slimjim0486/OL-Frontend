@@ -13,6 +13,7 @@ import SegmentsTab from '../../components/admin/reports/SegmentsTab';
  */
 const ReportsPage = () => {
   const [activeTab, setActiveTab] = useState('parents');
+  const [userType, setUserType] = useState('families'); // 'families' or 'teachers'
   const [summary, setSummary] = useState(null);
   const [isLoadingSummary, setIsLoadingSummary] = useState(true);
   const [lastUpdated, setLastUpdated] = useState(null);
@@ -53,14 +54,30 @@ const ReportsPage = () => {
     setIsRefreshing(false);
   };
 
-  const tabs = [
+  // Tabs for families view
+  const familyTabs = [
     { id: 'parents', label: 'Parents', count: summary?.parents?.total },
     { id: 'children', label: 'Children', count: summary?.children?.total },
+    { id: 'retention', label: 'Retention', icon: '📊' },
+    { id: 'engagement', label: 'Engagement', icon: '⚡' },
+    { id: 'segments', label: 'Segments', icon: '🌍' },
+  ];
+
+  // Tabs for teachers view
+  const teacherTabs = [
     { id: 'teachers', label: 'Teachers', count: summary?.teachers?.total },
     { id: 'retention', label: 'Retention', icon: '📊' },
     { id: 'engagement', label: 'Engagement', icon: '⚡' },
     { id: 'segments', label: 'Segments', icon: '🌍' },
   ];
+
+  const tabs = userType === 'families' ? familyTabs : teacherTabs;
+
+  // Reset to first tab when switching user types
+  const handleUserTypeChange = (newUserType) => {
+    setUserType(newUserType);
+    setActiveTab(newUserType === 'families' ? 'parents' : 'teachers');
+  };
 
   return (
     <div className="reports-page">
@@ -71,6 +88,23 @@ const ReportsPage = () => {
           <p>View and manage all users on the platform</p>
         </div>
         <div className="header-actions">
+          {/* User Type Toggle */}
+          <div className="user-type-toggle">
+            <button
+              className={`toggle-btn ${userType === 'families' ? 'active' : ''}`}
+              onClick={() => handleUserTypeChange('families')}
+            >
+              <FamilyIcon />
+              Families
+            </button>
+            <button
+              className={`toggle-btn ${userType === 'teachers' ? 'active' : ''}`}
+              onClick={() => handleUserTypeChange('teachers')}
+            >
+              <TeacherIcon />
+              Teachers
+            </button>
+          </div>
           <div className="last-updated">
             {lastUpdated && (
               <span>Last updated: {lastUpdated.toLocaleTimeString()}</span>
@@ -87,33 +121,38 @@ const ReportsPage = () => {
         </div>
       </div>
 
-      {/* Summary Cards */}
-      <div className="summary-cards">
-        <SummaryCard
-          title="Parents"
-          total={summary?.parents?.total}
-          newThisWeek={summary?.parents?.newThisWeek}
-          icon={<ParentIcon />}
-          color="#3b82f6"
-          isLoading={isLoadingSummary}
-        />
-        <SummaryCard
-          title="Children"
-          total={summary?.children?.total}
-          newThisWeek={summary?.children?.newThisWeek}
-          icon={<ChildIcon />}
-          color="#8b5cf6"
-          isLoading={isLoadingSummary}
-        />
-        <SummaryCard
-          title="Teachers"
-          total={summary?.teachers?.total}
-          newThisWeek={summary?.teachers?.newThisWeek}
-          icon={<TeacherIcon />}
-          color="#10b981"
-          isLoading={isLoadingSummary}
-        />
-      </div>
+      {/* Summary Cards - Different for each user type */}
+      {userType === 'families' ? (
+        <div className="summary-cards">
+          <SummaryCard
+            title="Parents"
+            total={summary?.parents?.total}
+            newThisWeek={summary?.parents?.newThisWeek}
+            icon={<ParentIcon />}
+            color="#3b82f6"
+            isLoading={isLoadingSummary}
+          />
+          <SummaryCard
+            title="Children"
+            total={summary?.children?.total}
+            newThisWeek={summary?.children?.newThisWeek}
+            icon={<ChildIcon />}
+            color="#8b5cf6"
+            isLoading={isLoadingSummary}
+          />
+        </div>
+      ) : (
+        <div className="summary-cards single">
+          <SummaryCard
+            title="Teachers"
+            total={summary?.teachers?.total}
+            newThisWeek={summary?.teachers?.newThisWeek}
+            icon={<TeacherIcon />}
+            color="#10b981"
+            isLoading={isLoadingSummary}
+          />
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="tabs-container">
@@ -143,10 +182,10 @@ const ReportsPage = () => {
         </div>
       )}
 
-      {/* Analytics Tabs Content */}
-      {activeTab === 'retention' && <RetentionTab key={`retention-${refreshKey}`} />}
-      {activeTab === 'engagement' && <EngagementTab key={`engagement-${refreshKey}`} />}
-      {activeTab === 'segments' && <SegmentsTab key={`segments-${refreshKey}`} />}
+      {/* Analytics Tabs Content - Pass userType to tabs */}
+      {activeTab === 'retention' && <RetentionTab key={`retention-${refreshKey}-${userType}`} userType={userType} />}
+      {activeTab === 'engagement' && <EngagementTab key={`engagement-${refreshKey}-${userType}`} userType={userType} />}
+      {activeTab === 'segments' && <SegmentsTab key={`segments-${refreshKey}-${userType}`} userType={userType} />}
 
       <style>{`
         .reports-page {
@@ -219,10 +258,52 @@ const ReportsPage = () => {
           to { transform: rotate(360deg); }
         }
 
+        .user-type-toggle {
+          display: flex;
+          background: #1a1a2e;
+          border: 2px solid #2d2d44;
+          border-radius: 8px;
+          padding: 2px;
+        }
+
+        .toggle-btn {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          padding: 8px 16px;
+          background: transparent;
+          border: none;
+          border-radius: 6px;
+          color: #9ca3af;
+          font-size: 0.875rem;
+          font-weight: 500;
+          cursor: pointer;
+          transition: all 0.15s ease;
+        }
+
+        .toggle-btn:hover:not(.active) {
+          color: #ffffff;
+        }
+
+        .toggle-btn.active {
+          background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+          color: #ffffff;
+        }
+
+        .toggle-btn svg {
+          width: 16px;
+          height: 16px;
+        }
+
         .summary-cards {
           display: grid;
-          grid-template-columns: repeat(3, 1fr);
+          grid-template-columns: repeat(2, 1fr);
           gap: 20px;
+        }
+
+        .summary-cards.single {
+          grid-template-columns: 1fr;
+          max-width: 400px;
         }
 
         .tabs-container {
@@ -482,6 +563,19 @@ const TeacherIcon = () => (
     <path d="M21 15v-2a4 4 0 0 0-3-3.87" />
     <path d="M16 3.13a4 4 0 0 1 0 7.75" />
     <rect x="18" y="8" width="6" height="4" rx="1" />
+  </svg>
+);
+
+const FamilyIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="5" r="3" />
+    <path d="M12 8v4" />
+    <circle cx="6" cy="15" r="3" />
+    <circle cx="18" cy="15" r="3" />
+    <path d="M6 18v2" />
+    <path d="M18 18v2" />
+    <path d="M12 12l-6 3" />
+    <path d="M12 12l6 3" />
   </svg>
 );
 

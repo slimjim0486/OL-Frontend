@@ -5,8 +5,9 @@ import CohortRetentionTable from '../charts/CohortRetentionTable';
 
 /**
  * RetentionTab - Retention analytics tab for Reports page
+ * @param {string} userType - 'families' or 'teachers'
  */
-const RetentionTab = () => {
+const RetentionTab = ({ userType = 'families' }) => {
   const [retentionCurves, setRetentionCurves] = useState(null);
   const [cohortMatrix, setCohortMatrix] = useState(null);
   const [atRiskUsers, setAtRiskUsers] = useState([]);
@@ -14,26 +15,44 @@ const RetentionTab = () => {
   const [avgRetention, setAvgRetention] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const isTeacher = userType === 'teachers';
+
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [userType]);
 
   const fetchData = async () => {
     setIsLoading(true);
     try {
-      const [curvesRes, cohortRes, atRiskRes, churnRes, avgRes] = await Promise.all([
-        adminAPI.getRetentionCurves(30),
-        adminAPI.getCohortRetention(12),
-        adminAPI.getAtRiskUsers(7, 20),
-        adminAPI.getChurnRate(1),
-        adminAPI.getAverageRetention(6),
-      ]);
+      if (isTeacher) {
+        // Teacher-specific API calls
+        const [curvesRes, cohortRes, atRiskRes] = await Promise.all([
+          adminAPI.getTeacherRetentionCurves(30),
+          adminAPI.getTeacherCohortRetention(12),
+          adminAPI.getTeacherAtRiskUsers(7, 20),
+        ]);
 
-      setRetentionCurves(curvesRes?.data);
-      setCohortMatrix(cohortRes?.data);
-      setAtRiskUsers(atRiskRes?.data || []);
-      setChurnData(churnRes?.data);
-      setAvgRetention(avgRes?.data);
+        setRetentionCurves(curvesRes?.data);
+        setCohortMatrix(cohortRes?.data);
+        setAtRiskUsers(atRiskRes?.data || []);
+        setChurnData(null); // Teachers don't have separate churn endpoint
+        setAvgRetention(null);
+      } else {
+        // Family-specific API calls
+        const [curvesRes, cohortRes, atRiskRes, churnRes, avgRes] = await Promise.all([
+          adminAPI.getRetentionCurves(30),
+          adminAPI.getCohortRetention(12),
+          adminAPI.getAtRiskUsers(7, 20),
+          adminAPI.getChurnRate(1),
+          adminAPI.getAverageRetention(6),
+        ]);
+
+        setRetentionCurves(curvesRes?.data);
+        setCohortMatrix(cohortRes?.data);
+        setAtRiskUsers(atRiskRes?.data || []);
+        setChurnData(churnRes?.data);
+        setAvgRetention(avgRes?.data);
+      }
     } catch (error) {
       console.error('Failed to fetch retention data:', error);
     } finally {
@@ -95,7 +114,7 @@ const RetentionTab = () => {
       {/* At-Risk Users Table */}
       <div className="at-risk-section">
         <div className="section-header">
-          <h3>At-Risk Users</h3>
+          <h3>At-Risk {isTeacher ? 'Teachers' : 'Users'}</h3>
           <span className="subtitle">Inactive for 7+ days</span>
         </div>
         {isLoading ? (
@@ -105,28 +124,37 @@ const RetentionTab = () => {
             ))}
           </div>
         ) : atRiskUsers.length === 0 ? (
-          <div className="empty-state">No at-risk users found</div>
+          <div className="empty-state">No at-risk {isTeacher ? 'teachers' : 'users'} found</div>
         ) : (
           <div className="table-wrapper">
             <table className="at-risk-table">
               <thead>
                 <tr>
                   <th>Name</th>
-                  <th>Parent Email</th>
+                  <th>Email</th>
                   <th>Last Active</th>
                   <th>Days Inactive</th>
-                  <th>Lessons</th>
-                  <th>Curriculum</th>
+                  {isTeacher ? (
+                    <>
+                      <th>Content Created</th>
+                      <th>Tier</th>
+                    </>
+                  ) : (
+                    <>
+                      <th>Lessons</th>
+                      <th>Curriculum</th>
+                    </>
+                  )}
                 </tr>
               </thead>
               <tbody>
                 {atRiskUsers.map((user) => (
                   <tr key={user.id}>
                     <td className="name">{user.name}</td>
-                    <td className="email">{user.parentEmail}</td>
+                    <td className="email">{isTeacher ? user.email : user.parentEmail}</td>
                     <td className="date">
-                      {user.lastActiveAt
-                        ? new Date(user.lastActiveAt).toLocaleDateString()
+                      {user.lastActiveAt || user.lastLoginAt
+                        ? new Date(user.lastActiveAt || user.lastLoginAt).toLocaleDateString()
                         : 'Never'}
                     </td>
                     <td className="days">
@@ -134,10 +162,23 @@ const RetentionTab = () => {
                         {user.daysSinceActive === 999 ? 'Never' : `${user.daysSinceActive}d`}
                       </span>
                     </td>
-                    <td className="lessons">{user.lessonsCompleted}</td>
-                    <td className="curriculum">
-                      <span className="curriculum-badge">{user.curriculumType}</span>
-                    </td>
+                    {isTeacher ? (
+                      <>
+                        <td className="content">{user.contentCreated || 0}</td>
+                        <td className="tier">
+                          <span className={`tier-badge ${user.subscriptionTier?.toLowerCase()}`}>
+                            {user.subscriptionTier}
+                          </span>
+                        </td>
+                      </>
+                    ) : (
+                      <>
+                        <td className="lessons">{user.lessonsCompleted}</td>
+                        <td className="curriculum">
+                          <span className="curriculum-badge">{user.curriculumType}</span>
+                        </td>
+                      </>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -278,6 +319,30 @@ const RetentionTab = () => {
           border-radius: 4px;
           font-size: 0.75rem;
           color: #9ca3af;
+        }
+
+        .tier-badge {
+          display: inline-block;
+          padding: 4px 8px;
+          border-radius: 4px;
+          font-size: 0.75rem;
+          font-weight: 600;
+          text-transform: uppercase;
+        }
+
+        .tier-badge.free {
+          background: rgba(107, 114, 128, 0.2);
+          color: #9ca3af;
+        }
+
+        .tier-badge.basic {
+          background: rgba(59, 130, 246, 0.2);
+          color: #3b82f6;
+        }
+
+        .tier-badge.professional {
+          background: rgba(139, 92, 246, 0.2);
+          color: #8b5cf6;
         }
 
         .at-risk-table tbody tr:hover {

@@ -576,10 +576,14 @@ const TemplatesPage = () => {
   };
 
   const handleUseTemplate = (template) => {
-    // Navigate to content creation with template
-    navigate(buildPath('/teacher/content/create'), {
-      state: { template, fromTemplate: true }
-    });
+    // Navigate to content creation with template ID in query params
+    if (template.id) {
+      // User's saved template
+      navigate(buildPath(`/teacher/content/create?templateId=${template.id}`));
+    } else {
+      // Starter template (no ID, use name)
+      navigate(buildPath(`/teacher/content/create?starterTemplate=${encodeURIComponent(template.name)}`));
+    }
   };
 
   const handleDuplicate = async (templateId) => {

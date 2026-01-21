@@ -623,6 +623,50 @@ const gradeLevelOptions = [
   'K', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'
 ];
 
+/**
+ * Download file from URL - works on mobile browsers
+ * Mobile browsers don't support download attribute for cross-origin URLs,
+ * so we fetch the file as a blob and create a local URL
+ */
+const downloadFile = async (url, filename) => {
+  try {
+    console.log('[Download] Fetching file as blob:', url);
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Failed to fetch file');
+
+    const blob = await response.blob();
+    const blobUrl = window.URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = filename;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+
+    // Cleanup
+    setTimeout(() => {
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(blobUrl);
+    }, 100);
+
+    console.log('[Download] File download triggered successfully');
+    return true;
+  } catch (error) {
+    console.error('[Download] Blob download failed, trying direct link:', error);
+    // Fallback: try direct link (works on desktop)
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    return true;
+  }
+};
+
 export default function ContentEditorPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -791,12 +835,8 @@ export default function ContentEditorPage() {
 
           if (exportData?.status === 'COMPLETED' && exportData?.downloadUrl) {
             console.log('[Export] Export completed! Downloading from:', exportData.downloadUrl);
-            const link = document.createElement('a');
-            link.href = exportData.downloadUrl;
-            link.download = exportData.filename || `${content?.title || 'Export'} - Orbit Learn.pdf`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+            const filename = exportData.filename || `${content?.title || 'Export'} - Orbit Learn.pdf`;
+            await downloadFile(exportData.downloadUrl, filename);
 
             // Show success toast
             setTimeout(() => {
@@ -860,12 +900,8 @@ export default function ContentEditorPage() {
 
           if (exportData?.status === 'COMPLETED' && exportData?.downloadUrl) {
             console.log('[Export] Export completed! Downloading from:', exportData.downloadUrl);
-            const link = document.createElement('a');
-            link.href = exportData.downloadUrl;
-            link.download = exportData.filename || `${content?.title || 'Export'} - Orbit Learn.pptx`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+            const filename = exportData.filename || `${content?.title || 'Export'} - Orbit Learn.pptx`;
+            await downloadFile(exportData.downloadUrl, filename);
 
             // Show success toast
             setTimeout(() => {

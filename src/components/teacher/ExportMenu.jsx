@@ -9,6 +9,50 @@ import ExportLoadingModal from './ExportLoadingModal';
 import ExportSuccessToast from './ExportSuccessToast';
 import './ExportMenu.css';
 
+/**
+ * Download file from URL - works on mobile browsers
+ * Mobile browsers don't support download attribute for cross-origin URLs,
+ * so we fetch the file as a blob and create a local URL
+ */
+const downloadFile = async (url, filename) => {
+  try {
+    console.log('[Download] Fetching file as blob:', url);
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Failed to fetch file');
+
+    const blob = await response.blob();
+    const blobUrl = window.URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = filename;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+
+    // Cleanup
+    setTimeout(() => {
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(blobUrl);
+    }, 100);
+
+    console.log('[Download] File download triggered successfully');
+    return true;
+  } catch (error) {
+    console.error('[Download] Blob download failed, trying direct link:', error);
+    // Fallback: try direct link (works on desktop)
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    return true;
+  }
+};
+
 export default function ExportMenu({ contentId, contentTitle, contentType = 'LESSON', onExportStart, onExportEnd }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -111,13 +155,9 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
 
           if (exportData?.status === 'COMPLETED' && exportData?.downloadUrl) {
             console.log('[Export] Export completed! Downloading from:', exportData.downloadUrl);
-            // Auto-download the file
-            const link = document.createElement('a');
-            link.href = exportData.downloadUrl;
-            link.download = exportData.filename || `${contentTitle} - Orbit Learn.pdf`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+            // Auto-download the file (blob-based for mobile compatibility)
+            const filename = exportData.filename || `${contentTitle} - Orbit Learn.pdf`;
+            await downloadFile(exportData.downloadUrl, filename);
 
             setIsOpen(false);
 
@@ -202,13 +242,9 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
 
             if (exportData?.status === 'COMPLETED' && exportData?.downloadUrl) {
               console.log('[Export] Export completed! Downloading from:', exportData.downloadUrl);
-              // Auto-download the file
-              const link = document.createElement('a');
-              link.href = exportData.downloadUrl;
-              link.download = exportData.filename || `${contentTitle} - Orbit Learn.pptx`;
-              document.body.appendChild(link);
-              link.click();
-              document.body.removeChild(link);
+              // Auto-download the file (blob-based for mobile compatibility)
+              const filename = exportData.filename || `${contentTitle} - Orbit Learn.pptx`;
+              await downloadFile(exportData.downloadUrl, filename);
 
               setIsOpen(false);
 

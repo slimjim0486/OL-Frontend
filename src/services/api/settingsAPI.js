@@ -116,6 +116,22 @@ export const settingsAPI = {
       body: JSON.stringify(settings),
     });
   },
+
+  // ============================================
+  // ACCOUNT MANAGEMENT
+  // ============================================
+
+  /**
+   * Delete parent account and all associated data
+   * @param {string} password - Current password for verification
+   * @returns {Promise<Object>} Result
+   */
+  deleteAccount: async (password) => {
+    return makeRequest('/auth/delete-account', {
+      method: 'DELETE',
+      body: JSON.stringify({ password }),
+    });
+  },
 };
 
 export default settingsAPI;

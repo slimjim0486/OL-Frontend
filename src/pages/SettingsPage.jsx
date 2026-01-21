@@ -66,6 +66,12 @@ const SettingsPage = () => {
   const [formErrors, setFormErrors] = useState({});
   const [showKBQModal, setShowKBQModal] = useState(false);
 
+  // Delete account states
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState(null);
+
   // Sharing states
   const [sharingPrefs, setSharingPrefs] = useState({
     enableSharing: true,
@@ -80,11 +86,13 @@ const SettingsPage = () => {
   // Sound effects state (initialized from localStorage)
   const [soundsEnabled, setSoundsEnabled] = useState(() => soundManager.initPreference());
 
-  // Auth context for updating user data
+  // Auth context for updating user data and logout
   let updateUser = null;
+  let logout = null;
   try {
     const authContext = useAuth();
     updateUser = authContext?.updateUser;
+    logout = authContext?.logout;
   } catch (e) {
     // AuthProvider not available
   }
@@ -406,6 +414,32 @@ const SettingsPage = () => {
     }
   };
 
+  // Delete account
+  const handleDeleteAccount = async () => {
+    if (!deletePassword) {
+      setDeleteError(t('settings.account.delete.errors.passwordRequired'));
+      return;
+    }
+
+    setDeleteLoading(true);
+    setDeleteError(null);
+
+    try {
+      const response = await settingsAPI.deleteAccount(deletePassword);
+      if (response.success) {
+        // Logout and redirect to home
+        if (logout) {
+          await logout();
+        }
+        window.location.href = '/';
+      }
+    } catch (err) {
+      setDeleteError(err.message || t('settings.account.delete.errors.failed'));
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
   // Loading state
   if (isLoading) {
     return (
@@ -472,6 +506,12 @@ const SettingsPage = () => {
           onClick={() => setActiveTab('notifications')}
         >
           {t('settings.tabs.notifications')}
+        </button>
+        <button
+          className={`tab-btn ${activeTab === 'account' ? 'active' : ''}`}
+          onClick={() => setActiveTab('account')}
+        >
+          {t('settings.tabs.account', 'Account')}
         </button>
       </div>
 
@@ -1019,6 +1059,75 @@ const SettingsPage = () => {
                 <span className="info-icon">ℹ️</span>
                 <p>{t('settings.notifications.info')}</p>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* Account Tab */}
+        {activeTab === 'account' && (
+          <div className="settings-section">
+            {/* Delete Account */}
+            <div className="section-card danger-zone">
+              <h2 className="danger-title">
+                <span className="danger-icon">⚠️</span>
+                {t('settings.account.delete.title', 'Delete Account')}
+              </h2>
+              <p className="section-desc">
+                {t('settings.account.delete.subtitle', 'Permanently delete your account and all associated data. This action cannot be undone.')}
+              </p>
+
+              {!showDeleteConfirm ? (
+                <div className="section-actions">
+                  <button
+                    className="btn-danger"
+                    onClick={() => setShowDeleteConfirm(true)}
+                  >
+                    {t('settings.account.delete.button', 'Delete My Account')}
+                  </button>
+                </div>
+              ) : (
+                <div className="delete-confirm-box">
+                  <p className="delete-warning">
+                    {t('settings.account.delete.warning', 'This will permanently delete your account, all children profiles, lessons, and progress data. This cannot be undone.')}
+                  </p>
+
+                  <div className="form-group">
+                    <label>{t('settings.account.delete.passwordLabel', 'Enter your password to confirm')}</label>
+                    <input
+                      type="password"
+                      value={deletePassword}
+                      onChange={(e) => setDeletePassword(e.target.value)}
+                      placeholder={t('settings.account.delete.passwordPlaceholder', 'Your password')}
+                    />
+                  </div>
+
+                  {deleteError && (
+                    <div className="form-error-banner">{deleteError}</div>
+                  )}
+
+                  <div className="delete-actions">
+                    <button
+                      className="btn-danger"
+                      onClick={handleDeleteAccount}
+                      disabled={deleteLoading || !deletePassword}
+                    >
+                      {deleteLoading
+                        ? t('settings.account.delete.deleting', 'Deleting...')
+                        : t('settings.account.delete.confirmButton', 'Permanently Delete Account')}
+                    </button>
+                    <button
+                      className="btn-secondary"
+                      onClick={() => {
+                        setShowDeleteConfirm(false);
+                        setDeletePassword('');
+                        setDeleteError(null);
+                      }}
+                    >
+                      {t('settings.account.delete.cancel', 'Cancel')}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}

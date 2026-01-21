@@ -795,3 +795,97 @@
     order: -1;
   }
 }
+
+/* ============================================
+   ACCOUNT TAB - DELETE ACCOUNT STYLES
+   ============================================ */
+
+/* Danger Zone Card */
+.section-card.danger-zone {
+  border: 2px solid #ffcdd2;
+  background: #fff8f8;
+}
+
+.danger-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #c62828;
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.danger-icon {
+  font-size: 1.25rem;
+}
+
+/* Delete Confirmation Box */
+.delete-confirm-box {
+  margin-top: 16px;
+  padding: 20px;
+  background: white;
+  border: 1px solid #ffcdd2;
+  border-radius: 12px;
+}
+
+.delete-warning {
+  font-size: 0.9375rem;
+  color: #c62828;
+  line-height: 1.5;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  background: #ffebee;
+  border-radius: 8px;
+}
+
+.delete-confirm-box .form-group {
+  margin-bottom: 16px;
+}
+
+.delete-confirm-box .form-group label {
+  color: #333;
+  font-weight: 600;
+}
+
+.delete-confirm-box .form-group input {
+  border-color: #ffcdd2;
+}
+
+.delete-confirm-box .form-group input:focus {
+  border-color: #c62828;
+  box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.1);
+}
+
+/* Delete Actions */
+.delete-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.delete-actions .btn-danger {
+  background: #c62828;
+  color: white;
+}
+
+.delete-actions .btn-danger:hover:not(:disabled) {
+  background: #b71c1c;
+}
+
+.delete-actions .btn-danger:disabled {
+  background: #e57373;
+  cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .delete-actions {
+    flex-direction: column;
+  }
+
+  .delete-actions .btn-danger,
+  .delete-actions .btn-secondary {
+    width: 100%;
+  }
+}

@@ -52,10 +52,10 @@ export const initializeSocialAuth = async () => {
       };
 
       // Add Apple config only on iOS
+      // For native iOS, we only need the bundle ID - no redirectUrl needed
       if (platform === 'ios') {
         config.apple = {
-          clientId: 'app.orbitlearn.app', // Bundle ID
-          redirectUrl: 'https://orbitlearn.app/auth/apple/callback',
+          clientId: 'app.orbitlearn.ios', // Bundle ID (must match aud in Apple token)
         };
       }
 

@@ -206,26 +206,28 @@ const DownloadsPage = () => {
     <TeacherLayout>
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-2xl font-bold text-teacher-ink flex items-center gap-3">
-              <div className="p-2 bg-teacher-chalk/10 rounded-xl">
-                <Download className="w-6 h-6 text-teacher-chalk" />
-              </div>
-              Downloads
-            </h1>
-            <p className="text-teacher-inkLight mt-1">
-              Your exported lesson files and presentations
-            </p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+          <div className="flex items-start gap-3">
+            <div className="p-2 sm:p-2.5 bg-teacher-chalk/10 rounded-xl flex-shrink-0">
+              <Download className="w-5 h-5 sm:w-6 sm:h-6 text-teacher-chalk" />
+            </div>
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold text-teacher-ink">
+                Downloads
+              </h1>
+              <p className="text-sm sm:text-base text-teacher-inkLight mt-0.5">
+                Your exported files
+              </p>
+            </div>
           </div>
 
           <button
             onClick={loadDownloads}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-teacher-ink bg-white border border-teacher-inkLight/20 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+            className="flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-teacher-ink bg-white border border-teacher-inkLight/20 rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-50 self-start sm:self-auto"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
+            <span>Refresh</span>
           </button>
         </div>
 
@@ -266,59 +268,66 @@ const DownloadsPage = () => {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -10 }}
-                      className="p-4 hover:bg-gray-50 transition-colors"
+                      className="p-4 sm:p-5 hover:bg-gray-50 transition-colors"
                     >
-                      <div className="flex items-center justify-between gap-4">
+                      {/* Mobile-first card layout */}
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
                         {/* File Info */}
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-3 mb-2">
+                          {/* Badges row */}
+                          <div className="flex flex-wrap items-center gap-2 mb-2">
                             <FormatBadge format={download.format} />
                             <StatusBadge status={download.status} />
                             {download.status === 'COMPLETED' && download.emailSent && (
-                              <span className="inline-flex items-center gap-1 text-xs text-gray-500">
+                              <span className="hidden sm:inline-flex items-center gap-1 text-xs text-gray-500">
                                 <Mail className="w-3 h-3" />
                                 Email sent
                               </span>
                             )}
                           </div>
 
-                          <h3 className="font-medium text-teacher-ink truncate">
+                          {/* Title */}
+                          <h3 className="font-semibold text-teacher-ink text-base sm:text-lg leading-tight mb-2">
                             {download.contentTitle}
                           </h3>
 
-                          <div className="flex items-center gap-4 mt-1 text-sm text-teacher-inkLight">
-                            <span>{formatFileSize(download.fileSize)}</span>
-                            <span>•</span>
-                            <span>{formatDate(download.createdAt)}</span>
-                            {download.completedAt && download.createdAt !== download.completedAt && (
-                              <>
-                                <span>•</span>
-                                <span className="text-green-600">
-                                  Completed {formatDate(download.completedAt)}
-                                </span>
-                              </>
+                          {/* Metadata - simplified for mobile */}
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-teacher-inkLight">
+                            <span className="font-medium">{formatFileSize(download.fileSize)}</span>
+                            <span className="hidden sm:inline">•</span>
+                            <span className="text-teacher-inkLight/80">
+                              {new Date(download.createdAt).toLocaleDateString('en-US', {
+                                month: 'short',
+                                day: 'numeric',
+                              })}
+                            </span>
+                            {download.status === 'COMPLETED' && (
+                              <span className="text-green-600 font-medium flex items-center gap-1">
+                                <CheckCircle className="w-3 h-3" />
+                                <span className="hidden sm:inline">Ready</span>
+                              </span>
                             )}
                           </div>
 
                           {download.status === 'FAILED' && download.errorMessage && (
-                            <p className="mt-2 text-sm text-red-600">
-                              Error: {download.errorMessage}
+                            <p className="mt-2 text-xs sm:text-sm text-red-600 bg-red-50 px-2 py-1 rounded">
+                              {download.errorMessage}
                             </p>
                           )}
                         </div>
 
-                        {/* Actions */}
-                        <div className="flex items-center gap-2">
+                        {/* Actions - responsive layout */}
+                        <div className="flex items-center gap-2 mt-2 sm:mt-0 sm:flex-shrink-0">
                           {download.status === 'COMPLETED' && download.downloadUrl && (
                             <>
                               <a
                                 href={download.downloadUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex items-center gap-2 px-4 py-2 bg-teacher-chalk text-white rounded-lg hover:bg-teacher-chalk/90 transition-colors font-medium text-sm"
+                                className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 bg-teacher-chalk text-white rounded-xl hover:bg-teacher-chalk/90 transition-colors font-semibold text-sm shadow-sm"
                               >
                                 <Download className="w-4 h-4" />
-                                Download
+                                <span>Download</span>
                               </a>
 
                               {download.editUrl && (
@@ -326,25 +335,26 @@ const DownloadsPage = () => {
                                   href={download.editUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="flex items-center gap-2 px-3 py-2 text-teacher-ink bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors text-sm"
+                                  className="flex items-center justify-center gap-2 px-3 py-2.5 text-teacher-ink bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors text-sm font-medium"
                                   title="Edit in Presenton"
                                 >
                                   <Edit3 className="w-4 h-4" />
+                                  <span className="sm:hidden">Edit</span>
                                 </a>
                               )}
                             </>
                           )}
 
                           {(download.status === 'QUEUED' || download.status === 'PROCESSING') && (
-                            <div className="flex items-center gap-2 px-4 py-2 text-blue-600 bg-blue-50 rounded-lg text-sm">
+                            <div className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 text-blue-700 bg-blue-50 rounded-xl text-sm font-medium">
                               <Loader2 className="w-4 h-4 animate-spin" />
-                              Processing...
+                              <span>Processing...</span>
                             </div>
                           )}
 
                           <button
                             onClick={() => setDeleteModal({ open: true, download })}
-                            className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                            className="p-2.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors"
                             title="Delete"
                           >
                             <Trash2 className="w-4 h-4" />

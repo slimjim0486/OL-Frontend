@@ -423,7 +423,16 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
       </button>
 
       {isOpen && (
-        <div className="export-dropdown">
+        <>
+          {/* Mobile backdrop - clickable to close */}
+          <div
+            className="export-backdrop"
+            onClick={() => {
+              setIsOpen(false);
+              setShowOptions(false);
+            }}
+          />
+          <div className="export-dropdown">
           <div className="export-dropdown-header">
             <span>Export Options</span>
             <button
@@ -596,6 +605,7 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
             </button>
           </div>
         </div>
+        </>
       )}
 
       {/* Export Loading Modal */}

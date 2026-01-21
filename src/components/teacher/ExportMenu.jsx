@@ -146,23 +146,24 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
 
           try {
             const statusResponse = await teacherAPI.getDownload(exportId);
-            const exportData = statusResponse.data?.export;
+            const exportData = statusResponse.data;
 
             if (exportData?.status === 'COMPLETED' && exportData?.downloadUrl) {
               // Auto-download the file
               const link = document.createElement('a');
               link.href = exportData.downloadUrl;
               link.download = exportData.filename || `${contentTitle} - Orbit Learn.pptx`;
-              link.target = '_blank';
               document.body.appendChild(link);
               link.click();
               document.body.removeChild(link);
 
               setIsOpen(false);
 
-              // Show success toast
-              setSuccessExportType('pptx');
-              setShowSuccessToast(true);
+              // Show success toast after a brief delay to ensure download started
+              setTimeout(() => {
+                setSuccessExportType('pptx');
+                setShowSuccessToast(true);
+              }, 500);
               return true;
             } else if (exportData?.status === 'FAILED') {
               throw new Error(exportData.errorMessage || 'Export failed');

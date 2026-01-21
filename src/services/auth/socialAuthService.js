@@ -128,19 +128,40 @@ export const appleSignIn = async () => {
   });
 
   console.log('[SocialAuth] Apple sign-in result:', JSON.stringify(result, null, 2));
+  console.log('[SocialAuth] Result keys:', result ? Object.keys(result) : 'null');
+  if (result?.result) {
+    console.log('[SocialAuth] Result.result keys:', Object.keys(result.result));
+  }
+  if (result?.response) {
+    console.log('[SocialAuth] Result.response keys:', Object.keys(result.response));
+  }
 
-  // The plugin returns identityToken in result.result
-  if (result?.result?.identityToken) {
+  // Try multiple possible locations for the identity token
+  const identityToken =
+    result?.result?.identityToken ||
+    result?.result?.credential?.identityToken ||
+    result?.response?.identityToken ||
+    result?.identityToken ||
+    result?.credential?.identityToken ||
+    result?.result?.idToken ||
+    result?.idToken;
+
+  if (identityToken) {
+    console.log('[SocialAuth] Found identity token');
     return {
-      identityToken: result.result.identityToken,
+      identityToken,
       user: {
-        email: result.result.email,
-        givenName: result.result.givenName,
-        familyName: result.result.familyName,
+        email: result?.result?.email || result?.response?.email || result?.email,
+        givenName: result?.result?.givenName || result?.response?.givenName || result?.givenName ||
+                   result?.result?.fullName?.givenName || result?.response?.fullName?.givenName,
+        familyName: result?.result?.familyName || result?.response?.familyName || result?.familyName ||
+                    result?.result?.fullName?.familyName || result?.response?.fullName?.familyName,
       },
     };
   }
 
+  // Log the full result for debugging if no token found
+  console.error('[SocialAuth] Could not find identity token. Full result:', JSON.stringify(result, null, 2));
   throw new Error('No identity token received from Apple');
 };
 

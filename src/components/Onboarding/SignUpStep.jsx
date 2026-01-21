@@ -3,14 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import ForgotPasswordModal from './ForgotPasswordModal';
 import GoogleSignInButton from './GoogleSignInButton';
-import AppleSignInButton from './AppleSignInButton';
 
 const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchToSignUp }) => {
   const { t } = useTranslation('auth');
-  const { signUp, signIn, googleSignIn, appleSignIn, isLoading } = useAuth();
+  const { signUp, signIn, googleSignIn, isLoading } = useAuth();
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
-  const [appleLoading, setAppleLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     email: '',
@@ -150,43 +148,6 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
     setApiError(error || 'Google sign in failed');
   };
 
-  const handleAppleSuccess = async (identityToken, user) => {
-    setAppleLoading(true);
-    setApiError('');
-
-    try {
-      const result = await appleSignIn(identityToken, user);
-      // Track signup completion for analytics (only for new users)
-      if (result.isNewUser) {
-        window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push({
-          event: 'signup_complete',
-          signup_method: 'apple',
-          user_type: 'parent'
-        });
-        if (typeof window.fbq === 'function') {
-          window.fbq('track', 'CompleteRegistration');
-        }
-        if (typeof window.ttq !== 'undefined') {
-          window.ttq.track('CompleteRegistration');
-        }
-      }
-      // Pass the full result with isAppleAuth flag so OnboardingFlow can handle appropriately
-      onComplete?.({
-        ...result,
-        isAppleAuth: true,
-      });
-    } catch (err) {
-      setApiError(err.message || 'Apple sign in failed');
-    } finally {
-      setAppleLoading(false);
-    }
-  };
-
-  const handleAppleError = (error) => {
-    setApiError(error || 'Apple sign in failed');
-  };
-
   return (
     <div className="signup-step">
       <div className="step-header">
@@ -277,7 +238,7 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
           </div>
         )}
 
-        <button type="submit" className="btn btn-primary" disabled={isLoading || googleLoading || appleLoading}>
+        <button type="submit" className="btn btn-primary" disabled={isLoading || googleLoading}>
           {isLoading ? (
             <>
               <span className="loading-spinner" />
@@ -297,29 +258,13 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
         <GoogleSignInButton
           onSuccess={handleGoogleSuccess}
           onError={handleGoogleError}
-          disabled={isLoading || googleLoading || appleLoading}
+          disabled={isLoading || googleLoading}
           text={isSignIn ? 'signin_with' : 'continue_with'}
         />
         {googleLoading && (
           <div className="google-loading-overlay">
             <span className="loading-spinner" />
             <span>{t('login.signingInWithGoogle')}</span>
-          </div>
-        )}
-      </div>
-
-      {/* Apple Sign-In (iOS only) */}
-      <div className="apple-signin-wrapper">
-        <AppleSignInButton
-          onSuccess={handleAppleSuccess}
-          onError={handleAppleError}
-          disabled={isLoading || googleLoading || appleLoading}
-          text={isSignIn ? 'signin_with' : 'continue_with'}
-        />
-        {appleLoading && (
-          <div className="apple-loading-overlay">
-            <span className="loading-spinner" />
-            <span>Signing in with Apple...</span>
           </div>
         )}
       </div>
@@ -400,27 +345,6 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
           border-radius: 4px;
           font-size: 14px;
           color: #666;
-        }
-
-        .apple-signin-wrapper {
-          position: relative;
-          margin-bottom: 16px;
-        }
-
-        .apple-loading-overlay {
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          background: rgba(0, 0, 0, 0.9);
-          border-radius: 4px;
-          font-size: 14px;
-          color: #fff;
         }
 
         @media (max-width: 480px) {

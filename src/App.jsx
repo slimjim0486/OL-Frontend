@@ -135,6 +135,7 @@ const TeacherGradingPage = lazyWithRetry(() => import(/* webpackChunkName: "teac
 const GoogleDriveCallbackPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/GoogleDriveCallbackPage'));
 const GoogleAuthCallbackPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-auth" */ './pages/teacher/GoogleAuthCallbackPage'));
 const SamplePreviewPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/SamplePreviewPage'));
+const DownloadsPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-settings" */ './pages/teacher/DownloadsPage'));
 
 // Admin Pages
 const AdminLoginPage = lazyWithRetry(() => import(/* webpackChunkName: "admin" */ './pages/admin/AdminLoginPage'));
@@ -587,6 +588,16 @@ const teacherRoutes = [
         element: (
             <ProtectedTeacherRoute>
                 <TeacherHelpPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // Downloads (exported lesson files)
+    {
+        path: 'downloads',
+        element: (
+            <ProtectedTeacherRoute>
+                <DownloadsPage />
             </ProtectedTeacherRoute>
         ),
     },

@@ -1164,6 +1164,67 @@ export const teacherAPI = {
     return { blob, filename };
   },
 
+  // ============================================
+  // ASYNC EXPORTS (with email notification)
+  // ============================================
+
+  /**
+   * Queue async PPTX export (sends email when ready)
+   * @param {string} contentId - Content ID
+   * @param {Object} options - Export options
+   */
+  exportContentPPTXAsync: async (contentId, options = {}) => {
+    return teacherRequest(`/export/${contentId}/pptx-async`, {
+      method: 'POST',
+      body: JSON.stringify(options),
+    });
+  },
+
+  /**
+   * Queue async PDF export (sends email when ready)
+   * @param {string} contentId - Content ID
+   * @param {Object} options - Export options
+   */
+  exportContentPDFAsync: async (contentId, options = {}) => {
+    return teacherRequest(`/export/${contentId}/pdf-async`, {
+      method: 'POST',
+      body: JSON.stringify(options),
+    });
+  },
+
+  // ============================================
+  // DOWNLOADS (Teacher's exported files)
+  // ============================================
+
+  /**
+   * Get list of teacher's exports (Downloads page)
+   * @param {number} page - Page number (default 1)
+   * @param {number} limit - Items per page (default 20)
+   */
+  getDownloads: async (page = 1, limit = 20) => {
+    return teacherRequest(`/export/downloads?page=${page}&limit=${limit}`, { method: 'GET' });
+  },
+
+  /**
+   * Get single export details
+   * @param {string} exportId - Export ID
+   */
+  getDownload: async (exportId) => {
+    return teacherRequest(`/export/downloads/${exportId}`, { method: 'GET' });
+  },
+
+  /**
+   * Delete an export
+   * @param {string} exportId - Export ID
+   */
+  deleteDownload: async (exportId) => {
+    return teacherRequest(`/export/downloads/${exportId}`, { method: 'DELETE' });
+  },
+
+  // ============================================
+  // GOOGLE DRIVE
+  // ============================================
+
   /**
    * Check Google Drive connection status
    */

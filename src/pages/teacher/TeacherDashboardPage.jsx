@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { SuggestionBox } from '../../components/SuggestionBox';
 import SampleContentSection from '../../components/teacher/SampleContentSection';
+import FeatureAnnouncementBanner from '../../components/teacher/FeatureAnnouncementBanner';
 
 const TeacherDashboardPage = () => {
   const { t } = useTranslation('teacher');
@@ -234,6 +235,9 @@ const TeacherDashboardPage = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Feature Announcement Banner - Downloads Feature */}
+      <FeatureAnnouncementBanner />
 
       {/* Simplified Stats - Just 2 Cards */}
       <div ref={statsCardsRef} className="grid grid-cols-2 gap-4 mb-8">

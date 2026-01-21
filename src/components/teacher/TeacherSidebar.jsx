@@ -27,6 +27,7 @@ import {
   ClipboardList,
   Target,
   Globe,
+  Download,
 } from 'lucide-react';
 
 const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
@@ -85,6 +86,7 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
       section: t('sidebar.sections.account'),
       items: [
         { icon: BarChart3, label: t('quota.title'), path: buildPath('/teacher/usage') },
+        { icon: Download, label: t('nav.downloads', 'Downloads'), path: buildPath('/teacher/downloads') },
         { icon: Settings, label: t('nav.settings'), path: buildPath('/teacher/settings') },
         // Sign Out - only shown on mobile for easy access
         ...(isMobile ? [{ icon: LogOut, label: t('common:nav.logout'), path: '#signout', isSignOut: true }] : []),

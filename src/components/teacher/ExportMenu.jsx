@@ -28,6 +28,10 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
   });
   const menuRef = useRef(null);
 
+  // Ref-based guard to prevent duplicate exports from rapid clicks
+  // This updates synchronously, unlike state which is batched/async
+  const isExportingRef = useRef(false);
+
   // Check if this is a lesson (only lessons can be exported to PPTX)
   const isLesson = contentType === 'LESSON';
 
@@ -60,6 +64,13 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
   };
 
   const handleExportPDF = async () => {
+    // Synchronous guard to prevent duplicate exports from rapid clicks
+    if (isExportingRef.current) {
+      console.log('Export already in progress, ignoring duplicate click');
+      return;
+    }
+    isExportingRef.current = true;
+
     setIsExporting(true);
     setExportType('pdf');
     onExportStart?.();
@@ -82,6 +93,7 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
       console.error('Export error:', error);
       alert('Failed to export PDF. Please try again.');
     } finally {
+      isExportingRef.current = false;
       setIsExporting(false);
       setExportType(null);
       onExportEnd?.();
@@ -89,12 +101,20 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
   };
 
   const handleExportPPTX = async () => {
+    // Synchronous guard to prevent duplicate exports from rapid clicks
+    if (isExportingRef.current) {
+      console.log('Export already in progress, ignoring duplicate click');
+      return;
+    }
+    isExportingRef.current = true;
+
     setIsExporting(true);
     setExportType('pptx');
     onExportStart?.();
 
     try {
-      const { blob, filename } = await teacherAPI.exportContentPPTX(contentId, {
+      // Queue the async export (stores in R2, sends email when ready)
+      const queueResponse = await teacherAPI.exportContentPPTXAsync(contentId, {
         theme: options.theme,
         slideStyle: options.slideStyle,
         includeAnswers: options.includeAnswers,
@@ -102,21 +122,64 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
         includeInfographic: options.includeInfographic,
       });
 
-      // Create download link
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
+      if (!queueResponse.success) {
+        throw new Error(queueResponse.error || 'Failed to queue export');
+      }
 
-      setIsOpen(false);
+      const exportId = queueResponse.data?.exportId;
+
+      // Poll for completion (auto-download when ready)
+      const maxAttempts = 60; // Poll for up to 5 minutes (60 * 5s)
+      let attempts = 0;
+
+      const pollForCompletion = async () => {
+        while (attempts < maxAttempts) {
+          attempts++;
+          await new Promise(resolve => setTimeout(resolve, 5000)); // Wait 5 seconds
+
+          try {
+            const statusResponse = await teacherAPI.getDownload(exportId);
+            const exportData = statusResponse.data?.export;
+
+            if (exportData?.status === 'COMPLETED' && exportData?.downloadUrl) {
+              // Auto-download the file
+              const link = document.createElement('a');
+              link.href = exportData.downloadUrl;
+              link.download = exportData.filename || `${contentTitle} - Orbit Learn.pptx`;
+              link.target = '_blank';
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+
+              setIsOpen(false);
+              return true;
+            } else if (exportData?.status === 'FAILED') {
+              throw new Error(exportData.errorMessage || 'Export failed');
+            }
+            // Still processing, continue polling
+          } catch (pollError) {
+            console.error('Poll error:', pollError);
+            // Continue polling unless it's a definitive failure
+          }
+        }
+        return false;
+      };
+
+      const downloadedSuccessfully = await pollForCompletion();
+
+      if (!downloadedSuccessfully) {
+        // Timed out - user will get email notification
+        alert('Your PowerPoint is still being generated. You\'ll receive an email when it\'s ready, or check your Downloads page.');
+      }
     } catch (error) {
       console.error('PPTX export error:', error);
-      alert('Failed to export PowerPoint. Please try again.');
+      if (error.message?.includes('already in progress')) {
+        alert('An export is already in progress for this content. Check your Downloads page.');
+      } else {
+        alert('Failed to export PowerPoint. Please try again.');
+      }
     } finally {
+      isExportingRef.current = false;
       setIsExporting(false);
       setExportType(null);
       onExportEnd?.();
@@ -171,6 +234,13 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
       return;
     }
 
+    // Synchronous guard to prevent duplicate exports from rapid clicks
+    if (isExportingRef.current) {
+      console.log('Export already in progress, ignoring duplicate click');
+      return;
+    }
+    isExportingRef.current = true;
+
     setIsExporting(true);
     setExportType('drive');
     onExportStart?.();
@@ -191,6 +261,7 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
       console.error('Drive save error:', error);
       alert('Failed to save to Google Drive. Please try again.');
     } finally {
+      isExportingRef.current = false;
       setIsExporting(false);
       setExportType(null);
       onExportEnd?.();

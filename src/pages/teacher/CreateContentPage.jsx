@@ -247,16 +247,6 @@ const CreateContentPage = () => {
 
   // Apply template to lesson details and show in chat
   const applyTemplate = (template, isStarter = false) => {
-    // DEBUG: Log the template being applied
-    console.log('[TEMPLATE DEBUG] Frontend - Applying template:', {
-      name: template.name,
-      id: template.id,
-      isStarter,
-      hasStructure: !!template.structure,
-      sections: template.structure?.sections?.map(s => ({ title: s.title, type: s.type })) || null,
-      fullTemplate: template,
-    });
-
     setSelectedTemplate(template);
 
     // Pre-fill lesson details from template
@@ -514,16 +504,6 @@ const CreateContentPage = () => {
 
     try {
       if (useStreamingGeneration) {
-        // DEBUG: Log what we're sending to the API
-        console.log('[TEMPLATE DEBUG] Frontend - Sending to generateFullLesson:', {
-          topic: lessonDetails.topic,
-          hasSelectedTemplate: !!selectedTemplate,
-          templateName: selectedTemplate?.name || null,
-          templateId: selectedTemplate?.id || null,
-          hasTemplateStructure: !!selectedTemplate?.structure,
-          templateSections: selectedTemplate?.structure?.sections?.map(s => s.title) || null,
-        });
-
         // Use the new streaming split generation
         const result = await teacherAPI.generateFullLesson(
           {

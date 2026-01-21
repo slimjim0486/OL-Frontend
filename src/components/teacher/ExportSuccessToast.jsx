@@ -33,10 +33,10 @@ const ExportSuccessToast = ({
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          initial={{ opacity: 0, y: 50, x: '-50%' }}
-          animate={{ opacity: 1, y: 0, x: '-50%' }}
-          exit={{ opacity: 0, y: 50, x: '-50%' }}
-          className="fixed bottom-6 left-1/2 z-50 bg-white rounded-2xl shadow-xl border border-teacher-chalk/20 p-4 max-w-sm sm:max-w-md"
+          initial={{ opacity: 0, y: 50 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 50 }}
+          className="fixed bottom-4 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-50 bg-white rounded-2xl shadow-xl border border-teacher-chalk/20 p-4 sm:max-w-md sm:w-auto"
           style={{
             boxShadow: '0 10px 40px -10px rgba(45, 90, 74, 0.3), 0 4px 12px -2px rgba(0, 0, 0, 0.1)'
           }}
@@ -75,13 +75,13 @@ const ExportSuccessToast = ({
               </div>
             </div>
 
-            {/* Close button */}
+            {/* Close button - larger tap target on mobile */}
             <button
               onClick={onClose}
-              className="p-1.5 hover:bg-teacher-chalk/10 rounded-full transition-colors flex-shrink-0"
+              className="p-2 sm:p-1.5 -mr-1 hover:bg-teacher-chalk/10 rounded-full transition-colors flex-shrink-0"
               aria-label="Dismiss"
             >
-              <X className="w-4 h-4 text-teacher-inkLight" />
+              <X className="w-5 h-5 sm:w-4 sm:h-4 text-teacher-inkLight" />
             </button>
           </div>
 

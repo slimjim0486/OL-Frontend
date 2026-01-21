@@ -5,6 +5,7 @@ import { teacherAPI } from '../../services/api/teacherAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import ExportMenu from '../../components/teacher/ExportMenu';
 import ExportLoadingModal from '../../components/teacher/ExportLoadingModal';
+import ExportSuccessToast from '../../components/teacher/ExportSuccessToast';
 import './ContentEditorPage.css';
 import {
   Eye,
@@ -657,6 +658,8 @@ export default function ContentEditorPage() {
   // Export state
   const [exporting, setExporting] = useState(false);
   const [exportType, setExportType] = useState(null);
+  const [showSuccessToast, setShowSuccessToast] = useState(false);
+  const [successExportType, setSuccessExportType] = useState(null);
 
   useEffect(() => {
     fetchContent();
@@ -784,23 +787,63 @@ export default function ContentEditorPage() {
     setExporting(true);
     setExportType('pptx');
     try {
-      const { blob, filename } = await teacherAPI.exportContentPPTX(id, {
+      // Queue the async export
+      console.log('[Export] Starting async PPTX export for:', id);
+      const queueResponse = await teacherAPI.exportContentPPTXAsync(id, {
         theme: 'professional',
         slideStyle: 'focused',
         includeAnswers: true,
         includeTeacherNotes: true,
         includeInfographic: true,
       });
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-      setSuccessMessage('PowerPoint downloaded successfully!');
-      setTimeout(() => setSuccessMessage(null), 3000);
+      console.log('[Export] Queue response:', queueResponse);
+
+      if (!queueResponse.success) {
+        throw new Error(queueResponse.error || 'Failed to queue export');
+      }
+
+      const exportId = queueResponse.data?.exportId;
+      console.log('[Export] Export ID:', exportId);
+
+      // Poll for completion
+      const maxAttempts = 60;
+      let attempts = 0;
+
+      while (attempts < maxAttempts) {
+        attempts++;
+        await new Promise(resolve => setTimeout(resolve, 5000));
+
+        try {
+          const statusResponse = await teacherAPI.getDownload(exportId);
+          const exportData = statusResponse.data;
+          console.log('[Export] Poll attempt', attempts, '- Status:', exportData?.status);
+
+          if (exportData?.status === 'COMPLETED' && exportData?.downloadUrl) {
+            console.log('[Export] Export completed! Downloading from:', exportData.downloadUrl);
+            const link = document.createElement('a');
+            link.href = exportData.downloadUrl;
+            link.download = exportData.filename || `${content?.title || 'Export'} - Orbit Learn.pptx`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            // Show success toast
+            setTimeout(() => {
+              setSuccessExportType('pptx');
+              setShowSuccessToast(true);
+            }, 500);
+            return;
+          } else if (exportData?.status === 'FAILED') {
+            throw new Error(exportData.errorMessage || 'Export failed');
+          }
+        } catch (pollError) {
+          console.error('Poll error:', pollError);
+        }
+      }
+
+      // Timed out
+      setSuccessMessage('Your PowerPoint is still being generated. Check your Downloads page or email.');
+      setTimeout(() => setSuccessMessage(null), 5000);
     } catch (err) {
       setError(err.message || 'Failed to export PowerPoint');
     } finally {
@@ -2005,6 +2048,13 @@ export default function ContentEditorPage() {
         isOpen={exporting}
         exportType={exportType}
         contentTitle={content?.title}
+      />
+
+      {/* Export Success Toast */}
+      <ExportSuccessToast
+        isVisible={showSuccessToast}
+        onClose={() => setShowSuccessToast(false)}
+        exportType={successExportType}
       />
     </div>
   );

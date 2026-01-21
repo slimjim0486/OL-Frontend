@@ -121,6 +121,7 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
 
     try {
       // Queue the async export (stores in R2, sends email when ready)
+      console.log('[Export] Starting async PPTX export for:', contentId);
       const queueResponse = await teacherAPI.exportContentPPTXAsync(contentId, {
         theme: options.theme,
         slideStyle: options.slideStyle,
@@ -128,12 +129,14 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
         includeTeacherNotes: options.includeTeacherNotes,
         includeInfographic: options.includeInfographic,
       });
+      console.log('[Export] Queue response:', queueResponse);
 
       if (!queueResponse.success) {
         throw new Error(queueResponse.error || 'Failed to queue export');
       }
 
       const exportId = queueResponse.data?.exportId;
+      console.log('[Export] Export ID:', exportId);
 
       // Poll for completion (auto-download when ready)
       const maxAttempts = 60; // Poll for up to 5 minutes (60 * 5s)
@@ -147,8 +150,10 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
           try {
             const statusResponse = await teacherAPI.getDownload(exportId);
             const exportData = statusResponse.data;
+            console.log('[Export] Poll attempt', attempts, '- Status:', exportData?.status);
 
             if (exportData?.status === 'COMPLETED' && exportData?.downloadUrl) {
+              console.log('[Export] Export completed! Downloading from:', exportData.downloadUrl);
               // Auto-download the file
               const link = document.createElement('a');
               link.href = exportData.downloadUrl;
@@ -160,6 +165,7 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
               setIsOpen(false);
 
               // Show success toast after a brief delay to ensure download started
+              console.log('[Export] Showing success toast');
               setTimeout(() => {
                 setSuccessExportType('pptx');
                 setShowSuccessToast(true);

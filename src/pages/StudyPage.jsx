@@ -360,15 +360,15 @@ const StudyPage = () => {
                         ) : (
                             <>
                                 {/* iPad Split View: Lesson Content (left) | Chat (right) */}
-                                {/* Mobile: Stacked with lesson on top, chat below */}
+                                {/* Mobile: Stacked with lesson on top (60%), chat below (40%) */}
                                 {/* Native app: minimal horizontal padding, normal vertical */}
-                                <div className={`w-full md:w-[55%] lg:w-[60%] h-[45%] md:h-full overflow-hidden flex flex-col study-lesson-pane ${isNativeApp() ? '' : 'p-2 md:p-4'}`}>
+                                <div className={`w-full md:w-[55%] lg:w-[60%] h-[60%] md:h-full overflow-hidden flex flex-col study-lesson-pane ${isNativeApp() ? '' : 'p-2 md:p-4'}`}>
                                     <LessonView
                                         lesson={activeLesson}
                                         onComplete={handleLessonComplete}
                                     />
                                 </div>
-                                <div className={`w-full md:w-[45%] lg:w-[40%] h-[55%] md:h-full overflow-hidden flex flex-col study-chat-pane ${isNativeApp() ? '' : 'p-2 md:p-4 md:pl-0'}`}>
+                                <div className={`w-full md:w-[45%] lg:w-[40%] h-[40%] md:h-full overflow-hidden flex flex-col study-chat-pane ${isNativeApp() ? '' : 'p-2 md:p-4 md:pl-0'}`}>
                                     <ChatInterface
                                         lesson={activeLesson}
                                         onInteraction={handleChatInteraction}

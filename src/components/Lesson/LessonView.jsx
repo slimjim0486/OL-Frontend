@@ -2,6 +2,9 @@ import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, PlayCircle, Star, Clock, FileText, Layers, Sparkles, CheckCircle, Image as ImageIcon, FileType, HelpCircle } from 'lucide-react';
+
+// Mobile breakpoint for hiding toolbar (toolbar appears on text selection anyway)
+const MOBILE_BREAKPOINT = 768;
 import DOMPurify from 'dompurify';
 import { FlashcardCreator } from '../Flashcards';
 import { useFlashcards } from '../../hooks/useFlashcards';
@@ -265,6 +268,17 @@ const LessonView = ({ lesson, onComplete, showContentViewer = false }) => {
     const [showVocabulary, setShowVocabulary] = useState(false);
     const [viewMode, setViewMode] = useState('structured'); // 'structured' | 'content'
     const [viewPreferences, setViewPreferences] = useState({ zoom: 1, currentPage: 1 });
+
+    // Mobile detection - hide toolbar on mobile (it appears on text selection anyway)
+    const [isMobile, setIsMobile] = useState(() =>
+        typeof window !== 'undefined' ? window.innerWidth < MOBILE_BREAKPOINT : false
+    );
+
+    useEffect(() => {
+        const handleResize = () => setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
 
     // Exercise state
     const [exercises, setExercises] = useState([]);
@@ -741,8 +755,8 @@ const LessonView = ({ lesson, onComplete, showContentViewer = false }) => {
                     )}
                 </div>
 
-                    {/* Selection Toolbar */}
-                    <SelectionToolbar />
+                    {/* Selection Toolbar - Hidden on mobile (appears on text selection anyway) */}
+                    {!isMobile && <SelectionToolbar />}
                 </HighlightableContent>
                         </div>
                     )}

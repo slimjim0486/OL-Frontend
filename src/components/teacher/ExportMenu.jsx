@@ -10,9 +10,19 @@ import ExportSuccessToast from './ExportSuccessToast';
 import './ExportMenu.css';
 
 /**
+ * Detect if user is on a mobile device
+ */
+const isMobileDevice = () => {
+  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints && navigator.maxTouchPoints > 2);
+};
+
+/**
  * Download file from URL - works on mobile browsers
  * Mobile browsers don't support download attribute for cross-origin URLs,
  * so we fetch the file as a blob and create a local URL
+ *
+ * Returns: { success: boolean, fallbackNeeded: boolean }
  */
 const downloadFile = async (url, filename) => {
   try {
@@ -37,19 +47,27 @@ const downloadFile = async (url, filename) => {
     }, 100);
 
     console.log('[Download] File download triggered successfully');
-    return true;
+    return { success: true, fallbackNeeded: false };
   } catch (error) {
-    console.error('[Download] Blob download failed, trying direct link:', error);
-    // Fallback: try direct link (works on desktop)
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    return true;
+    console.error('[Download] Blob download failed:', error);
+
+    // On desktop, try direct link as fallback
+    if (!isMobileDevice()) {
+      console.log('[Download] Trying direct link fallback (desktop)');
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      return { success: true, fallbackNeeded: false };
+    }
+
+    // On mobile, signal that we need to show fallback UI
+    console.log('[Download] Mobile fallback needed - direct user to Downloads page');
+    return { success: false, fallbackNeeded: true };
   }
 };
 
@@ -157,11 +175,16 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
             console.log('[Export] Export completed! Downloading from:', exportData.downloadUrl);
             // Auto-download the file (blob-based for mobile compatibility)
             const filename = exportData.filename || `${contentTitle} - Orbit Learn.pdf`;
-            await downloadFile(exportData.downloadUrl, filename);
+            const downloadResult = await downloadFile(exportData.downloadUrl, filename);
 
             setIsOpen(false);
 
-            // Show success toast after a brief delay to ensure download started
+            if (downloadResult.fallbackNeeded) {
+              // Mobile fallback: direct user to Downloads page or email
+              alert('Your PDF is ready! You can access it from:\n\n• Your Downloads page in Orbit Learn\n• The email we sent to your account\n\nTap OK to continue.');
+            }
+
+            // Show success toast after a brief delay
             console.log('[Export] Showing success toast');
             setTimeout(() => {
               setSuccessExportType('pdf');
@@ -244,11 +267,16 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
               console.log('[Export] Export completed! Downloading from:', exportData.downloadUrl);
               // Auto-download the file (blob-based for mobile compatibility)
               const filename = exportData.filename || `${contentTitle} - Orbit Learn.pptx`;
-              await downloadFile(exportData.downloadUrl, filename);
+              const downloadResult = await downloadFile(exportData.downloadUrl, filename);
 
               setIsOpen(false);
 
-              // Show success toast after a brief delay to ensure download started
+              if (downloadResult.fallbackNeeded) {
+                // Mobile fallback: direct user to Downloads page or email
+                alert('Your PowerPoint is ready! You can access it from:\n\n• Your Downloads page in Orbit Learn\n• The email we sent to your account\n\nTap OK to continue.');
+              }
+
+              // Show success toast after a brief delay
               console.log('[Export] Showing success toast');
               setTimeout(() => {
                 setSuccessExportType('pptx');

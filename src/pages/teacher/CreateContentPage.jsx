@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
@@ -139,10 +139,15 @@ const LESSON_TYPES = [
 
 const CreateContentPage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { buildPath } = useLocalizedPath();
   const { teacher, quota, refreshQuota, handleSessionExpired } = useTeacherAuth();
   const chatEndRef = useRef(null);
   const inputRef = useRef(null);
+
+  // Template state
+  const [selectedTemplate, setSelectedTemplate] = useState(null);
+  const [loadingTemplate, setLoadingTemplate] = useState(false);
 
   // Chat state
   const [messages, setMessages] = useState([
@@ -203,6 +208,76 @@ const CreateContentPage = () => {
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  // Load template from query params
+  useEffect(() => {
+    const templateId = searchParams.get('templateId');
+    const starterTemplateName = searchParams.get('starterTemplate');
+
+    const loadTemplate = async () => {
+      setLoadingTemplate(true);
+      try {
+        if (templateId) {
+          // Load user's saved template
+          const result = await teacherAPI.getTemplate(templateId);
+          if (result.success && result.data) {
+            applyTemplate(result.data, false);
+          }
+        } else if (starterTemplateName) {
+          // Load starter template by name
+          const result = await teacherAPI.getStarterTemplates();
+          if (result.success && result.data) {
+            const starter = result.data.find(t => t.name === starterTemplateName);
+            if (starter) {
+              applyTemplate(starter, true);
+            }
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load template:', err);
+      } finally {
+        setLoadingTemplate(false);
+      }
+    };
+
+    if (templateId || starterTemplateName) {
+      loadTemplate();
+    }
+  }, [searchParams]);
+
+  // Apply template to lesson details and show in chat
+  const applyTemplate = (template, isStarter = false) => {
+    setSelectedTemplate(template);
+
+    // Pre-fill lesson details from template
+    setLessonDetails(prev => ({
+      ...prev,
+      subject: template.subject || prev.subject,
+      gradeLevel: template.gradeLevel || prev.gradeLevel,
+      // Set lesson type based on content type
+      lessonType: template.contentType === 'LESSON' ? 'full' : 'guide',
+    }));
+
+    // Build a description of the template structure
+    const sections = template.structure?.sections || [];
+    const sectionNames = sections.map(s => s.title).join(', ');
+
+    // Update messages to show Ollie acknowledging the template
+    setMessages([
+      {
+        id: 1,
+        sender: 'ollie',
+        text: `Hi! I see you want to use the "${template.name}" template${isStarter ? ' (Starter)' : ''}!\n\n` +
+              `This template includes:\n` +
+              `${sections.map(s => `• ${s.title}`).join('\n')}\n\n` +
+              `Just tell me the **topic** you want to teach, and I'll generate content following this structure.`,
+        timestamp: new Date(),
+      }
+    ]);
+
+    // Show options panel ready for input
+    setConversationStage('initial');
+  };
 
   const addMessage = (sender, text) => {
     const newMessage = {
@@ -446,6 +521,9 @@ const CreateContentPage = () => {
             includeInfographic: lessonDetails.includeInfographic,
             quizQuestionCount: 10,
             flashcardCount: 15,
+            // Pass template structure if using a template
+            templateStructure: selectedTemplate?.structure || undefined,
+            templateId: selectedTemplate?.id || undefined,
           },
           (progress) => {
             // Update progress state for UI
@@ -511,6 +589,9 @@ const CreateContentPage = () => {
           includeActivities: lessonDetails.includeActivities,
           includeAssessment: lessonDetails.includeQuiz,
           additionalContext: lessonDetails.additionalNotes,
+          // Pass template structure if using a template
+          templateStructure: selectedTemplate?.structure || undefined,
+          templateId: selectedTemplate?.id || undefined,
         });
 
         if (result.success) {
@@ -622,6 +703,41 @@ const CreateContentPage = () => {
               </div>
             </div>
           </div>
+
+          {/* Template Loading State */}
+          {loadingTemplate && (
+            <div className="px-4 sm:px-6 py-3 bg-teacher-paper/50 border-b border-teacher-ink/10 flex items-center gap-2">
+              <Loader2 className="w-4 h-4 text-teacher-chalk animate-spin" />
+              <span className="text-sm text-teacher-inkLight">Loading template...</span>
+            </div>
+          )}
+
+          {/* Template Badge - Show when using a template */}
+          {selectedTemplate && !loadingTemplate && (
+            <div className="px-4 sm:px-6 py-2 bg-teacher-gold/10 border-b border-teacher-gold/20 flex items-center gap-2">
+              <div className="w-6 h-6 rounded-lg bg-teacher-gold/20 flex items-center justify-center">
+                <FileText className="w-3.5 h-3.5 text-teacher-gold" />
+              </div>
+              <span className="text-sm text-teacher-ink">
+                Using template: <strong>{selectedTemplate.name}</strong>
+              </span>
+              <button
+                onClick={() => {
+                  setSelectedTemplate(null);
+                  setMessages([{
+                    id: 1,
+                    sender: 'ollie',
+                    text: "Hi! I'm Ollie, your teaching assistant!\n\nTell me what you'd like to create today. You can describe your lesson idea, and I'll help you build something amazing for your students.",
+                    timestamp: new Date(),
+                  }]);
+                  navigate(buildPath('/teacher/content/create'), { replace: true });
+                }}
+                className="ml-auto text-xs text-teacher-gold hover:text-teacher-goldDark underline"
+              >
+                Clear template
+              </button>
+            </div>
+          )}
 
           {/* Input Mode Tabs - Prominent Card Style */}
           <div className="px-4 sm:px-6 py-4 border-b border-teacher-ink/10 bg-gradient-to-b from-teacher-paper/80 to-white">

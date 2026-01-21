@@ -79,26 +79,74 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
     onExportStart?.();
 
     try {
-      const { blob, filename } = await teacherAPI.exportContentPDF(contentId, options);
+      // Queue the async export (stores in R2, sends email when ready)
+      console.log('[Export] Starting async PDF export for:', contentId);
+      const queueResponse = await teacherAPI.exportContentPDFAsync(contentId, {
+        includeAnswers: options.includeAnswers,
+        includeTeacherNotes: options.includeTeacherNotes,
+        paperSize: options.paperSize,
+        colorScheme: options.colorScheme,
+      });
+      console.log('[Export] Queue response:', queueResponse);
 
-      // Create download link
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
+      if (!queueResponse.success) {
+        throw new Error(queueResponse.error || 'Failed to queue export');
+      }
 
-      setIsOpen(false);
+      const exportId = queueResponse.data?.exportId;
+      console.log('[Export] Export ID:', exportId);
 
-      // Show success toast
-      setSuccessExportType('pdf');
-      setShowSuccessToast(true);
+      // Poll for completion (auto-download when ready)
+      const maxAttempts = 60; // Poll for up to 5 minutes (60 * 5s)
+      let attempts = 0;
+
+      while (attempts < maxAttempts) {
+        attempts++;
+        await new Promise(resolve => setTimeout(resolve, 5000)); // Wait 5 seconds
+
+        try {
+          const statusResponse = await teacherAPI.getDownload(exportId);
+          const exportData = statusResponse.data;
+          console.log('[Export] Poll attempt', attempts, '- Status:', exportData?.status);
+
+          if (exportData?.status === 'COMPLETED' && exportData?.downloadUrl) {
+            console.log('[Export] Export completed! Downloading from:', exportData.downloadUrl);
+            // Auto-download the file
+            const link = document.createElement('a');
+            link.href = exportData.downloadUrl;
+            link.download = exportData.filename || `${contentTitle} - Orbit Learn.pdf`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            setIsOpen(false);
+
+            // Show success toast after a brief delay to ensure download started
+            console.log('[Export] Showing success toast');
+            setTimeout(() => {
+              setSuccessExportType('pdf');
+              setShowSuccessToast(true);
+            }, 500);
+            return;
+          } else if (exportData?.status === 'FAILED') {
+            throw new Error(exportData.errorMessage || 'Export failed');
+          }
+          // Still processing, continue polling
+        } catch (pollError) {
+          console.error('Poll error:', pollError);
+          // Continue polling unless it's a definitive failure
+        }
+      }
+
+      // Timed out - user will get email notification
+      alert('Your PDF is still being generated. You\'ll receive an email when it\'s ready, or check your Downloads page.');
     } catch (error) {
-      console.error('Export error:', error);
-      alert('Failed to export PDF. Please try again.');
+      console.error('PDF export error:', error);
+      if (error.message?.includes('already in progress')) {
+        alert('An export is already in progress for this content. Check your Downloads page.');
+      } else {
+        alert('Failed to export PDF. Please try again.');
+      }
     } finally {
       isExportingRef.current = false;
       setIsExporting(false);

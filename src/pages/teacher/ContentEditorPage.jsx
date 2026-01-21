@@ -759,22 +759,62 @@ export default function ContentEditorPage() {
     setExporting(true);
     setExportType('pdf');
     try {
-      const { blob, filename } = await teacherAPI.exportContentPDF(id, {
+      // Queue the async export
+      console.log('[Export] Starting async PDF export for:', id);
+      const queueResponse = await teacherAPI.exportContentPDFAsync(id, {
         includeAnswers: true,
         includeTeacherNotes: true,
         paperSize: 'letter',
         colorScheme: 'color',
       });
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-      setSuccessMessage('PDF downloaded successfully!');
-      setTimeout(() => setSuccessMessage(null), 3000);
+      console.log('[Export] Queue response:', queueResponse);
+
+      if (!queueResponse.success) {
+        throw new Error(queueResponse.error || 'Failed to queue export');
+      }
+
+      const exportId = queueResponse.data?.exportId;
+      console.log('[Export] Export ID:', exportId);
+
+      // Poll for completion
+      const maxAttempts = 60;
+      let attempts = 0;
+
+      while (attempts < maxAttempts) {
+        attempts++;
+        await new Promise(resolve => setTimeout(resolve, 5000));
+
+        try {
+          const statusResponse = await teacherAPI.getDownload(exportId);
+          const exportData = statusResponse.data;
+          console.log('[Export] Poll attempt', attempts, '- Status:', exportData?.status);
+
+          if (exportData?.status === 'COMPLETED' && exportData?.downloadUrl) {
+            console.log('[Export] Export completed! Downloading from:', exportData.downloadUrl);
+            const link = document.createElement('a');
+            link.href = exportData.downloadUrl;
+            link.download = exportData.filename || `${content?.title || 'Export'} - Orbit Learn.pdf`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            // Show success toast
+            setTimeout(() => {
+              setSuccessExportType('pdf');
+              setShowSuccessToast(true);
+            }, 500);
+            return;
+          } else if (exportData?.status === 'FAILED') {
+            throw new Error(exportData.errorMessage || 'Export failed');
+          }
+        } catch (pollError) {
+          console.error('Poll error:', pollError);
+        }
+      }
+
+      // Timed out
+      setSuccessMessage('Your PDF is still being generated. Check your Downloads page or email.');
+      setTimeout(() => setSuccessMessage(null), 5000);
     } catch (err) {
       setError(err.message || 'Failed to export PDF');
     } finally {

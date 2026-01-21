@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Image, Sparkles, Clock, RefreshCw, Trash2, Loader2, ZoomIn, ChevronDown, ChevronUp, ArrowRight, Mic, FileText, BookOpen, HelpCircle } from 'lucide-react';
+import { Send, Image, Sparkles, Clock, RefreshCw, Trash2, Loader2, ZoomIn, ChevronDown, ChevronUp, ArrowRight, Mic, FileText, BookOpen, HelpCircle, MoreHorizontal, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import Ollie from '../Avatar/Ollie';
@@ -23,6 +23,9 @@ import { voiceAPI } from '../../services/api/voiceAPI';
 // Maximum messages allowed in demo mode before prompting sign-up
 const DEMO_MESSAGE_LIMIT = 3;
 const DEMO_STORAGE_KEY = 'orbit_demo_chat_count';
+
+// Mobile breakpoint
+const MOBILE_BREAKPOINT = 768;
 
 // Helper to get/set demo count from localStorage
 const getDemoCountFromStorage = () => {
@@ -120,6 +123,21 @@ const ChatInterface = ({
 
     // Suggested questions collapsed state (collapsed by default)
     const [showSuggestedQuestions, setShowSuggestedQuestions] = useState(false);
+
+    // Mobile detection for optimized layout
+    const [isMobile, setIsMobile] = useState(() =>
+        typeof window !== 'undefined' ? window.innerWidth < MOBILE_BREAKPOINT : false
+    );
+    const [showMobileMenu, setShowMobileMenu] = useState(false);
+
+    // Update mobile state on resize
+    useEffect(() => {
+        const handleResize = () => {
+            setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
+        };
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
 
     const handleExpandView = (type, data) => {
         setExpandedView({ isOpen: true, type, data });
@@ -808,53 +826,79 @@ const ChatInterface = ({
 
     return (
         <div className={`flex-1 flex flex-col bg-white rounded-2xl md:rounded-3xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] md:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] border-3 md:border-4 border-black overflow-hidden ${demoMode ? 'h-full' : ''}`}>
-            {/* Header */}
-            <div className="bg-nanobanana-yellow border-b-4 border-black p-4 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                    <div className={demoMode ? "scale-75 origin-left" : ""}>
-                        <Ollie />
+            {/* Header - Ultra-compact "Pocket Buddy" style on mobile */}
+            {isMobile ? (
+                <div className="bg-gradient-to-r from-amber-300 via-yellow-300 to-amber-300 border-b-3 border-black px-3 py-1.5 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                        {/* Compact Ollie with glow ring */}
+                        <div className="relative">
+                            <div className="absolute inset-0 bg-green-400 rounded-full blur-sm animate-pulse opacity-60" style={{ transform: 'scale(1.1)' }} />
+                            <img
+                                src="/assets/images/ollie-avatar.png"
+                                alt="Ollie"
+                                className="relative w-8 h-8 rounded-full border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] object-cover"
+                            />
+                            <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-green-500 border-2 border-black rounded-full" />
+                        </div>
+                        <span className="font-black text-sm tracking-tight text-gray-900">Ollie</span>
                     </div>
-                    <div>
-                        <h2 className="font-bold text-xl font-comic">Chat with Ollie</h2>
-                        <div className="flex items-center gap-2 text-xs font-bold opacity-70">
-                            <span className="flex items-center gap-1">
-                                <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                                Online
-                            </span>
-                            {activeLesson && (
-                                <span className="flex items-center gap-1 ml-2">
-                                    <Clock className="w-3 h-3" />
-                                    {getCurrentLessonTimeSpent()}
+
+                    <div className="flex items-center gap-1">
+                        {!demoMode && <SafetyIndicator flags={safetyFlags} showDetails={false} />}
+                        {!demoMode && messages.length > 1 && (
+                            <button
+                                onClick={handleClearChat}
+                                className="p-1.5 hover:bg-black/10 rounded-full transition-colors"
+                                title="Clear chat"
+                            >
+                                <Trash2 className="w-4 h-4 text-gray-700" />
+                            </button>
+                        )}
+                    </div>
+                </div>
+            ) : (
+                /* Desktop Header - Full experience */
+                <div className="bg-nanobanana-yellow border-b-4 border-black p-4 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <div className={demoMode ? "scale-75 origin-left" : ""}>
+                            <Ollie />
+                        </div>
+                        <div>
+                            <h2 className="font-bold text-xl font-comic">Chat with Ollie</h2>
+                            <div className="flex items-center gap-2 text-xs font-bold opacity-70">
+                                <span className="flex items-center gap-1">
+                                    <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                                    Online
                                 </span>
-                            )}
+                                {activeLesson && (
+                                    <span className="flex items-center gap-1 ml-2">
+                                        <Clock className="w-3 h-3" />
+                                        {getCurrentLessonTimeSpent()}
+                                    </span>
+                                )}
+                            </div>
                         </div>
                     </div>
+
+                    <div className="flex items-center gap-2">
+                        {!demoMode && <SafetyIndicator flags={safetyFlags} showDetails={true} />}
+                        {!demoMode && messages.length > 1 && (
+                            <button
+                                onClick={handleClearChat}
+                                className="p-2 hover:bg-black/10 rounded-full transition-colors"
+                                title="Clear chat"
+                            >
+                                <Trash2 className="w-5 h-5 text-gray-600" />
+                            </button>
+                        )}
+                        {!demoMode && (
+                            <button className="p-2 hover:bg-black/10 rounded-full transition-colors">
+                                <Sparkles className="w-6 h-6" />
+                            </button>
+                        )}
+                    </div>
                 </div>
-
-                <div className="flex items-center gap-2">
-                    {/* Safety Indicator */}
-                    {!demoMode && (
-                        <SafetyIndicator flags={safetyFlags} showDetails={true} />
-                    )}
-
-                    {/* Clear Chat Button */}
-                    {!demoMode && messages.length > 1 && (
-                        <button
-                            onClick={handleClearChat}
-                            className="p-2 hover:bg-black/10 rounded-full transition-colors"
-                            title="Clear chat"
-                        >
-                            <Trash2 className="w-5 h-5 text-gray-600" />
-                        </button>
-                    )}
-
-                    {!demoMode && (
-                        <button className="p-2 hover:bg-black/10 rounded-full transition-colors">
-                            <Sparkles className="w-6 h-6" />
-                        </button>
-                    )}
-                </div>
-            </div>
+            )}
 
             {/* Error Banner */}
             <AnimatePresence>
@@ -877,8 +921,8 @@ const ChatInterface = ({
                 )}
             </AnimatePresence>
 
-            {/* Messages Area */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 no-scrollbar">
+            {/* Messages Area - Optimized for mobile with softer bubble design */}
+            <div className={`flex-1 overflow-y-auto no-scrollbar ${isMobile ? 'p-2 space-y-2 bg-gradient-to-b from-amber-50/30 to-white' : 'p-4 space-y-4'}`}>
                 {/* Welcome message if no messages - shows personalized greeting naturally */}
                 {displayMessages.length === 0 && !isSessionStarting && chatContext?.welcomeMessage && (
                     <motion.div
@@ -886,14 +930,16 @@ const ChatInterface = ({
                         animate={{ opacity: 1, y: 0 }}
                         className="flex justify-start"
                     >
-                        <div className="flex items-end gap-2">
-                            <img
-                                src="/assets/images/ollie-avatar.png"
-                                alt="Ollie"
-                                className="w-8 h-8 rounded-full border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] flex-shrink-0"
-                            />
-                            <div className="max-w-[80%] p-3 rounded-2xl border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] rounded-bl-none bg-gray-100 text-black">
-                                <p className="font-medium text-base whitespace-pre-wrap">
+                        <div className="flex items-end gap-1.5">
+                            {!isMobile && (
+                                <img
+                                    src="/assets/images/ollie-avatar.png"
+                                    alt="Ollie"
+                                    className="w-8 h-8 rounded-full border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] flex-shrink-0"
+                                />
+                            )}
+                            <div className={`max-w-[88%] md:max-w-[80%] rounded-2xl ${isMobile ? 'rounded-tl-lg bg-gradient-to-br from-gray-100 to-gray-50 border border-gray-200 shadow-sm px-3 py-2' : 'border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] rounded-bl-none bg-gray-100 p-3'} text-black`}>
+                                <p className={`whitespace-pre-wrap ${isMobile ? 'text-[13px] leading-relaxed font-medium' : 'font-medium text-base'}`}>
                                     {chatContext.welcomeMessage}
                                 </p>
                             </div>
@@ -908,11 +954,11 @@ const ChatInterface = ({
                         animate={{ opacity: 1, y: 0 }}
                         className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}
                     >
-                        {/* Regular text message */}
+                        {/* Regular text message - Soft bubble design on mobile */}
                         {msg.messageType === 'text' && (
-                            <div className={`flex items-end gap-2 ${msg.type === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
-                                {/* Ollie avatar for bot messages */}
-                                {msg.type === 'bot' && (
+                            <div className={`flex items-end gap-1.5 md:gap-2 ${msg.type === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
+                                {/* Ollie avatar for bot messages - hidden on mobile to save space */}
+                                {msg.type === 'bot' && !isMobile && (
                                     <img
                                         src="/assets/images/ollie-avatar.png"
                                         alt="Ollie"
@@ -920,21 +966,29 @@ const ChatInterface = ({
                                     />
                                 )}
                                 <div
-                                    className={`max-w-[80%] p-3 rounded-2xl border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] ${
-                                        msg.type === 'user'
-                                            ? 'bg-nanobanana-blue text-white rounded-br-none'
-                                            : msg.isError
-                                                ? 'bg-red-50 text-red-800 rounded-bl-none border-red-300'
-                                                : 'bg-gray-100 text-black rounded-bl-none'
+                                    className={`max-w-[88%] md:max-w-[80%] rounded-2xl ${
+                                        isMobile
+                                            ? msg.type === 'user'
+                                                ? 'bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-br-sm px-3 py-2 shadow-md'
+                                                : msg.isError
+                                                    ? 'bg-red-50 text-red-800 rounded-bl-sm border border-red-200 px-3 py-2'
+                                                    : 'bg-gradient-to-br from-gray-100 to-gray-50 text-black rounded-tl-sm border border-gray-200 px-3 py-2 shadow-sm'
+                                            : `border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] p-3 ${
+                                                msg.type === 'user'
+                                                    ? 'bg-nanobanana-blue text-white rounded-br-none'
+                                                    : msg.isError
+                                                        ? 'bg-red-50 text-red-800 rounded-bl-none border-red-300'
+                                                        : 'bg-gray-100 text-black rounded-bl-none'
+                                            }`
                                     }`}
                                 >
-                                    <p className="font-medium text-base whitespace-pre-wrap">
+                                    <p className={`whitespace-pre-wrap ${isMobile ? 'text-[13px] leading-relaxed font-medium' : 'font-medium text-base'}`}>
                                         {msg.text}
                                         {msg.isStreaming && (
                                             <span className="inline-block w-1.5 h-4 ml-1 bg-current animate-pulse" />
                                         )}
                                     </p>
-                                    {msg.safetyFlags && msg.safetyFlags.length > 0 && (
+                                    {msg.safetyFlags && msg.safetyFlags.length > 0 && !isMobile && (
                                         <div className="mt-2 pt-2 border-t border-gray-300 flex items-center gap-1 text-xs text-gray-500">
                                             <span>Content reviewed for safety</span>
                                         </div>
@@ -1097,64 +1151,88 @@ const ChatInterface = ({
                     </motion.div>
                 ))}
 
-                {/* Typing indicator - Ollie avatar with animated dots */}
+                {/* Typing indicator - Minimal bubble on mobile, full avatar on desktop */}
                 {(isTyping || demoTyping || isToolLoading) && !isStreaming && (
                     <motion.div
                         initial={{ opacity: 0, scale: 0.8 }}
                         animate={{ opacity: 1, scale: 1 }}
                         className="flex justify-start"
                     >
-                        <div className="relative">
-                            {/* Ollie circular avatar */}
-                            <motion.div
-                                className="w-12 h-12"
-                                animate={{ y: [-2, 2] }}
-                                transition={{
-                                    duration: 1.5,
-                                    repeat: Infinity,
-                                    repeatType: 'reverse',
-                                    ease: 'easeInOut',
-                                }}
-                            >
-                                <img
-                                    src="/assets/images/ollie-avatar.png"
-                                    alt="Ollie thinking"
-                                    className="w-full h-full object-cover rounded-full border-3 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
-                                />
-                            </motion.div>
-                            {/* Animated typing dots */}
-                            <motion.div
-                                initial={{ opacity: 0, scale: 0 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                className="absolute -bottom-1 -right-1 bg-white px-2 py-1.5 rounded-full border-2 border-black shadow-md"
-                            >
-                                <div className="flex gap-1">
-                                    <motion.div
-                                        animate={{ y: [0, -4, 0] }}
-                                        transition={{ repeat: Infinity, duration: 0.6, delay: 0 }}
-                                        className="w-2 h-2 bg-nanobanana-blue rounded-full"
-                                    />
-                                    <motion.div
-                                        animate={{ y: [0, -4, 0] }}
-                                        transition={{ repeat: Infinity, duration: 0.6, delay: 0.15 }}
-                                        className="w-2 h-2 bg-nanobanana-blue rounded-full"
-                                    />
-                                    <motion.div
-                                        animate={{ y: [0, -4, 0] }}
-                                        transition={{ repeat: Infinity, duration: 0.6, delay: 0.3 }}
-                                        className="w-2 h-2 bg-nanobanana-blue rounded-full"
-                                    />
+                        {isMobile ? (
+                            /* Mobile: Compact typing bubble */
+                            <div className="bg-gradient-to-br from-gray-100 to-gray-50 rounded-2xl rounded-tl-sm border border-gray-200 px-3 py-2 shadow-sm">
+                                <div className="flex items-center gap-1.5">
+                                    <div className="flex gap-1">
+                                        <motion.div
+                                            animate={{ scale: [1, 1.3, 1] }}
+                                            transition={{ repeat: Infinity, duration: 0.8, delay: 0 }}
+                                            className="w-2 h-2 bg-gray-400 rounded-full"
+                                        />
+                                        <motion.div
+                                            animate={{ scale: [1, 1.3, 1] }}
+                                            transition={{ repeat: Infinity, duration: 0.8, delay: 0.2 }}
+                                            className="w-2 h-2 bg-gray-400 rounded-full"
+                                        />
+                                        <motion.div
+                                            animate={{ scale: [1, 1.3, 1] }}
+                                            transition={{ repeat: Infinity, duration: 0.8, delay: 0.4 }}
+                                            className="w-2 h-2 bg-gray-400 rounded-full"
+                                        />
+                                    </div>
                                 </div>
-                            </motion.div>
-                        </div>
+                            </div>
+                        ) : (
+                            /* Desktop: Full Ollie avatar with dots */
+                            <div className="relative">
+                                <motion.div
+                                    className="w-12 h-12"
+                                    animate={{ y: [-2, 2] }}
+                                    transition={{
+                                        duration: 1.5,
+                                        repeat: Infinity,
+                                        repeatType: 'reverse',
+                                        ease: 'easeInOut',
+                                    }}
+                                >
+                                    <img
+                                        src="/assets/images/ollie-avatar.png"
+                                        alt="Ollie thinking"
+                                        className="w-full h-full object-cover rounded-full border-3 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
+                                    />
+                                </motion.div>
+                                <motion.div
+                                    initial={{ opacity: 0, scale: 0 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    className="absolute -bottom-1 -right-1 bg-white rounded-full border-2 border-black shadow-md px-2 py-1.5"
+                                >
+                                    <div className="flex gap-1">
+                                        <motion.div
+                                            animate={{ y: [0, -3, 0] }}
+                                            transition={{ repeat: Infinity, duration: 0.6, delay: 0 }}
+                                            className="w-2 h-2 bg-nanobanana-blue rounded-full"
+                                        />
+                                        <motion.div
+                                            animate={{ y: [0, -3, 0] }}
+                                            transition={{ repeat: Infinity, duration: 0.6, delay: 0.15 }}
+                                            className="w-2 h-2 bg-nanobanana-blue rounded-full"
+                                        />
+                                        <motion.div
+                                            animate={{ y: [0, -3, 0] }}
+                                            transition={{ repeat: Infinity, duration: 0.6, delay: 0.3 }}
+                                            className="w-2 h-2 bg-nanobanana-blue rounded-full"
+                                        />
+                                    </div>
+                                </motion.div>
+                            </div>
+                        )}
                     </motion.div>
                 )}
 
                 <div ref={messagesEndRef} />
             </div>
 
-            {/* Suggested Questions - Collapsible */}
-            {!demoMode && displayMessages.length <= 2 && suggestedQuestions.length > 0 && (
+            {/* Suggested Questions - Hidden on mobile to save space */}
+            {!demoMode && !isMobile && displayMessages.length <= 2 && suggestedQuestions.length > 0 && (
                 <div className="px-4 pb-2">
                     <button
                         onClick={() => setShowSuggestedQuestions(!showSuggestedQuestions)}
@@ -1189,8 +1267,9 @@ const ChatInterface = ({
                 </div>
             )}
 
-            {/* Compact Action Bar - Space-efficient tools */}
-            {!demoMode && (
+            {/* Compact Action Bar - Hidden on mobile to maximize chat space */}
+            {/* Users can access these tools on tablet/desktop */}
+            {!demoMode && !isMobile && (
                 <>
                     <CompactActionBar
                         onGenerateFlashcards={handleGenerateFlashcards}
@@ -1233,8 +1312,8 @@ const ChatInterface = ({
                 </>
             )}
 
-            {/* Input Area */}
-            <div className="p-4 bg-white border-t-2 border-gray-200">
+            {/* Input Area - Sleek pill design on mobile */}
+            <div className={`bg-white ${isMobile ? 'px-2 py-2 border-t border-gray-100' : 'p-4 border-t-2 border-gray-200'}`}>
                 {demoMode ? (
                     demoLimitReached ? (
                         // Show sign-up CTA when limit reached
@@ -1242,78 +1321,99 @@ const ChatInterface = ({
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             onClick={() => navigate(buildPath('/onboarding'))}
-                            className="w-full flex items-center justify-center gap-2 p-3 bg-nanobanana-green text-white border-2 border-black rounded-xl hover:bg-green-600 transition-colors shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-y-[1px] active:shadow-none font-bold"
+                            className={`w-full flex items-center justify-center gap-2 font-bold transition-all active:scale-[0.98] ${
+                                isMobile
+                                    ? 'bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-full py-3 px-4 text-sm shadow-lg'
+                                    : 'bg-nanobanana-green text-white border-2 border-black rounded-xl p-3 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-y-[1px] active:shadow-none hover:bg-green-600'
+                            }`}
                         >
-                            <Sparkles className="w-5 h-5" />
-                            Sign Up Free to Keep Learning!
-                            <ArrowRight className="w-5 h-5" />
+                            <Sparkles className={isMobile ? 'w-4 h-4' : 'w-5 h-5'} />
+                            {isMobile ? 'Sign Up Free!' : 'Sign Up Free to Keep Learning!'}
+                            <ArrowRight className={isMobile ? 'w-4 h-4' : 'w-5 h-5'} />
                         </motion.button>
                     ) : (
                         // Interactive demo input
-                        <div className="flex gap-2">
+                        <div className={`flex items-center gap-1.5 ${isMobile ? 'bg-gray-100 rounded-full px-3 py-1' : 'gap-2'}`}>
                             <input
                                 ref={inputRef}
                                 type="text"
                                 value={input}
                                 onChange={(e) => handleInputChange(e.target.value)}
                                 onKeyDown={handleKeyDown}
-                                placeholder="Ask me anything! Try: What are dinosaurs?"
+                                placeholder={isMobile ? "Ask anything..." : "Ask me anything! Try: What are dinosaurs?"}
                                 disabled={demoTyping}
-                                className="flex-1 p-3 border-2 border-black rounded-xl focus:outline-none focus:ring-2 focus:ring-nanobanana-yellow shadow-[2px_2px_0px_0px_rgba(0,0,0,0.1)] disabled:bg-gray-100 disabled:cursor-not-allowed text-sm"
+                                className={`flex-1 bg-transparent focus:outline-none disabled:cursor-not-allowed ${
+                                    isMobile
+                                        ? 'text-sm py-2 placeholder:text-gray-400'
+                                        : 'border-2 border-black rounded-xl p-3 text-sm shadow-[2px_2px_0px_0px_rgba(0,0,0,0.1)] focus:ring-2 focus:ring-nanobanana-yellow disabled:bg-gray-100'
+                                }`}
                             />
                             <button
                                 onClick={handleSend}
                                 disabled={demoTyping || !input.trim()}
-                                className="p-3 bg-nanobanana-blue text-white border-2 border-black rounded-xl hover:bg-blue-600 transition-colors shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:shadow-none disabled:opacity-50 disabled:cursor-not-allowed"
+                                className={`transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
+                                    isMobile
+                                        ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-full p-2 shadow-md active:scale-95'
+                                        : 'bg-nanobanana-blue text-white border-2 border-black rounded-xl p-3 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:bg-blue-600 active:translate-y-[2px] active:shadow-none'
+                                }`}
                             >
-                                <Send className="w-5 h-5" />
+                                <Send className={isMobile ? 'w-4 h-4' : 'w-5 h-5'} />
                             </button>
                         </div>
                     )
                 ) : (
-                    <div className="flex gap-2">
+                    <div className={`flex items-center gap-1.5 ${isMobile ? 'bg-gray-100 rounded-full px-3 py-1' : 'gap-2'}`}>
                         <input
                             ref={inputRef}
                             type="text"
                             value={input}
                             onChange={(e) => handleInputChange(e.target.value)}
                             onKeyDown={handleKeyDown}
-                            placeholder={activeLesson ? "Ask Ollie about the lesson..." : "Upload a lesson to start chatting..."}
+                            placeholder={activeLesson ? (isMobile ? "Message Ollie..." : "Ask Ollie about the lesson...") : (isMobile ? "Upload a lesson first" : "Upload a lesson to start chatting...")}
                             disabled={isInputDisabled || isVoiceTranscribing}
-                            className="flex-1 p-3 border-2 border-black rounded-xl focus:outline-none focus:ring-2 focus:ring-nanobanana-yellow shadow-[2px_2px_0px_0px_rgba(0,0,0,0.1)] disabled:bg-gray-100 disabled:cursor-not-allowed"
+                            className={`flex-1 bg-transparent focus:outline-none disabled:cursor-not-allowed ${
+                                isMobile
+                                    ? 'text-sm py-2 placeholder:text-gray-400'
+                                    : 'border-2 border-black rounded-xl p-3 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.1)] focus:ring-2 focus:ring-nanobanana-yellow disabled:bg-gray-100'
+                            }`}
                         />
-                        {/* Voice Input Button */}
+                        {/* Voice Input Button - smaller on mobile */}
                         {canUseVoice && !isChatDisabled && (
                             <VoiceButton
                                 context="chat"
                                 onTranscription={handleVoiceRecording}
                                 disabled={isInputDisabled || isVoiceTranscribing}
+                                compact={isMobile}
                             />
                         )}
                         <button
                             onClick={handleSend}
                             disabled={isInputDisabled || !input.trim() || isVoiceTranscribing}
-                            className="p-3 bg-nanobanana-blue text-white border-2 border-black rounded-xl hover:bg-blue-600 transition-colors shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:shadow-none disabled:opacity-50 disabled:cursor-not-allowed"
+                            className={`transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
+                                isMobile
+                                    ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-full p-2 shadow-md active:scale-95'
+                                    : 'bg-nanobanana-blue text-white border-2 border-black rounded-xl p-3 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:bg-blue-600 active:translate-y-[2px] active:shadow-none'
+                            }`}
                         >
                             {isVoiceTranscribing ? (
-                                <Loader2 className="w-5 h-5 animate-spin" />
+                                <Loader2 className={isMobile ? 'w-4 h-4 animate-spin' : 'w-5 h-5 animate-spin'} />
                             ) : (
-                                <Send className="w-5 h-5" />
+                                <Send className={isMobile ? 'w-4 h-4' : 'w-5 h-5'} />
                             )}
                         </button>
                     </div>
                 )}
 
-                {/* Demo mode message counter */}
+                {/* Demo mode message counter - subtle on mobile */}
                 {demoMode && !demoLimitReached && (
-                    <div className="mt-1 flex items-center justify-between text-[10px] text-gray-400 px-1">
-                        <span>Press Enter to send</span>
-                        <span>{DEMO_MESSAGE_LIMIT - demoUserMessageCount} free messages left</span>
+                    <div className={`flex items-center justify-center text-gray-400 ${isMobile ? 'mt-1 text-[10px]' : 'mt-1 text-[10px] justify-between px-1'}`}>
+                        {!isMobile && <span>Press Enter to send</span>}
+                        <span>{DEMO_MESSAGE_LIMIT - demoUserMessageCount} free {isMobile ? 'left' : 'messages left'}</span>
                     </div>
                 )}
 
-                {/* Input hints */}
-                {!demoMode && !isChatDisabled && (
+                {/* Input hints - hidden on mobile to save space */}
+                {!demoMode && !isChatDisabled && !isMobile && (
                     <div className="mt-1 flex items-center justify-between text-[10px] text-gray-400 px-1">
                         <span>
                             {isVoiceTranscribing ? (

@@ -27,6 +27,17 @@ const ChildDashboard = () => {
     const [deletingLessonId, setDeletingLessonId] = useState(null);
     const [tutorialActive, setTutorialActive] = useState(false);
 
+    // Mobile detection - disable tutorial on mobile screens
+    const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
+
+    useEffect(() => {
+        const handleResize = () => {
+            setIsMobile(window.innerWidth < 768);
+        };
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
     // Refs for tutorial spotlight targets
     const sampleCarouselRef = useRef(null);
     const statsRowRef = useRef(null);
@@ -72,7 +83,12 @@ const ChildDashboard = () => {
     } = useFirstTimeExperience(currentProfile?.id);
 
     // Trigger tutorial when conditions are met (new user with empty lessons)
+    // IMPORTANT: Tutorial is disabled on mobile devices for better UX
     useEffect(() => {
+        // Skip tutorial on mobile - users will see it on tablet/desktop later
+        if (isMobile) {
+            return;
+        }
         // Only show tutorial for new users (no lessons) when data is loaded
         if (showTutorial && lessonsLoaded && !isLoadingLessons && (!recentLessons || recentLessons.length === 0)) {
             // Small delay to let the page render first
@@ -81,7 +97,7 @@ const ChildDashboard = () => {
             }, 500);
             return () => clearTimeout(timer);
         }
-    }, [showTutorial, lessonsLoaded, isLoadingLessons, recentLessons]);
+    }, [showTutorial, lessonsLoaded, isLoadingLessons, recentLessons, isMobile]);
 
     // Tutorial handlers
     const handleTutorialNext = () => {

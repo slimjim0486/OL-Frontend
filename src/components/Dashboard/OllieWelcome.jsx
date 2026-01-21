@@ -6,6 +6,9 @@ import { useChatContext } from '../../context/ChatContext';
 import { useEncouragementSafe } from '../../context/EncouragementContext';
 import { chatAPI } from '../../services/api/chatAPI';
 
+// Mobile breakpoint for stacked layout
+const MOBILE_BREAKPOINT = 768;
+
 /**
  * OllieWelcome
  *
@@ -25,6 +28,17 @@ const OllieWelcome = ({ childId, childName, ageGroup = 'OLDER', onSuggestionClic
   const [showStreakCelebration, setShowStreakCelebration] = useState(false);
   const [streakCount, setStreakCount] = useState(0);
   const hasFetched = useRef(false);
+
+  // Mobile detection for stacked layout
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < MOBILE_BREAKPOINT : false
+  );
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const encouragementContext = useEncouragementSafe();
 
@@ -152,8 +166,8 @@ const OllieWelcome = ({ childId, childName, ageGroup = 'OLDER', onSuggestionClic
           ))}
         </div>
 
-        {/* Content */}
-        <div className="relative p-5 flex items-start gap-4">
+        {/* Content - Stacked on mobile, side-by-side on desktop */}
+        <div className={`relative p-4 md:p-5 flex gap-3 md:gap-4 ${isMobile ? 'flex-col items-center' : 'flex-row items-start'}`}>
           {/* Ollie Avatar */}
           <motion.div
             animate={{
@@ -163,27 +177,30 @@ const OllieWelcome = ({ childId, childName, ageGroup = 'OLDER', onSuggestionClic
             className="flex-shrink-0"
           >
             <div className={`
-              w-20 h-20 rounded-full border-4 border-black
+              rounded-full border-4 border-black
               bg-gradient-to-br from-yellow-300 to-yellow-400
               shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]
               flex items-center justify-center
-              ${isYoung ? 'text-4xl' : 'text-3xl'}
+              ${isMobile ? 'w-16 h-16' : 'w-20 h-20'}
+              ${isYoung ? 'text-4xl' : isMobile ? 'text-2xl' : 'text-3xl'}
             `}>
               <span role="img" aria-label="Ollie">🦉</span>
             </div>
           </motion.div>
 
           {/* Speech Bubble */}
-          <div className="flex-1 min-w-0">
-            {/* Speech bubble arrow */}
-            <div
-              className="absolute left-[88px] top-8 w-0 h-0
-                border-t-[12px] border-t-transparent
-                border-r-[16px] border-r-white
-                border-b-[12px] border-b-transparent"
-            />
+          <div className={`min-w-0 ${isMobile ? 'w-full' : 'flex-1'}`}>
+            {/* Speech bubble arrow - only show on desktop */}
+            {!isMobile && (
+              <div
+                className="absolute left-[88px] top-8 w-0 h-0
+                  border-t-[12px] border-t-transparent
+                  border-r-[16px] border-r-white
+                  border-b-[12px] border-b-transparent"
+              />
+            )}
 
-            <div className="bg-white rounded-xl border-3 border-black p-4 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+            <div className={`bg-white rounded-xl border-3 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] ${isMobile ? 'p-3' : 'p-4'}`}>
               {isLoading ? (
                 <div className="flex items-center gap-2">
                   <motion.div
@@ -253,10 +270,10 @@ const OllieWelcome = ({ childId, childName, ageGroup = 'OLDER', onSuggestionClic
             </div>
           </div>
 
-          {/* Close Button */}
+          {/* Close Button - Absolute on mobile, inline on desktop */}
           <button
             onClick={() => setIsVisible(false)}
-            className="flex-shrink-0 w-8 h-8 rounded-full bg-white/80 hover:bg-white border-2 border-black flex items-center justify-center transition-colors"
+            className={`flex-shrink-0 w-8 h-8 rounded-full bg-white/80 hover:bg-white border-2 border-black flex items-center justify-center transition-colors ${isMobile ? 'absolute top-3 right-3' : ''}`}
           >
             <X className="w-4 h-4" />
           </button>

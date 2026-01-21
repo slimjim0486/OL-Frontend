@@ -1,6 +1,11 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { useLocation } from 'react-router-dom';
+import {
+  googleSignIn as socialGoogleSignIn,
+  initializeSocialAuth,
+  isNativePlatform,
+} from '../../services/auth/socialAuthService';
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
@@ -21,73 +26,12 @@ const getGoogleOAuthUrl = (isTeacherPortal) => {
 
   return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
 };
-// iOS client ID (from Google Cloud Console - iOS app type)
-const IOS_CLIENT_ID = '68364167744-uj0jvsgh46ug74710reervgchge14r3s.apps.googleusercontent.com';
-// Web client ID (for web browser sign-in)
-const WEB_CLIENT_ID = '68364167744-5ttmhcuhe9o4vb59duvqvlmhvovs56e0.apps.googleusercontent.com';
-
-let isInitialized = false;
-let GoogleAuthModule = null;
-
-// Dynamically load GoogleAuth module only on native platforms
-const getGoogleAuth = async () => {
-  if (!Capacitor.isNativePlatform()) {
-    return null;
-  }
-  if (!GoogleAuthModule) {
-    try {
-      const module = await import('@codetrix-studio/capacitor-google-auth');
-      GoogleAuthModule = module.GoogleAuth;
-    } catch (error) {
-      console.warn('[GoogleAuth] Plugin not available:', error);
-      return null;
-    }
-  }
-  return GoogleAuthModule;
-};
-
-const initGoogleAuth = async () => {
-  if (!Capacitor.isNativePlatform()) {
-    console.log('[GoogleAuth] Not native platform, skipping init');
-    return false;
-  }
-
-  if (isInitialized) {
-    console.log('[GoogleAuth] Already initialized');
-    return true;
-  }
-
-  const GoogleAuth = await getGoogleAuth();
-  if (!GoogleAuth) {
-    console.error('[GoogleAuth] Module not available');
-    return false;
-  }
-
-  try {
-    const platform = Capacitor.getPlatform();
-    // Use iOS client ID for iOS, web client ID for Android
-    const clientId = platform === 'ios' ? IOS_CLIENT_ID : WEB_CLIENT_ID;
-    console.log(`[GoogleAuth] Initializing for ${platform} with client ID...`);
-
-    await GoogleAuth.initialize({
-      clientId: clientId,
-      scopes: ['profile', 'email'],
-      grantOfflineAccess: true,
-    });
-    isInitialized = true;
-    console.log('[GoogleAuth] Initialized successfully');
-    return true;
-  } catch (error) {
-    console.error('[GoogleAuth] Failed to initialize:', error);
-    return false;
-  }
-};
 
 const GoogleSignInButton = ({ onSuccess, onError, disabled, text = 'continue_with' }) => {
   const buttonRef = useRef(null);
   const [isLoaded, setIsLoaded] = useState(false);
   const [scriptError, setScriptError] = useState(false);
-  const [isNative] = useState(Capacitor.isNativePlatform());
+  const [isNative] = useState(isNativePlatform());
   const [isSigningIn, setIsSigningIn] = useState(false);
   const location = useLocation();
 
@@ -104,11 +48,11 @@ const GoogleSignInButton = ({ onSuccess, onError, disabled, text = 'continue_wit
     onErrorRef.current = onError;
   }, [onSuccess, onError]);
 
-  // Initialize on mount for native platforms
+  // Initialize on mount for native platforms (shared with Apple)
   useEffect(() => {
     if (isNative) {
-      console.log('[GoogleAuth] Component mounted, initializing plugin...');
-      initGoogleAuth();
+      console.log('[GoogleAuth] Component mounted, initializing social auth...');
+      initializeSocialAuth();
     }
   }, [isNative]);
 
@@ -122,32 +66,13 @@ const GoogleSignInButton = ({ onSuccess, onError, disabled, text = 'continue_wit
 
     setIsSigningIn(true);
     try {
-      // Make sure initialized
-      const initialized = await initGoogleAuth();
-      if (!initialized) {
-        throw new Error('Google Auth failed to initialize');
-      }
-
-      // Get the dynamically loaded module
-      const GoogleAuth = await getGoogleAuth();
-      if (!GoogleAuth) {
-        throw new Error('Google Auth module not available');
-      }
-
-      console.log('[GoogleAuth] Calling signIn()...');
-      const result = await GoogleAuth.signIn();
-      console.log('[GoogleAuth] Sign-in result:', JSON.stringify(result, null, 2));
-
-      if (result && result.authentication && result.authentication.idToken) {
-        console.log('[GoogleAuth] Got ID token, calling onSuccess');
-        onSuccessRef.current?.(result.authentication.idToken);
-      } else {
-        throw new Error('No ID token received from Google');
-      }
+      const result = await socialGoogleSignIn();
+      console.log('[GoogleAuth] Got ID token, calling onSuccess');
+      onSuccessRef.current?.(result.idToken);
     } catch (error) {
       console.error('[GoogleAuth] Sign-in error:', error);
       // User cancelled is not really an error
-      if (error.message?.includes('canceled') || error.message?.includes('cancelled')) {
+      if (error.message?.includes('canceled') || error.message?.includes('cancelled') || error.message?.includes('user_cancelled')) {
         console.log('[GoogleAuth] User cancelled sign-in');
       } else {
         onErrorRef.current?.(error.message || 'Google Sign-In failed');

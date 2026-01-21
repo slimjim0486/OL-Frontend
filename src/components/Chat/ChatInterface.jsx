@@ -12,6 +12,7 @@ import ExpandedViewModal from './ExpandedViewModal';
 import CompactActionBar from './CompactActionBar';
 import { VoiceButton } from '../Voice';
 import { useVoice } from '../../context/VoiceContext';
+import { useAuth } from '../../context/AuthContext';
 import { useLessonContext } from '../../context/LessonContext';
 import { useChatContext } from '../../context/ChatContext';
 import { useEncouragementSafe } from '../../context/EncouragementContext';
@@ -116,7 +117,11 @@ const ChatInterface = ({
 
     // Voice input state
     const { canUseVoice } = useVoice();
+    const { currentProfile } = useAuth();
     const [isVoiceTranscribing, setIsVoiceTranscribing] = useState(false);
+
+    // Get child's preferred language for voice transcription (default to English)
+    const voiceLanguage = currentProfile?.preferredLanguage || 'en';
 
     // Expanded view modal state
     const [expandedView, setExpandedView] = useState({ isOpen: false, type: null, data: null });
@@ -1384,6 +1389,7 @@ const ChatInterface = ({
                                 onTranscription={handleVoiceRecording}
                                 disabled={isInputDisabled || isVoiceTranscribing}
                                 compact={isMobile}
+                                language={voiceLanguage}
                             />
                         )}
                         <button

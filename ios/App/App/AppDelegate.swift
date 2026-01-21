@@ -39,8 +39,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         print("[AppDelegate] Received URL: \(url.absoluteString)")
         print("[AppDelegate] URL scheme: \(url.scheme ?? "none")")
 
-        // Let Capacitor and its plugins (including GoogleAuth) handle the URL
-        // The Capacitor Google Auth plugin registers its own handler via NotificationCenter
+        // Handle Google Sign-In callback
+        var handled = GIDSignIn.sharedInstance.handle(url)
+        if handled {
+            print("[AppDelegate] URL handled by Google Sign-In")
+            return true
+        }
+
+        // Let Capacitor and its plugins handle the URL
         return ApplicationDelegateProxy.shared.application(app, open: url, options: options)
     }
 

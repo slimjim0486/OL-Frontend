@@ -15,6 +15,7 @@ const VoiceButton = ({
   onError,
   disabled = false,
   className = '',
+  language = 'en', // Default to English to prevent misdetection
 }) => {
   const { canUseVoice, voiceConfig } = useVoice();
   const [showTooltip, setShowTooltip] = useState(false);
@@ -29,12 +30,14 @@ const VoiceButton = ({
       if (contextId) {
         formData.append('contextId', contextId);
       }
+      // Always send language to prevent Whisper from misdetecting
+      formData.append('language', language);
       onTranscription?.({ blob, mimeType, duration, formData });
     } catch (error) {
       console.error('Failed to process recording:', error);
       onError?.(error);
     }
-  }, [context, contextId, onTranscription, onError]);
+  }, [context, contextId, onTranscription, onError, language]);
 
   const {
     isRecording,

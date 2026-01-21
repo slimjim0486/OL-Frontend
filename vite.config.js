@@ -18,12 +18,8 @@ export default defineConfig({
     // Use default esbuild minification
     minify: 'esbuild',
 
-    // Externalize native-only Capacitor plugins that aren't available in web builds
-    rollupOptions: {
-      external: [
-        '@codetrix-studio/capacitor-google-auth',
-      ],
-    },
+    // Note: Capacitor plugins need their JS wrapper bundled to set up native bridges
+    // The dynamic imports in our components handle web vs native differences
   },
 
   // Optimize dependency pre-bundling

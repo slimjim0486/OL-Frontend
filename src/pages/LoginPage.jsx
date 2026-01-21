@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLocalizedPath } from '../hooks/useLocalizedPath';
 import ForgotPasswordModal from '../components/Onboarding/ForgotPasswordModal';
 import GoogleSignInButton from '../components/Onboarding/GoogleSignInButton';
+import AppleSignInButton from '../components/Onboarding/AppleSignInButton';
 import { ExitIntentPopup } from '../components/Landing';
 
 const LoginPage = () => {
@@ -17,6 +18,7 @@ const LoginPage = () => {
   const {
     signIn,
     googleSignIn,
+    appleSignIn,
     isLoading,
     isAuthenticated,
     hasConsent,
@@ -35,6 +37,7 @@ const LoginPage = () => {
   const [apiError, setApiError] = useState('');
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [appleLoading, setAppleLoading] = useState(false);
 
   // Track if we just signed in to handle post-login redirect
   const justSignedIn = useRef(false);
@@ -146,6 +149,31 @@ const LoginPage = () => {
     setApiError(error || 'Google sign in failed');
   };
 
+  const handleAppleSuccess = async (identityToken, user) => {
+    setAppleLoading(true);
+    setApiError('');
+
+    try {
+      justSignedIn.current = true;
+      const result = await appleSignIn(identityToken, user);
+
+      // For new Apple users, redirect to onboarding consent step
+      if (result.isNewUser) {
+        window.location.href = `${buildPath('/onboarding')}?step=consent_method`;
+      }
+      // For existing users, useEffect will handle redirect based on their state
+    } catch (err) {
+      justSignedIn.current = false;
+      setApiError(err.message || 'Apple sign in failed');
+    } finally {
+      setAppleLoading(false);
+    }
+  };
+
+  const handleAppleError = (error) => {
+    setApiError(error || 'Apple sign in failed');
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-teal-50 flex flex-col">
       {/* SEO Meta Tags */}
@@ -240,7 +268,7 @@ const LoginPage = () => {
 
               <button
                 type="submit"
-                disabled={isLoading || googleLoading}
+                disabled={isLoading || googleLoading || appleLoading}
                 className="w-full bg-nanobanana-yellow text-black font-bold py-4 rounded-xl border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:shadow-none transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoading ? (
@@ -265,11 +293,11 @@ const LoginPage = () => {
             </div>
 
             {/* Google Sign-In */}
-            <div className="mb-6 relative">
+            <div className="mb-3 relative">
               <GoogleSignInButton
                 onSuccess={handleGoogleSuccess}
                 onError={handleGoogleError}
-                disabled={isLoading || googleLoading}
+                disabled={isLoading || googleLoading || appleLoading}
                 text="signin_with"
               />
               {googleLoading && (
@@ -279,6 +307,25 @@ const LoginPage = () => {
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                   </svg>
                   <span className="text-sm text-gray-600">Signing in with Google...</span>
+                </div>
+              )}
+            </div>
+
+            {/* Apple Sign-In (iOS only) */}
+            <div className="mb-6 relative">
+              <AppleSignInButton
+                onSuccess={handleAppleSuccess}
+                onError={handleAppleError}
+                disabled={isLoading || googleLoading || appleLoading}
+                text="signin_with"
+              />
+              {appleLoading && (
+                <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/90 rounded">
+                  <svg className="animate-spin h-5 w-5 text-white" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                  </svg>
+                  <span className="text-sm text-white">Signing in with Apple...</span>
                 </div>
               )}
             </div>

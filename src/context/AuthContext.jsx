@@ -248,6 +248,53 @@ export function AuthProvider({ children }) {
     }
   }, [safeSetItem]);
 
+  // Apple Sign-In function
+  const appleSignIn = useCallback(async (identityToken, user) => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const response = await authAPI.appleSignIn(identityToken, user);
+
+      if (!response.success) {
+        throw new Error(response.error || 'Apple sign in failed');
+      }
+
+      // Normalize API response
+      const data = response.data || response;
+      const parent = data.parent || data.user;
+      const childList = data.children || [];
+      const isNewUser = data.isNewUser || false;
+
+      if (!parent) {
+        throw new Error('Invalid login response: missing user data');
+      }
+
+      // Set user data
+      setUser(parent);
+      setChildProfiles(childList);
+
+      // Set first child as current profile and initialize storage
+      if (childList.length > 0) {
+        setCurrentProfile(childList[0]);
+        safeSetItem('current_profile_id', childList[0].id);
+        storageManager.initialize(parent.id, childList[0].id);
+      } else {
+        storageManager.initialize(parent.id, null);
+      }
+
+      // Ensure auth state is marked ready after explicit sign-in
+      setIsInitialized(true);
+
+      return { success: true, user: parent, children: childList, isNewUser };
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [safeSetItem]);
+
   // Sign out function - clears ALL user data
   const signOut = useCallback(async () => {
     try {
@@ -485,6 +532,7 @@ export function AuthProvider({ children }) {
     signUp,
     signIn,
     googleSignIn,
+    appleSignIn,
     signOut,
     verifyEmail,
     refreshAuth,
@@ -520,6 +568,7 @@ export function AuthProvider({ children }) {
     signUp,
     signIn,
     googleSignIn,
+    appleSignIn,
     signOut,
     verifyEmail,
     refreshAuth,

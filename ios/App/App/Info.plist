@@ -24,6 +24,10 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Orbit Learn needs camera access to take photos of worksheets, textbook pages, and other learning materials.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Orbit Learn needs microphone access to enable voice interaction during lessons, allowing your child to answer questions verbally.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Orbit Learn uses speech recognition to understand your child's spoken answers during interactive lessons.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Orbit Learn needs permission to save captured lesson images to your photo library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
@@ -32,15 +36,13 @@
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
 	<string>Main</string>
+	<key>UIDeviceFamily</key>
+	<array>
+		<integer>2</integer>
+	</array>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
 		<string>arm64</string>
-	</array>
-	<key>UISupportedInterfaceOrientations</key>
-	<array>
-		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>
@@ -51,6 +53,8 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>

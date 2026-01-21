@@ -17,7 +17,7 @@ const MeetOllieSection = () => {
   }));
 
   return (
-    <section className="py-20 bg-gradient-to-b from-white to-blue-50 relative overflow-hidden">
+    <section id="meet-ollie" className="py-20 bg-gradient-to-b from-white to-blue-50 relative overflow-hidden">
       {/* Decorative background elements */}
       <div className="absolute top-0 right-0 w-64 h-64 bg-nanobanana-yellow/10 rounded-full blur-3xl" />
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-nanobanana-blue/10 rounded-full blur-3xl" />

@@ -6,6 +6,7 @@ import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import ExportMenu from '../../components/teacher/ExportMenu';
 import ExportLoadingModal from '../../components/teacher/ExportLoadingModal';
 import ExportSuccessToast from '../../components/teacher/ExportSuccessToast';
+import SaveAsTemplateModal from '../../components/teacher/SaveAsTemplateModal';
 import './ContentEditorPage.css';
 import {
   Eye,
@@ -25,6 +26,7 @@ import {
   Calculator,
   Beaker,
   Languages,
+  Layout,
 } from 'lucide-react';
 
 // Teacher Color Palette
@@ -140,6 +142,14 @@ const DuplicateIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
     <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+  </svg>
+);
+
+const TemplateIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <line x1="3" y1="9" x2="21" y2="9" />
+    <line x1="9" y1="21" x2="9" y2="9" />
   </svg>
 );
 
@@ -710,6 +720,9 @@ export default function ContentEditorPage() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
+  // Save as template modal
+  const [showSaveAsTemplateModal, setShowSaveAsTemplateModal] = useState(false);
+
   // Expandable sections
   const [expandedSections, setExpandedSections] = useState({});
 
@@ -1221,6 +1234,20 @@ export default function ContentEditorPage() {
                 }}
               >
                 <DuplicateIcon /> Duplicate
+              </button>
+              <button
+                onClick={() => setShowSaveAsTemplateModal(true)}
+                style={styles.secondaryButton}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'translateY(-2px)';
+                  e.currentTarget.style.boxShadow = `0 4px 0 ${colors.inkLight}40`;
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = `0 3px 0 ${colors.inkLight}30`;
+                }}
+              >
+                <TemplateIcon /> Save as Template
               </button>
               <button
                 onClick={() => setShowDeleteModal(true)}
@@ -2144,6 +2171,25 @@ export default function ContentEditorPage() {
               </div>
             </motion.div>
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Save as Template Modal */}
+      <AnimatePresence>
+        {showSaveAsTemplateModal && content && (
+          <SaveAsTemplateModal
+            isOpen={showSaveAsTemplateModal}
+            onClose={(success) => {
+              setShowSaveAsTemplateModal(false);
+              if (success) {
+                setSuccessMessage('Template saved successfully!');
+                setTimeout(() => setSuccessMessage(null), 3000);
+              }
+            }}
+            contentId={id}
+            contentType={content.contentType}
+            contentTitle={content.title}
+          />
         )}
       </AnimatePresence>
 

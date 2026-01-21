@@ -1553,6 +1553,97 @@ export const teacherAPI = {
   },
 
   // ============================================
+  // CONTENT TEMPLATES
+  // ============================================
+
+  /**
+   * List all templates for the teacher
+   * @param {Object} params - { page, limit, sortBy, sortOrder, contentType, subject, gradeLevel, search }
+   */
+  listTemplates: async (params = {}) => {
+    const queryParams = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        queryParams.append(key, value);
+      }
+    });
+    return teacherRequest(`/templates?${queryParams}`, { method: 'GET' });
+  },
+
+  /**
+   * Get a template by ID
+   * @param {string} templateId - Template ID
+   */
+  getTemplate: async (templateId) => {
+    return teacherRequest(`/templates/${templateId}`, { method: 'GET' });
+  },
+
+  /**
+   * Get starter templates (system-provided)
+   */
+  getStarterTemplates: async () => {
+    return teacherRequest('/templates/starters', { method: 'GET' });
+  },
+
+  /**
+   * Get template statistics
+   */
+  getTemplateStats: async () => {
+    return teacherRequest('/templates/stats', { method: 'GET' });
+  },
+
+  /**
+   * Create a new template
+   * @param {Object} data - { name, description, contentType, subject, gradeLevel, structure, defaultSettings }
+   */
+  createTemplate: async (data) => {
+    return teacherRequest('/templates', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+
+  /**
+   * Create a template from existing content
+   * @param {string} contentId - Source content ID
+   * @param {Object} data - { name, description }
+   */
+  createTemplateFromContent: async (contentId, data) => {
+    return teacherRequest(`/templates/from-content/${contentId}`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+
+  /**
+   * Update a template
+   * @param {string} templateId - Template ID
+   * @param {Object} data - Fields to update
+   */
+  updateTemplate: async (templateId, data) => {
+    return teacherRequest(`/templates/${templateId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    });
+  },
+
+  /**
+   * Duplicate a template
+   * @param {string} templateId - Template ID to duplicate
+   */
+  duplicateTemplate: async (templateId) => {
+    return teacherRequest(`/templates/${templateId}/duplicate`, { method: 'POST' });
+  },
+
+  /**
+   * Delete a template
+   * @param {string} templateId - Template ID to delete
+   */
+  deleteTemplate: async (templateId) => {
+    return teacherRequest(`/templates/${templateId}`, { method: 'DELETE' });
+  },
+
+  // ============================================
   // SAMPLE CONTENT (Public - no auth required)
   // ============================================
 

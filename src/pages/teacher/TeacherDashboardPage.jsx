@@ -23,6 +23,8 @@ import {
   Sparkles,
   Mic,
   ClipboardList,
+  Layout,
+  HelpCircle,
 } from 'lucide-react';
 import { SuggestionBox } from '../../components/SuggestionBox';
 import SampleContentSection from '../../components/teacher/SampleContentSection';
@@ -35,6 +37,8 @@ const TeacherDashboardPage = () => {
   const { teacher, quota, needsEmailVerification, resendVerificationLink } = useTeacherAuth();
   const [contentStats, setContentStats] = useState(null);
   const [recentContent, setRecentContent] = useState([]);
+  const [templates, setTemplates] = useState([]);
+  const [starterTemplates, setStarterTemplates] = useState([]);
   const [loadingStats, setLoadingStats] = useState(true);
   const [resendingEmail, setResendingEmail] = useState(false);
   const [emailResent, setEmailResent] = useState(false);
@@ -92,9 +96,11 @@ const TeacherDashboardPage = () => {
   const fetchDashboardData = async () => {
     try {
       setLoadingStats(true);
-      const [statsRes, recentRes] = await Promise.all([
+      const [statsRes, recentRes, templatesRes, startersRes] = await Promise.all([
         teacherAPI.getContentStats().catch(() => ({ success: false })),
         teacherAPI.getRecentContent(5).catch(() => ({ success: false })),
+        teacherAPI.listTemplates({ limit: 4 }).catch(() => ({ success: false })),
+        teacherAPI.getStarterTemplates().catch(() => ({ success: false })),
       ]);
 
       if (statsRes.success) {
@@ -102,6 +108,12 @@ const TeacherDashboardPage = () => {
       }
       if (recentRes.success) {
         setRecentContent(recentRes.data);
+      }
+      if (templatesRes.success) {
+        setTemplates(templatesRes.data || []);
+      }
+      if (startersRes.success) {
+        setStarterTemplates(startersRes.data || []);
       }
     } catch (err) {
       console.error('Failed to load dashboard data:', err);
@@ -305,13 +317,146 @@ const TeacherDashboardPage = () => {
         </motion.div>
       </div>
 
-      {/* Sample Content Section - Show samples to try */}
-      <SampleContentSection
-        onTrySample={(sample) => {
-          // Navigate to sample preview page
-          navigate(buildPath(`/teacher/samples/${sample.id}`));
-        }}
-      />
+      {/* Context-aware section: Show samples for new users, templates for returning users */}
+      {totalContent === 0 ? (
+        <SampleContentSection
+          onTrySample={(sample) => {
+            // Navigate to sample preview page
+            navigate(buildPath(`/teacher/samples/${sample.id}`));
+          }}
+        />
+      ) : (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+          className="mb-8"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="font-display text-lg font-semibold text-teacher-ink flex items-center gap-2">
+              <Layout className="w-5 h-5 text-teacher-chalk" />
+              {t('dashboard.yourTemplates', 'Your Templates')}
+            </h2>
+            <Link to={buildPath('/teacher/templates')} className="teacher-link text-sm">
+              {t('dashboard.viewAllTemplates', 'View All')}
+            </Link>
+          </div>
+
+          {templates.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {templates.slice(0, 4).map((template) => {
+                const typeIcons = {
+                  LESSON: BookOpen,
+                  QUIZ: HelpCircle,
+                  FLASHCARD_DECK: Layers,
+                };
+                const typeColors = {
+                  LESSON: { bg: 'bg-teacher-sage/10', text: 'text-teacher-sage' },
+                  QUIZ: { bg: 'bg-teacher-plum/10', text: 'text-teacher-plum' },
+                  FLASHCARD_DECK: { bg: 'bg-teacher-gold/10', text: 'text-teacher-gold' },
+                };
+                const Icon = typeIcons[template.contentType] || BookOpen;
+                const colors = typeColors[template.contentType] || typeColors.LESSON;
+                const sections = template.structure?.sections || [];
+
+                return (
+                  <Link
+                    key={template.id}
+                    to={buildPath(`/teacher/content/create?templateId=${template.id}`)}
+                    className="teacher-card p-4 hover:shadow-teacher-lg transition-all group"
+                  >
+                    <div className="flex items-start gap-3 mb-3">
+                      <div className={`p-2 rounded-lg ${colors.bg} flex-shrink-0`}>
+                        <Icon className={`w-4 h-4 ${colors.text}`} />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-medium text-teacher-ink text-sm truncate group-hover:text-teacher-chalk transition-colors">
+                          {template.name}
+                        </h4>
+                        <p className="text-xs text-teacher-inkLight mt-0.5">
+                          {t(`content.types.${template.contentType}`, template.contentType)}
+                        </p>
+                      </div>
+                    </div>
+                    {sections.length > 0 && (
+                      <p className="text-xs text-teacher-inkLight/70 line-clamp-2">
+                        {sections.slice(0, 3).map(s => s.title).join(' \u2022 ')}
+                        {sections.length > 3 && ` +${sections.length - 3}`}
+                      </p>
+                    )}
+                    {template.usageCount > 0 && (
+                      <p className="text-xs text-teacher-inkLight mt-2">
+                        {t('templates.usedTimes', 'Used {{count}} times', { count: template.usageCount })}
+                      </p>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          ) : starterTemplates.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {starterTemplates.slice(0, 4).map((template, index) => {
+                const typeIcons = {
+                  LESSON: BookOpen,
+                  QUIZ: HelpCircle,
+                  FLASHCARD_DECK: Layers,
+                };
+                const typeColors = {
+                  LESSON: { bg: 'bg-teacher-sage/10', text: 'text-teacher-sage' },
+                  QUIZ: { bg: 'bg-teacher-plum/10', text: 'text-teacher-plum' },
+                  FLASHCARD_DECK: { bg: 'bg-teacher-gold/10', text: 'text-teacher-gold' },
+                };
+                const Icon = typeIcons[template.contentType] || BookOpen;
+                const colors = typeColors[template.contentType] || typeColors.LESSON;
+                const sections = template.structure?.sections || [];
+
+                return (
+                  <Link
+                    key={`starter-${index}`}
+                    to={buildPath(`/teacher/content/create?starterTemplate=${template.name}`)}
+                    className="teacher-card p-4 hover:shadow-teacher-lg transition-all group border border-dashed border-teacher-gold/30"
+                  >
+                    <div className="flex items-start gap-3 mb-3">
+                      <div className={`p-2 rounded-lg ${colors.bg} flex-shrink-0`}>
+                        <Icon className={`w-4 h-4 ${colors.text}`} />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <h4 className="font-medium text-teacher-ink text-sm truncate group-hover:text-teacher-chalk transition-colors">
+                            {template.name}
+                          </h4>
+                          <span className="px-1.5 py-0.5 text-[9px] font-semibold rounded bg-teacher-gold/10 text-teacher-gold flex-shrink-0">
+                            {t('templates.starter', 'Starter')}
+                          </span>
+                        </div>
+                        <p className="text-xs text-teacher-inkLight mt-0.5">
+                          {t(`content.types.${template.contentType}`, template.contentType)}
+                        </p>
+                      </div>
+                    </div>
+                    {sections.length > 0 && (
+                      <p className="text-xs text-teacher-inkLight/70 line-clamp-2">
+                        {sections.slice(0, 3).map(s => s.title).join(' \u2022 ')}
+                        {sections.length > 3 && ` +${sections.length - 3}`}
+                      </p>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="teacher-card p-6 text-center">
+              <Layout className="w-8 h-8 text-teacher-inkLight mx-auto mb-3" />
+              <p className="text-sm text-teacher-inkLight mb-3">
+                {t('dashboard.noTemplatesYet', 'Save your first content as a template to reuse structures')}
+              </p>
+              <Link to={buildPath('/teacher/templates')} className="teacher-link text-sm">
+                {t('dashboard.browseStarterTemplates', 'Browse Starter Templates')}
+              </Link>
+            </div>
+          )}
+        </motion.div>
+      )}
 
       {/* Teacher Toolkit Quick Access - For tutorial highlight */}
       <motion.div

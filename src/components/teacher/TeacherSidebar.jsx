@@ -28,6 +28,7 @@ import {
   Target,
   Globe,
   Download,
+  Layout,
 } from 'lucide-react';
 
 const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
@@ -56,6 +57,7 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
       items: [
         { icon: LayoutDashboard, label: t('nav.dashboard'), path: buildPath('/teacher/dashboard') },
         { icon: BookOpen, label: t('nav.content'), path: buildPath('/teacher/content') },
+        { icon: Layout, label: t('nav.templates', 'Templates'), path: buildPath('/teacher/templates') },
       ],
     },
     {

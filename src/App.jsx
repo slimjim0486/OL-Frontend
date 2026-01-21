@@ -116,6 +116,7 @@ const ContentListPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher
 const CreateContentPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/CreateContentPage'));
 const ContentEditorPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/ContentEditorPage'));
 const TeacherContentCreatePage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/TeacherContentCreatePage'));
+const TemplatesPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/TemplatesPage'));
 
 // Teacher Pages - Tools
 const GenerateQuizPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/GenerateQuizPage'));
@@ -476,6 +477,16 @@ const teacherRoutes = [
         element: (
             <ProtectedTeacherRoute>
                 <ContentEditorPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // Templates
+    {
+        path: 'templates',
+        element: (
+            <ProtectedTeacherRoute>
+                <TemplatesPage />
             </ProtectedTeacherRoute>
         ),
     },

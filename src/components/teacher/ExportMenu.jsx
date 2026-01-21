@@ -6,6 +6,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import ExportLoadingModal from './ExportLoadingModal';
+import ExportSuccessToast from './ExportSuccessToast';
 import './ExportMenu.css';
 
 export default function ExportMenu({ contentId, contentTitle, contentType = 'LESSON', onExportStart, onExportEnd }) {
@@ -13,6 +14,8 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
   const [isExporting, setIsExporting] = useState(false);
   const [exportType, setExportType] = useState(null);
   const [driveStatus, setDriveStatus] = useState({ connected: false, loading: true });
+  const [showSuccessToast, setShowSuccessToast] = useState(false);
+  const [successExportType, setSuccessExportType] = useState(null);
   const [showOptions, setShowOptions] = useState(false);
   const [options, setOptions] = useState({
     // PDF options
@@ -89,6 +92,10 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
       window.URL.revokeObjectURL(url);
 
       setIsOpen(false);
+
+      // Show success toast
+      setSuccessExportType('pdf');
+      setShowSuccessToast(true);
     } catch (error) {
       console.error('Export error:', error);
       alert('Failed to export PDF. Please try again.');
@@ -152,6 +159,10 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
               document.body.removeChild(link);
 
               setIsOpen(false);
+
+              // Show success toast
+              setSuccessExportType('pptx');
+              setShowSuccessToast(true);
               return true;
             } else if (exportData?.status === 'FAILED') {
               throw new Error(exportData.errorMessage || 'Export failed');
@@ -473,6 +484,13 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
         isOpen={isExporting}
         exportType={exportType}
         contentTitle={contentTitle}
+      />
+
+      {/* Export Success Toast */}
+      <ExportSuccessToast
+        isVisible={showSuccessToast}
+        onClose={() => setShowSuccessToast(false)}
+        exportType={successExportType}
       />
     </div>
   );

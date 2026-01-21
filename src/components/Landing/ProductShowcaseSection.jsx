@@ -15,9 +15,28 @@ import {
   Quote
 } from 'lucide-react';
 
-const SCREENSHOT_URLS = {
-  lessonCanvas: 'https://cdn.orbitlearn.app/static/images/landing/lesson-canvas-screenshot.png',
-  parentDashboard: 'https://cdn.orbitlearn.app/static/images/landing/parent-dashboard-screenshot.png',
+// Screenshot image paths for optimized loading
+const SCREENSHOT_IMAGES = {
+  lessonCanvas: {
+    webp: {
+      small: '/assets/images/optimized/lesson-canvas-600.webp',
+      large: '/assets/images/optimized/lesson-canvas-1200.webp',
+    },
+    png: {
+      small: '/assets/images/optimized/lesson-canvas-600.png',
+      large: '/assets/images/optimized/lesson-canvas-1200.png',
+    },
+  },
+  parentDashboard: {
+    webp: {
+      small: '/assets/images/optimized/parent-dashboard-600.webp',
+      large: '/assets/images/optimized/parent-dashboard-1200.webp',
+    },
+    png: {
+      small: '/assets/images/optimized/parent-dashboard-600.png',
+      large: '/assets/images/optimized/parent-dashboard-1200.png',
+    },
+  },
 };
 
 const childFeatures = [
@@ -37,7 +56,7 @@ const parentFeatures = [
 const ScreenshotCard = ({
   title,
   subtitle,
-  imageSrc,
+  images,
   imageAlt,
   features,
   accentColor,
@@ -83,12 +102,21 @@ const ScreenshotCard = ({
             transition={{ duration: 0.3 }}
             className="relative rounded-xl overflow-hidden border-2 border-gray-200 shadow-lg flex-1 flex items-center justify-center bg-gray-50"
           >
-            <img
-              src={imageSrc}
-              alt={imageAlt}
-              className="w-full h-full object-contain"
-              loading="lazy"
-            />
+            <picture>
+              <source
+                srcSet={`${images.webp.small} 1x, ${images.webp.large} 2x`}
+                type="image/webp"
+              />
+              <img
+                src={images.png.small}
+                srcSet={`${images.png.small} 1x, ${images.png.large} 2x`}
+                alt={imageAlt}
+                className="w-full h-full object-contain"
+                loading="lazy"
+                width="600"
+                height="383"
+              />
+            </picture>
             {/* Subtle gradient overlay for depth */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/5 to-transparent pointer-events-none" />
           </motion.div>
@@ -214,7 +242,7 @@ const ProductShowcaseSection = () => {
             <ScreenshotCard
               title={t('productShowcase.parentCard.title', 'What You See')}
               subtitle={t('productShowcase.parentCard.subtitle', 'Full visibility. Complete control. Zero guesswork.')}
-              imageSrc={SCREENSHOT_URLS.parentDashboard}
+              images={SCREENSHOT_IMAGES.parentDashboard}
               imageAlt="Orbit Learn Parent Dashboard showing children's progress, lessons completed, and learning activity"
               features={parentFeatures}
               accentColor="#4169E1" // nanobanana-blue
@@ -234,8 +262,8 @@ const ProductShowcaseSection = () => {
             <ScreenshotCard
               title={t('productShowcase.childCard.title', 'What Maya Sees')}
               subtitle={t('productShowcase.childCard.subtitle', 'A beautiful, focused learning space that kids actually want to use')}
-              imageSrc={SCREENSHOT_URLS.lessonCanvas}
-              imageAlt="Orbit Learn lesson interface showing interactive Water Cycle lesson with AI chat assistant"
+              images={SCREENSHOT_IMAGES.lessonCanvas}
+              imageAlt="Orbit Learn lesson interface showing interactive English lesson on adjectives with AI chat assistant"
               features={childFeatures}
               accentColor="#32CD32" // nanobanana-green
               badgeColor="#32CD32"

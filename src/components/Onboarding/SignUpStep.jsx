@@ -89,13 +89,16 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
           formData.firstName,
           formData.lastName
         );
-        // Track signup completion for TikTok Pixel via GTM
+        // Track signup completion for analytics
         window.dataLayer = window.dataLayer || [];
         window.dataLayer.push({
           event: 'signup_complete',
           signup_method: 'email',
           user_type: 'parent'
         });
+        if (typeof window.fbq === 'function') {
+          window.fbq('track', 'CompleteRegistration');
+        }
         // Pass email to the next step for verification
         onComplete?.(formData.email);
       }
@@ -110,7 +113,7 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
 
     try {
       const result = await googleSignIn(idToken);
-      // Track signup completion for TikTok Pixel via GTM (only for new users)
+      // Track signup completion for analytics (only for new users)
       if (result.isNewUser) {
         window.dataLayer = window.dataLayer || [];
         window.dataLayer.push({
@@ -118,6 +121,9 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
           signup_method: 'google',
           user_type: 'parent'
         });
+        if (typeof window.fbq === 'function') {
+          window.fbq('track', 'CompleteRegistration');
+        }
       }
       // Pass the full result with isGoogleAuth flag so OnboardingFlow can handle appropriately
       // result contains { success, user, children, isNewUser }
@@ -144,7 +150,7 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
 
     try {
       const result = await appleSignIn(identityToken, user);
-      // Track signup completion for TikTok Pixel via GTM (only for new users)
+      // Track signup completion for analytics (only for new users)
       if (result.isNewUser) {
         window.dataLayer = window.dataLayer || [];
         window.dataLayer.push({
@@ -152,6 +158,9 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
           signup_method: 'apple',
           user_type: 'parent'
         });
+        if (typeof window.fbq === 'function') {
+          window.fbq('track', 'CompleteRegistration');
+        }
       }
       // Pass the full result with isAppleAuth flag so OnboardingFlow can handle appropriately
       onComplete?.({

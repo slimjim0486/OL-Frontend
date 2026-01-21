@@ -36,7 +36,7 @@ const TeacherSignupPage = () => {
       justSignedUp.current = true;
       const result = await googleSignIn(idToken);
 
-      // Track signup completion for TikTok Pixel via GTM (only for new users)
+      // Track signup completion for analytics (only for new users)
       if (result.isNewUser) {
         window.dataLayer = window.dataLayer || [];
         window.dataLayer.push({
@@ -44,6 +44,9 @@ const TeacherSignupPage = () => {
           signup_method: 'google',
           user_type: 'teacher'
         });
+        if (typeof window.fbq === 'function') {
+          window.fbq('track', 'CompleteRegistration');
+        }
       }
 
       // For new users, redirect to dashboard (email is already verified via Google)
@@ -126,13 +129,16 @@ const TeacherSignupPage = () => {
         formData.firstName,
         formData.lastName
       );
-      // Track signup completion for TikTok Pixel via GTM
+      // Track signup completion for analytics
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({
         event: 'signup_complete',
         signup_method: 'email',
         user_type: 'teacher'
       });
+      if (typeof window.fbq === 'function') {
+        window.fbq('track', 'CompleteRegistration');
+      }
       // Navigate directly to dashboard - no email verification required for teachers
       window.location.href = buildPath('/teacher/dashboard');
     } catch (err) {

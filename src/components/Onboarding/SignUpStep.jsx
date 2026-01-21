@@ -99,6 +99,9 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
         if (typeof window.fbq === 'function') {
           window.fbq('track', 'CompleteRegistration');
         }
+        if (typeof window.ttq !== 'undefined') {
+          window.ttq.track('CompleteRegistration');
+        }
         // Pass email to the next step for verification
         onComplete?.(formData.email);
       }
@@ -123,6 +126,9 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
         });
         if (typeof window.fbq === 'function') {
           window.fbq('track', 'CompleteRegistration');
+        }
+        if (typeof window.ttq !== 'undefined') {
+          window.ttq.track('CompleteRegistration');
         }
       }
       // Pass the full result with isGoogleAuth flag so OnboardingFlow can handle appropriately
@@ -160,6 +166,9 @@ const SignUpStep = ({ isSignIn = false, onComplete, onSwitchToSignIn, onSwitchTo
         });
         if (typeof window.fbq === 'function') {
           window.fbq('track', 'CompleteRegistration');
+        }
+        if (typeof window.ttq !== 'undefined') {
+          window.ttq.track('CompleteRegistration');
         }
       }
       // Pass the full result with isAppleAuth flag so OnboardingFlow can handle appropriately

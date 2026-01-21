@@ -47,6 +47,9 @@ const TeacherSignupPage = () => {
         if (typeof window.fbq === 'function') {
           window.fbq('track', 'CompleteRegistration');
         }
+        if (typeof window.ttq !== 'undefined') {
+          window.ttq.track('CompleteRegistration');
+        }
       }
 
       // For new users, redirect to dashboard (email is already verified via Google)
@@ -138,6 +141,9 @@ const TeacherSignupPage = () => {
       });
       if (typeof window.fbq === 'function') {
         window.fbq('track', 'CompleteRegistration');
+      }
+      if (typeof window.ttq !== 'undefined') {
+        window.ttq.track('CompleteRegistration');
       }
       // Navigate directly to dashboard - no email verification required for teachers
       window.location.href = buildPath('/teacher/dashboard');

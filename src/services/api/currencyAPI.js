@@ -26,10 +26,22 @@ const CACHE_DURATION_MS = 30 * 60 * 1000; // 30 minutes
 const CURRENCY_SYMBOLS = {
   USD: '$', EUR: '€', GBP: '£', JPY: '¥', CNY: '¥', INR: '₹',
   AUD: 'A$', CAD: 'C$', CHF: 'CHF', HKD: 'HK$', SGD: 'S$',
-  AED: 'د.إ', SAR: '﷼', BRL: 'R$', MXN: '$', ZAR: 'R',
+  // Middle East currencies
+  AED: 'د.إ',  // UAE Dirham
+  SAR: 'ر.س',  // Saudi Riyal
+  JOD: 'د.أ',  // Jordanian Dinar
+  KWD: 'د.ك',  // Kuwaiti Dinar
+  BHD: 'د.ب',  // Bahraini Dinar
+  OMR: 'ر.ع',  // Omani Rial
+  QAR: 'ر.ق',  // Qatari Riyal
+  LBP: 'ل.ل',  // Lebanese Pound
+  IQD: 'ع.د',  // Iraqi Dinar
+  SYP: 'ل.س',  // Syrian Pound
+  // Other currencies
+  BRL: 'R$', MXN: '$', ZAR: 'R',
   KRW: '₩', THB: '฿', MYR: 'RM', IDR: 'Rp', PHP: '₱',
   VND: '₫', TRY: '₺', RUB: '₽', PLN: 'zł', SEK: 'kr',
-  NOK: 'kr', DKK: 'kr', NZD: 'NZ$', ILS: '₪', EGP: 'E£',
+  NOK: 'kr', DKK: 'kr', NZD: 'NZ$', ILS: '₪', EGP: 'ج.م',
   PKR: '₨', BDT: '৳', NGN: '₦', KES: 'KSh', GHS: 'GH₵',
 };
 

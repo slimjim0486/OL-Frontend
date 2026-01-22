@@ -27,6 +27,10 @@ import {
   Beaker,
   Languages,
   Layout,
+  Download,
+  Share2,
+  MoreHorizontal,
+  FileDown,
 } from 'lucide-react';
 
 // Teacher Color Palette
@@ -735,6 +739,26 @@ export default function ContentEditorPage() {
   const [exportType, setExportType] = useState(null);
   const [showSuccessToast, setShowSuccessToast] = useState(false);
   const [successExportType, setSuccessExportType] = useState(null);
+
+  // Mobile UI state
+  const [isMobile, setIsMobile] = useState(false);
+  const [showMobileExportMenu, setShowMobileExportMenu] = useState(false);
+
+  // Detect mobile viewport
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth <= 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  // Close mobile export menu when clicking outside
+  useEffect(() => {
+    if (!showMobileExportMenu) return;
+    const handleClickOutside = () => setShowMobileExportMenu(false);
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, [showMobileExportMenu]);
 
   useEffect(() => {
     fetchContent();
@@ -1455,6 +1479,130 @@ export default function ContentEditorPage() {
         </div>
       </motion.div>
 
+      {/* ==========================================
+          MOBILE ACTION BAR & STATS (Only visible on mobile)
+          Replaces the large sidebar cards with compact inline UI
+          ========================================== */}
+      {isMobile && !isEditing && content && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mobile-action-bar"
+        >
+          {/* Compact Stats Chips */}
+          <div className="mobile-action-bar-stats">
+            <div className="mobile-stat-chip">
+              <Clock className="w-3.5 h-3.5" />
+              <span className="mobile-stat-chip-value">
+                {content?.lessonContent?.estimatedDuration || content?.estimatedDuration || 30}
+              </span>
+              <span>min</span>
+            </div>
+            <div className="mobile-stat-chip">
+              <BookOpen className="w-3.5 h-3.5" />
+              <span className="mobile-stat-chip-value">
+                {content?.lessonContent?.sections?.length || 0}
+              </span>
+              <span>sec</span>
+            </div>
+            {content?.quizContent?.questions?.length > 0 && (
+              <div className="mobile-stat-chip">
+                <FileQuestion className="w-3.5 h-3.5" />
+                <span className="mobile-stat-chip-value">
+                  {content.quizContent.questions.length}
+                </span>
+                <span>Q</span>
+              </div>
+            )}
+            {content?.flashcardContent?.cards?.length > 0 && (
+              <div className="mobile-stat-chip">
+                <Layers className="w-3.5 h-3.5" />
+                <span className="mobile-stat-chip-value">
+                  {content.flashcardContent.cards.length}
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Compact Action Buttons */}
+          <div className="mobile-action-buttons">
+            {/* Export Menu Button */}
+            <div className="mobile-export-menu" onClick={(e) => e.stopPropagation()}>
+              <button
+                className="mobile-action-btn"
+                onClick={() => setShowMobileExportMenu(!showMobileExportMenu)}
+                aria-label="Export options"
+              >
+                <FileDown />
+              </button>
+
+              {/* Export Dropdown */}
+              <AnimatePresence>
+                {showMobileExportMenu && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -8, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.95 }}
+                    transition={{ duration: 0.15 }}
+                    className="mobile-export-dropdown"
+                  >
+                    <button
+                      className="mobile-export-item"
+                      onClick={() => {
+                        setShowMobileExportMenu(false);
+                        handleExportPDF();
+                      }}
+                      disabled={exporting}
+                    >
+                      <span className="mobile-export-item-icon pdf">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                          <polyline points="14,2 14,8 20,8" />
+                        </svg>
+                      </span>
+                      Download PDF
+                    </button>
+                    {content?.contentType === 'LESSON' && (
+                      <button
+                        className="mobile-export-item"
+                        onClick={() => {
+                          setShowMobileExportMenu(false);
+                          handleExportPPTX();
+                        }}
+                        disabled={exporting}
+                      >
+                        <span className="mobile-export-item-icon pptx">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <rect x="3" y="3" width="18" height="14" rx="2" />
+                            <path d="M3 8h18" />
+                          </svg>
+                        </span>
+                        PowerPoint
+                      </button>
+                    )}
+                    <button
+                      className="mobile-export-item"
+                      onClick={() => {
+                        setShowMobileExportMenu(false);
+                        handleSaveToDrive();
+                      }}
+                      disabled={exporting}
+                    >
+                      <span className="mobile-export-item-icon drive">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M12 2L4.5 14h7l-1 8 8.5-12h-7l1-8z" strokeLinecap="round" strokeLinejoin="round"/>
+                        </svg>
+                      </span>
+                      Google Drive
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+        </motion.div>
+      )}
+
       {/* Main Content Grid */}
       <div style={styles.contentGrid} className="content-editor-grid">
         {/* Left Column - Details with Tabbed Interface */}
@@ -1945,9 +2093,9 @@ export default function ContentEditorPage() {
             </div>
           </div>
 
-          {/* Quick Stats Card - Like SamplePreviewPage */}
+          {/* Quick Stats Card - Like SamplePreviewPage (Hidden on mobile - replaced by mobile action bar) */}
           {!isEditing && (
-            <div className="teacher-card p-6">
+            <div className="teacher-card p-6 desktop-quick-stats">
               <div className="flex items-center gap-3 mb-6">
                 <div className={`
                   w-12 h-12 rounded-xl flex items-center justify-center
@@ -2009,8 +2157,8 @@ export default function ContentEditorPage() {
             </div>
           )}
 
-          {/* Info Card */}
-          <div style={styles.infoCard}>
+          {/* Info Card (Hidden on mobile for cleaner view) */}
+          <div style={styles.infoCard} className="desktop-quick-stats">
             <h3 style={styles.infoCardTitle}>
               <span style={styles.infoIcon}>ℹ️</span>
               Information

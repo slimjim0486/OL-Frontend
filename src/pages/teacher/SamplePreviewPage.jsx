@@ -29,7 +29,13 @@ import {
   RefreshCw,
   AlertCircle,
   RotateCcw,
+  Download,
+  FileText,
+  Presentation,
 } from 'lucide-react';
+
+// CDN base URL for pre-generated sample exports
+const SAMPLE_EXPORTS_CDN = 'https://pub-5f67b6f04e034f6b98ed3cd44ea0b10a.r2.dev/samples';
 
 // Subject icons
 const subjectIcons = {
@@ -839,6 +845,87 @@ const SamplePreviewPage = () => {
                 </div>
               </div>
             )}
+          </div>
+
+          {/* Export Sample Card */}
+          <div className="teacher-card p-6">
+            <h3 className="font-display text-lg font-semibold text-teacher-ink mb-2 flex items-center gap-2">
+              <Download className="w-5 h-5 text-teacher-chalk" />
+              Try Export
+            </h3>
+            <p className="text-sm text-teacher-inkLight mb-4">
+              Download this sample to see how exports look in PDF and PowerPoint formats.
+            </p>
+
+            <div className="space-y-2">
+              {/* Lesson PDF */}
+              <a
+                href={`${SAMPLE_EXPORTS_CDN}/${sample.id}/${sample.id}-lesson.pdf`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-teacher-ink/10 hover:border-teacher-chalk/30 hover:bg-teacher-paper/50 transition-all group"
+              >
+                <div className="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center flex-shrink-0">
+                  <FileText className="w-5 h-5 text-red-600" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-teacher-ink text-sm">Lesson PDF</p>
+                  <p className="text-xs text-teacher-inkLight">Full lesson with activities</p>
+                </div>
+                <Download className="w-4 h-4 text-teacher-inkLight group-hover:text-teacher-chalk transition-colors" />
+              </a>
+
+              {/* Lesson PowerPoint */}
+              <a
+                href={`${SAMPLE_EXPORTS_CDN}/${sample.id}/${sample.id}-lesson.pptx`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-teacher-ink/10 hover:border-teacher-chalk/30 hover:bg-teacher-paper/50 transition-all group"
+              >
+                <div className="w-10 h-10 rounded-lg bg-orange-100 flex items-center justify-center flex-shrink-0">
+                  <Presentation className="w-5 h-5 text-orange-600" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-teacher-ink text-sm">Lesson PowerPoint</p>
+                  <p className="text-xs text-teacher-inkLight">Slides for classroom use</p>
+                </div>
+                <Download className="w-4 h-4 text-teacher-inkLight group-hover:text-teacher-chalk transition-colors" />
+              </a>
+
+              {/* Quiz PDF */}
+              <a
+                href={`${SAMPLE_EXPORTS_CDN}/${sample.id}/${sample.id}-quiz.pdf`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-teacher-ink/10 hover:border-teacher-chalk/30 hover:bg-teacher-paper/50 transition-all group"
+              >
+                <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
+                  <FileQuestion className="w-5 h-5 text-blue-600" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-teacher-ink text-sm">Quiz PDF</p>
+                  <p className="text-xs text-teacher-inkLight">Printable assessment</p>
+                </div>
+                <Download className="w-4 h-4 text-teacher-inkLight group-hover:text-teacher-chalk transition-colors" />
+              </a>
+
+              {/* Flashcards PDF */}
+              <a
+                href={`${SAMPLE_EXPORTS_CDN}/${sample.id}/${sample.id}-flashcards.pdf`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-teacher-ink/10 hover:border-teacher-chalk/30 hover:bg-teacher-paper/50 transition-all group"
+              >
+                <div className="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
+                  <Layers className="w-5 h-5 text-purple-600" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-teacher-ink text-sm">Flashcards PDF</p>
+                  <p className="text-xs text-teacher-inkLight">Print & cut study cards</p>
+                </div>
+                <Download className="w-4 h-4 text-teacher-inkLight group-hover:text-teacher-chalk transition-colors" />
+              </a>
+            </div>
           </div>
 
           {/* CTA Card */}

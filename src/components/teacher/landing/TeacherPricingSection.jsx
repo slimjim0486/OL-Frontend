@@ -28,8 +28,15 @@ const TeacherPricingSection = () => {
   };
 
   // Format price with currency conversion
+  // For Arabic currencies (AED, JOD, SAR, etc.), use the currency code instead of Arabic symbols
+  // when displaying in English UI to avoid mixed script issues
+  const isArabicCurrency = ['AED', 'JOD', 'SAR', 'KWD', 'BHD', 'OMR', 'QAR', 'LBP', 'IQD', 'SYP', 'EGP'].includes(currencyCode);
+
   const formatPrice = (amountUSD) => {
-    if (amountUSD === 0) return `${currencySymbol}0`;
+    if (amountUSD === 0) {
+      // Use currency code for Arabic currencies to avoid mixed scripts in English UI
+      return isArabicCurrency ? `0 ${currencyCode}` : `${currencySymbol}0`;
+    }
     return formatLocalPrice(amountUSD);
   };
 

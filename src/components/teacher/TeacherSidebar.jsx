@@ -26,7 +26,6 @@ import {
   Mic,
   ClipboardList,
   Target,
-  Globe,
   Download,
   Layout,
 } from 'lucide-react';
@@ -165,6 +164,20 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
             </button>
           )}
         </div>
+
+        {/* Language Switcher - visible at top of sidebar */}
+        <AnimatePresence>
+          {showExpanded && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="mt-3 pt-3 border-t border-teacher-ink/5"
+            >
+              <LanguageSwitcher variant="icon" className="w-full justify-center hover:bg-teacher-paper rounded-lg" />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Navigation */}
@@ -388,10 +401,6 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
                   <HelpCircle className="w-4 h-4" />
                   {t('common:nav.help', 'Help & Support')}
                 </Link>
-                <div className="flex items-center gap-3 px-4 py-3 text-sm text-teacher-ink">
-                  <Globe className="w-4 h-4" />
-                  <LanguageSwitcher variant="text" />
-                </div>
                 <hr className="border-teacher-ink/5" />
                 <button
                   onClick={handleSignOut}

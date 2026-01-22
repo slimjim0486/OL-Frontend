@@ -83,6 +83,20 @@ const SettingsPage = () => {
   const [isLoadingSharing, setIsLoadingSharing] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
 
+  // Notification preferences state
+  const [notificationPrefs, setNotificationPrefs] = useState({
+    pushEnabled: true,
+    emailEnabled: false,
+    achievementAlerts: true,
+    streakAlerts: true,
+    lessonAlerts: true,
+    weeklyDigest: true,
+    quietHoursEnabled: false,
+    quietHoursStart: null,
+    quietHoursEnd: null,
+  });
+  const [isLoadingNotifications, setIsLoadingNotifications] = useState(false);
+
   // Sound effects state (initialized from localStorage)
   const [soundsEnabled, setSoundsEnabled] = useState(() => soundManager.initPreference());
 
@@ -295,6 +309,79 @@ const SettingsPage = () => {
       fetchSharingData();
     }
   }, [activeTab]);
+
+  // Fetch notification preferences when tab changes to notifications
+  useEffect(() => {
+    if (activeTab === 'notifications') {
+      fetchNotificationPreferences();
+    }
+  }, [activeTab]);
+
+  // Fetch notification preferences
+  const fetchNotificationPreferences = async () => {
+    setIsLoadingNotifications(true);
+    try {
+      const response = await settingsAPI.getNotificationPreferences();
+      if (response.success && response.data) {
+        setNotificationPrefs({
+          pushEnabled: response.data.pushEnabled ?? true,
+          emailEnabled: response.data.emailEnabled ?? false,
+          achievementAlerts: response.data.achievementAlerts ?? true,
+          streakAlerts: response.data.streakAlerts ?? true,
+          lessonAlerts: response.data.lessonAlerts ?? true,
+          weeklyDigest: response.data.weeklyDigest ?? true,
+          quietHoursEnabled: response.data.quietHoursEnabled ?? false,
+          quietHoursStart: response.data.quietHoursStart,
+          quietHoursEnd: response.data.quietHoursEnd,
+        });
+      }
+    } catch (err) {
+      console.error('Error fetching notification preferences:', err);
+    } finally {
+      setIsLoadingNotifications(false);
+    }
+  };
+
+  // Toggle a notification preference
+  const handleToggleNotificationPref = async (key) => {
+    try {
+      setIsSaving(true);
+      const newValue = !notificationPrefs[key];
+
+      const response = await settingsAPI.updateNotificationPreferences({
+        [key]: newValue,
+      });
+
+      if (response.success) {
+        setNotificationPrefs(prev => ({ ...prev, [key]: newValue }));
+        setSuccessMessage(t('settings.notifications.saved', 'Notification preferences saved'));
+      }
+    } catch (err) {
+      setFormErrors({ notifications: err.message || t('settings.notifications.error', 'Failed to update preferences') });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  // Update quiet hours
+  const handleQuietHoursChange = async (field, value) => {
+    try {
+      setIsSaving(true);
+      const numValue = value === '' ? null : parseInt(value, 10);
+
+      const response = await settingsAPI.updateNotificationPreferences({
+        [field]: numValue,
+      });
+
+      if (response.success) {
+        setNotificationPrefs(prev => ({ ...prev, [field]: numValue }));
+      }
+    } catch (err) {
+      setFormErrors({ notifications: err.message || t('settings.notifications.error', 'Failed to update preferences') });
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   // Fetch sharing preferences and referral data
   const fetchSharingData = async () => {
@@ -1001,65 +1088,286 @@ const SettingsPage = () => {
         {/* Notifications Tab */}
         {activeTab === 'notifications' && (
           <div className="settings-section">
-            <div className="section-card">
-              <h2>{t('settings.notifications.title')}</h2>
-              <p className="section-desc">{t('settings.notifications.subtitle')}</p>
-
-              <div className="notification-list">
-                <div className="notification-item">
-                  <div className="notification-info">
-                    <span className="notification-title">{t('settings.notifications.safetyAlerts')}</span>
-                    <span className="notification-desc">{t('settings.notifications.safetyAlertsDesc')}</span>
-                  </div>
-                  <label className="toggle">
-                    <input type="checkbox" defaultChecked />
-                    <span className="toggle-slider"></span>
-                  </label>
-                </div>
-
-                <div className="notification-item">
-                  <div className="notification-info">
-                    <span className="notification-title">{t('settings.notifications.weeklyDigest')}</span>
-                    <span className="notification-desc">{t('settings.notifications.weeklyDigestDesc')}</span>
-                  </div>
-                  <label className="toggle">
-                    <input type="checkbox" defaultChecked />
-                    <span className="toggle-slider"></span>
-                  </label>
-                </div>
-
-                <div className="notification-item">
-                  <div className="notification-info">
-                    <span className="notification-title">{t('settings.notifications.soundEffects', 'Sound Effects')}</span>
-                    <span className="notification-desc">{t('settings.notifications.soundEffectsDesc', 'Play sounds when your child earns XP, badges, or levels up')}</span>
-                  </div>
-                  <label className="toggle">
-                    <input
-                      type="checkbox"
-                      checked={soundsEnabled}
-                      onChange={handleToggleSounds}
-                    />
-                    <span className="toggle-slider"></span>
-                  </label>
-                </div>
-
-                <div className="notification-item">
-                  <div className="notification-info">
-                    <span className="notification-title">{t('settings.notifications.productUpdates')}</span>
-                    <span className="notification-desc">{t('settings.notifications.productUpdatesDesc')}</span>
-                  </div>
-                  <label className="toggle">
-                    <input type="checkbox" />
-                    <span className="toggle-slider"></span>
-                  </label>
-                </div>
+            {/* Loading State */}
+            {isLoadingNotifications ? (
+              <div className="section-card">
+                <div className="loading-spinner" style={{ margin: '2rem auto' }}></div>
+                <p style={{ textAlign: 'center', color: '#666' }}>{t('settings.loading')}</p>
               </div>
+            ) : (
+              <>
+                {/* Delivery Methods */}
+                <div className="section-card notification-section">
+                  <div className="notification-section-header">
+                    <div className="notification-section-icon" style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' }}>
+                      <span>📬</span>
+                    </div>
+                    <div>
+                      <h2>{t('settings.notifications.delivery.title', 'Notification Delivery')}</h2>
+                      <p className="section-desc">{t('settings.notifications.delivery.subtitle', 'Choose how you want to receive notifications')}</p>
+                    </div>
+                  </div>
 
-              <div className="info-box">
-                <span className="info-icon">ℹ️</span>
-                <p>{t('settings.notifications.info')}</p>
-              </div>
-            </div>
+                  {formErrors.notifications && (
+                    <div className="form-error-banner">{formErrors.notifications}</div>
+                  )}
+
+                  <div className="notification-list">
+                    <div className="notification-item notification-item-enhanced">
+                      <div className="notification-item-icon" style={{ background: '#e8f5e9', color: '#43a047' }}>
+                        📱
+                      </div>
+                      <div className="notification-info">
+                        <span className="notification-title">{t('settings.notifications.delivery.push', 'Push Notifications')}</span>
+                        <span className="notification-desc">{t('settings.notifications.delivery.pushDesc', 'Receive instant notifications on your device')}</span>
+                      </div>
+                      <label className="toggle">
+                        <input
+                          type="checkbox"
+                          checked={notificationPrefs.pushEnabled}
+                          onChange={() => handleToggleNotificationPref('pushEnabled')}
+                          disabled={isSaving}
+                        />
+                        <span className="toggle-slider"></span>
+                      </label>
+                    </div>
+
+                    <div className="notification-item notification-item-enhanced">
+                      <div className="notification-item-icon" style={{ background: '#e3f2fd', color: '#1976d2' }}>
+                        ✉️
+                      </div>
+                      <div className="notification-info">
+                        <span className="notification-title">{t('settings.notifications.delivery.email', 'Email Notifications')}</span>
+                        <span className="notification-desc">{t('settings.notifications.delivery.emailDesc', 'Receive notifications via email')}</span>
+                      </div>
+                      <label className="toggle">
+                        <input
+                          type="checkbox"
+                          checked={notificationPrefs.emailEnabled}
+                          onChange={() => handleToggleNotificationPref('emailEnabled')}
+                          disabled={isSaving}
+                        />
+                        <span className="toggle-slider"></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Alert Types */}
+                <div className="section-card notification-section">
+                  <div className="notification-section-header">
+                    <div className="notification-section-icon" style={{ background: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)' }}>
+                      <span>🏆</span>
+                    </div>
+                    <div>
+                      <h2>{t('settings.notifications.alerts.title', 'Achievement Alerts')}</h2>
+                      <p className="section-desc">{t('settings.notifications.alerts.subtitle', 'Get notified when your child reaches milestones')}</p>
+                    </div>
+                  </div>
+
+                  <div className="notification-list">
+                    <div className="notification-item notification-item-enhanced">
+                      <div className="notification-item-icon" style={{ background: '#fff3e0', color: '#fb8c00' }}>
+                        🏅
+                      </div>
+                      <div className="notification-info">
+                        <span className="notification-title">{t('settings.notifications.alerts.achievements', 'Badges & Level Ups')}</span>
+                        <span className="notification-desc">{t('settings.notifications.alerts.achievementsDesc', 'When your child earns a badge or levels up')}</span>
+                      </div>
+                      <label className="toggle">
+                        <input
+                          type="checkbox"
+                          checked={notificationPrefs.achievementAlerts}
+                          onChange={() => handleToggleNotificationPref('achievementAlerts')}
+                          disabled={isSaving}
+                        />
+                        <span className="toggle-slider"></span>
+                      </label>
+                    </div>
+
+                    <div className="notification-item notification-item-enhanced">
+                      <div className="notification-item-icon" style={{ background: '#fce4ec', color: '#e91e63' }}>
+                        🔥
+                      </div>
+                      <div className="notification-info">
+                        <span className="notification-title">{t('settings.notifications.alerts.streaks', 'Streak Milestones')}</span>
+                        <span className="notification-desc">{t('settings.notifications.alerts.streaksDesc', 'When your child reaches streak milestones (3, 7, 14, 30 days)')}</span>
+                      </div>
+                      <label className="toggle">
+                        <input
+                          type="checkbox"
+                          checked={notificationPrefs.streakAlerts}
+                          onChange={() => handleToggleNotificationPref('streakAlerts')}
+                          disabled={isSaving}
+                        />
+                        <span className="toggle-slider"></span>
+                      </label>
+                    </div>
+
+                    <div className="notification-item notification-item-enhanced">
+                      <div className="notification-item-icon" style={{ background: '#e8f5e9', color: '#43a047' }}>
+                        📚
+                      </div>
+                      <div className="notification-info">
+                        <span className="notification-title">{t('settings.notifications.alerts.lessons', 'Lesson Completions')}</span>
+                        <span className="notification-desc">{t('settings.notifications.alerts.lessonsDesc', 'When your child completes a lesson')}</span>
+                      </div>
+                      <label className="toggle">
+                        <input
+                          type="checkbox"
+                          checked={notificationPrefs.lessonAlerts}
+                          onChange={() => handleToggleNotificationPref('lessonAlerts')}
+                          disabled={isSaving}
+                        />
+                        <span className="toggle-slider"></span>
+                      </label>
+                    </div>
+
+                    <div className="notification-item notification-item-enhanced">
+                      <div className="notification-item-icon" style={{ background: '#ede7f6', color: '#7c4dff' }}>
+                        📊
+                      </div>
+                      <div className="notification-info">
+                        <span className="notification-title">{t('settings.notifications.weeklyDigest')}</span>
+                        <span className="notification-desc">{t('settings.notifications.weeklyDigestDesc')}</span>
+                      </div>
+                      <label className="toggle">
+                        <input
+                          type="checkbox"
+                          checked={notificationPrefs.weeklyDigest}
+                          onChange={() => handleToggleNotificationPref('weeklyDigest')}
+                          disabled={isSaving}
+                        />
+                        <span className="toggle-slider"></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Quiet Hours */}
+                <div className="section-card notification-section">
+                  <div className="notification-section-header">
+                    <div className="notification-section-icon" style={{ background: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)' }}>
+                      <span>🌙</span>
+                    </div>
+                    <div>
+                      <h2>{t('settings.notifications.quietHours.title', 'Quiet Hours')}</h2>
+                      <p className="section-desc">{t('settings.notifications.quietHours.subtitle', 'Pause notifications during specific hours')}</p>
+                    </div>
+                  </div>
+
+                  <div className="notification-list">
+                    <div className="notification-item notification-item-enhanced">
+                      <div className="notification-item-icon" style={{ background: '#e1f5fe', color: '#0288d1' }}>
+                        🔕
+                      </div>
+                      <div className="notification-info">
+                        <span className="notification-title">{t('settings.notifications.quietHours.enable', 'Enable Quiet Hours')}</span>
+                        <span className="notification-desc">{t('settings.notifications.quietHours.enableDesc', 'No notifications during the specified time window')}</span>
+                      </div>
+                      <label className="toggle">
+                        <input
+                          type="checkbox"
+                          checked={notificationPrefs.quietHoursEnabled}
+                          onChange={() => handleToggleNotificationPref('quietHoursEnabled')}
+                          disabled={isSaving}
+                        />
+                        <span className="toggle-slider"></span>
+                      </label>
+                    </div>
+                  </div>
+
+                  {notificationPrefs.quietHoursEnabled && (
+                    <div className="quiet-hours-picker">
+                      <div className="quiet-hours-visual">
+                        <div className="quiet-hours-time-block">
+                          <span className="quiet-hours-label">{t('settings.notifications.quietHours.start', 'Start Time')}</span>
+                          <select
+                            value={notificationPrefs.quietHoursStart ?? ''}
+                            onChange={(e) => handleQuietHoursChange('quietHoursStart', e.target.value)}
+                            disabled={isSaving}
+                            className="quiet-hours-select"
+                          >
+                            <option value="">{t('settings.notifications.quietHours.select', 'Select...')}</option>
+                            {Array.from({ length: 24 }, (_, i) => (
+                              <option key={i} value={i}>
+                                {i === 0 ? '12:00 AM' : i < 12 ? `${i}:00 AM` : i === 12 ? '12:00 PM' : `${i - 12}:00 PM`}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="quiet-hours-arrow">→</div>
+                        <div className="quiet-hours-time-block">
+                          <span className="quiet-hours-label">{t('settings.notifications.quietHours.end', 'End Time')}</span>
+                          <select
+                            value={notificationPrefs.quietHoursEnd ?? ''}
+                            onChange={(e) => handleQuietHoursChange('quietHoursEnd', e.target.value)}
+                            disabled={isSaving}
+                            className="quiet-hours-select"
+                          >
+                            <option value="">{t('settings.notifications.quietHours.select', 'Select...')}</option>
+                            {Array.from({ length: 24 }, (_, i) => (
+                              <option key={i} value={i}>
+                                {i === 0 ? '12:00 AM' : i < 12 ? `${i}:00 AM` : i === 12 ? '12:00 PM' : `${i - 12}:00 PM`}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+                      {notificationPrefs.quietHoursStart !== null && notificationPrefs.quietHoursEnd !== null && (
+                        <div className="quiet-hours-summary">
+                          <span>🌙</span>
+                          <span>
+                            {t('settings.notifications.quietHours.summary', 'Notifications paused from {{start}} to {{end}}', {
+                              start: notificationPrefs.quietHoursStart === 0 ? '12:00 AM' : notificationPrefs.quietHoursStart < 12 ? `${notificationPrefs.quietHoursStart}:00 AM` : notificationPrefs.quietHoursStart === 12 ? '12:00 PM' : `${notificationPrefs.quietHoursStart - 12}:00 PM`,
+                              end: notificationPrefs.quietHoursEnd === 0 ? '12:00 AM' : notificationPrefs.quietHoursEnd < 12 ? `${notificationPrefs.quietHoursEnd}:00 AM` : notificationPrefs.quietHoursEnd === 12 ? '12:00 PM' : `${notificationPrefs.quietHoursEnd - 12}:00 PM`
+                            })}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Sound Effects */}
+                <div className="section-card notification-section">
+                  <div className="notification-section-header">
+                    <div className="notification-section-icon" style={{ background: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)' }}>
+                      <span>🔊</span>
+                    </div>
+                    <div>
+                      <h2>{t('settings.notifications.sounds.title', 'App Sounds')}</h2>
+                      <p className="section-desc">{t('settings.notifications.sounds.subtitle', 'Sound effects in the app')}</p>
+                    </div>
+                  </div>
+
+                  <div className="notification-list">
+                    <div className="notification-item notification-item-enhanced">
+                      <div className="notification-item-icon" style={{ background: '#fff8e1', color: '#ffa000' }}>
+                        🎵
+                      </div>
+                      <div className="notification-info">
+                        <span className="notification-title">{t('settings.notifications.soundEffects', 'Sound Effects')}</span>
+                        <span className="notification-desc">{t('settings.notifications.soundEffectsDesc', 'Play sounds when your child earns XP, badges, or levels up')}</span>
+                      </div>
+                      <label className="toggle">
+                        <input
+                          type="checkbox"
+                          checked={soundsEnabled}
+                          onChange={handleToggleSounds}
+                        />
+                        <span className="toggle-slider"></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="info-box">
+                  <span className="info-icon">ℹ️</span>
+                  <p>{t('settings.notifications.info')}</p>
+                </div>
+              </>
+            )}
           </div>
         )}
 

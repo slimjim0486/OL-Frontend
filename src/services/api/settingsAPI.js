@@ -118,6 +118,48 @@ export const settingsAPI = {
   },
 
   // ============================================
+  // NOTIFICATION PREFERENCES
+  // ============================================
+
+  /**
+   * Get notification preferences
+   * @returns {Promise<Object>} Notification preferences
+   */
+  getNotificationPreferences: async () => {
+    return makeRequest('/parent/notifications/preferences', { method: 'GET' });
+  },
+
+  /**
+   * Update notification preferences
+   * @param {Object} prefs - Preferences to update
+   * @param {boolean} [prefs.pushEnabled] - Enable push notifications
+   * @param {boolean} [prefs.emailEnabled] - Enable email notifications
+   * @param {boolean} [prefs.achievementAlerts] - Badge and level up alerts
+   * @param {boolean} [prefs.streakAlerts] - Streak milestone alerts
+   * @param {boolean} [prefs.lessonAlerts] - Lesson completion alerts
+   * @param {boolean} [prefs.weeklyDigest] - Weekly progress digest
+   * @param {boolean} [prefs.quietHoursEnabled] - Enable quiet hours
+   * @param {number} [prefs.quietHoursStart] - Quiet hours start (0-23)
+   * @param {number} [prefs.quietHoursEnd] - Quiet hours end (0-23)
+   * @returns {Promise<Object>} Updated preferences
+   */
+  updateNotificationPreferences: async (prefs) => {
+    return makeRequest('/parent/notifications/preferences', {
+      method: 'PUT',
+      body: JSON.stringify(prefs),
+    });
+  },
+
+  /**
+   * Get notification history
+   * @param {number} [limit=20] - Number of notifications to fetch
+   * @returns {Promise<Object>} Notification history
+   */
+  getNotificationHistory: async (limit = 20) => {
+    return makeRequest(`/parent/notifications/history?limit=${limit}`, { method: 'GET' });
+  },
+
+  // ============================================
   // ACCOUNT MANAGEMENT
   // ============================================
 

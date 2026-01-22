@@ -22,11 +22,17 @@ import { useLocalizedPath } from '../hooks/useLocalizedPath';
 const BlogPage = () => {
   const { buildPath } = useLocalizedPath();
   const categories = getAllCategories();
-  const featuredPost = blogPosts[0];
-  const secondaryFeatured = blogPosts.slice(1, 3);
-  const otherPosts = blogPosts.slice(3);
   const [activeCategory, setActiveCategory] = useState('All');
   const [email, setEmail] = useState('');
+
+  // Sort posts by date (newest first)
+  const sortedPosts = [...blogPosts].sort((a, b) =>
+    new Date(b.publishedAt) - new Date(a.publishedAt)
+  );
+
+  const featuredPost = sortedPosts[0];
+  const secondaryFeatured = sortedPosts.slice(1, 3);
+  const otherPosts = sortedPosts.slice(3);
 
   const getCategoryIcon = (category) => {
     const icons = {

@@ -55,7 +55,7 @@ export {
   default as useDownloadNotifications,
   DownloadNotificationProvider,
   useDownloadNotificationContext
-} from './useDownloadNotifications';
+} from './useDownloadNotifications.jsx';
 
 // Individual components (for custom implementations)
 export { default as DownloadSuccessOverlay } from './DownloadSuccessOverlay';

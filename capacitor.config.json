@@ -16,6 +16,9 @@
         "facebook": false,
         "twitter": false
       }
+    },
+    "RevenueCat": {
+      "apiKey": "${REVENUECAT_API_KEY}"
     }
   }
 }

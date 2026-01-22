@@ -2,48 +2,28 @@ import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Star, Zap, Crown, Check, ArrowRight, Globe } from 'lucide-react';
-import { useCurrency } from '../../../hooks/useCurrency';
+import { Star, Zap, Crown, Check, ArrowRight } from 'lucide-react';
 
 const TeacherPricingSection = () => {
   const { t } = useTranslation('teacher');
-  // Currency detection hook
-  const {
-    currencyCode,
-    currencySymbol,
-    countryName,
-    formatLocalPrice,
-    isLoading: currencyLoading,
-    isDetected,
-  } = useCurrency();
 
-  // Check if we're showing non-USD currency
-  const showingLocalCurrency = isDetected && currencyCode !== 'USD';
-
-  // Base pricing in USD
-  const basePricing = {
+  // Pricing in USD
+  const pricing = {
     free: { monthly: 0 },
     basic: { monthly: 9.99 },
     professional: { monthly: 24.99 },
   };
 
-  // Format price with currency conversion
-  // For Arabic currencies (AED, JOD, SAR, etc.), use the currency code instead of Arabic symbols
-  // when displaying in English UI to avoid mixed script issues
-  const isArabicCurrency = ['AED', 'JOD', 'SAR', 'KWD', 'BHD', 'OMR', 'QAR', 'LBP', 'IQD', 'SYP', 'EGP'].includes(currencyCode);
-
-  const formatPrice = (amountUSD) => {
-    if (amountUSD === 0) {
-      // Use currency code for Arabic currencies to avoid mixed scripts in English UI
-      return isArabicCurrency ? `0 ${currencyCode}` : `${currencySymbol}0`;
-    }
-    return formatLocalPrice(amountUSD);
+  // Format price in USD
+  const formatPrice = (amount) => {
+    if (amount === 0) return '$0';
+    return `$${amount.toFixed(2)}`;
   };
 
   const tiers = useMemo(() => [
     {
       name: t('landing.pricing.free.name', 'Free'),
-      priceUSD: basePricing.free.monthly,
+      price: pricing.free.monthly,
       period: t('landing.pricing.perMonth', '/mo'),
       tagline: t('landing.pricing.free.tagline', 'Try it out'),
       icon: Star,
@@ -61,7 +41,7 @@ const TeacherPricingSection = () => {
     },
     {
       name: t('landing.pricing.basic.name', 'Basic'),
-      priceUSD: basePricing.basic.monthly,
+      price: pricing.basic.monthly,
       period: t('landing.pricing.perMonth', '/mo'),
       tagline: t('landing.pricing.basic.tagline', '5x more content'),
       icon: Zap,
@@ -79,7 +59,7 @@ const TeacherPricingSection = () => {
     },
     {
       name: t('landing.pricing.pro.name', 'Pro'),
-      priceUSD: basePricing.professional.monthly,
+      price: pricing.professional.monthly,
       period: t('landing.pricing.perMonth', '/mo'),
       tagline: t('landing.pricing.pro.tagline', 'Power users'),
       icon: Crown,
@@ -119,18 +99,6 @@ const TeacherPricingSection = () => {
           <p className="text-base text-teacher-inkLight max-w-lg mx-auto">
             {t('landing.pricing.subheadline', 'No credit card required. Upgrade when you need more.')}
           </p>
-
-          {/* Currency indicator */}
-          {showingLocalCurrency && !currencyLoading && (
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="mt-3 text-xs text-teacher-inkLight"
-            >
-              <Globe className="w-3 h-3 inline mr-1 rtl:ml-1 rtl:mr-0" />
-              {t('landing.pricing.currencyNote', 'Prices in {{currency}} for {{country}}', { currency: currencyCode, country: countryName })}
-            </motion.p>
-          )}
         </motion.div>
 
         {/* Pricing Cards - compact */}
@@ -181,8 +149,8 @@ const TeacherPricingSection = () => {
                   </h3>
 
                   <div className="flex items-baseline justify-center gap-1 mb-1">
-                    <span className={`text-3xl font-black text-teacher-ink ${currencyLoading ? 'animate-pulse' : ''}`}>
-                      {formatPrice(tier.priceUSD)}
+                    <span className="text-3xl font-black text-teacher-ink">
+                      {formatPrice(tier.price)}
                     </span>
                     <span className="text-teacher-inkLight text-sm">{tier.period}</span>
                   </div>

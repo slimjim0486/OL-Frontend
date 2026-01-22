@@ -5,7 +5,6 @@ import { Helmet } from 'react-helmet-async';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
-import { useCurrency } from '../../hooks/useCurrency';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import {
   Crown,
@@ -25,7 +24,6 @@ import {
   Clock,
   Star,
   PartyPopper,
-  Globe,
 } from 'lucide-react';
 
 // JSON-LD FAQ Schema for SEO/GEO - Teacher Pricing & Billing FAQs
@@ -238,22 +236,10 @@ const TeacherBillingPage = () => {
   const [subscriptionData, setSubscriptionData] = useState(null);
   const [successMessage, setSuccessMessage] = useState(null);
 
-  // Currency detection and conversion
-  const {
-    currencyCode,
-    currencySymbol,
-    countryName,
-    formatLocalPrice,
-    isLoading: currencyLoading,
-    isDetected,
-  } = useCurrency();
-
-  const showingLocalCurrency = isDetected && currencyCode !== 'USD';
-
-  // Helper to format prices in local currency
-  const formatPrice = (amountUSD) => {
-    if (amountUSD === 0) return `${currencySymbol}0`;
-    return formatLocalPrice(amountUSD);
+  // Format price in USD
+  const formatPrice = (amount) => {
+    if (amount === 0) return '$0';
+    return `$${amount.toFixed(2)}`;
   };
 
   // Handle return from Stripe checkout
@@ -623,14 +609,6 @@ const TeacherBillingPage = () => {
           </div>
         </div>
 
-        {/* Local Currency Notice */}
-        {showingLocalCurrency && (
-          <div className="flex items-center justify-center gap-2 mb-6 px-4 py-3 bg-teacher-chalk/10 border border-teacher-chalk/30 rounded-xl text-sm text-teacher-ink">
-            <Globe className="w-4 h-4 text-teacher-chalk" />
-            <span>Prices shown in {currencyCode} for {countryName}</span>
-          </div>
-        )}
-
         {/* Plan Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {Object.entries(PLANS).map(([tier, plan], index) => {
@@ -672,7 +650,7 @@ const TeacherBillingPage = () => {
                 </h4>
 
                 <div className="flex items-baseline gap-1 mb-4">
-                  <span className={`font-display text-3xl font-bold text-teacher-ink ${currencyLoading ? 'animate-pulse' : ''}`}>
+                  <span className={`font-display text-3xl font-bold text-teacher-ink `}>
                     {formatPrice(billingPeriod === 'annual' ? price / 12 : price)}
                   </span>
                   <span className="text-teacher-inkLight">/month</span>
@@ -811,7 +789,7 @@ const TeacherBillingPage = () => {
               </div>
 
               <div className="flex items-baseline gap-1 mb-4">
-                <span className={`font-display text-2xl font-bold text-teacher-ink ${currencyLoading ? 'animate-pulse' : ''}`}>
+                <span className={`font-display text-2xl font-bold text-teacher-ink `}>
                   {formatPrice(pack.price)}
                 </span>
                 <span className="text-sm text-teacher-inkLight">

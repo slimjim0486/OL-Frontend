@@ -1,41 +1,31 @@
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Check, Star, Zap, Crown, ArrowRight, Globe } from 'lucide-react';
+import { Check, Star, Zap, Crown, ArrowRight } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useCurrency } from '../../hooks/useCurrency';
 
 const PricingSection = () => {
   const navigate = useNavigate();
   const { lang } = useParams();
   const { t } = useTranslation('landing');
 
-  const {
-    currencyCode,
-    currencySymbol,
-    countryName,
-    formatLocalPrice,
-    isLoading: currencyLoading,
-    isDetected,
-  } = useCurrency();
-
-  const showingLocalCurrency = isDetected && currencyCode !== 'USD';
-
-  const basePricing = {
+  // Pricing in USD
+  const pricing = {
     free: { monthly: 0 },
     family: { monthly: 7.99 },
     familyPlus: { monthly: 14.99 },
   };
 
-  const formatPrice = (amountUSD) => {
-    if (amountUSD === 0) return `${currencySymbol}0`;
-    return formatLocalPrice(amountUSD);
+  // Format price in USD
+  const formatPrice = (amount) => {
+    if (amount === 0) return '$0';
+    return `$${amount.toFixed(2)}`;
   };
 
   const tiers = useMemo(() => [
     {
       key: 'free',
-      priceUSD: basePricing.free.monthly,
+      price: pricing.free.monthly,
       icon: Star,
       color: '#32CD32',
       shadowColor: 'rgba(50,205,50,0.5)',
@@ -43,7 +33,7 @@ const PricingSection = () => {
     },
     {
       key: 'family',
-      priceUSD: basePricing.family.monthly,
+      price: pricing.family.monthly,
       icon: Zap,
       color: '#4169E1',
       shadowColor: 'rgba(65,105,225,0.5)',
@@ -51,7 +41,7 @@ const PricingSection = () => {
     },
     {
       key: 'familyPlus',
-      priceUSD: basePricing.familyPlus.monthly,
+      price: pricing.familyPlus.monthly,
       icon: Crown,
       color: '#FFD700',
       shadowColor: 'rgba(255,215,0,0.5)',
@@ -90,13 +80,6 @@ const PricingSection = () => {
           >
             {t('pricing.valueAnchor')}
           </motion.p>
-
-          {showingLocalCurrency && !currencyLoading && (
-            <p className="mt-2 text-xs text-gray-500">
-              <Globe className="w-3 h-3 inline mr-1" />
-              {t('pricing.pricesIn', { currency: currencyCode, country: countryName })}
-            </p>
-          )}
         </motion.div>
 
         {/* Pricing Cards */}
@@ -143,8 +126,8 @@ const PricingSection = () => {
                     <h3 className="text-lg font-black font-comic text-gray-900 mb-1">{tierData.name}</h3>
 
                     <div className="flex items-baseline justify-center gap-1 mb-1">
-                      <span className={`text-3xl font-black text-gray-900 ${currencyLoading ? 'animate-pulse' : ''}`}>
-                        {formatPrice(tier.priceUSD)}
+                      <span className="text-3xl font-black text-gray-900">
+                        {formatPrice(tier.price)}
                       </span>
                       <span className="text-gray-500 text-sm">{t('pricing.perMonth')}</span>
                     </div>

@@ -52,8 +52,8 @@ const TeacherPricingSection = () => {
       credits: '100',
       features: [
         t('landing.pricing.free.feature1', 'All 4 creation tools'),
-        t('landing.pricing.free.feature2', 'PDF & DOCX exports'),
-        t('landing.pricing.free.feature3', 'Standards aligned'),
+        t('landing.pricing.free.feature2', 'PDF, DOCX & PPT exports'),
+        t('landing.pricing.free.feature3', 'Teacher Toolkit'),
       ],
       cta: t('landing.pricing.free.cta', 'Start Free'),
       ctaLink: '/teacher/signup',
@@ -70,8 +70,8 @@ const TeacherPricingSection = () => {
       credits: '500',
       features: [
         t('landing.pricing.basic.feature1', 'Everything in Free'),
-        t('landing.pricing.basic.feature2', 'Priority speed'),
-        t('landing.pricing.basic.feature3', 'Advanced customization'),
+        t('landing.pricing.basic.feature2', 'Teacher Toolkit'),
+        t('landing.pricing.basic.feature3', 'Priority generation'),
       ],
       cta: t('landing.pricing.basic.cta', 'Start Trial'),
       ctaLink: '/teacher/signup?plan=basic',
@@ -88,8 +88,8 @@ const TeacherPricingSection = () => {
       credits: '2,000',
       features: [
         t('landing.pricing.pro.feature1', 'Everything in Basic'),
-        t('landing.pricing.pro.feature2', 'Grading Center access'),
-        t('landing.pricing.pro.feature3', 'Premium support'),
+        t('landing.pricing.pro.feature2', 'Teacher Toolkit'),
+        t('landing.pricing.pro.feature3', 'Grading Center access'),
       ],
       cta: t('landing.pricing.pro.cta', 'Start Trial'),
       ctaLink: '/teacher/signup?plan=professional',

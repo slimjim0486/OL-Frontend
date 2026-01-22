@@ -1,0 +1,511 @@
+/**
+ * DownloadSuccessOverlay.css
+ *
+ * Warm Academic aesthetic - sophisticated, trustworthy, approachable
+ * Key elements: Paper textures, elegant serif typography, organic animations
+ */
+
+/* Import fonts - Fraunces for display, DM Sans for body */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+/* ===== CSS Variables ===== */
+.download-overlay {
+  --color-forest: #1a4d3e;
+  --color-forest-deep: #0f2f26;
+  --color-forest-light: #2d7a62;
+  --color-cream: #faf8f3;
+  --color-cream-dark: #f0ebe0;
+  --color-gold: #c9a227;
+  --color-gold-soft: #e8d48a;
+  --color-ink: #1c1917;
+  --color-ink-muted: #57534e;
+  --color-ink-light: #a8a29e;
+  --color-success: #16a34a;
+  --color-email-bg: #eff6ff;
+  --color-email-border: #bfdbfe;
+  --color-email-text: #1e40af;
+
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+
+  --shadow-soft: 0 4px 20px rgba(26, 77, 62, 0.08);
+  --shadow-elevated: 0 25px 60px rgba(26, 77, 62, 0.15), 0 10px 20px rgba(0, 0, 0, 0.05);
+}
+
+/* ===== Overlay Container ===== */
+.download-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 10000;
+}
+
+/* ===== Backdrop with grain texture ===== */
+.overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(135deg, rgba(26, 77, 62, 0.85) 0%, rgba(15, 47, 38, 0.92) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Subtle grain overlay */
+.overlay-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.4;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+/* ===== Main Card ===== */
+.overlay-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  background: var(--color-cream);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: var(--shadow-elevated);
+}
+
+/* Paper texture on card */
+.overlay-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.3;
+  background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='5'/%3E%3CfeDiffuseLighting surfaceScale='1' diffuseConstant='1'%3E%3CfeDistantLight azimuth='45' elevation='60'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+/* ===== Header Section ===== */
+.overlay-header {
+  position: relative;
+  padding: 48px 32px 32px;
+  text-align: center;
+  background: linear-gradient(180deg, var(--color-forest) 0%, var(--color-forest-deep) 100%);
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Decorative corner flourish */
+.overlay-header::before,
+.overlay-header::after {
+  content: '';
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  opacity: 0.1;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 60 Q30 30 60 0' stroke='%23ffffff' fill='none' stroke-width='1'/%3E%3Cpath d='M10 60 Q30 40 60 10' stroke='%23ffffff' fill='none' stroke-width='1'/%3E%3Cpath d='M20 60 Q35 45 60 20' stroke='%23ffffff' fill='none' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+.overlay-header::before {
+  top: 0;
+  left: 0;
+}
+
+.overlay-header::after {
+  bottom: 0;
+  right: 0;
+  transform: rotate(180deg);
+}
+
+/* ===== Success State ===== */
+.success-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.success-state h1 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 500;
+  color: white;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+/* ===== Animated Checkmark ===== */
+.success-checkmark {
+  width: 72px;
+  height: 72px;
+}
+
+.checkmark-circle {
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-width: 2;
+  stroke-dasharray: 157;
+  stroke-dashoffset: 157;
+  animation: circle-draw 0.6s ease-out forwards;
+}
+
+.checkmark-check {
+  stroke: var(--color-gold);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 50;
+  stroke-dashoffset: 50;
+  animation: check-draw 0.4s ease-out 0.4s forwards;
+}
+
+@keyframes circle-draw {
+  to {
+    stroke-dashoffset: 0;
+    stroke: rgba(255, 255, 255, 0.5);
+  }
+}
+
+@keyframes check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ===== File Info State ===== */
+.file-info-state {
+  width: 100%;
+}
+
+.file-badge {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 14px;
+  padding: 14px 18px;
+}
+
+.file-type-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.file-details {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.file-name {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: white;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.file-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  color: var(--color-gold-soft);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--color-success);
+  border-radius: 50%;
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.2); }
+}
+
+/* ===== Instructions Section ===== */
+.instructions-section {
+  padding: 24px 28px 0;
+  overflow: hidden;
+}
+
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 16px;
+}
+
+.label-icon {
+  font-size: 1rem;
+}
+
+/* Steps */
+.steps-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--color-cream-dark);
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--color-cream-dark);
+  position: relative;
+}
+
+.step-item:last-child {
+  border-bottom: none;
+}
+
+.step-number {
+  width: 24px;
+  height: 24px;
+  background: var(--color-forest);
+  color: white;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.step-icon {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.step-text {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  color: var(--color-ink);
+  line-height: 1.4;
+}
+
+.step-text .highlight {
+  color: var(--color-forest);
+  font-weight: 600;
+}
+
+/* Pro tip */
+.pro-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #fef9c3 0%, #fef3c7 100%);
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  color: #92400e;
+  line-height: 1.5;
+}
+
+.tip-icon {
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+
+/* ===== Email Section ===== */
+.email-section {
+  padding: 20px 28px 0;
+}
+
+.email-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--color-email-bg);
+  border: 1px solid var(--color-email-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.email-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--color-email-text);
+  flex-shrink: 0;
+}
+
+.email-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.email-label {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-email-text);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.email-address {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--color-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.email-status {
+  width: 24px;
+  height: 24px;
+  background: var(--color-success);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ===== Actions ===== */
+.overlay-actions {
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 16px 24px;
+  background: linear-gradient(135deg, var(--color-forest) 0%, var(--color-forest-deep) 100%);
+  color: white;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 14px rgba(26, 77, 62, 0.35);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(26, 77, 62, 0.45);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 24px;
+  background: transparent;
+  color: var(--color-forest);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  border: 1.5px solid var(--color-forest-light);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-secondary:hover {
+  background: var(--color-forest);
+  color: white;
+  border-color: var(--color-forest);
+}
+
+.btn-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* ===== Reassurance Footer ===== */
+.reassurance {
+  text-align: center;
+  padding: 0 28px 24px;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  color: var(--color-ink-light);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 380px) {
+  .overlay-card {
+    border-radius: 20px;
+  }
+
+  .overlay-header {
+    padding: 40px 24px 28px;
+    min-height: 160px;
+  }
+
+  .success-state h1 {
+    font-size: 1.5rem;
+  }
+
+  .instructions-section,
+  .email-section,
+  .overlay-actions {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .reassurance {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .step-item {
+    padding: 14px 16px;
+  }
+}
+
+/* ===== Safe area for iOS ===== */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .overlay-card {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}

@@ -14,6 +14,7 @@ import { SelectionProvider } from './context/SelectionContext';
 import { NotebookProvider } from './context/NotebookContext';
 import { VoiceProvider } from './context/VoiceContext';
 import { EncouragementProvider } from './context/EncouragementContext';
+import { RevenueCatProvider } from './context/RevenueCatContext';
 
 // Components that are needed immediately (keep static imports)
 import { RewardPopup } from './components/Gamification';
@@ -137,6 +138,7 @@ const GoogleDriveCallbackPage = lazyWithRetry(() => import(/* webpackChunkName: 
 const GoogleAuthCallbackPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-auth" */ './pages/teacher/GoogleAuthCallbackPage'));
 const SamplePreviewPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/SamplePreviewPage'));
 const DownloadsPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-settings" */ './pages/teacher/DownloadsPage'));
+const DownloadNotificationDemo = lazyWithRetry(() => import(/* webpackChunkName: "teacher-demo" */ './components/teacher/downloads/DownloadNotificationDemo'));
 
 // Admin Pages
 const AdminLoginPage = lazyWithRetry(() => import(/* webpackChunkName: "admin" */ './pages/admin/AdminLoginPage'));
@@ -314,32 +316,34 @@ function LegacyRouteRedirect() {
 function RootLayout() {
     return (
         <AuthProvider>
-            <LessonProvider>
-                <GamificationProvider>
-                    <NotebookProvider>
-                        <SelectionProvider>
-                            <FlashcardProvider>
-                                <ChatProvider>
-                                    <VoiceProvider>
-                                        <EncouragementProvider>
-                                            <ScrollRestoration getKey={(location) => location.pathname} />
-                                            <ModeProvider>
-                                                <Suspense fallback={<PageLoader />}>
-                                                    <Outlet />
-                                                </Suspense>
-                                            </ModeProvider>
-                                            <RewardPopup />
-                                            <NotebookModal />
-                                            <EncouragementOverlay />
-                                            <AuthenticatedRotatePrompt />
-                                        </EncouragementProvider>
-                                    </VoiceProvider>
-                                </ChatProvider>
-                            </FlashcardProvider>
-                        </SelectionProvider>
-                    </NotebookProvider>
-                </GamificationProvider>
-            </LessonProvider>
+            <RevenueCatProvider>
+                <LessonProvider>
+                    <GamificationProvider>
+                        <NotebookProvider>
+                            <SelectionProvider>
+                                <FlashcardProvider>
+                                    <ChatProvider>
+                                        <VoiceProvider>
+                                            <EncouragementProvider>
+                                                <ScrollRestoration getKey={(location) => location.pathname} />
+                                                <ModeProvider>
+                                                    <Suspense fallback={<PageLoader />}>
+                                                        <Outlet />
+                                                    </Suspense>
+                                                </ModeProvider>
+                                                <RewardPopup />
+                                                <NotebookModal />
+                                                <EncouragementOverlay />
+                                                <AuthenticatedRotatePrompt />
+                                            </EncouragementProvider>
+                                        </VoiceProvider>
+                                    </ChatProvider>
+                                </FlashcardProvider>
+                            </SelectionProvider>
+                        </NotebookProvider>
+                    </GamificationProvider>
+                </LessonProvider>
+            </RevenueCatProvider>
         </AuthProvider>
     );
 }
@@ -623,6 +627,12 @@ const teacherRoutes = [
     {
         path: 'auth/google/callback',
         element: <GoogleAuthCallbackPage />,
+    },
+
+    // Demo page for testing download notifications (dev only - no auth required)
+    {
+        path: 'demo/download-notifications',
+        element: <DownloadNotificationDemo />,
     },
 
     // 404 Page for unmatched teacher routes

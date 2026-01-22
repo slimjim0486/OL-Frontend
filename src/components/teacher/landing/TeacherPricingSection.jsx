@@ -89,7 +89,7 @@ const TeacherPricingSection = () => {
       features: [
         t('landing.pricing.pro.feature1', 'Everything in Basic'),
         t('landing.pricing.pro.feature2', 'Teacher Toolkit'),
-        t('landing.pricing.pro.feature3', 'Grading Center access'),
+        t('landing.pricing.pro.feature3', 'Unlimited audio updates'),
       ],
       cta: t('landing.pricing.pro.cta', 'Start Trial'),
       ctaLink: '/teacher/signup?plan=professional',

@@ -1041,12 +1041,20 @@ export const teacherAPI = {
               } else if (eventType === 'complete') {
                 finalResult = parsed;
               } else if (eventType === 'error') {
-                throw new Error(parsed.error || 'Generation failed');
+                const error = new Error(parsed.error || 'Generation failed');
+                // Preserve error code from SSE event or detect quota errors from message
+                if (parsed.code) {
+                  error.code = parsed.code;
+                } else if (parsed.error?.toLowerCase().includes('credit') || parsed.error?.toLowerCase().includes('quota')) {
+                  error.code = 'QUOTA_EXCEEDED';
+                }
+                throw error;
               }
             } catch (parseError) {
-              // Ignore parse errors for partial data
+              // Ignore parse errors for partial data, but handle error events
               if (eventType === 'error') {
-                throw new Error('Generation failed');
+                const error = new Error('Generation failed');
+                throw error;
               }
             }
           }

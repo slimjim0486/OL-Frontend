@@ -28,6 +28,8 @@ import {
   FileEdit,
 } from 'lucide-react';
 import GenerationLoadingModal from '../../components/teacher/GenerationLoadingModal';
+import TeacherCreditLimitModal from '../../components/teacher/TeacherCreditLimitModal';
+import { useTeacherCreditLimit } from '../../hooks/useTeacherCreditLimit';
 
 // Ollie Avatar using actual asset
 const OllieAvatar = ({ size = 'md' }) => {
@@ -144,6 +146,9 @@ const CreateContentPage = () => {
   const { teacher, quota, refreshQuota, handleSessionExpired } = useTeacherAuth();
   const chatEndRef = useRef(null);
   const inputRef = useRef(null);
+
+  // Credit limit modal hook
+  const { showLimitModal, setShowLimitModal, modalProps, showModal } = useTeacherCreditLimit();
 
   // Template state
   const [selectedTemplate, setSelectedTemplate] = useState(null);
@@ -643,6 +648,27 @@ const CreateContentPage = () => {
       // Handle session expired
       if (err.code === 'SESSION_EXPIRED') {
         handleSessionExpired();
+        return;
+      }
+
+      // Handle quota exceeded - show upgrade modal
+      if (err.code === 'QUOTA_EXCEEDED' || err.message?.includes('credits') || err.message?.includes('quota')) {
+        // Parse credits needed from error message if available
+        const creditsNeededMatch = err.message?.match(/need (\d+) credits/i);
+        const creditsNeeded = creditsNeededMatch ? parseInt(creditsNeededMatch[1]) : 10;
+
+        // Determine mode based on quota status
+        const usagePercent = quota?.usagePercent || 100;
+        const mode = usagePercent >= 100 ? 'limit_reached' : 'insufficient';
+
+        showModal(mode, creditsNeeded);
+        setConversationStage('gathering');
+        setGenerationProgress({
+          step: 'failed',
+          message: 'Insufficient credits',
+          progress: 0,
+          completedSteps: [],
+        });
         return;
       }
 
@@ -1459,6 +1485,13 @@ const CreateContentPage = () => {
         includeQuiz={lessonDetails.includeQuiz}
         includeFlashcards={lessonDetails.includeFlashcards}
         includeInfographic={lessonDetails.includeInfographic}
+      />
+
+      {/* Credit Limit Modal */}
+      <TeacherCreditLimitModal
+        isOpen={showLimitModal}
+        onClose={() => setShowLimitModal(false)}
+        {...modalProps}
       />
     </TeacherLayout>
   );

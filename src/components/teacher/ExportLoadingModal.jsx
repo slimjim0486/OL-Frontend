@@ -14,11 +14,14 @@ const EXPORT_MESSAGES = {
   pptx: [
     "Analyzing your lesson content...",
     "Designing professional slides...",
-    "Adding educational visuals...",
+    "Generating AI-powered visuals...",
     "Creating engaging layouts...",
+    "Adding educational imagery...",
     "Optimizing for classroom use...",
     "Adding quiz and flashcard slides...",
+    "Enhancing visual elements...",
     "Polishing the presentation...",
+    "Finalizing your slides...",
     "Almost ready for download...",
   ],
   drive: [
@@ -46,7 +49,7 @@ const ExportLoadingModal = ({
       setMessageIndex(0);
       return;
     }
-    const intervalTime = exportType === 'pptx' ? 8000 : 3000; // 8 seconds for PPTX, 3 for others
+    const intervalTime = exportType === 'pptx' ? 15000 : 3000; // 15 seconds for PPTX (covers 1-3 min), 3 for others
     const interval = setInterval(() => {
       setMessageIndex((prev) => (prev + 1) % messages.length);
     }, intervalTime);
@@ -68,15 +71,15 @@ const ExportLoadingModal = ({
         return {
           icon: Presentation,
           title: 'Creating PowerPoint',
-          time: '1-2 minutes',
-          subtitle: 'Please wait while we create your presentation',
+          time: '1-3 minutes',
+          subtitle: 'AI is generating custom visuals for your slides',
           accentClass: 'bg-teacher-coral',
           iconBgClass: 'from-teacher-coral to-teacher-coral/80',
           pulseClass: 'bg-teacher-coral/20',
           progressClass: 'bg-teacher-coral',
           dotClass: 'bg-teacher-coral',
           cardBgClass: 'from-teacher-coral/5 to-teacher-gold/5',
-          progressDuration: 90, // 90 seconds for 1-2 minute export
+          progressDuration: 200, // 200 seconds - bar finishes after typical 2-min export
         };
       case 'pdf':
         return {

@@ -998,7 +998,14 @@ export const teacherAPI = {
         error.code = 'SESSION_EXPIRED';
         throw error;
       }
-      throw new Error(userMessage);
+
+      const error = new Error(userMessage);
+      error.status = response.status;
+      // Set QUOTA_EXCEEDED code for 402 responses
+      if (response.status === 402) {
+        error.code = 'QUOTA_EXCEEDED';
+      }
+      throw error;
     }
 
     const reader = response.body.getReader();

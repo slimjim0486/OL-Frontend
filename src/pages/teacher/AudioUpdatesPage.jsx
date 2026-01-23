@@ -4,6 +4,8 @@ import { useDropzone } from 'react-dropzone';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
+import TeacherCreditLimitModal from '../../components/teacher/TeacherCreditLimitModal';
+import { useTeacherCreditLimit } from '../../hooks/useTeacherCreditLimit';
 import { extractText, validateFile, getFileTypeCategory, formatFileSize } from '../../utils/fileProcessors';
 import {
   Mic,
@@ -910,6 +912,9 @@ const CreateAudioUpdateModal = ({
 const AudioUpdatesPage = () => {
   const { teacher, quota, refreshQuota } = useTeacherAuth();
 
+  // Credit limit modal hook
+  const { showLimitModal, setShowLimitModal, modalProps, showModal } = useTeacherCreditLimit();
+
   // List state
   const [audioUpdates, setAudioUpdates] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -1182,6 +1187,15 @@ const AudioUpdatesPage = () => {
         loadAudioUpdates();
       }
     } catch (err) {
+      // Handle quota exceeded - show upgrade modal
+      if (err.code === 'QUOTA_EXCEEDED' || err.message?.includes('credits') || err.message?.includes('quota')) {
+        const creditsNeededMatch = err.message?.match(/need (\d+) credits/i);
+        const creditsNeeded = creditsNeededMatch ? parseInt(creditsNeededMatch[1]) : 8;
+        const usagePercent = quota?.usagePercent || 100;
+        const mode = usagePercent >= 100 ? 'limit_reached' : 'insufficient';
+        showModal(mode, creditsNeeded);
+        return;
+      }
       setError(err.message || 'Failed to generate script');
     } finally {
       setGenerating(false);
@@ -1797,6 +1811,13 @@ const AudioUpdatesPage = () => {
           )}
         </AnimatePresence>
       </div>
+
+      {/* Credit Limit Modal */}
+      <TeacherCreditLimitModal
+        isOpen={showLimitModal}
+        onClose={() => setShowLimitModal(false)}
+        {...modalProps}
+      />
     </TeacherLayout>
   );
 };

@@ -5,6 +5,8 @@ import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
+import TeacherCreditLimitModal from '../../components/teacher/TeacherCreditLimitModal';
+import { useTeacherCreditLimit } from '../../hooks/useTeacherCreditLimit';
 import {
   ArrowLeft,
   FileQuestion,
@@ -85,6 +87,9 @@ const GenerateQuizPage = () => {
   const { teacher, quota, refreshQuota } = useTeacherAuth();
   const fileInputRef = useRef(null);
   const textareaRef = useRef(null);
+
+  // Credit limit modal hook
+  const { showLimitModal, setShowLimitModal, modalProps, showModal } = useTeacherCreditLimit();
 
   // Input state
   const [inputMode, setInputMode] = useState('text'); // 'text', 'file', 'lesson'
@@ -321,6 +326,15 @@ const GenerateQuizPage = () => {
         throw new Error(quizResult.error || 'Quiz generation failed');
       }
     } catch (err) {
+      // Handle quota exceeded - show upgrade modal
+      if (err.code === 'QUOTA_EXCEEDED' || err.message?.includes('credits') || err.message?.includes('quota')) {
+        const creditsNeededMatch = err.message?.match(/need (\d+) credits/i);
+        const creditsNeeded = creditsNeededMatch ? parseInt(creditsNeededMatch[1]) : 3;
+        const usagePercent = quota?.usagePercent || 100;
+        const mode = usagePercent >= 100 ? 'limit_reached' : 'insufficient';
+        showModal(mode, creditsNeeded);
+        return;
+      }
       setError(err.message || 'Failed to generate quiz');
     } finally {
       setGenerating(false);
@@ -914,6 +928,13 @@ const GenerateQuizPage = () => {
           <span>Quiz generation uses approximately 1.5-2K credits</span>
         </div>
       </div>
+
+      {/* Credit Limit Modal */}
+      <TeacherCreditLimitModal
+        isOpen={showLimitModal}
+        onClose={() => setShowLimitModal(false)}
+        {...modalProps}
+      />
     </TeacherLayout>
   );
 };

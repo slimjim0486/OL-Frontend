@@ -148,7 +148,16 @@ const CreateContentPage = () => {
   const inputRef = useRef(null);
 
   // Credit limit modal hook
-  const { showLimitModal, setShowLimitModal, modalProps, showModal } = useTeacherCreditLimit();
+  const {
+    showLimitModal,
+    setShowLimitModal,
+    modalProps,
+    showModal,
+    checkCredits,
+    percentUsed,
+    creditsRemaining,
+    OPERATION_CREDITS,
+  } = useTeacherCreditLimit();
 
   // Template state
   const [selectedTemplate, setSelectedTemplate] = useState(null);
@@ -486,9 +495,38 @@ const CreateContentPage = () => {
     setContentAnalysis(null);
   };
 
+  // Rough credit estimate for this generation based on selected options
+  const estimateLessonCredits = () => {
+    const baseLessonCredits = OPERATION_CREDITS.LESSON_GENERATION || 8;
+    const base = lessonDetails.lessonType === 'full'
+      ? baseLessonCredits
+      : Math.max(5, Math.round(baseLessonCredits * 0.75));
+
+    let total = base;
+    if (lessonDetails.includeQuiz) total += OPERATION_CREDITS.QUIZ_GENERATION || 3;
+    if (lessonDetails.includeFlashcards) total += OPERATION_CREDITS.FLASHCARD_GENERATION || 3;
+    if (lessonDetails.includeInfographic) total += OPERATION_CREDITS.INFOGRAPHIC_GENERATION || 2;
+
+    return total;
+  };
+
   const handleGenerateLesson = async () => {
     if (!lessonDetails.topic) {
       setError('Please describe what lesson you want to create first.');
+      return;
+    }
+
+    const estimatedCreditsNeeded = estimateLessonCredits();
+    const canProceed = checkCredits('LESSON_GENERATION', estimatedCreditsNeeded, { showWarningAt90: true });
+
+    if (!canProceed) {
+      setGenerationProgress({
+        step: 'failed',
+        message: 'Not enough credits to generate this lesson.',
+        progress: 0,
+        completedSteps: [],
+      });
+      setConversationStage('gathering');
       return;
     }
 
@@ -651,15 +689,28 @@ const CreateContentPage = () => {
         return;
       }
 
+      const message = err.message?.toLowerCase?.() || '';
+      const code = typeof err.code === 'string' ? err.code.toLowerCase() : '';
+      const isCreditError =
+        err.code === 'QUOTA_EXCEEDED' ||
+        err.status === 402 ||
+        code.includes('credit') ||
+        code.includes('quota') ||
+        message.includes('credit') ||
+        message.includes('quota') ||
+        message.includes('payment required');
+
       // Handle quota exceeded - show upgrade modal
-      if (err.code === 'QUOTA_EXCEEDED' || err.message?.includes('credits') || err.message?.includes('quota')) {
+      if (isCreditError) {
         // Parse credits needed from error message if available
-        const creditsNeededMatch = err.message?.match(/need (\d+) credits/i);
-        const creditsNeeded = creditsNeededMatch ? parseInt(creditsNeededMatch[1]) : 10;
+        const creditsNeededMatch = err.message?.match(/need\s+(\d+)\s+credit/i);
+        const creditsNeeded = creditsNeededMatch ? parseInt(creditsNeededMatch[1], 10) : estimatedCreditsNeeded;
 
         // Determine mode based on quota status
-        const usagePercent = quota?.usagePercent || 100;
-        const mode = usagePercent >= 100 ? 'limit_reached' : 'insufficient';
+        const usagePercent = typeof percentUsed === 'number'
+          ? percentUsed
+          : quota?.quota?.percentUsed ?? 100;
+        const mode = usagePercent >= 100 || creditsRemaining <= 0 ? 'limit_reached' : 'insufficient';
 
         showModal(mode, creditsNeeded);
         setConversationStage('gathering');

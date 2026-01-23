@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +11,7 @@ import GoogleSignInButton from '../../components/Onboarding/GoogleSignInButton';
 const TeacherLoginPage = () => {
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
+  const location = useLocation();
   const { buildPath } = useLocalizedPath();
   const {
     signIn,
@@ -55,15 +56,26 @@ const TeacherLoginPage = () => {
     setApiError(t('login.errors.googleFailed'));
   };
 
+  // Get the intended destination from router state (set by ProtectedTeacherRoute)
+  const from = location.state?.from;
+
   // Redirect based on authentication state
   useEffect(() => {
     if (!isReady) return;
 
     if (isAuthenticated) {
-      let targetPath = buildPath('/teacher/dashboard');
+      let targetPath;
 
       if (needsEmailVerification) {
+        // Always go to verify-email first if needed
         targetPath = buildPath('/teacher/verify-email');
+      } else if (from && from.startsWith('/')) {
+        // Use the intended destination if available (from email links, etc.)
+        // Make sure it's a valid path starting with /
+        targetPath = from;
+      } else {
+        // Default to dashboard
+        targetPath = buildPath('/teacher/dashboard');
       }
 
       if (justSignedIn.current) {
@@ -73,7 +85,7 @@ const TeacherLoginPage = () => {
         navigate(targetPath, { replace: true });
       }
     }
-  }, [isAuthenticated, needsEmailVerification, isReady, navigate, buildPath]);
+  }, [isAuthenticated, needsEmailVerification, isReady, navigate, buildPath, from]);
 
   const validateForm = () => {
     const newErrors = {};

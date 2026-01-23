@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
@@ -7,8 +7,12 @@ import { teacherAPI } from '../../services/api/teacherAPI';
 
 const TeacherEmailVerificationPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { buildPath } = useLocalizedPath();
   const { teacher, verifyEmail, isAuthenticated, needsEmailVerification, isReady } = useTeacherAuth();
+
+  // Get the intended destination from router state (preserved from login redirect)
+  const from = location.state?.from;
 
   const [code, setCode] = useState(['', '', '', '', '', '']);
   const [error, setError] = useState('');
@@ -26,10 +30,12 @@ const TeacherEmailVerificationPage = () => {
       if (!isAuthenticated) {
         navigate(buildPath('/teacher/login'), { replace: true });
       } else if (!needsEmailVerification) {
-        navigate(buildPath('/teacher/dashboard'), { replace: true });
+        // Already verified - redirect to intended destination or dashboard
+        const targetPath = from && from.startsWith('/') ? from : buildPath('/teacher/dashboard');
+        navigate(targetPath, { replace: true });
       }
     }
-  }, [isAuthenticated, needsEmailVerification, isReady, navigate, buildPath]);
+  }, [isAuthenticated, needsEmailVerification, isReady, navigate, buildPath, from]);
 
   // Cooldown timer
   useEffect(() => {
@@ -99,7 +105,9 @@ const TeacherEmailVerificationPage = () => {
 
     try {
       await verifyEmail(email, verificationCode);
-      navigate(buildPath('/teacher/dashboard'), { replace: true });
+      // Redirect to intended destination or dashboard
+      const targetPath = from && from.startsWith('/') ? from : buildPath('/teacher/dashboard');
+      navigate(targetPath, { replace: true });
     } catch (err) {
       setError(err.message || 'Invalid or expired code. Please try again.');
       setCode(['', '', '', '', '', '']);

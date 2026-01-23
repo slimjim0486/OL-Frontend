@@ -183,6 +183,9 @@ const TeachersTable = () => {
               <th className="sortable" onClick={() => handleSort('createdAt')}>
                 Joined <SortIcon field="createdAt" />
               </th>
+              <th className="sortable" onClick={() => handleSort('lastLoginAt')}>
+                Last Login <SortIcon field="lastLoginAt" />
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -196,11 +199,12 @@ const TeachersTable = () => {
                   <td><div className="skeleton-cell tiny" /></td>
                   <td><div className="skeleton-cell tiny" /></td>
                   <td><div className="skeleton-cell short" /></td>
+                  <td><div className="skeleton-cell short" /></td>
                 </tr>
               ))
             ) : teachers.length === 0 ? (
               <tr>
-                <td colSpan="7" className="empty-state">
+                <td colSpan="8" className="empty-state">
                   No teachers found
                 </td>
               </tr>
@@ -250,10 +254,11 @@ const TeachersTable = () => {
                       )}
                     </td>
                     <td>{formatDate(teacher.createdAt)}</td>
+                    <td>{formatDate(teacher.lastLoginAt)}</td>
                   </tr>
                   {expandedId === teacher.id && (
                     <tr className="expanded-row">
-                      <td colSpan="7">
+                      <td colSpan="8">
                         <TeacherDetailsPanel
                           details={expandedDetails}
                           isLoading={isLoadingDetails}
@@ -652,6 +657,8 @@ const TeacherDetailsPanel = ({ details, isLoading }) => {
             <dd>{details.primarySubject || '-'}</dd>
             <dt>Grade Range</dt>
             <dd>{details.gradeRange || '-'}</dd>
+            <dt>Country</dt>
+            <dd>{details.country ? `${details.country} (${details.countryCode})` : '-'}</dd>
             <dt>Auth Provider</dt>
             <dd>{details.authProvider}</dd>
             <dt>Email Verified</dt>
@@ -707,6 +714,8 @@ const TeacherDetailsPanel = ({ details, isLoading }) => {
             <dd>{details.subPlansCount || 0}</dd>
             <dt>IEP Goals</dt>
             <dd>{details.iepGoalsCount || 0}</dd>
+            <dt>PPT Exports</dt>
+            <dd>{details.pptxExportsCount || 0}</dd>
           </dl>
         </div>
 

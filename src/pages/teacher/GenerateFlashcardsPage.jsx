@@ -143,7 +143,16 @@ const GenerateFlashcardsPage = () => {
   const textareaRef = useRef(null);
 
   // Credit limit modal hook
-  const { showLimitModal, setShowLimitModal, modalProps, showModal } = useTeacherCreditLimit();
+  const {
+    showLimitModal,
+    setShowLimitModal,
+    modalProps,
+    showModal,
+    checkCredits,
+    percentUsed,
+    creditsRemaining,
+    OPERATION_CREDITS,
+  } = useTeacherCreditLimit();
 
   // Input state
   const [inputMode, setInputMode] = useState('text'); // 'text', 'file', 'lesson'
@@ -327,10 +336,23 @@ const GenerateFlashcardsPage = () => {
     }));
   };
 
+  // Estimate credits for flashcard generation
+  const estimateFlashcardCredits = () => {
+    return OPERATION_CREDITS.FLASHCARD_GENERATION || 3;
+  };
+
   // Generate flashcards
   const handleGenerateFlashcards = async () => {
     if (!content || content.length < 50) {
       setError('Please provide at least 50 characters of content to generate flashcards from.');
+      return;
+    }
+
+    const estimatedCreditsNeeded = estimateFlashcardCredits();
+    const canProceed = checkCredits('FLASHCARD_GENERATION', estimatedCreditsNeeded, { showWarningAt90: true });
+
+    if (!canProceed) {
+      setError('Not enough credits to generate flashcards.');
       return;
     }
 
@@ -373,12 +395,25 @@ const GenerateFlashcardsPage = () => {
         throw new Error(flashcardResult.error || 'Flashcard generation failed');
       }
     } catch (err) {
+      const message = err.message?.toLowerCase?.() || '';
+      const code = typeof err.code === 'string' ? err.code.toLowerCase() : '';
+      const isCreditError =
+        err.code === 'QUOTA_EXCEEDED' ||
+        err.status === 402 ||
+        code.includes('credit') ||
+        code.includes('quota') ||
+        message.includes('credit') ||
+        message.includes('quota') ||
+        message.includes('payment required');
+
       // Handle quota exceeded - show upgrade modal
-      if (err.code === 'QUOTA_EXCEEDED' || err.message?.includes('credits') || err.message?.includes('quota')) {
-        const creditsNeededMatch = err.message?.match(/need (\d+) credits/i);
-        const creditsNeeded = creditsNeededMatch ? parseInt(creditsNeededMatch[1]) : 3;
-        const usagePercent = quota?.usagePercent || 100;
-        const mode = usagePercent >= 100 ? 'limit_reached' : 'insufficient';
+      if (isCreditError) {
+        const creditsNeededMatch = err.message?.match(/need\s+(\d+)\s+credit/i);
+        const creditsNeeded = creditsNeededMatch ? parseInt(creditsNeededMatch[1], 10) : estimatedCreditsNeeded;
+        const usagePercent = typeof percentUsed === 'number'
+          ? percentUsed
+          : quota?.quota?.percentUsed ?? 100;
+        const mode = usagePercent >= 100 || creditsRemaining <= 0 ? 'limit_reached' : 'insufficient';
         showModal(mode, creditsNeeded);
         return;
       }

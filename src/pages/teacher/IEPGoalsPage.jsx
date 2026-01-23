@@ -640,7 +640,16 @@ const IEPGoalsPage = () => {
   const navigate = useNavigate();
 
   // Credit limit modal hook
-  const { showLimitModal, setShowLimitModal, modalProps, showModal } = useTeacherCreditLimit();
+  const {
+    showLimitModal,
+    setShowLimitModal,
+    modalProps,
+    showModal,
+    checkCredits,
+    percentUsed,
+    creditsRemaining,
+    OPERATION_CREDITS,
+  } = useTeacherCreditLimit();
 
   // Reference data
   const [disabilityCategories, setDisabilityCategories] = useState([]);
@@ -742,9 +751,22 @@ const IEPGoalsPage = () => {
     setGeneratedData(null);
   };
 
+  // Estimate credits for IEP goals generation
+  const estimateIEPCredits = () => {
+    return OPERATION_CREDITS.IEP_GOALS || 5;
+  };
+
   const handleGenerateGoals = async () => {
     if (!formData.gradeLevel || !formData.disabilityCategory || !formData.subjectArea || !formData.presentLevels) {
       setError('Please fill in all required fields');
+      return;
+    }
+
+    const estimatedCreditsNeeded = estimateIEPCredits();
+    const canProceed = checkCredits('IEP_GOALS', estimatedCreditsNeeded, { showWarningAt90: true });
+
+    if (!canProceed) {
+      setError('Not enough credits to generate IEP goals.');
       return;
     }
 
@@ -781,12 +803,25 @@ const IEPGoalsPage = () => {
       }
     } catch (err) {
       console.error('IEP generation error:', err);
+      const message = err.message?.toLowerCase?.() || '';
+      const code = typeof err.code === 'string' ? err.code.toLowerCase() : '';
+      const isCreditError =
+        err.code === 'QUOTA_EXCEEDED' ||
+        err.status === 402 ||
+        code.includes('credit') ||
+        code.includes('quota') ||
+        message.includes('credit') ||
+        message.includes('quota') ||
+        message.includes('payment required');
+
       // Handle quota exceeded - show upgrade modal
-      if (err.code === 'QUOTA_EXCEEDED' || err.message?.includes('credits') || err.message?.includes('quota')) {
-        const creditsNeededMatch = err.message?.match(/need (\d+) credits/i);
-        const creditsNeeded = creditsNeededMatch ? parseInt(creditsNeededMatch[1]) : 5;
-        const usagePercent = quota?.usagePercent || 100;
-        const mode = usagePercent >= 100 ? 'limit_reached' : 'insufficient';
+      if (isCreditError) {
+        const creditsNeededMatch = err.message?.match(/need\s+(\d+)\s+credit/i);
+        const creditsNeeded = creditsNeededMatch ? parseInt(creditsNeededMatch[1], 10) : estimatedCreditsNeeded;
+        const usagePercent = typeof percentUsed === 'number'
+          ? percentUsed
+          : quota?.quota?.percentUsed ?? 100;
+        const mode = usagePercent >= 100 || creditsRemaining <= 0 ? 'limit_reached' : 'insufficient';
         showModal(mode, creditsNeeded);
         return;
       }

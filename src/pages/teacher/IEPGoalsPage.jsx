@@ -17,6 +17,7 @@ import {
   Copy,
   AlertCircle,
   ChevronDown,
+  ChevronUp,
   Zap,
   Sparkles,
   Eye,

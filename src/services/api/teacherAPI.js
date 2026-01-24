@@ -739,6 +739,17 @@ export const teacherAPI = {
     return teacherRequest('/subscription/config-status', { method: 'GET' });
   },
 
+  /**
+   * Validate a promo code and get its discount details (public endpoint)
+   * @param {string} code - Promo code to validate (e.g., "EARLYBIRD30")
+   * @returns {Promise<Object>} { code, percentOff, amountOff, duration, durationInMonths, name, valid }
+   */
+  validatePromoCode: async (code) => {
+    return teacherPublicRequest(`/subscription/validate-promo?code=${encodeURIComponent(code)}`, {
+      method: 'GET',
+    });
+  },
+
   // ============================================
   // CONTENT MANAGEMENT
   // ============================================

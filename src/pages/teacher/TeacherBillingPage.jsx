@@ -238,6 +238,74 @@ const TeacherBillingPage = () => {
 
   // Get promo code from URL if present (e.g., ?promo=EARLYBIRD30)
   const promoCode = searchParams.get('promo');
+  const [promoDetails, setPromoDetails] = useState(null);
+  const [promoLoading, setPromoLoading] = useState(false);
+  const [promoError, setPromoError] = useState(null);
+
+  // Fetch promo code details from Stripe via backend
+  useEffect(() => {
+    if (!promoCode) {
+      setPromoDetails(null);
+      return;
+    }
+
+    const validatePromo = async () => {
+      setPromoLoading(true);
+      setPromoError(null);
+      try {
+        const response = await teacherAPI.validatePromoCode(promoCode);
+        if (response.success && response.data) {
+          setPromoDetails(response.data);
+        } else {
+          setPromoError('Invalid or expired promo code');
+          setPromoDetails(null);
+        }
+      } catch (err) {
+        console.error('Failed to validate promo code:', err);
+        setPromoError(err.message || 'Failed to validate promo code');
+        setPromoDetails(null);
+      } finally {
+        setPromoLoading(false);
+      }
+    };
+
+    validatePromo();
+  }, [promoCode]);
+
+  // Calculate discounted price based on promo details
+  const getDiscountedPrice = (originalPrice) => {
+    if (!promoDetails || originalPrice === 0) return null;
+    if (promoDetails.percentOff) {
+      return originalPrice * (1 - promoDetails.percentOff / 100);
+    }
+    if (promoDetails.amountOff) {
+      // amountOff is in cents for USD
+      const amountOffDollars = promoDetails.amountOff / 100;
+      return Math.max(0, originalPrice - amountOffDollars);
+    }
+    return null;
+  };
+
+  // Get promo description text
+  const getPromoDescription = () => {
+    if (!promoDetails) return null;
+    const discountText = promoDetails.percentOff
+      ? `${promoDetails.percentOff}% off`
+      : promoDetails.amountOff
+        ? `$${(promoDetails.amountOff / 100).toFixed(2)} off`
+        : '';
+
+    let durationText = '';
+    if (promoDetails.duration === 'forever') {
+      durationText = 'forever';
+    } else if (promoDetails.duration === 'once') {
+      durationText = 'your first payment';
+    } else if (promoDetails.duration === 'repeating' && promoDetails.durationInMonths) {
+      durationText = `your first ${promoDetails.durationInMonths} month${promoDetails.durationInMonths > 1 ? 's' : ''}`;
+    }
+
+    return `${discountText}${durationText ? ` for ${durationText}` : ''}`;
+  };
 
   // Format price in USD
   const formatPrice = (amount) => {
@@ -484,13 +552,68 @@ const TeacherBillingPage = () => {
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-6 p-4 bg-teacher-gold/10 border-2 border-teacher-gold/30 rounded-xl flex items-center gap-3"
+          className={`mb-6 p-5 rounded-xl border-2 ${
+            promoError
+              ? 'bg-red-50 border-red-200'
+              : promoLoading
+                ? 'bg-teacher-ink/5 border-teacher-ink/20'
+                : 'bg-gradient-to-r from-teacher-gold/20 to-teacher-gold/5 border-teacher-gold/40'
+          }`}
         >
-          <Gift className="w-5 h-5 text-teacher-gold flex-shrink-0" />
-          <div className="flex-1">
-            <p className="text-teacher-gold font-medium">
-              Promo code <span className="font-bold">{promoCode}</span> will be applied at checkout!
-            </p>
+          <div className="flex items-start gap-4">
+            <div className={`p-2 rounded-lg ${
+              promoError ? 'bg-red-100' : promoLoading ? 'bg-teacher-ink/10' : 'bg-teacher-gold/20'
+            }`}>
+              {promoLoading ? (
+                <RefreshCw className="w-6 h-6 text-teacher-inkLight animate-spin" />
+              ) : promoError ? (
+                <AlertCircle className="w-6 h-6 text-red-500" />
+              ) : (
+                <Gift className="w-6 h-6 text-teacher-gold" />
+              )}
+            </div>
+            <div className="flex-1">
+              {promoLoading ? (
+                <p className="text-teacher-inkLight font-medium">Validating promo code...</p>
+              ) : promoError ? (
+                <>
+                  <p className="text-red-700 font-medium">{promoError}</p>
+                  <p className="text-sm text-red-500 mt-1">
+                    Code: <span className="font-mono">{promoCode.toUpperCase()}</span>
+                  </p>
+                </>
+              ) : promoDetails ? (
+                <>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="font-bold text-teacher-gold text-lg">
+                      {promoDetails.percentOff
+                        ? `${promoDetails.percentOff}% OFF`
+                        : promoDetails.amountOff
+                          ? `$${(promoDetails.amountOff / 100).toFixed(2)} OFF`
+                          : 'Special Offer'}
+                    </span>
+                    {promoDetails.name && (
+                      <span className="px-2 py-0.5 bg-teacher-plum/20 text-teacher-plum text-xs font-semibold rounded-full">
+                        {promoDetails.name}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-teacher-ink font-medium">
+                    {getPromoDescription()}
+                  </p>
+                  <p className="text-sm text-teacher-inkLight mt-1">
+                    Code: <span className="font-mono font-bold text-teacher-gold">{promoCode.toUpperCase()}</span>
+                    {promoDetails.duration === 'repeating' && promoDetails.durationInMonths && (
+                      <> • Applies to first {promoDetails.durationInMonths} month{promoDetails.durationInMonths > 1 ? 's' : ''}</>
+                    )}
+                  </p>
+                </>
+              ) : (
+                <p className="text-teacher-inkLight font-medium">
+                  Promo code <span className="font-mono font-bold">{promoCode.toUpperCase()}</span> will be applied at checkout
+                </p>
+              )}
+            </div>
           </div>
         </motion.div>
       )}
@@ -669,12 +792,48 @@ const TeacherBillingPage = () => {
                   {plan.name}
                 </h4>
 
-                <div className="flex items-baseline gap-1 mb-4">
-                  <span className={`font-display text-3xl font-bold text-teacher-ink `}>
-                    {formatPrice(billingPeriod === 'annual' ? price / 12 : price)}
-                  </span>
-                  <span className="text-teacher-inkLight">/month</span>
-                </div>
+                {/* Price Display with Promo Discount */}
+                {(() => {
+                  const monthlyPrice = billingPeriod === 'annual' ? price / 12 : price;
+                  const discountedMonthly = getDiscountedPrice(monthlyPrice);
+                  const hasDiscount = discountedMonthly !== null && price > 0;
+
+                  return (
+                    <>
+                      <div className="flex items-baseline gap-2 mb-1">
+                        {hasDiscount ? (
+                          <>
+                            <span className="font-display text-3xl font-bold text-teacher-gold">
+                              {formatPrice(discountedMonthly)}
+                            </span>
+                            <span className="text-lg text-teacher-inkLight line-through">
+                              {formatPrice(monthlyPrice)}
+                            </span>
+                          </>
+                        ) : (
+                          <span className="font-display text-3xl font-bold text-teacher-ink">
+                            {formatPrice(monthlyPrice)}
+                          </span>
+                        )}
+                        <span className="text-teacher-inkLight">/month</span>
+                      </div>
+                      {hasDiscount && promoDetails && (
+                        <p className="text-sm text-teacher-gold font-medium mb-2">
+                          {promoDetails.percentOff
+                            ? `${promoDetails.percentOff}% off`
+                            : `$${(promoDetails.amountOff / 100).toFixed(2)} off`}
+                          {promoDetails.duration === 'repeating' && promoDetails.durationInMonths
+                            ? ` for ${promoDetails.durationInMonths} month${promoDetails.durationInMonths > 1 ? 's' : ''}`
+                            : promoDetails.duration === 'once'
+                              ? ' (first month)'
+                              : promoDetails.duration === 'forever'
+                                ? ' (forever)'
+                                : ''}
+                        </p>
+                      )}
+                    </>
+                  );
+                })()}
 
                 {billingPeriod === 'annual' && price > 0 && (
                   <p className="text-sm text-teacher-sage mb-4">

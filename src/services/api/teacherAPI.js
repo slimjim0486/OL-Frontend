@@ -148,6 +148,8 @@ export const teacherTokenManager = {
 const DEFAULT_TIMEOUT = 30000;
 // Allow more time for Gemini Pro fallback on lesson generation.
 const GENERATION_TIMEOUT = 120000;
+// Document analysis can take longer for larger files.
+const ANALYSIS_TIMEOUT = 120000;
 const LONGER_THAN_EXPECTED_MESSAGE =
   'This is taking longer than expected. Your request may still be processing. Check back shortly or try again.';
 
@@ -879,6 +881,7 @@ export const teacherAPI = {
         pdfBase64: base64,
         filename: file.name,
       }),
+      timeout: ANALYSIS_TIMEOUT,
     });
   },
 
@@ -923,6 +926,7 @@ export const teacherAPI = {
         filename: file.name,
         mimeType: file.type,
       }),
+      timeout: ANALYSIS_TIMEOUT,
     });
   },
 

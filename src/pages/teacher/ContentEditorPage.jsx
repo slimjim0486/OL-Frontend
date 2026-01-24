@@ -194,6 +194,14 @@ const DownloadIcon = () => (
   </svg>
 );
 
+const FolderDownIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+    <polyline points="12 11 12 17" />
+    <polyline points="9 14 12 17 15 14" />
+  </svg>
+);
+
 const PDFIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -744,6 +752,10 @@ export default function ContentEditorPage() {
   const [isMobile, setIsMobile] = useState(false);
   const [showMobileExportMenu, setShowMobileExportMenu] = useState(false);
 
+  // Downloads state - track if this content has any exports
+  const [hasExports, setHasExports] = useState(false);
+  const [checkingExports, setCheckingExports] = useState(true);
+
   // Detect mobile viewport
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth <= 768);
@@ -762,6 +774,30 @@ export default function ContentEditorPage() {
 
   useEffect(() => {
     fetchContent();
+  }, [id]);
+
+  // Check if this content has any exports
+  useEffect(() => {
+    const checkExports = async () => {
+      if (!id) return;
+      try {
+        setCheckingExports(true);
+        // Fetch downloads and check if any match this content ID
+        const response = await teacherAPI.getDownloads(1, 100);
+        if (response.success && response.data?.downloads) {
+          const contentExports = response.data.downloads.filter(
+            d => d.contentId === id
+          );
+          setHasExports(contentExports.length > 0);
+        }
+      } catch (err) {
+        console.error('Failed to check exports:', err);
+        setHasExports(false);
+      } finally {
+        setCheckingExports(false);
+      }
+    };
+    checkExports();
   }, [id]);
 
   const fetchContent = async () => {
@@ -1231,6 +1267,26 @@ export default function ContentEditorPage() {
                 contentType={content.contentType}
               />
               <button
+                onClick={() => navigate(buildPath('/teacher/downloads'))}
+                style={hasExports ? styles.secondaryButton : styles.disabledButton}
+                disabled={!hasExports || checkingExports}
+                title={hasExports ? 'View your exported files' : 'Export content first to view downloads'}
+                onMouseEnter={(e) => {
+                  if (hasExports) {
+                    e.currentTarget.style.transform = 'translateY(-2px)';
+                    e.currentTarget.style.boxShadow = `0 4px 0 ${colors.inkLight}40`;
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (hasExports) {
+                    e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.boxShadow = `0 3px 0 ${colors.inkLight}30`;
+                  }
+                }}
+              >
+                <FolderDownIcon /> Downloads
+              </button>
+              <button
                 onClick={() => setIsEditing(true)}
                 style={styles.secondaryButton}
                 onMouseEnter={(e) => {
@@ -1594,6 +1650,27 @@ export default function ContentEditorPage() {
                         </svg>
                       </span>
                       Google Drive
+                    </button>
+                    {/* Divider */}
+                    <div style={{ height: '1px', background: '#e5e7eb', margin: '6px 0' }} />
+                    {/* View Downloads Button */}
+                    <button
+                      className={`mobile-export-item ${!hasExports ? 'disabled' : ''}`}
+                      onClick={() => {
+                        setShowMobileExportMenu(false);
+                        navigate(buildPath('/teacher/downloads'));
+                      }}
+                      disabled={!hasExports || checkingExports}
+                      style={!hasExports ? { opacity: 0.5, cursor: 'not-allowed' } : {}}
+                    >
+                      <span className="mobile-export-item-icon downloads" style={{ background: hasExports ? 'linear-gradient(135deg, #6366f1, #818cf8)' : 'linear-gradient(135deg, #9ca3af, #d1d5db)' }}>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                          <polyline points="12 11 12 17" />
+                          <polyline points="9 14 12 17 15 14" />
+                        </svg>
+                      </span>
+                      {hasExports ? 'View Downloads' : 'No Downloads'}
                     </button>
                   </motion.div>
                 )}
@@ -2487,6 +2564,22 @@ const styles = {
     cursor: 'pointer',
     boxShadow: `0 3px 0 ${colors.inkLight}30`,
     transition: 'all 0.15s ease',
+  },
+  disabledButton: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    padding: '10px 18px',
+    backgroundColor: '#f5f5f5',
+    color: '#9ca3af',
+    border: '2px solid #e5e7eb',
+    borderRadius: '10px',
+    fontSize: '14px',
+    fontWeight: '600',
+    cursor: 'not-allowed',
+    boxShadow: 'none',
+    transition: 'all 0.15s ease',
+    opacity: 0.7,
   },
   dangerButton: {
     display: 'flex',

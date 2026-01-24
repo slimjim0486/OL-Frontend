@@ -2379,3 +2379,31 @@ body.camera-active .fixed.inset-0.z-\[100\] {
 [dir="rtl"] .animate-slide-in {
   animation: slide-in-rtl 0.3s ease-out;
 }
+
+/* ==============================================
+   iOS/Mobile Select Dropdown Fixes
+   Ensures text is visible in native select pickers
+   ============================================== */
+select,
+select option {
+  color: #1E2A3A !important;
+  background-color: #fff;
+}
+
+/* iOS specific - ensure option text is visible */
+@supports (-webkit-touch-callout: none) {
+  select,
+  select option {
+    color: #1E2A3A !important;
+    -webkit-text-fill-color: #1E2A3A;
+  }
+}
+
+/* Capacitor/Cordova webview specific */
+.ios select,
+.ios select option,
+.capacitor select,
+.capacitor select option {
+  color: #1E2A3A !important;
+  -webkit-text-fill-color: #1E2A3A;
+}

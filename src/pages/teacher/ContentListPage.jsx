@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import {
   BookOpen,
@@ -90,6 +91,7 @@ const ContentListPage = () => {
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { buildPath } = useLocalizedPath();
 
   // State
   const [content, setContent] = useState([]);
@@ -227,35 +229,35 @@ const ContentListPage = () => {
         return {
           title: t('content.pages.lessons.title'),
           subtitle: t('content.pages.lessons.subtitle'),
-          createUrl: '/teacher/content/create',
+          createUrl: buildPath('/teacher/content/create'),
           createLabel: t('content.pages.lessons.createLabel'),
         };
       case 'QUIZ':
         return {
           title: t('content.pages.quizzes.title'),
           subtitle: t('content.pages.quizzes.subtitle'),
-          createUrl: '/teacher/quiz',
+          createUrl: buildPath('/teacher/quiz'),
           createLabel: t('content.pages.quizzes.createLabel'),
         };
       case 'FLASHCARD_DECK':
         return {
           title: t('content.pages.flashcards.title'),
           subtitle: t('content.pages.flashcards.subtitle'),
-          createUrl: '/teacher/flashcards',
+          createUrl: buildPath('/teacher/flashcards'),
           createLabel: t('content.pages.flashcards.createLabel'),
         };
       case 'STUDY_GUIDE':
         return {
           title: t('content.pages.studyGuides.title'),
           subtitle: t('content.pages.studyGuides.subtitle'),
-          createUrl: '/teacher/content/create',
+          createUrl: buildPath('/teacher/content/create'),
           createLabel: t('content.pages.studyGuides.createLabel'),
         };
       default:
         return {
           title: t('content.title'),
           subtitle: t('content.subtitle'),
-          createUrl: '/teacher/content/create',
+          createUrl: buildPath('/teacher/content/create'),
           createLabel: t('content.createContent'),
         };
     }
@@ -346,11 +348,12 @@ const ContentListPage = () => {
             <select
               value={filters.contentType}
               onChange={(e) => handleFilterChange('contentType', e.target.value)}
-              className="flex-shrink-0 px-3 sm:px-4 py-2 border border-teacher-ink/10 rounded-xl bg-white text-sm focus:outline-none focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all"
+              className="flex-shrink-0 px-3 sm:px-4 py-2 border border-teacher-ink/10 rounded-xl bg-white text-sm text-teacher-ink focus:outline-none focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all"
+              style={{ color: '#1E2A3A' }}
             >
-              <option value="">{t('content.filter.allTypes')}</option>
+              <option value="" style={{ color: '#1E2A3A' }}>{t('content.filter.allTypes')}</option>
               {Object.keys(CONTENT_TYPES).map((value) => (
-                <option key={value} value={value}>{t(`content.types.${value}`)}</option>
+                <option key={value} value={value} style={{ color: '#1E2A3A' }}>{t(`content.types.${value}`)}</option>
               ))}
             </select>
 
@@ -358,11 +361,12 @@ const ContentListPage = () => {
             <select
               value={filters.subject}
               onChange={(e) => handleFilterChange('subject', e.target.value)}
-              className="flex-shrink-0 px-3 sm:px-4 py-2 border border-teacher-ink/10 rounded-xl bg-white text-sm focus:outline-none focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all"
+              className="flex-shrink-0 px-3 sm:px-4 py-2 border border-teacher-ink/10 rounded-xl bg-white text-sm text-teacher-ink focus:outline-none focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all"
+              style={{ color: '#1E2A3A' }}
             >
-              <option value="">{t('content.filter.allSubjects')}</option>
+              <option value="" style={{ color: '#1E2A3A' }}>{t('content.filter.allSubjects')}</option>
               {SUBJECTS.filter(s => s.value).map(({ value }) => (
-                <option key={value} value={value}>{t(`content.subjects.${value}`)}</option>
+                <option key={value} value={value} style={{ color: '#1E2A3A' }}>{t(`content.subjects.${value}`)}</option>
               ))}
             </select>
 
@@ -370,11 +374,12 @@ const ContentListPage = () => {
             <select
               value={filters.status}
               onChange={(e) => handleFilterChange('status', e.target.value)}
-              className="flex-shrink-0 px-3 sm:px-4 py-2 border border-teacher-ink/10 rounded-xl bg-white text-sm focus:outline-none focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all"
+              className="flex-shrink-0 px-3 sm:px-4 py-2 border border-teacher-ink/10 rounded-xl bg-white text-sm text-teacher-ink focus:outline-none focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all"
+              style={{ color: '#1E2A3A' }}
             >
-              <option value="">{t('content.filter.allStatus')}</option>
+              <option value="" style={{ color: '#1E2A3A' }}>{t('content.filter.allStatus')}</option>
               {Object.keys(STATUS_BADGES).map((value) => (
-                <option key={value} value={value}>{t(`content.status.${value}`)}</option>
+                <option key={value} value={value} style={{ color: '#1E2A3A' }}>{t(`content.status.${value}`)}</option>
               ))}
             </select>
           </div>
@@ -456,7 +461,7 @@ const ContentListPage = () => {
                 transition={{ delay: index * 0.05 }}
                 className="teacher-card group hover:shadow-teacher-lg hover:border-teacher-chalk/20 transition-all"
               >
-                <Link to={`/teacher/content/${item.id}`} className="block p-4 sm:p-6">
+                <Link to={buildPath(`/teacher/content/${item.id}`)} className="block p-4 sm:p-6">
                   <div className="flex items-start justify-between mb-3 sm:mb-4">
                     <div className={`inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl ${typeConfig.bgClass}`}>
                       <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${typeConfig.textClass}`} />

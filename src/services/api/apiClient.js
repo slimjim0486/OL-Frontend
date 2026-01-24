@@ -16,6 +16,8 @@ import { tokenManager } from './tokenManager.js';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 const DEFAULT_TIMEOUT = 30000; // 30 seconds
+const LONGER_THAN_EXPECTED_MESSAGE =
+  'This is taking longer than expected. Your request may still be processing. Check back shortly or try again.';
 
 /**
  * Error codes for frontend handling
@@ -28,6 +30,19 @@ export const ERROR_CODES = {
   LESSON_LIMIT_REACHED: 'LESSON_LIMIT_REACHED',
   SERVER_ERROR: 'SERVER_ERROR',
 };
+
+function sanitizeTimeoutMessage(message) {
+  if (!message || typeof message !== 'string') return message;
+  const normalized = message.toLowerCase();
+  if (
+    normalized.includes('timeout') ||
+    normalized.includes('timed out') ||
+    normalized.includes('time out')
+  ) {
+    return LONGER_THAN_EXPECTED_MESSAGE;
+  }
+  return message;
+}
 
 /**
  * Map HTTP status codes to user-friendly error messages
@@ -180,7 +195,8 @@ export async function apiRequest(endpoint, options = {}, config = {}) {
       const serverMessage = extractValidationErrors(errorData) || errorData.error || errorData.message;
 
       // Get user-friendly message based on status code
-      const userMessage = getErrorMessageForStatus(response.status, serverMessage);
+      let userMessage = getErrorMessageForStatus(response.status, serverMessage);
+      userMessage = sanitizeTimeoutMessage(userMessage);
 
       const error = new Error(userMessage);
       error.status = response.status;
@@ -196,7 +212,7 @@ export async function apiRequest(endpoint, options = {}, config = {}) {
 
     // Handle timeout errors
     if (error.name === 'AbortError') {
-      const timeoutError = new Error('Request timed out. Please check your connection and try again.');
+      const timeoutError = new Error(LONGER_THAN_EXPECTED_MESSAGE);
       timeoutError.code = ERROR_CODES.TIMEOUT;
       throw timeoutError;
     }

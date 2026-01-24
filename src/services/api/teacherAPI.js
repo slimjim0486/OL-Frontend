@@ -146,6 +146,23 @@ export const teacherTokenManager = {
  * Default request timeout in milliseconds (30 seconds)
  */
 const DEFAULT_TIMEOUT = 30000;
+// Allow more time for Gemini Pro fallback on lesson generation.
+const GENERATION_TIMEOUT = 120000;
+const LONGER_THAN_EXPECTED_MESSAGE =
+  'This is taking longer than expected. Your request may still be processing. Check back shortly or try again.';
+
+function sanitizeTimeoutMessage(message) {
+  if (!message || typeof message !== 'string') return message;
+  const normalized = message.toLowerCase();
+  if (
+    normalized.includes('timeout') ||
+    normalized.includes('timed out') ||
+    normalized.includes('time out')
+  ) {
+    return LONGER_THAN_EXPECTED_MESSAGE;
+  }
+  return message;
+}
 
 /**
  * Map HTTP status codes to user-friendly error messages with workarounds
@@ -239,6 +256,7 @@ async function teacherRequest(endpoint, options = {}, retryCount = 0) {
 
       // Get user-friendly message based on status code if no specific message
       userMessage = getErrorMessageForStatus(response.status, userMessage);
+      userMessage = sanitizeTimeoutMessage(userMessage);
 
       // Handle session expiry indicators
       if (userMessage.toLowerCase().includes('invalid token') ||
@@ -267,7 +285,7 @@ async function teacherRequest(endpoint, options = {}, retryCount = 0) {
 
     // Handle timeout errors
     if (error.name === 'AbortError') {
-      const timeoutError = new Error('Request timed out. Please check your connection and try again.');
+      const timeoutError = new Error(LONGER_THAN_EXPECTED_MESSAGE);
       timeoutError.code = 'TIMEOUT';
       throw timeoutError;
     }
@@ -780,6 +798,7 @@ export const teacherAPI = {
     return teacherRequest('/content/generate/lesson', {
       method: 'POST',
       body: JSON.stringify(data),
+      timeout: GENERATION_TIMEOUT,
     });
   },
 
@@ -1041,11 +1060,12 @@ export const teacherAPI = {
               } else if (eventType === 'complete') {
                 finalResult = parsed;
               } else if (eventType === 'error') {
-                const error = new Error(parsed.error || 'Generation failed');
+                const rawMessage = parsed.error || 'Generation failed';
+                const error = new Error(sanitizeTimeoutMessage(rawMessage));
                 // Preserve error code from SSE event or detect quota errors from message
                 if (parsed.code) {
                   error.code = parsed.code;
-                } else if (parsed.error?.toLowerCase().includes('credit') || parsed.error?.toLowerCase().includes('quota')) {
+                } else if (rawMessage.toLowerCase().includes('credit') || rawMessage.toLowerCase().includes('quota')) {
                   error.code = 'QUOTA_EXCEEDED';
                 }
                 throw error;
@@ -1080,6 +1100,7 @@ export const teacherAPI = {
     return teacherRequest('/content/generate/full-lesson-sync', {
       method: 'POST',
       body: JSON.stringify(data),
+      timeout: GENERATION_TIMEOUT,
     });
   },
 

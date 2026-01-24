@@ -150,6 +150,8 @@ const DEFAULT_TIMEOUT = 30000;
 const GENERATION_TIMEOUT = 120000;
 // Document analysis can take longer for larger files.
 const ANALYSIS_TIMEOUT = 120000;
+const ANALYSIS_POLL_INTERVAL = 4000;
+const ANALYSIS_MAX_ATTEMPTS = 150;
 const LONGER_THAN_EXPECTED_MESSAGE =
   'This is taking longer than expected. Your request may still be processing. Check back shortly or try again.';
 
@@ -164,6 +166,37 @@ function sanitizeTimeoutMessage(message) {
     return LONGER_THAN_EXPECTED_MESSAGE;
   }
   return message;
+}
+
+async function pollDocumentAnalysis(analysisId) {
+  for (let attempt = 0; attempt < ANALYSIS_MAX_ATTEMPTS; attempt++) {
+    const statusResponse = await teacherRequest(`/content/analyze-jobs/${analysisId}`, {
+      method: 'GET',
+    });
+
+    const analysisData = statusResponse?.data;
+    if (!analysisData) {
+      throw new Error('Failed to check analysis status');
+    }
+
+    if (analysisData.status === 'COMPLETED') {
+      if (!analysisData.result) {
+        throw new Error('Analysis completed without results');
+      }
+      return {
+        success: true,
+        data: analysisData.result,
+      };
+    }
+
+    if (analysisData.status === 'FAILED') {
+      throw new Error(analysisData.errorMessage || 'Document analysis failed');
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, ANALYSIS_POLL_INTERVAL));
+  }
+
+  throw new Error(LONGER_THAN_EXPECTED_MESSAGE);
 }
 
 /**
@@ -650,11 +683,18 @@ export const teacherAPI = {
 
   /**
    * Create checkout session for subscription upgrade
+   * @param {string} promoCode - Optional promo code (e.g., "EARLYBIRD30") to auto-apply discount
    */
-  createCheckoutSession: async (tier, isAnnual, successUrl, cancelUrl) => {
+  createCheckoutSession: async (tier, isAnnual, successUrl, cancelUrl, promoCode = null) => {
     return teacherRequest('/subscription/checkout', {
       method: 'POST',
-      body: JSON.stringify({ tier, isAnnual, successUrl, cancelUrl }),
+      body: JSON.stringify({
+        tier,
+        isAnnual,
+        successUrl,
+        cancelUrl,
+        ...(promoCode && { promoCode }),
+      }),
     });
   },
 
@@ -875,7 +915,7 @@ export const teacherAPI = {
       reader.readAsDataURL(file);
     });
 
-    return teacherRequest('/content/analyze-pdf', {
+    const queueResponse = await teacherRequest('/content/analyze-pdf-async', {
       method: 'POST',
       body: JSON.stringify({
         pdfBase64: base64,
@@ -883,6 +923,17 @@ export const teacherAPI = {
       }),
       timeout: ANALYSIS_TIMEOUT,
     });
+
+    if (!queueResponse?.success) {
+      throw new Error(queueResponse?.error || 'Failed to queue PDF analysis');
+    }
+
+    const analysisId = queueResponse?.data?.analysisId;
+    if (!analysisId) {
+      throw new Error('Failed to start PDF analysis');
+    }
+
+    return pollDocumentAnalysis(analysisId);
   },
 
   /**
@@ -919,7 +970,7 @@ export const teacherAPI = {
       reader.readAsDataURL(file);
     });
 
-    return teacherRequest('/content/analyze-ppt', {
+    const queueResponse = await teacherRequest('/content/analyze-ppt-async', {
       method: 'POST',
       body: JSON.stringify({
         pptBase64: base64,
@@ -928,6 +979,17 @@ export const teacherAPI = {
       }),
       timeout: ANALYSIS_TIMEOUT,
     });
+
+    if (!queueResponse?.success) {
+      throw new Error(queueResponse?.error || 'Failed to queue PowerPoint analysis');
+    }
+
+    const analysisId = queueResponse?.data?.analysisId;
+    if (!analysisId) {
+      throw new Error('Failed to start PowerPoint analysis');
+    }
+
+    return pollDocumentAnalysis(analysisId);
   },
 
   /**
@@ -1727,6 +1789,237 @@ export const teacherAPI = {
    */
   getSampleAudio: async () => {
     return teacherPublicRequest('/samples/audio/sample', { method: 'GET' });
+  },
+
+  // ============================================
+  // RUBRIC MANAGEMENT
+  // ============================================
+
+  /**
+   * List rubrics with pagination and filters
+   * @param {Object} params - { limit, offset, subject, search }
+   */
+  listRubrics: async (params = {}) => {
+    const queryParams = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        queryParams.append(key, value);
+      }
+    });
+    return teacherRequest(`/rubrics?${queryParams}`, { method: 'GET' });
+  },
+
+  /**
+   * Get rubric by ID
+   */
+  getRubric: async (id) => {
+    return teacherRequest(`/rubrics/${id}`, { method: 'GET' });
+  },
+
+  /**
+   * Create a new rubric
+   * @param {Object} data - { name, description, subject, gradeLevel, criteria, maxScore, scoringType, passingThreshold, gradingPrompt, confidenceThreshold }
+   */
+  createRubric: async (data) => {
+    return teacherRequest('/rubrics', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+
+  /**
+   * Update a rubric
+   */
+  updateRubric: async (id, data) => {
+    return teacherRequest(`/rubrics/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    });
+  },
+
+  /**
+   * Delete a rubric
+   */
+  deleteRubric: async (id) => {
+    return teacherRequest(`/rubrics/${id}`, { method: 'DELETE' });
+  },
+
+  /**
+   * Duplicate a rubric
+   */
+  duplicateRubric: async (id, newName) => {
+    return teacherRequest(`/rubrics/${id}/duplicate`, {
+      method: 'POST',
+      body: JSON.stringify({ newName }),
+    });
+  },
+
+  /**
+   * Get system rubric templates
+   * @param {Object} params - { subject, gradeLevel }
+   */
+  getRubricTemplates: async (params = {}) => {
+    const queryParams = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        queryParams.append(key, value);
+      }
+    });
+    return teacherRequest(`/rubrics/templates?${queryParams}`, { method: 'GET' });
+  },
+
+  /**
+   * Create rubric from template
+   */
+  createRubricFromTemplate: async (templateId, customName) => {
+    return teacherRequest('/rubrics/from-template', {
+      method: 'POST',
+      body: JSON.stringify({ templateId, customName }),
+    });
+  },
+
+  /**
+   * Validate rubric criteria
+   */
+  validateRubricCriteria: async (criteria) => {
+    return teacherRequest('/rubrics/validate', {
+      method: 'POST',
+      body: JSON.stringify({ criteria }),
+    });
+  },
+
+  // ============================================
+  // AI GRADING
+  // ============================================
+
+  /**
+   * Grade a single submission
+   * @param {Object} data - { rubricId, studentSubmission, studentIdentifier, curriculumType }
+   */
+  gradeSingleSubmission: async (data) => {
+    return teacherRequest('/grading/single', {
+      method: 'POST',
+      body: JSON.stringify(data),
+      timeout: 120000, // 2 minutes for grading
+    });
+  },
+
+  /**
+   * Estimate tokens for grading
+   * @param {Object} data - { rubricId, contentLength }
+   */
+  estimateGradingTokens: async (data) => {
+    return teacherRequest('/grading/estimate', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+
+  /**
+   * Create a batch grading job
+   * @param {Object} data - { rubricId, name, description, submissions, curriculumType }
+   */
+  createBatchGradingJob: async (data) => {
+    return teacherRequest('/grading/batch', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+
+  /**
+   * List grading jobs with pagination
+   * @param {Object} params - { limit, offset, status }
+   */
+  listGradingJobs: async (params = {}) => {
+    const queryParams = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        queryParams.append(key, value);
+      }
+    });
+    return teacherRequest(`/grading/jobs?${queryParams}`, { method: 'GET' });
+  },
+
+  /**
+   * Get grading job status with submissions
+   */
+  getGradingJob: async (id) => {
+    return teacherRequest(`/grading/jobs/${id}`, { method: 'GET' });
+  },
+
+  /**
+   * Finalize all submissions in a job
+   */
+  finalizeGradingJob: async (id) => {
+    return teacherRequest(`/grading/jobs/${id}/finalize`, { method: 'POST' });
+  },
+
+  /**
+   * Export grading results
+   * @param {Object} options - { format: 'csv' | 'json', includeOriginalText, includeTeacherNotes }
+   */
+  exportGradingResults: async (jobId, options) => {
+    const response = await fetch(
+      `${API_BASE_URL}/api/teacher/grading/jobs/${jobId}/export`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${teacherTokenManager.getAccessToken()}`,
+        },
+        credentials: 'include',
+        body: JSON.stringify(options),
+      }
+    );
+
+    if (!response.ok) {
+      const error = new Error('Export failed');
+      error.status = response.status;
+      throw error;
+    }
+
+    // Get filename from Content-Disposition header
+    const disposition = response.headers.get('Content-Disposition');
+    const filenameMatch = disposition?.match(/filename="(.+)"/);
+    const filename = filenameMatch ? filenameMatch[1] : 'grading-export';
+
+    const blob = await response.blob();
+    return { blob, filename };
+  },
+
+  /**
+   * Get a single submission
+   */
+  getGradingSubmission: async (id) => {
+    return teacherRequest(`/grading/submissions/${id}`, { method: 'GET' });
+  },
+
+  /**
+   * Apply teacher override to a submission
+   * @param {Object} override - { criteriaScores, overallFeedback, teacherNotes }
+   */
+  overrideSubmission: async (id, override) => {
+    return teacherRequest(`/grading/submissions/${id}/override`, {
+      method: 'POST',
+      body: JSON.stringify(override),
+    });
+  },
+
+  /**
+   * Finalize a submission
+   */
+  finalizeSubmission: async (id) => {
+    return teacherRequest(`/grading/submissions/${id}/finalize`, { method: 'POST' });
+  },
+
+  /**
+   * Regenerate grading for a submission
+   */
+  regenerateSubmission: async (id, curriculumType) => {
+    return teacherRequest(`/grading/submissions/${id}/regenerate`, {
+      method: 'POST',
+      body: JSON.stringify({ curriculumType }),
+    });
   },
 };
 

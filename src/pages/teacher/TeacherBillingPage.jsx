@@ -236,6 +236,9 @@ const TeacherBillingPage = () => {
   const [subscriptionData, setSubscriptionData] = useState(null);
   const [successMessage, setSuccessMessage] = useState(null);
 
+  // Get promo code from URL if present (e.g., ?promo=EARLYBIRD30)
+  const promoCode = searchParams.get('promo');
+
   // Format price in USD
   const formatPrice = (amount) => {
     if (amount === 0) return '$0';
@@ -328,7 +331,8 @@ const TeacherBillingPage = () => {
         tier,
         isAnnual,
         successUrl,
-        cancelUrl
+        cancelUrl,
+        promoCode // Pass promo code if present in URL
       );
 
       if (response.success && response.data?.url) {
@@ -474,6 +478,22 @@ const TeacherBillingPage = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Promo Code Banner */}
+      {promoCode && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-6 p-4 bg-teacher-gold/10 border-2 border-teacher-gold/30 rounded-xl flex items-center gap-3"
+        >
+          <Gift className="w-5 h-5 text-teacher-gold flex-shrink-0" />
+          <div className="flex-1">
+            <p className="text-teacher-gold font-medium">
+              Promo code <span className="font-bold">{promoCode}</span> will be applied at checkout!
+            </p>
+          </div>
+        </motion.div>
+      )}
 
       {/* Current Plan Summary */}
       <motion.div

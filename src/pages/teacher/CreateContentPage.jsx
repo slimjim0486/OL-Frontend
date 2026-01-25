@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import GenerationLoadingModal from '../../components/teacher/GenerationLoadingModal';
 import TeacherCreditLimitModal from '../../components/teacher/TeacherCreditLimitModal';
+import LongContentGuideModal from '../../components/teacher/LongContentGuideModal';
 import { useTeacherCreditLimit } from '../../hooks/useTeacherCreditLimit';
 
 // Ollie Avatar using actual asset
@@ -218,6 +219,10 @@ const CreateContentPage = () => {
   const [analyzingContent, setAnalyzingContent] = useState(false);
   const [contentAnalysis, setContentAnalysis] = useState(null);
 
+  // Long content guide modal state
+  const [showLongContentModal, setShowLongContentModal] = useState(false);
+  const MAX_DESCRIBE_LENGTH = 500;
+
   // Auto-scroll chat
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -341,6 +346,29 @@ const CreateContentPage = () => {
   const handleSuggestedPrompt = (prompt) => {
     setInputValue(prompt);
     inputRef.current?.focus();
+  };
+
+  // Handle input change with character limit detection
+  const handleInputChange = (e) => {
+    const newValue = e.target.value;
+
+    // If user is typing/pasting more than the limit, show the guide modal
+    if (newValue.length > MAX_DESCRIBE_LENGTH && inputValue.length <= MAX_DESCRIBE_LENGTH) {
+      setShowLongContentModal(true);
+    }
+
+    // Still allow setting the value (they might want to trim it)
+    setInputValue(newValue);
+  };
+
+  // Handle switching to paste mode from the modal
+  const handleSwitchToPaste = () => {
+    // Transfer the current input to the paste textarea
+    if (inputValue.trim()) {
+      setPastedContent(inputValue);
+    }
+    setInputValue('');
+    setInputMode('paste');
   };
 
   // Allowed document types
@@ -1308,27 +1336,58 @@ const CreateContentPage = () => {
                   </div>
                 )}
 
-                <div className="flex gap-2 sm:gap-3">
-                  <input
-                    ref={inputRef}
-                    type="text"
-                    value={inputValue}
-                    onChange={(e) => setInputValue(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-                    placeholder={conversationStage === 'initial'
-                      ? "Describe the lesson you want to create..."
-                      : "Add more details or requirements..."
-                    }
-                    disabled={generating || conversationStage === 'complete'}
-                    className="flex-1 px-3 sm:px-4 py-2.5 sm:py-3 border border-teacher-ink/10 rounded-xl text-sm focus:outline-none focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 disabled:bg-teacher-paper disabled:cursor-not-allowed transition-all"
-                  />
-                  <button
-                    onClick={handleSendMessage}
-                    disabled={!inputValue.trim() || generating || conversationStage === 'complete'}
-                    className="px-3 sm:px-4 py-2.5 sm:py-3 bg-teacher-chalk text-white rounded-xl hover:bg-teacher-chalkLight disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                  >
-                    <Send className="w-4 h-4 sm:w-5 sm:h-5" />
-                  </button>
+                <div className="space-y-2">
+                  <div className="flex gap-2 sm:gap-3">
+                    <input
+                      ref={inputRef}
+                      type="text"
+                      value={inputValue}
+                      onChange={handleInputChange}
+                      onKeyDown={(e) => e.key === 'Enter' && inputValue.length <= MAX_DESCRIBE_LENGTH && handleSendMessage()}
+                      placeholder={conversationStage === 'initial'
+                        ? "Describe the lesson you want to create..."
+                        : "Add more details or requirements..."
+                      }
+                      disabled={generating || conversationStage === 'complete'}
+                      className={`flex-1 px-3 sm:px-4 py-2.5 sm:py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 disabled:bg-teacher-paper disabled:cursor-not-allowed transition-all ${
+                        inputValue.length > MAX_DESCRIBE_LENGTH
+                          ? 'border-teacher-coral focus:border-teacher-coral focus:ring-teacher-coral/10'
+                          : 'border-teacher-ink/10 focus:border-teacher-chalk focus:ring-teacher-chalk/10'
+                      }`}
+                    />
+                    <button
+                      onClick={handleSendMessage}
+                      disabled={!inputValue.trim() || inputValue.length > MAX_DESCRIBE_LENGTH || generating || conversationStage === 'complete'}
+                      className="px-3 sm:px-4 py-2.5 sm:py-3 bg-teacher-chalk text-white rounded-xl hover:bg-teacher-chalkLight disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    >
+                      <Send className="w-4 h-4 sm:w-5 sm:h-5" />
+                    </button>
+                  </div>
+
+                  {/* Character count indicator - shows when approaching or over limit */}
+                  {inputValue.length > 400 && (
+                    <div className={`flex items-center justify-between text-xs px-1 ${
+                      inputValue.length > MAX_DESCRIBE_LENGTH ? 'text-teacher-coral' : 'text-teacher-inkLight'
+                    }`}>
+                      <span>
+                        {inputValue.length > MAX_DESCRIBE_LENGTH ? (
+                          <>
+                            <span className="font-medium">Too long for Describe</span>
+                            <span className="mx-1">·</span>
+                            <button
+                              onClick={() => setShowLongContentModal(true)}
+                              className="text-teacher-sage hover:underline font-medium"
+                            >
+                              Try Paste instead
+                            </button>
+                          </>
+                        ) : (
+                          `${MAX_DESCRIBE_LENGTH - inputValue.length} characters remaining`
+                        )}
+                      </span>
+                      <span className="font-medium">{inputValue.length}/{MAX_DESCRIBE_LENGTH}</span>
+                    </div>
+                  )}
                 </div>
               </>
             )}
@@ -1543,6 +1602,14 @@ const CreateContentPage = () => {
         isOpen={showLimitModal}
         onClose={() => setShowLimitModal(false)}
         {...modalProps}
+      />
+
+      {/* Long Content Guide Modal */}
+      <LongContentGuideModal
+        isOpen={showLongContentModal}
+        onClose={() => setShowLongContentModal(false)}
+        onSwitchToPaste={handleSwitchToPaste}
+        currentLength={inputValue.length}
       />
     </TeacherLayout>
   );

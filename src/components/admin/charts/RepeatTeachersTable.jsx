@@ -15,6 +15,7 @@ const RepeatTeachersTable = () => {
   const [tierFilter, setTierFilter] = useState('all');
   const [sortBy, setSortBy] = useState('distinctUsageDays');
   const [sortOrder, setSortOrder] = useState('desc');
+  const [selectedCard, setSelectedCard] = useState(null); // Track which card is selected
 
   // Fetch data
   const fetchData = useCallback(async () => {
@@ -68,6 +69,38 @@ const RepeatTeachersTable = () => {
     } else {
       setSortBy(field);
       setSortOrder('desc');
+    }
+  };
+
+  // Handle card click to filter
+  const handleCardClick = (cardType) => {
+    if (selectedCard === cardType) {
+      // Clicking the same card again resets filters
+      setSelectedCard(null);
+      setMinDays(2);
+      setTierFilter('all');
+    } else {
+      setSelectedCard(cardType);
+      switch (cardType) {
+        case 'repeat':
+          setMinDays(2);
+          setTierFilter('all');
+          break;
+        case 'super':
+          setMinDays(1);
+          setTierFilter('super');
+          break;
+        case 'regular':
+          setMinDays(1);
+          setTierFilter('regular');
+          break;
+        case 'one-time':
+          setMinDays(1);
+          setTierFilter('one-time');
+          break;
+        default:
+          break;
+      }
     }
   };
 
@@ -144,26 +177,42 @@ const RepeatTeachersTable = () => {
         </button>
       </div>
 
-      {/* Summary Stats */}
+      {/* Summary Stats - Clickable Cards */}
       <div className="summary-grid">
-        <div className="summary-card highlight">
+        <div
+          className={`summary-card highlight clickable ${selectedCard === 'repeat' ? 'selected' : ''}`}
+          onClick={() => handleCardClick('repeat')}
+          title="Click to filter table"
+        >
           <div className="summary-value">{summary.repeatTeachers || 0}</div>
           <div className="summary-label">Repeat Users</div>
           <div className="summary-detail">{summary.repeatRate || 0}% of total</div>
         </div>
-        <div className="summary-card super">
+        <div
+          className={`summary-card super clickable ${selectedCard === 'super' ? 'selected' : ''}`}
+          onClick={() => handleCardClick('super')}
+          title="Click to show super users only"
+        >
           <div className="summary-icon">🔥</div>
           <div className="summary-value">{summary.superUsers || 0}</div>
           <div className="summary-label">Super Users</div>
           <div className="summary-detail">5+ days active</div>
         </div>
-        <div className="summary-card regular">
+        <div
+          className={`summary-card regular clickable ${selectedCard === 'regular' ? 'selected' : ''}`}
+          onClick={() => handleCardClick('regular')}
+          title="Click to show regular users only"
+        >
           <div className="summary-icon">⭐</div>
           <div className="summary-value">{summary.regularUsers || 0}</div>
           <div className="summary-label">Regular Users</div>
           <div className="summary-detail">2-4 days active</div>
         </div>
-        <div className="summary-card one-time">
+        <div
+          className={`summary-card one-time clickable ${selectedCard === 'one-time' ? 'selected' : ''}`}
+          onClick={() => handleCardClick('one-time')}
+          title="Click to show one-time users only"
+        >
           <div className="summary-icon">👤</div>
           <div className="summary-value">{summary.oneTimeUsers || 0}</div>
           <div className="summary-label">One-time Users</div>
@@ -175,7 +224,7 @@ const RepeatTeachersTable = () => {
       <div className="filters-bar">
         <div className="filter-group">
           <label>Min Days Active:</label>
-          <select value={minDays} onChange={(e) => setMinDays(Number(e.target.value))}>
+          <select value={minDays} onChange={(e) => { setMinDays(Number(e.target.value)); setSelectedCard(null); }}>
             <option value={1}>1+ days</option>
             <option value={2}>2+ days</option>
             <option value={3}>3+ days</option>
@@ -185,15 +234,26 @@ const RepeatTeachersTable = () => {
         </div>
         <div className="filter-group">
           <label>Engagement Tier:</label>
-          <select value={tierFilter} onChange={(e) => setTierFilter(e.target.value)}>
+          <select value={tierFilter} onChange={(e) => { setTierFilter(e.target.value); setSelectedCard(null); }}>
             <option value="all">All Tiers</option>
             <option value="super">Super Users</option>
             <option value="regular">Regular Users</option>
             <option value="light">Light Users</option>
+            <option value="one-time">One-time Users</option>
           </select>
         </div>
-        <div className="results-count">
-          Showing {filteredTeachers.length} teachers
+        <div className="results-info">
+          {selectedCard && (
+            <button
+              className="clear-filter-btn"
+              onClick={() => { setSelectedCard(null); setMinDays(2); setTierFilter('all'); }}
+            >
+              Clear filter
+            </button>
+          )}
+          <span className="results-count">
+            Showing {filteredTeachers.length} teachers
+          </span>
         </div>
       </div>
 
@@ -363,7 +423,7 @@ const styles = `
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 16px;
-    padding: 20px 24px;
+    padding: 20px 24px 28px 24px;
     border-bottom: 1px solid #2d2d44;
   }
 
@@ -375,9 +435,58 @@ const styles = `
     text-align: center;
   }
 
+  .summary-card.clickable {
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+
+  .summary-card.clickable:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+
+  .summary-card.clickable:active {
+    transform: translateY(0);
+  }
+
+  .summary-card.clickable.selected {
+    border-width: 2px;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  }
+
+  .summary-card.clickable::after {
+    content: 'Click to filter';
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100%);
+    font-size: 0.625rem;
+    color: #6b7280;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .summary-card.clickable:hover::after {
+    opacity: 1;
+  }
+
+  .summary-card.clickable.selected::after {
+    content: 'Click to clear filter';
+  }
+
   .summary-card.highlight {
     background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
     border-color: rgba(16, 185, 129, 0.3);
+  }
+
+  .summary-card.highlight.clickable:hover,
+  .summary-card.highlight.clickable.selected {
+    border-color: rgba(16, 185, 129, 0.7);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.1));
   }
 
   .summary-card.super {
@@ -385,14 +494,32 @@ const styles = `
     border-color: rgba(245, 158, 11, 0.3);
   }
 
+  .summary-card.super.clickable:hover,
+  .summary-card.super.clickable.selected {
+    border-color: rgba(245, 158, 11, 0.7);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.1));
+  }
+
   .summary-card.regular {
     background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.05));
     border-color: rgba(59, 130, 246, 0.3);
   }
 
+  .summary-card.regular.clickable:hover,
+  .summary-card.regular.clickable.selected {
+    border-color: rgba(59, 130, 246, 0.7);
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(59, 130, 246, 0.1));
+  }
+
   .summary-card.one-time {
     background: rgba(107, 114, 128, 0.1);
     border-color: rgba(107, 114, 128, 0.3);
+  }
+
+  .summary-card.one-time.clickable:hover,
+  .summary-card.one-time.clickable.selected {
+    border-color: rgba(107, 114, 128, 0.7);
+    background: rgba(107, 114, 128, 0.2);
   }
 
   .summary-icon {
@@ -463,10 +590,33 @@ const styles = `
     cursor: pointer;
   }
 
-  .results-count {
+  .results-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     margin-left: auto;
+  }
+
+  .results-count {
     font-size: 0.8125rem;
     color: #6b7280;
+  }
+
+  .clear-filter-btn {
+    padding: 6px 12px;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 6px;
+    color: #ef4444;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .clear-filter-btn:hover {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.5);
   }
 
   /* Table */
@@ -681,8 +831,10 @@ const styles = `
       align-items: flex-start;
     }
 
-    .results-count {
+    .results-info {
       margin-left: 0;
+      width: 100%;
+      justify-content: space-between;
     }
   }
 `;

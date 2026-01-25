@@ -36,6 +36,7 @@ const ExportLoadingModal = ({
   isOpen,
   exportType = 'pptx', // 'pdf' | 'pptx' | 'drive'
   contentTitle = 'content',
+  onContinueInBackground,
 }) => {
   const [messageIndex, setMessageIndex] = useState(0);
   const [dots, setDots] = useState('');
@@ -128,6 +129,9 @@ const ExportLoadingModal = ({
 
   const exportInfo = getExportInfo();
   const ExportIcon = exportInfo.icon;
+  const backgroundMessage = exportType === 'drive'
+    ? 'You can keep working or leave this page. We will finish saving to Drive in the background.'
+    : 'You can keep working or leave this page. We will save your file to Downloads and email you when it is ready.';
 
   return (
     <AnimatePresence>
@@ -253,6 +257,21 @@ const ExportLoadingModal = ({
                   Ollie is preparing your file
                 </span>
               </div>
+
+              {onContinueInBackground && (
+                <div className="mt-4 pt-4 border-t border-teacher-ink/5 text-center">
+                  <p className="text-xs text-teacher-inkLight">
+                    {backgroundMessage}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={onContinueInBackground}
+                    className="mt-3 inline-flex items-center justify-center rounded-lg border border-teacher-inkLight/20 bg-white px-3 py-1.5 text-xs font-semibold text-teacher-ink shadow-sm transition-colors hover:bg-gray-50"
+                  >
+                    Continue in background
+                  </button>
+                </div>
+              )}
             </div>
           </motion.div>
         </motion.div>

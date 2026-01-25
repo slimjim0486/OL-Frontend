@@ -6,7 +6,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import ExportLoadingModal from './ExportLoadingModal';
-import ExportSuccessToast from './ExportSuccessToast';
 import './ExportMenu.css';
 
 /**
@@ -71,13 +70,20 @@ const downloadFile = async (url, filename) => {
   }
 };
 
-export default function ExportMenu({ contentId, contentTitle, contentType = 'LESSON', onExportStart, onExportEnd }) {
+export default function ExportMenu({
+  contentId,
+  contentTitle,
+  contentType = 'LESSON',
+  onExportStart,
+  onExportEnd,
+  onDownloadComplete,
+  onExportBackground,
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [exportType, setExportType] = useState(null);
   const [driveStatus, setDriveStatus] = useState({ connected: false, loading: true });
-  const [showSuccessToast, setShowSuccessToast] = useState(false);
-  const [successExportType, setSuccessExportType] = useState(null);
+  const [showExportModal, setShowExportModal] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
   const [options, setOptions] = useState({
     // PDF options
@@ -137,8 +143,9 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
     isExportingRef.current = true;
 
     setIsExporting(true);
+    setShowExportModal(true);
     setExportType('pdf');
-    onExportStart?.();
+    onExportStart?.('pdf');
 
     try {
       // Queue the async export (stores in R2, sends email when ready)
@@ -179,17 +186,13 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
 
             setIsOpen(false);
 
-            if (downloadResult.fallbackNeeded) {
-              // Mobile fallback: direct user to Downloads page or email
-              alert('Your PDF is ready! You can access it from:\n\n• Your Downloads page in Orbit Learn\n• The email we sent to your account\n\nTap OK to continue.');
-            }
-
-            // Show success toast after a brief delay
-            console.log('[Export] Showing success toast');
-            setTimeout(() => {
-              setSuccessExportType('pdf');
-              setShowSuccessToast(true);
-            }, 500);
+            onDownloadComplete?.({
+              fileName: filename,
+              fileType: 'PDF',
+              emailSent: exportData.emailSent,
+              downloadUrl: exportData.downloadUrl,
+              fallbackNeeded: downloadResult.fallbackNeeded,
+            });
             return;
           } else if (exportData?.status === 'FAILED') {
             throw new Error(exportData.errorMessage || 'Export failed');
@@ -214,6 +217,7 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
       isExportingRef.current = false;
       setIsExporting(false);
       setExportType(null);
+      setShowExportModal(false);
       onExportEnd?.();
     }
   };
@@ -227,8 +231,9 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
     isExportingRef.current = true;
 
     setIsExporting(true);
+    setShowExportModal(true);
     setExportType('pptx');
-    onExportStart?.();
+    onExportStart?.('pptx');
 
     try {
       // Queue the async export (stores in R2, sends email when ready)
@@ -271,17 +276,13 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
 
               setIsOpen(false);
 
-              if (downloadResult.fallbackNeeded) {
-                // Mobile fallback: direct user to Downloads page or email
-                alert('Your PowerPoint is ready! You can access it from:\n\n• Your Downloads page in Orbit Learn\n• The email we sent to your account\n\nTap OK to continue.');
-              }
-
-              // Show success toast after a brief delay
-              console.log('[Export] Showing success toast');
-              setTimeout(() => {
-                setSuccessExportType('pptx');
-                setShowSuccessToast(true);
-              }, 500);
+              onDownloadComplete?.({
+                fileName: filename,
+                fileType: 'PowerPoint',
+                emailSent: exportData.emailSent,
+                downloadUrl: exportData.downloadUrl,
+                fallbackNeeded: downloadResult.fallbackNeeded,
+              });
               return true;
             } else if (exportData?.status === 'FAILED') {
               throw new Error(exportData.errorMessage || 'Export failed');
@@ -312,6 +313,7 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
       isExportingRef.current = false;
       setIsExporting(false);
       setExportType(null);
+      setShowExportModal(false);
       onExportEnd?.();
     }
   };
@@ -372,8 +374,9 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
     isExportingRef.current = true;
 
     setIsExporting(true);
+    setShowExportModal(true);
     setExportType('drive');
-    onExportStart?.();
+    onExportStart?.('drive');
 
     try {
       const response = await teacherAPI.saveToGoogleDrive(contentId, options);
@@ -394,7 +397,17 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
       isExportingRef.current = false;
       setIsExporting(false);
       setExportType(null);
+      setShowExportModal(false);
       onExportEnd?.();
+    }
+  };
+
+  const handleContinueInBackground = () => {
+    setShowExportModal(false);
+    if (exportType) {
+      onExportBackground?.(exportType);
+    } else {
+      onExportBackground?.();
     }
   };
 
@@ -610,16 +623,10 @@ export default function ExportMenu({ contentId, contentTitle, contentType = 'LES
 
       {/* Export Loading Modal */}
       <ExportLoadingModal
-        isOpen={isExporting}
+        isOpen={isExporting && showExportModal}
         exportType={exportType}
         contentTitle={contentTitle}
-      />
-
-      {/* Export Success Toast */}
-      <ExportSuccessToast
-        isVisible={showSuccessToast}
-        onClose={() => setShowSuccessToast(false)}
-        exportType={successExportType}
+        onContinueInBackground={handleContinueInBackground}
       />
     </div>
   );

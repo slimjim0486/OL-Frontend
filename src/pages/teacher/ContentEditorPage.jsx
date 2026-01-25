@@ -5,9 +5,10 @@ import { teacherAPI } from '../../services/api/teacherAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import ExportMenu from '../../components/teacher/ExportMenu';
 import ExportLoadingModal from '../../components/teacher/ExportLoadingModal';
-import ExportSuccessToast from '../../components/teacher/ExportSuccessToast';
+import { useDownloadNotifications } from '../../components/teacher/downloads';
 import SaveAsTemplateModal from '../../components/teacher/SaveAsTemplateModal';
 import './ContentEditorPage.css';
+import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import {
   Eye,
   BookOpen,
@@ -711,6 +712,7 @@ export default function ContentEditorPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
+  const { teacher } = useTeacherAuth();
 
   const [content, setContent] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -745,8 +747,7 @@ export default function ContentEditorPage() {
   // Export state
   const [exporting, setExporting] = useState(false);
   const [exportType, setExportType] = useState(null);
-  const [showSuccessToast, setShowSuccessToast] = useState(false);
-  const [successExportType, setSuccessExportType] = useState(null);
+  const [showExportModal, setShowExportModal] = useState(false);
 
   // Mobile UI state
   const [isMobile, setIsMobile] = useState(false);
@@ -755,6 +756,11 @@ export default function ContentEditorPage() {
   // Downloads state - track if this content has any exports
   const [hasExports, setHasExports] = useState(false);
   const [checkingExports, setCheckingExports] = useState(true);
+
+  const { notifyDownload, DownloadNotificationSystem } = useDownloadNotifications({
+    teacherEmail: teacher?.email || '',
+    onNavigateToDownloads: () => navigate(buildPath('/teacher/downloads')),
+  });
 
   // Detect mobile viewport
   useEffect(() => {
@@ -784,8 +790,9 @@ export default function ContentEditorPage() {
         setCheckingExports(true);
         // Fetch downloads and check if any match this content ID
         const response = await teacherAPI.getDownloads(1, 100);
-        if (response.success && response.data?.downloads) {
-          const contentExports = response.data.downloads.filter(
+        if (response.success) {
+          const exportList = response.data?.exports || response.data?.downloads || [];
+          const contentExports = exportList.filter(
             d => d.contentId === id
           );
           setHasExports(contentExports.length > 0);
@@ -889,10 +896,32 @@ export default function ContentEditorPage() {
     }
   };
 
+  const handleExportBackground = (type) => {
+    const label = type === 'pptx' ? 'PowerPoint' : type === 'pdf' ? 'PDF' : null;
+    const message = type === 'drive'
+      ? 'Saving to Google Drive in the background. You can leave this page and come back when it is ready.'
+      : label
+        ? `${label} export is running in the background. You can leave this page. We will save it to Downloads and email you when it is ready.`
+        : 'Export is running in the background. You can leave this page. We will save it to Downloads and email you when it is ready.';
+    setShowExportModal(false);
+    setSuccessMessage(message);
+    setTimeout(() => {
+      setSuccessMessage((current) => (current === message ? null : current));
+    }, 6000);
+  };
+
+  const notifyDownloadReady = (download) => {
+    notifyDownload({
+      ...download,
+      emailSent: download.emailSent ?? Boolean(teacher?.email),
+    });
+  };
+
   // Export handlers
   const handleExportPDF = async () => {
     setExporting(true);
     setExportType('pdf');
+    setShowExportModal(true);
     try {
       // Queue the async export
       console.log('[Export] Starting async PDF export for:', id);
@@ -929,16 +958,13 @@ export default function ContentEditorPage() {
             const filename = exportData.filename || `${content?.title || 'Export'} - Orbit Learn.pdf`;
             const downloadResult = await downloadFile(exportData.downloadUrl, filename);
 
-            if (downloadResult.fallbackNeeded) {
-              // Mobile fallback: direct user to Downloads page or email
-              alert('Your PDF is ready! You can access it from:\n\n• Your Downloads page in Orbit Learn\n• The email we sent to your account\n\nTap OK to continue.');
-            }
-
-            // Show success toast
-            setTimeout(() => {
-              setSuccessExportType('pdf');
-              setShowSuccessToast(true);
-            }, 500);
+            notifyDownloadReady({
+              fileName: filename,
+              fileType: 'PDF',
+              emailSent: exportData.emailSent,
+              downloadUrl: exportData.downloadUrl,
+              fallbackNeeded: downloadResult.fallbackNeeded,
+            });
             return;
           } else if (exportData?.status === 'FAILED') {
             throw new Error(exportData.errorMessage || 'Export failed');
@@ -949,19 +975,21 @@ export default function ContentEditorPage() {
       }
 
       // Timed out
-      setSuccessMessage('Your PDF is still being generated. Check your Downloads page or email.');
+      setSuccessMessage('Your PDF is still being generated. You can leave this page and check Downloads or your email when it is ready.');
       setTimeout(() => setSuccessMessage(null), 5000);
     } catch (err) {
       setError(err.message || 'Failed to export PDF');
     } finally {
       setExporting(false);
       setExportType(null);
+      setShowExportModal(false);
     }
   };
 
   const handleExportPPTX = async () => {
     setExporting(true);
     setExportType('pptx');
+    setShowExportModal(true);
     try {
       // Queue the async export
       console.log('[Export] Starting async PPTX export for:', id);
@@ -999,16 +1027,13 @@ export default function ContentEditorPage() {
             const filename = exportData.filename || `${content?.title || 'Export'} - Orbit Learn.pptx`;
             const downloadResult = await downloadFile(exportData.downloadUrl, filename);
 
-            if (downloadResult.fallbackNeeded) {
-              // Mobile fallback: direct user to Downloads page or email
-              alert('Your PowerPoint is ready! You can access it from:\n\n• Your Downloads page in Orbit Learn\n• The email we sent to your account\n\nTap OK to continue.');
-            }
-
-            // Show success toast
-            setTimeout(() => {
-              setSuccessExportType('pptx');
-              setShowSuccessToast(true);
-            }, 500);
+            notifyDownloadReady({
+              fileName: filename,
+              fileType: 'PowerPoint',
+              emailSent: exportData.emailSent,
+              downloadUrl: exportData.downloadUrl,
+              fallbackNeeded: downloadResult.fallbackNeeded,
+            });
             return;
           } else if (exportData?.status === 'FAILED') {
             throw new Error(exportData.errorMessage || 'Export failed');
@@ -1019,19 +1044,21 @@ export default function ContentEditorPage() {
       }
 
       // Timed out
-      setSuccessMessage('Your PowerPoint is still being generated. Check your Downloads page or email.');
+      setSuccessMessage('Your PowerPoint is still being generated. You can leave this page and check Downloads or your email when it is ready.');
       setTimeout(() => setSuccessMessage(null), 5000);
     } catch (err) {
       setError(err.message || 'Failed to export PowerPoint');
     } finally {
       setExporting(false);
       setExportType(null);
+      setShowExportModal(false);
     }
   };
 
   const handleSaveToDrive = async () => {
     setExporting(true);
     setExportType('drive');
+    setShowExportModal(true);
     try {
       // First check if connected
       const statusResponse = await teacherAPI.getGoogleDriveStatus();
@@ -1113,6 +1140,7 @@ export default function ContentEditorPage() {
     } finally {
       setExporting(false);
       setExportType(null);
+      setShowExportModal(false);
     }
   };
 
@@ -1265,23 +1293,26 @@ export default function ContentEditorPage() {
                 contentId={id}
                 contentTitle={content.title}
                 contentType={content.contentType}
+                onDownloadComplete={notifyDownloadReady}
+                onExportBackground={handleExportBackground}
               />
               <button
                 onClick={() => navigate(buildPath('/teacher/downloads'))}
-                style={hasExports ? styles.secondaryButton : styles.disabledButton}
-                disabled={!hasExports || checkingExports}
-                title={hasExports ? 'View your exported files' : 'Export content first to view downloads'}
+                style={styles.secondaryButton}
+                title={
+                  checkingExports
+                    ? 'Checking downloads...'
+                    : hasExports
+                      ? 'View your exported files'
+                      : 'No downloads yet - exports will appear here'
+                }
                 onMouseEnter={(e) => {
-                  if (hasExports) {
-                    e.currentTarget.style.transform = 'translateY(-2px)';
-                    e.currentTarget.style.boxShadow = `0 4px 0 ${colors.inkLight}40`;
-                  }
+                  e.currentTarget.style.transform = 'translateY(-2px)';
+                  e.currentTarget.style.boxShadow = `0 4px 0 ${colors.inkLight}40`;
                 }}
                 onMouseLeave={(e) => {
-                  if (hasExports) {
-                    e.currentTarget.style.transform = 'translateY(0)';
-                    e.currentTarget.style.boxShadow = `0 3px 0 ${colors.inkLight}30`;
-                  }
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = `0 3px 0 ${colors.inkLight}30`;
                 }}
               >
                 <FolderDownIcon /> Downloads
@@ -1655,22 +1686,20 @@ export default function ContentEditorPage() {
                     <div style={{ height: '1px', background: '#e5e7eb', margin: '6px 0' }} />
                     {/* View Downloads Button */}
                     <button
-                      className={`mobile-export-item ${!hasExports ? 'disabled' : ''}`}
+                      className="mobile-export-item"
                       onClick={() => {
                         setShowMobileExportMenu(false);
                         navigate(buildPath('/teacher/downloads'));
                       }}
-                      disabled={!hasExports || checkingExports}
-                      style={!hasExports ? { opacity: 0.5, cursor: 'not-allowed' } : {}}
                     >
-                      <span className="mobile-export-item-icon downloads" style={{ background: hasExports ? 'linear-gradient(135deg, #6366f1, #818cf8)' : 'linear-gradient(135deg, #9ca3af, #d1d5db)' }}>
+                      <span className="mobile-export-item-icon downloads" style={{ background: 'linear-gradient(135deg, #6366f1, #818cf8)' }}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                           <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
                           <polyline points="12 11 12 17" />
                           <polyline points="9 14 12 17 15 14" />
                         </svg>
                       </span>
-                      {hasExports ? 'View Downloads' : 'No Downloads'}
+                      Downloads
                     </button>
                   </motion.div>
                 )}
@@ -2415,17 +2444,13 @@ export default function ContentEditorPage() {
 
       {/* Export Loading Modal for sidebar exports */}
       <ExportLoadingModal
-        isOpen={exporting}
+        isOpen={exporting && showExportModal}
         exportType={exportType}
         contentTitle={content?.title}
+        onContinueInBackground={() => handleExportBackground(exportType)}
       />
 
-      {/* Export Success Toast */}
-      <ExportSuccessToast
-        isVisible={showSuccessToast}
-        onClose={() => setShowSuccessToast(false)}
-        exportType={successExportType}
-      />
+      <DownloadNotificationSystem />
     </div>
   );
 }

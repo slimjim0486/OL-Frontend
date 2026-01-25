@@ -60,6 +60,7 @@ export {
 // Individual components (for custom implementations)
 export { default as DownloadSuccessOverlay } from './DownloadSuccessOverlay';
 export { default as DownloadToastBanner } from './DownloadToastBanner';
+export { default as TeacherDownloadNotifier } from './TeacherDownloadNotifier';
 
 // Legacy components (kept for backward compatibility)
 export { default as DownloadSuccessModal } from './DownloadSuccessModal';

@@ -21,7 +21,7 @@
  * <DownloadNotificationSystem />
  */
 
-import { useState, useCallback, useEffect, createContext, useContext } from 'react';
+import { useState, useCallback, useEffect, useRef, createContext, useContext } from 'react';
 import DownloadSuccessOverlay from './DownloadSuccessOverlay';
 import DownloadToastBanner from './DownloadToastBanner';
 
@@ -41,7 +41,8 @@ export const useDownloadNotificationContext = () => {
 
 export const useDownloadNotifications = ({
   teacherEmail = '',
-  onNavigateToDownloads = () => {}
+  onNavigateToDownloads = () => {},
+  allowModal = true,
 } = {}) => {
   // Track if this is the first download of the session
   const [hasShownFirstModal, setHasShownFirstModal] = useState(() => {
@@ -62,9 +63,17 @@ export const useDownloadNotifications = ({
 
   // Download history for this session
   const [downloadHistory, setDownloadHistory] = useState([]);
+  const seenExportIdsRef = useRef(new Set());
 
   // Main notification function
   const notifyDownload = useCallback((download) => {
+    if (download.exportId) {
+      if (seenExportIdsRef.current.has(download.exportId)) {
+        return;
+      }
+      seenExportIdsRef.current.add(download.exportId);
+    }
+
     const enrichedDownload = {
       id: Date.now(),
       timestamp: new Date(),
@@ -74,22 +83,31 @@ export const useDownloadNotifications = ({
     // Add to history
     setDownloadHistory(prev => [enrichedDownload, ...prev]);
 
-    if (!hasShownFirstModal) {
+    const presentation = download.presentation || 'auto';
+    const resolvedPresentation = presentation === 'auto'
+      ? (allowModal && !hasShownFirstModal ? 'modal' : 'banner')
+      : presentation;
+    const shouldShowModal = resolvedPresentation === 'modal' && allowModal;
+
+    if (shouldShowModal) {
       // First download of session - show educational modal
       setModalState({
         isOpen: true,
         download: enrichedDownload
       });
-      sessionStorage.setItem(SESSION_KEY, 'true');
-      setHasShownFirstModal(true);
     } else {
-      // Subsequent download - show banner
+      // Subsequent or forced banner
       setBannerState({
         isVisible: true,
         download: enrichedDownload
       });
     }
-  }, [hasShownFirstModal]);
+
+    if (!hasShownFirstModal) {
+      sessionStorage.setItem(SESSION_KEY, 'true');
+      setHasShownFirstModal(true);
+    }
+  }, [allowModal, hasShownFirstModal]);
 
   // Close handlers
   const closeModal = useCallback(() => {
@@ -148,11 +166,13 @@ export const useDownloadNotifications = ({
 export const DownloadNotificationProvider = ({
   children,
   teacherEmail,
-  onNavigateToDownloads
+  onNavigateToDownloads,
+  allowModal = true,
 }) => {
   const notifications = useDownloadNotifications({
     teacherEmail,
-    onNavigateToDownloads
+    onNavigateToDownloads,
+    allowModal,
   });
 
   return (

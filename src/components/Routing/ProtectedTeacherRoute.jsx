@@ -1,6 +1,7 @@
 import React from 'react';
-import { Navigate, useLocation, useParams, Outlet } from 'react-router-dom';
+import { Navigate, useLocation, useParams, Outlet, useNavigate } from 'react-router-dom';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import { DownloadNotificationProvider, TeacherDownloadNotifier } from '../teacher/downloads';
 
 // Helper to build language-prefixed paths
 const buildTeacherPath = (lang, path) => {
@@ -22,8 +23,10 @@ const ProtectedTeacherRoute = ({
   redirectTo = '/login',
 }) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { lang } = useParams();
   const {
+    teacher,
     isAuthenticated,
     isLoading,
     isReady,
@@ -95,7 +98,15 @@ const ProtectedTeacherRoute = ({
   }
 
   // All checks passed - render the protected content
-  return children || <Outlet />;
+  return (
+    <DownloadNotificationProvider
+      teacherEmail={teacher?.email || ''}
+      onNavigateToDownloads={() => navigate(buildTeacherPath(lang, '/downloads'))}
+    >
+      <TeacherDownloadNotifier />
+      {children || <Outlet />}
+    </DownloadNotificationProvider>
+  );
 };
 
 /**

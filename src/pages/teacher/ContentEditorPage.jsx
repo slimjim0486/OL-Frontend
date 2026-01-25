@@ -5,7 +5,7 @@ import { teacherAPI } from '../../services/api/teacherAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import ExportMenu from '../../components/teacher/ExportMenu';
 import ExportLoadingModal from '../../components/teacher/ExportLoadingModal';
-import { useDownloadNotifications } from '../../components/teacher/downloads';
+import { useDownloadNotificationContext } from '../../components/teacher/downloads';
 import SaveAsTemplateModal from '../../components/teacher/SaveAsTemplateModal';
 import './ContentEditorPage.css';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
@@ -760,10 +760,7 @@ export default function ContentEditorPage() {
   const [hasExports, setHasExports] = useState(false);
   const [checkingExports, setCheckingExports] = useState(true);
 
-  const { notifyDownload, DownloadNotificationSystem } = useDownloadNotifications({
-    teacherEmail: teacher?.email || '',
-    onNavigateToDownloads: () => navigate(buildPath('/teacher/downloads')),
-  });
+  const { notifyDownload } = useDownloadNotificationContext();
 
   // Detect mobile viewport
   useEffect(() => {
@@ -1028,6 +1025,10 @@ export default function ContentEditorPage() {
 
   // Export handlers
   const handleExportPDF = async () => {
+    if (exporting) {
+      handleExportBackground(exportType);
+      return;
+    }
     setExporting(true);
     setExportType('pdf');
     setShowExportModal(true);
@@ -1068,6 +1069,7 @@ export default function ContentEditorPage() {
             const downloadResult = await downloadFile(exportData.downloadUrl, filename);
 
             notifyDownloadReady({
+              exportId: exportData?.id || exportId,
               fileName: filename,
               fileType: 'PDF',
               emailSent: exportData.emailSent,
@@ -1098,7 +1100,11 @@ export default function ContentEditorPage() {
   };
 
   const handleExportPPTX = async () => {
-    if (exporting || pptxPreflightRef.current) return;
+    if (exporting) {
+      handleExportBackground(exportType);
+      return;
+    }
+    if (pptxPreflightRef.current) return;
     pptxPreflightRef.current = true;
     const canProceed = await handleBeforePptxExport();
     pptxPreflightRef.current = false;
@@ -1144,6 +1150,7 @@ export default function ContentEditorPage() {
             const downloadResult = await downloadFile(exportData.downloadUrl, filename);
 
             notifyDownloadReady({
+              exportId: exportData?.id || exportId,
               fileName: filename,
               fileType: 'PowerPoint',
               emailSent: exportData.emailSent,
@@ -1174,6 +1181,10 @@ export default function ContentEditorPage() {
   };
 
   const handleSaveToDrive = async () => {
+    if (exporting) {
+      handleExportBackground(exportType);
+      return;
+    }
     setExporting(true);
     setExportType('drive');
     setShowExportModal(true);
@@ -1782,7 +1793,6 @@ export default function ContentEditorPage() {
                         setShowMobileExportMenu(false);
                         handleExportPDF();
                       }}
-                      disabled={exporting}
                     >
                       <span className="mobile-export-item-icon pdf">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -1799,7 +1809,6 @@ export default function ContentEditorPage() {
                           setShowMobileExportMenu(false);
                           handleExportPPTX();
                         }}
-                        disabled={exporting}
                       >
                         <span className="mobile-export-item-icon pptx">
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -1816,7 +1825,6 @@ export default function ContentEditorPage() {
                         setShowMobileExportMenu(false);
                         handleSaveToDrive();
                       }}
-                      disabled={exporting}
                     >
                       <span className="mobile-export-item-icon drive">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -2272,7 +2280,6 @@ export default function ContentEditorPage() {
               <button
                 onClick={handleExportPDF}
                 style={styles.generateButton}
-                disabled={exporting}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = 'translateY(-2px)';
                   e.currentTarget.style.borderColor = colors.coral;
@@ -2294,7 +2301,6 @@ export default function ContentEditorPage() {
                 <button
                   onClick={handleExportPPTX}
                   style={styles.generateButton}
-                  disabled={exporting}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.transform = 'translateY(-2px)';
                     e.currentTarget.style.borderColor = colors.terracotta;
@@ -2316,7 +2322,6 @@ export default function ContentEditorPage() {
               <button
                 onClick={handleSaveToDrive}
                 style={styles.generateButton}
-                disabled={exporting}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = 'translateY(-2px)';
                   e.currentTarget.style.borderColor = colors.sage;
@@ -2592,7 +2597,6 @@ export default function ContentEditorPage() {
         onContinueInBackground={() => handleExportBackground(exportType)}
       />
 
-      <DownloadNotificationSystem />
     </div>
   );
 }

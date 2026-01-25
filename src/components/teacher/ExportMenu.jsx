@@ -135,10 +135,18 @@ export default function ExportMenu({
     }
   };
 
+  const notifyExportInProgress = (fallbackType) => {
+    if (onExportBackground) {
+      onExportBackground(exportType || fallbackType);
+    }
+    setIsOpen(false);
+    setShowOptions(false);
+  };
+
   const handleExportPDF = async () => {
     // Synchronous guard to prevent duplicate exports from rapid clicks
     if (isExportingRef.current) {
-      console.log('Export already in progress, ignoring duplicate click');
+      notifyExportInProgress('pdf');
       return;
     }
     isExportingRef.current = true;
@@ -188,6 +196,7 @@ export default function ExportMenu({
             setIsOpen(false);
 
             onDownloadComplete?.({
+              exportId: exportData?.id || exportId,
               fileName: filename,
               fileType: 'PDF',
               emailSent: exportData.emailSent,
@@ -226,7 +235,7 @@ export default function ExportMenu({
   const handleExportPPTX = async () => {
     // Synchronous guard to prevent duplicate exports from rapid clicks
     if (isExportingRef.current) {
-      console.log('Export already in progress, ignoring duplicate click');
+      notifyExportInProgress('pptx');
       return;
     }
     isExportingRef.current = true;
@@ -292,6 +301,7 @@ export default function ExportMenu({
               setIsOpen(false);
 
               onDownloadComplete?.({
+                exportId: exportData?.id || exportId,
                 fileName: filename,
                 fileType: 'PowerPoint',
                 emailSent: exportData.emailSent,
@@ -376,16 +386,16 @@ export default function ExportMenu({
   };
 
   const handleSaveToDrive = async () => {
+    if (isExportingRef.current) {
+      notifyExportInProgress('drive');
+      return;
+    }
     if (!driveStatus.connected) {
       handleConnectDrive();
       return;
     }
 
     // Synchronous guard to prevent duplicate exports from rapid clicks
-    if (isExportingRef.current) {
-      console.log('Export already in progress, ignoring duplicate click');
-      return;
-    }
     isExportingRef.current = true;
 
     setIsExporting(true);
@@ -431,7 +441,6 @@ export default function ExportMenu({
       <button
         className="export-button"
         onClick={() => setIsOpen(!isOpen)}
-        disabled={isExporting}
       >
         {isExporting ? (
           <>
@@ -571,7 +580,6 @@ export default function ExportMenu({
             <button
               className="export-action-button pdf"
               onClick={handleExportPDF}
-              disabled={isExporting}
             >
               {isExporting && exportType === 'pdf' ? (
                 <span className="spinner" />
@@ -592,7 +600,6 @@ export default function ExportMenu({
               <button
                 className="export-action-button pptx"
                 onClick={handleExportPPTX}
-                disabled={isExporting}
               >
                 {isExporting && exportType === 'pptx' ? (
                   <span className="spinner" />
@@ -613,7 +620,6 @@ export default function ExportMenu({
             <button
               className="export-action-button drive"
               onClick={handleSaveToDrive}
-              disabled={isExporting}
             >
               {isExporting && exportType === 'drive' ? (
                 <span className="spinner" />

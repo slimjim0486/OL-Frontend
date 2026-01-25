@@ -31,19 +31,18 @@ const AnalyticsDashboard = () => {
   const [error, setError] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
 
-  // Fetch all dashboard data
+  // Fetch all dashboard data (TEACHER FOCUSED)
   const fetchDashboardData = async () => {
     setError(null);
 
     try {
-      // Fetch all data in parallel
-      const [overview, cohorts, activeUsers, revenue, funnel, mrrSeries] = await Promise.all([
-        adminAPI.getOverview().catch(err => { console.error('Overview error:', err); return null; }),
-        adminAPI.getCohortRetention(12).catch(err => { console.error('Cohorts error:', err); return null; }),
-        adminAPI.getActiveUsers(30).catch(err => { console.error('Active users error:', err); return null; }),
-        adminAPI.getRevenue().catch(err => { console.error('Revenue error:', err); return null; }),
-        adminAPI.getConversionFunnel().catch(err => { console.error('Funnel error:', err); return null; }),
-        adminAPI.getMRRSeries(12).catch(err => { console.error('MRR series error:', err); return null; }),
+      // Fetch all TEACHER data in parallel
+      const [overview, cohorts, activeUsers, revenue, funnel] = await Promise.all([
+        adminAPI.getTeacherOverview().catch(err => { console.error('Teacher overview error:', err); return null; }),
+        adminAPI.getTeacherCohortRetention(12).catch(err => { console.error('Teacher cohorts error:', err); return null; }),
+        adminAPI.getTeacherActiveUsers(30).catch(err => { console.error('Teacher active users error:', err); return null; }),
+        adminAPI.getTeacherRevenue().catch(err => { console.error('Teacher revenue error:', err); return null; }),
+        adminAPI.getTeacherConversionFunnel().catch(err => { console.error('Teacher funnel error:', err); return null; }),
       ]);
 
       // Set data
@@ -62,11 +61,8 @@ const AnalyticsDashboard = () => {
         setIsLoading(prev => ({ ...prev, activeUsers: false }));
       }
 
-      if (revenue?.data && mrrSeries?.data) {
-        setRevenueData({
-          ...revenue.data,
-          mrrSeries: mrrSeries.data,
-        });
+      if (revenue?.data) {
+        setRevenueData(revenue.data);
         setIsLoading(prev => ({ ...prev, revenue: false }));
       }
 

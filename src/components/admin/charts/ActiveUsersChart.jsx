@@ -11,7 +11,7 @@ import {
 } from 'recharts';
 
 /**
- * ActiveUsersChart - DAU/WAU/MAU time series chart
+ * ActiveUsersChart - Teacher DAU time series chart
  */
 const ActiveUsersChart = ({ data, isLoading }) => {
   if (isLoading) {
@@ -47,7 +47,7 @@ const ActiveUsersChart = ({ data, isLoading }) => {
   if (!data || !data.dauSeries || data.dauSeries.length === 0) {
     return (
       <div className="chart-container empty">
-        <h3>Daily Active Users</h3>
+        <h3>Daily Active Teachers</h3>
         <p>No activity data available yet.</p>
         <style>{`
           .chart-container.empty {
@@ -82,7 +82,7 @@ const ActiveUsersChart = ({ data, isLoading }) => {
   return (
     <div className="chart-container">
       <div className="chart-header">
-        <h3>Daily Active Users (DAU)</h3>
+        <h3>Daily Active Teachers (DAU)</h3>
         <div className="chart-stats">
           <span className="stat">
             <strong>Today: </strong>
@@ -123,7 +123,7 @@ const ActiveUsersChart = ({ data, isLoading }) => {
                 color: '#ffffff',
               }}
               labelStyle={{ color: '#9ca3af' }}
-              formatter={(value) => [value.toLocaleString(), 'DAU']}
+              formatter={(value) => [value.toLocaleString(), 'Active Teachers']}
             />
             <Area
               type="monotone"
@@ -137,28 +137,6 @@ const ActiveUsersChart = ({ data, isLoading }) => {
           </AreaChart>
         </ResponsiveContainer>
       </div>
-
-      {/* Engagement metrics */}
-      {data.engagement && (
-        <div className="engagement-metrics">
-          <div className="metric">
-            <span className="metric-value">{data.engagement.avgSessionDuration} min</span>
-            <span className="metric-label">Avg Session</span>
-          </div>
-          <div className="metric">
-            <span className="metric-value">{data.engagement.avgSessionsPerUser}</span>
-            <span className="metric-label">Sessions/User</span>
-          </div>
-          <div className="metric">
-            <span className="metric-value">{data.engagement.totalSessions?.toLocaleString()}</span>
-            <span className="metric-label">Total Sessions</span>
-          </div>
-          <div className="metric">
-            <span className="metric-value">{data.engagement.lessonsCompleted?.toLocaleString()}</span>
-            <span className="metric-label">Lessons Done</span>
-          </div>
-        </div>
-      )}
 
       <style>{`
         .chart-container {
@@ -199,40 +177,6 @@ const ActiveUsersChart = ({ data, isLoading }) => {
 
         .chart-wrapper {
           margin: 0 -10px;
-        }
-
-        .engagement-metrics {
-          display: grid;
-          grid-template-columns: repeat(4, 1fr);
-          gap: 16px;
-          margin-top: 20px;
-          padding-top: 20px;
-          border-top: 1px solid #2d2d44;
-        }
-
-        .metric {
-          text-align: center;
-        }
-
-        .metric-value {
-          display: block;
-          font-size: 1.25rem;
-          font-weight: 600;
-          color: #ffffff;
-        }
-
-        .metric-label {
-          display: block;
-          font-size: 0.75rem;
-          color: #6b7280;
-          margin-top: 4px;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-          .engagement-metrics {
-            grid-template-columns: repeat(2, 1fr);
-          }
         }
       `}</style>
     </div>

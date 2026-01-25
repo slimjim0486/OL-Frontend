@@ -13,7 +13,7 @@ import {
 } from 'recharts';
 
 /**
- * RevenueChart - MRR trend and tier breakdown
+ * RevenueChart - Teacher MRR and tier breakdown
  */
 const RevenueChart = ({ data, isLoading }) => {
   if (isLoading) {
@@ -54,12 +54,13 @@ const RevenueChart = ({ data, isLoading }) => {
     );
   }
 
-  const { overview, breakdown, mrrSeries } = data || {};
+  // Teacher revenue data structure: { mrr, payingTeachers, byTier }
+  const { mrr = 0, payingTeachers = 0, byTier = [] } = data || {};
 
-  if (!overview) {
+  if (!data) {
     return (
       <div className="revenue-card empty">
-        <h3>Revenue</h3>
+        <h3>Teacher Revenue</h3>
         <p>No revenue data available yet.</p>
         <style>{`
           .revenue-card.empty {
@@ -89,108 +90,59 @@ const RevenueChart = ({ data, isLoading }) => {
     }).format(value);
   };
 
-  // Tier colors
+  // Teacher tier colors
   const tierColors = {
-    FAMILY: '#3b82f6',
-    FAMILY_PLUS: '#8b5cf6',
-    ANNUAL: '#22c55e',
+    FREE: '#6b7280',
+    BASIC: '#3b82f6',
+    PROFESSIONAL: '#8b5cf6',
   };
 
-  // Format MRR series for chart
-  const chartData = mrrSeries?.map(d => ({
-    date: d.date,
-    mrr: d.mrr,
-  })) || [];
+  // Calculate ARR
+  const arr = mrr * 12;
 
   return (
     <div className="revenue-container">
-      {/* Main MRR Chart */}
+      {/* Main MRR Card */}
       <div className="revenue-card">
         <div className="revenue-header">
           <div>
-            <h3>Monthly Recurring Revenue</h3>
+            <h3>Teacher Monthly Recurring Revenue</h3>
             <p className="revenue-subtitle">
-              {overview.mrrGrowthPercent !== null && (
-                <span className={overview.mrrGrowthPercent >= 0 ? 'positive' : 'negative'}>
-                  {overview.mrrGrowthPercent >= 0 ? '+' : ''}{overview.mrrGrowthPercent}% vs last month
-                </span>
-              )}
+              <span className="highlight">{payingTeachers} paying teachers</span>
             </p>
           </div>
           <div className="revenue-total">
-            <span className="mrr-value">{formatCurrency(overview.mrr)}</span>
+            <span className="mrr-value">{formatCurrency(mrr)}</span>
             <span className="mrr-label">Current MRR</span>
           </div>
         </div>
 
-        <div className="chart-wrapper">
-          <ResponsiveContainer width="100%" height={280}>
-            <LineChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#2d2d44" />
-              <XAxis
-                dataKey="date"
-                stroke="#6b7280"
-                fontSize={12}
-                tickLine={false}
-                axisLine={{ stroke: '#2d2d44' }}
-                tickFormatter={(value) => {
-                  const date = new Date(value + '-01');
-                  return date.toLocaleDateString('en-US', { month: 'short' });
-                }}
-              />
-              <YAxis
-                stroke="#6b7280"
-                fontSize={12}
-                tickLine={false}
-                axisLine={{ stroke: '#2d2d44' }}
-                tickFormatter={(value) => `$${value >= 1000 ? `${(value / 1000).toFixed(0)}K` : value}`}
-              />
-              <Tooltip
-                contentStyle={{
-                  background: '#1a1a2e',
-                  border: '2px solid #22c55e',
-                  borderRadius: '8px',
-                  color: '#ffffff',
-                }}
-                labelStyle={{ color: '#9ca3af' }}
-                formatter={(value) => [formatCurrency(value), 'MRR']}
-                labelFormatter={(label) => {
-                  const date = new Date(label + '-01');
-                  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-                }}
-              />
-              <Line
-                type="monotone"
-                dataKey="mrr"
-                stroke="#22c55e"
-                strokeWidth={3}
-                dot={{ fill: '#22c55e', strokeWidth: 0, r: 4 }}
-                activeDot={{ r: 6, fill: '#22c55e', stroke: '#1a1a2e', strokeWidth: 2 }}
-              />
-            </LineChart>
-          </ResponsiveContainer>
+        {/* ARR Highlight */}
+        <div className="arr-highlight">
+          <span className="arr-value">{formatCurrency(arr)}</span>
+          <span className="arr-label">Annual Run Rate (ARR)</span>
         </div>
       </div>
 
       {/* Tier Breakdown */}
       <div className="revenue-card breakdown">
-        <h3>Revenue by Tier</h3>
+        <h3>Teachers by Tier</h3>
 
-        {breakdown?.byTier?.length > 0 ? (
+        {byTier?.length > 0 ? (
           <>
             <div className="tier-list">
-              {breakdown.byTier.map((tier) => (
+              {byTier.map((tier) => (
                 <div key={tier.tier} className="tier-item">
                   <div className="tier-info">
                     <span
                       className="tier-dot"
                       style={{ background: tierColors[tier.tier] || '#6b7280' }}
                     />
-                    <span className="tier-name">{tier.tier.replace('_', ' ')}</span>
+                    <span className="tier-name">{tier.tier}</span>
                   </div>
                   <div className="tier-values">
-                    <span className="tier-mrr">{formatCurrency(tier.mrr)}</span>
-                    <span className="tier-count">{tier.count} subscribers</span>
+                    <span className="tier-mrr">{formatCurrency(tier.mrr || 0)}</span>
+                    <span className="tier-count">{tier.count} teachers</span>
                   </div>
                 </div>
               ))}
@@ -199,14 +151,14 @@ const RevenueChart = ({ data, isLoading }) => {
             <div className="breakdown-chart">
               <ResponsiveContainer width="100%" height={100}>
                 <BarChart
-                  data={breakdown.byTier}
+                  data={byTier.filter(t => t.count > 0)}
                   layout="vertical"
                   margin={{ top: 0, right: 0, left: 0, bottom: 0 }}
                 >
                   <XAxis type="number" hide />
                   <YAxis type="category" dataKey="tier" hide />
-                  <Bar dataKey="percentage" radius={[0, 4, 4, 0]}>
-                    {breakdown.byTier.map((entry, index) => (
+                  <Bar dataKey="count" radius={[0, 4, 4, 0]}>
+                    {byTier.filter(t => t.count > 0).map((entry, index) => (
                       <Cell
                         key={`cell-${index}`}
                         fill={tierColors[entry.tier] || '#6b7280'}
@@ -218,26 +170,8 @@ const RevenueChart = ({ data, isLoading }) => {
             </div>
           </>
         ) : (
-          <p className="no-data">No paid subscribers yet</p>
+          <p className="no-data">No teachers yet</p>
         )}
-
-        {/* ARR Highlight */}
-        <div className="arr-highlight">
-          <span className="arr-value">{formatCurrency(overview.arr)}</span>
-          <span className="arr-label">Annual Run Rate (ARR)</span>
-        </div>
-
-        {/* Additional Metrics */}
-        <div className="additional-metrics">
-          <div className="add-metric">
-            <span className="add-metric-value">{formatCurrency(overview.avgRevenuePerUser)}</span>
-            <span className="add-metric-label">ARPU</span>
-          </div>
-          <div className="add-metric">
-            <span className="add-metric-value">{formatCurrency(overview.ltv)}</span>
-            <span className="add-metric-label">LTV</span>
-          </div>
-        </div>
       </div>
 
       <style>{`
@@ -280,6 +214,10 @@ const RevenueChart = ({ data, isLoading }) => {
 
         .revenue-subtitle .negative {
           color: #ef4444;
+        }
+
+        .revenue-subtitle .highlight {
+          color: #8b5cf6;
         }
 
         .revenue-total {

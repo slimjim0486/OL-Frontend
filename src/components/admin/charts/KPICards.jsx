@@ -200,42 +200,36 @@ const KPICards = ({ data, isLoading }) => {
 
   if (!data) return null;
 
-  // Build sparkline data from DAU series if available
-  const dauSparkline = data.dauSeries?.map(d => ({ value: d.count })) || [];
-  const mrrSparkline = data.mrrSeries?.map(d => ({ value: d.mrr })) || [];
-
+  // Teacher-focused KPI cards
   const cards = [
     {
-      title: 'Total Parents',
-      value: data.users?.totalParents || 0,
-      change: data.growth?.newUsersThisWeek > 0 ? Math.round((data.growth.newUsersThisWeek / Math.max(1, data.users.totalParents - data.growth.newUsersThisWeek)) * 100) : 0,
+      title: 'Total Teachers',
+      value: data.totalTeachers || 0,
+      change: data.newTeachersThisWeek > 0 ? Math.round((data.newTeachersThisWeek / Math.max(1, data.totalTeachers - data.newTeachersThisWeek)) * 100) : 0,
       changeLabel: 'vs last week',
       color: '#3b82f6',
     },
     {
-      title: 'Total Children',
-      value: data.users?.totalChildren || 0,
+      title: 'Active Today (DAU)',
+      value: data.dau || 0,
       color: '#8b5cf6',
     },
     {
-      title: 'Paying Subscribers',
-      value: data.users?.payingSubscribers || 0,
-      change: data.users?.conversionRate,
+      title: 'Paying Teachers',
+      value: data.payingTeachers || 0,
+      change: data.conversionRate,
       changeLabel: 'conversion',
       color: '#22c55e',
     },
     {
       title: 'MRR',
       value: data.revenue?.mrr || 0,
-      change: data.revenue?.mrrGrowthPercent,
-      changeLabel: 'vs last month',
       format: 'currency',
-      sparklineData: mrrSparkline,
       color: '#f59e0b',
     },
     {
       title: 'DAU/MAU Ratio',
-      value: data.users?.dauMauRatio ? `${Math.round(data.users.dauMauRatio * 100)}%` : '0%',
+      value: data.dauMauRatio ? `${Math.round(data.dauMauRatio * 100)}%` : '0%',
       color: '#06b6d4',
     },
     {

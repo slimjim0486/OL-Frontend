@@ -98,7 +98,7 @@ const AdminSidebar = () => {
       icon: <DashboardIcon />,
     },
     {
-      label: 'Active Users',
+      label: 'Active Teachers',
       path: '/admin/analytics',
       hash: '#users',
       icon: <UsersIcon />,

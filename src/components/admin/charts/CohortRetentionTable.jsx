@@ -12,7 +12,7 @@ const getRetentionColor = (rate) => {
 };
 
 /**
- * CohortRetentionTable - Color-coded cohort retention matrix
+ * CohortRetentionTable - Color-coded teacher cohort retention matrix
  * Critical for VC presentations
  */
 const CohortRetentionTable = ({ data, isLoading }) => {
@@ -75,7 +75,7 @@ const CohortRetentionTable = ({ data, isLoading }) => {
   if (!data || !data.cohorts || data.cohorts.length === 0) {
     return (
       <div className="cohort-table-container empty">
-        <p>No cohort data available yet. Data will appear once users start signing up.</p>
+        <p>No cohort data available yet. Data will appear once teachers start signing up.</p>
         <style>{`
           .cohort-table-container.empty {
             background: #1a1a2e;
@@ -96,7 +96,7 @@ const CohortRetentionTable = ({ data, isLoading }) => {
   return (
     <div className="cohort-table-container">
       <div className="cohort-header">
-        <h3>Monthly Cohort Retention</h3>
+        <h3>Teacher Cohort Retention</h3>
         <div className="cohort-legend">
           <span className="legend-item green">{'>'} 30%</span>
           <span className="legend-item yellow">15-30%</span>

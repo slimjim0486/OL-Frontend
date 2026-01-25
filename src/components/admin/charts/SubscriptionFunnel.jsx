@@ -1,7 +1,7 @@
 import React from 'react';
 
 /**
- * SubscriptionFunnel - Horizontal funnel visualization
+ * SubscriptionFunnel - Teacher conversion funnel visualization
  * Shows: Signup -> Active -> Trial -> Paid -> Retained
  */
 const SubscriptionFunnel = ({ data, isLoading }) => {
@@ -83,7 +83,7 @@ const SubscriptionFunnel = ({ data, isLoading }) => {
   return (
     <div className="funnel-container">
       <div className="funnel-header">
-        <h3>Conversion Funnel</h3>
+        <h3>Teacher Conversion Funnel</h3>
       </div>
 
       <div className="funnel-stages">

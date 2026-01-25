@@ -29,16 +29,16 @@ const STATUS_CONFIG = {
   QUEUED: {
     label: 'Queued',
     icon: Clock,
-    bgClass: 'bg-amber-100',
-    textClass: 'text-amber-700',
-    borderClass: 'border-amber-200',
+    bgClass: 'bg-gray-100',
+    textClass: 'text-gray-600',
+    borderClass: 'border-gray-200',
   },
   PROCESSING: {
-    label: 'Processing',
+    label: 'In progress',
     icon: Loader2,
-    bgClass: 'bg-blue-100',
-    textClass: 'text-blue-700',
-    borderClass: 'border-blue-200',
+    bgClass: 'bg-gray-100',
+    textClass: 'text-gray-600',
+    borderClass: 'border-gray-200',
     animate: true,
   },
   COMPLETED: {
@@ -274,13 +274,15 @@ const DownloadsPage = () => {
             <div className="bg-white rounded-2xl border border-teacher-inkLight/10 overflow-hidden">
               <div className="divide-y divide-teacher-inkLight/10">
                 <AnimatePresence>
-                  {downloads.map((download) => (
+                  {downloads.map((download) => {
+                    const isInProgress = download.status === 'QUEUED' || download.status === 'PROCESSING';
+                    return (
                     <motion.div
                       key={download.id}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -10 }}
-                      className="p-4 sm:p-5 hover:bg-gray-50 transition-colors"
+                      className={`p-4 sm:p-5 transition-colors ${isInProgress ? 'bg-gray-50/80' : 'hover:bg-gray-50'}`}
                     >
                       {/* Mobile-first card layout */}
                       <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
@@ -358,9 +360,9 @@ const DownloadsPage = () => {
                           )}
 
                           {(download.status === 'QUEUED' || download.status === 'PROCESSING') && (
-                            <div className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 text-blue-700 bg-blue-50 rounded-xl text-sm font-medium">
+                            <div className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 text-gray-600 bg-gray-100 rounded-xl text-sm font-medium">
                               <Loader2 className="w-4 h-4 animate-spin" />
-                              <span>Processing...</span>
+                              <span>Download in progress</span>
                             </div>
                           )}
 
@@ -374,7 +376,8 @@ const DownloadsPage = () => {
                         </div>
                       </div>
                     </motion.div>
-                  ))}
+                    );
+                  })}
                 </AnimatePresence>
               </div>
             </div>

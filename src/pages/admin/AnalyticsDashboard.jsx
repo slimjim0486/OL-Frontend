@@ -6,6 +6,7 @@ import {
   SubscriptionFunnel,
   ActiveUsersChart,
   RevenueChart,
+  RepeatTeachersTable,
 } from '../../components/admin/charts';
 
 /**
@@ -164,6 +165,11 @@ const AnalyticsDashboard = () => {
       {/* Cohort retention table */}
       <section id="cohorts" className="dashboard-section">
         <CohortRetentionTable data={cohortData} isLoading={isLoading.cohorts} />
+      </section>
+
+      {/* Teacher Repeat Users */}
+      <section id="teacher-engagement" className="dashboard-section">
+        <RepeatTeachersTable />
       </section>
 
       <style>{`

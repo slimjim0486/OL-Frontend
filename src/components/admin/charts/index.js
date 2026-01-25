@@ -12,3 +12,6 @@ export { default as ActivityBreakdownChart } from './ActivityBreakdownChart';
 export { default as PlatformBarChart } from './PlatformBarChart';
 export { default as GeographicBarChart } from './GeographicBarChart';
 export { default as SegmentPieChart } from './SegmentPieChart';
+
+// Teacher analytics
+export { default as RepeatTeachersTable } from './RepeatTeachersTable';

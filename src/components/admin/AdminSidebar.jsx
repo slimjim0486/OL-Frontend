@@ -115,6 +115,12 @@ const AdminSidebar = () => {
       hash: '#revenue',
       icon: <DollarIcon />,
     },
+    {
+      label: 'Repeat Teachers',
+      path: '/admin/analytics',
+      hash: '#teacher-engagement',
+      icon: <ChartIcon />,
+    },
   ];
 
   const reportsItems = [

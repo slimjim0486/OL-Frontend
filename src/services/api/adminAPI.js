@@ -492,6 +492,31 @@ export const adminAPI = {
     return adminRequest('/api/admin/analytics/teacher/segments');
   },
 
+  /**
+   * Get repeat/engaged teachers who have used the service multiple times
+   * @param {Object} options - Filter options
+   * @param {number} options.minDays - Minimum distinct days of usage (default 2)
+   * @param {number} options.minEvents - Minimum usage events (default 1)
+   * @param {number} options.minContent - Minimum content created (default 1)
+   * @param {number} options.limit - Max results to return (default 100)
+   */
+  async getTeacherRepeatUsers({ minDays = 2, minEvents = 1, minContent = 1, limit = 100 } = {}) {
+    const params = new URLSearchParams({
+      minDays: minDays.toString(),
+      minEvents: minEvents.toString(),
+      minContent: minContent.toString(),
+      limit: limit.toString(),
+    });
+    return adminRequest(`/api/admin/analytics/teacher/repeat-users?${params}`);
+  },
+
+  /**
+   * Get teacher engagement distribution (tier breakdown and averages)
+   */
+  async getTeacherEngagementDistribution() {
+    return adminRequest('/api/admin/analytics/teacher/engagement-distribution');
+  },
+
   // ============================================
   // CACHE MANAGEMENT
   // ============================================

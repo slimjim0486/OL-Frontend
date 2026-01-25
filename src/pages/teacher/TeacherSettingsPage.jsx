@@ -261,7 +261,7 @@ const TeacherSettingsPage = () => {
       const result = await teacherAPI.deleteAccount();
       if (result.success) {
         await signOut();
-        navigate('/teacher');
+        navigate(buildPath('/teacher'));
       } else {
         throw new Error(result.error || 'Failed to delete account');
       }

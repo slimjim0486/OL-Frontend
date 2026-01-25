@@ -980,7 +980,7 @@ const GenerateFlashcardsPage = () => {
                     </button>
                     {savedContentId && (
                       <Link
-                        to={`/teacher/content/${savedContentId}`}
+                        to={buildPath(`/teacher/content/${savedContentId}`)}
                         className="py-2.5 px-4 border border-teacher-ink/10 text-teacher-ink font-medium rounded-xl hover:bg-teacher-paper flex items-center justify-center gap-2 transition-colors"
                       >
                         <FileText className="w-4 h-4" />

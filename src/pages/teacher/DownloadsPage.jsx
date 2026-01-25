@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import { useNavigate } from 'react-router-dom';
-import { buildPath } from '../../utils/buildPath';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import {
   Download,
   FileText,
@@ -103,6 +103,7 @@ const formatDate = (dateString) => {
 const DownloadsPage = () => {
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
 
   // State
   const [downloads, setDownloads] = useState([]);

@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
+import { useNavigate } from 'react-router-dom';
+import { buildPath } from '../../utils/buildPath';
 import {
   Download,
   FileText,
@@ -19,6 +21,7 @@ import {
   RefreshCw,
   Mail,
   Edit3,
+  PenTool,
 } from 'lucide-react';
 
 // Export status configurations
@@ -99,6 +102,7 @@ const formatDate = (dateString) => {
 
 const DownloadsPage = () => {
   const { t } = useTranslation('teacher');
+  const navigate = useNavigate();
 
   // State
   const [downloads, setDownloads] = useState([]);
@@ -251,10 +255,17 @@ const DownloadsPage = () => {
               <FolderOpen className="w-8 h-8 text-teacher-chalk" />
             </div>
             <h3 className="text-lg font-semibold text-teacher-ink mb-2">No downloads yet</h3>
-            <p className="text-teacher-inkLight max-w-md mx-auto">
+            <p className="text-teacher-inkLight max-w-md mx-auto mb-6">
               When you export lessons to PDF or PowerPoint, they'll appear here.
               You'll also receive an email with the download link.
             </p>
+            <button
+              onClick={() => navigate(buildPath('/teacher/content/create'))}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-teacher-chalk text-white rounded-xl hover:bg-teacher-chalk/90 transition-colors font-semibold shadow-sm"
+            >
+              <PenTool className="w-5 h-5" />
+              Create Content
+            </button>
           </div>
         ) : (
           /* Downloads List */

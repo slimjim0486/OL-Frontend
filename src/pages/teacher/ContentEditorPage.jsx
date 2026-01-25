@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { teacherAPI } from '../../services/api/teacherAPI';
@@ -719,6 +719,7 @@ export default function ContentEditorPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const [successMessage, setSuccessMessage] = useState(null);
+  const [successAction, setSuccessAction] = useState(null);
   const [driveLink, setDriveLink] = useState(null);
 
   // Edit mode
@@ -748,6 +749,8 @@ export default function ContentEditorPage() {
   const [exporting, setExporting] = useState(false);
   const [exportType, setExportType] = useState(null);
   const [showExportModal, setShowExportModal] = useState(false);
+  const pptxPreflightRef = useRef(false);
+  const successTimeoutRef = useRef(null);
 
   // Mobile UI state
   const [isMobile, setIsMobile] = useState(false);
@@ -777,6 +780,14 @@ export default function ContentEditorPage() {
     document.addEventListener('click', handleClickOutside);
     return () => document.removeEventListener('click', handleClickOutside);
   }, [showMobileExportMenu]);
+
+  useEffect(() => {
+    return () => {
+      if (successTimeoutRef.current) {
+        clearTimeout(successTimeoutRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     fetchContent();
@@ -844,8 +855,7 @@ export default function ContentEditorPage() {
       if (response.success) {
         setContent(response.data);
         setIsEditing(false);
-        setSuccessMessage('Content saved successfully!');
-        setTimeout(() => setSuccessMessage(null), 3000);
+        showSuccessNotice('Content saved successfully!', { duration: 3000 });
       }
     } catch (err) {
       setError(err.message || 'Failed to save content');
@@ -860,8 +870,7 @@ export default function ContentEditorPage() {
       const response = await teacherAPI.updateContentStatus(id, newStatus);
       if (response.success) {
         setContent(response.data);
-        setSuccessMessage(`Content ${newStatus.toLowerCase()} successfully!`);
-        setTimeout(() => setSuccessMessage(null), 3000);
+        showSuccessNotice(`Content ${newStatus.toLowerCase()} successfully!`, { duration: 3000 });
       }
     } catch (err) {
       setError(err.message || 'Failed to update status');
@@ -896,6 +905,41 @@ export default function ContentEditorPage() {
     }
   };
 
+  const clearSuccessNotice = () => {
+    setSuccessMessage(null);
+    setSuccessAction(null);
+    if (successTimeoutRef.current) {
+      clearTimeout(successTimeoutRef.current);
+      successTimeoutRef.current = null;
+    }
+  };
+
+  const showSuccessNotice = (message, { action = null, duration = 3000, preserveDriveLink = false } = {}) => {
+    setSuccessMessage(message);
+    setSuccessAction(action);
+    if (!preserveDriveLink) {
+      setDriveLink(null);
+    }
+    if (successTimeoutRef.current) {
+      clearTimeout(successTimeoutRef.current);
+    }
+    if (typeof duration === 'number' && duration > 0) {
+      const actionRef = action;
+      successTimeoutRef.current = setTimeout(() => {
+        setSuccessMessage((current) => (current === message ? null : current));
+        setSuccessAction((currentAction) => (currentAction === actionRef ? null : currentAction));
+      }, duration);
+    }
+  };
+
+  const createDownloadsAction = () => ({
+    label: 'View Downloads',
+    onClick: () => {
+      clearSuccessNotice();
+      navigate(buildPath('/teacher/downloads'));
+    },
+  });
+
   const handleExportBackground = (type) => {
     const label = type === 'pptx' ? 'PowerPoint' : type === 'pdf' ? 'PDF' : null;
     const message = type === 'drive'
@@ -904,10 +948,75 @@ export default function ContentEditorPage() {
         ? `${label} export is running in the background. You can leave this page. We will save it to Downloads and email you when it is ready.`
         : 'Export is running in the background. You can leave this page. We will save it to Downloads and email you when it is ready.';
     setShowExportModal(false);
-    setSuccessMessage(message);
-    setTimeout(() => {
-      setSuccessMessage((current) => (current === message ? null : current));
-    }, 6000);
+    showSuccessNotice(message, {
+      duration: 6000,
+      action: type === 'drive' ? null : createDownloadsAction(),
+    });
+  };
+
+  const getPptxExports = async () => {
+    if (!id) return null;
+    try {
+      const response = await teacherAPI.getDownloads(1, 100);
+      if (!response.success) return null;
+      const exportList = response.data?.exports || response.data?.downloads || [];
+      return exportList.filter((exportItem) => {
+        const format = String(exportItem.format || '').toUpperCase();
+        return exportItem.contentId === id && format === 'PPTX';
+      });
+    } catch (err) {
+      console.error('Failed to check PPTX export status:', err);
+      return null;
+    }
+  };
+
+  const isContentUpdatedSinceExport = (exportItem) => {
+    if (!content?.updatedAt) return false;
+    const exportTimestamp = new Date(exportItem.completedAt || exportItem.createdAt || 0).getTime();
+    const contentTimestamp = new Date(content.updatedAt).getTime();
+    if (!exportTimestamp || !contentTimestamp) return false;
+    return contentTimestamp > exportTimestamp;
+  };
+
+  const showPptxExportBlockedMessage = (exportItem) => {
+    if (!exportItem) return;
+    const fileName = exportItem.filename || `${content?.title || 'Lesson'} - Orbit Learn.pptx`;
+    const isComplete = exportItem.status === 'COMPLETED';
+    const message = isComplete
+      ? `PowerPoint export already complete. "${fileName}" is in your Downloads page and your device's Downloads folder. Edit the lesson to export a new version.`
+      : `PowerPoint export is currently being downloaded. We will add "${fileName}" to your Downloads page and your device's Downloads folder when it is ready.`;
+    showSuccessNotice(message, {
+      duration: 7000,
+      action: createDownloadsAction(),
+    });
+  };
+
+  const handleBeforePptxExport = async () => {
+    const exports = await getPptxExports();
+    if (!exports || exports.length === 0) return true;
+    const getMostRecent = (items) => items.reduce((latest, item) => {
+      const latestTime = latest ? new Date(latest.completedAt || latest.createdAt || 0).getTime() : 0;
+      const itemTime = new Date(item.completedAt || item.createdAt || 0).getTime();
+      return itemTime > latestTime ? item : latest;
+    }, null);
+
+    const inProgressExport = getMostRecent(
+      exports.filter((exportItem) => exportItem.status === 'QUEUED' || exportItem.status === 'PROCESSING')
+    );
+    if (inProgressExport) {
+      showPptxExportBlockedMessage(inProgressExport);
+      return false;
+    }
+
+    const latestCompletedExport = getMostRecent(
+      exports.filter((exportItem) => exportItem.status === 'COMPLETED')
+    );
+    if (!latestCompletedExport) return true;
+    if (isContentUpdatedSinceExport(latestCompletedExport)) {
+      return true;
+    }
+    showPptxExportBlockedMessage(latestCompletedExport);
+    return false;
   };
 
   const notifyDownloadReady = (download) => {
@@ -975,8 +1084,10 @@ export default function ContentEditorPage() {
       }
 
       // Timed out
-      setSuccessMessage('Your PDF is still being generated. You can leave this page and check Downloads or your email when it is ready.');
-      setTimeout(() => setSuccessMessage(null), 5000);
+      showSuccessNotice(
+        'Your PDF is still being generated. You can leave this page and check Downloads or your email when it is ready.',
+        { duration: 5000, action: createDownloadsAction() }
+      );
     } catch (err) {
       setError(err.message || 'Failed to export PDF');
     } finally {
@@ -987,6 +1098,11 @@ export default function ContentEditorPage() {
   };
 
   const handleExportPPTX = async () => {
+    if (exporting || pptxPreflightRef.current) return;
+    pptxPreflightRef.current = true;
+    const canProceed = await handleBeforePptxExport();
+    pptxPreflightRef.current = false;
+    if (!canProceed) return;
     setExporting(true);
     setExportType('pptx');
     setShowExportModal(true);
@@ -1044,8 +1160,10 @@ export default function ContentEditorPage() {
       }
 
       // Timed out
-      setSuccessMessage('Your PowerPoint is still being generated. You can leave this page and check Downloads or your email when it is ready.');
-      setTimeout(() => setSuccessMessage(null), 5000);
+      showSuccessNotice(
+        'Your PowerPoint is still being generated. You can leave this page and check Downloads or your email when it is ready.',
+        { duration: 5000, action: createDownloadsAction() }
+      );
     } catch (err) {
       setError(err.message || 'Failed to export PowerPoint');
     } finally {
@@ -1099,7 +1217,7 @@ export default function ContentEditorPage() {
                     if (saveResponse.data?.webViewLink) {
                       setDriveLink(saveResponse.data.webViewLink);
                     }
-                    setSuccessMessage('Saved to Google Drive successfully!');
+                    showSuccessNotice('Saved to Google Drive successfully!', { duration: null, preserveDriveLink: true });
                   }
                 }
               } catch (callbackErr) {
@@ -1133,7 +1251,7 @@ export default function ContentEditorPage() {
         if (response.data?.webViewLink) {
           setDriveLink(response.data.webViewLink);
         }
-        setSuccessMessage('Saved to Google Drive successfully!');
+        showSuccessNotice('Saved to Google Drive successfully!', { duration: null, preserveDriveLink: true });
       }
     } catch (err) {
       setError(err.message || 'Failed to save to Google Drive');
@@ -1217,8 +1335,10 @@ export default function ContentEditorPage() {
       }
 
       if (response?.success) {
-        setSuccessMessage(`${type.charAt(0).toUpperCase() + type.slice(1)} generated successfully!`);
-        setTimeout(() => setSuccessMessage(null), 3000);
+        showSuccessNotice(
+          `${type.charAt(0).toUpperCase() + type.slice(1)} generated successfully!`,
+          { duration: 3000 }
+        );
         fetchContent(); // Refresh to show updated content
       }
     } catch (err) {
@@ -1295,6 +1415,7 @@ export default function ContentEditorPage() {
                 contentType={content.contentType}
                 onDownloadComplete={notifyDownloadReady}
                 onExportBackground={handleExportBackground}
+                onBeforePptxExport={handleBeforePptxExport}
               />
               <button
                 onClick={() => navigate(buildPath('/teacher/downloads'))}
@@ -1422,7 +1543,7 @@ export default function ContentEditorPage() {
                 rel="noopener noreferrer"
                 onClick={() => {
                   setTimeout(() => {
-                    setSuccessMessage(null);
+                    clearSuccessNotice();
                     setDriveLink(null);
                   }, 500);
                 }}
@@ -1443,13 +1564,35 @@ export default function ContentEditorPage() {
                 Open in Drive →
               </a>
             )}
+            {successAction && (
+              <button
+                type="button"
+                onClick={successAction.onClick}
+                style={{
+                  marginLeft: driveLink ? '8px' : '12px',
+                  padding: '6px 12px',
+                  background: 'white',
+                  color: colors.chalk,
+                  borderRadius: '6px',
+                  border: 'none',
+                  fontWeight: 600,
+                  fontSize: '0.85rem',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  cursor: 'pointer',
+                }}
+              >
+                {successAction.label} →
+              </button>
+            )}
             <button
               onClick={() => {
-                setSuccessMessage(null);
+                clearSuccessNotice();
                 setDriveLink(null);
               }}
               style={{
-                marginLeft: driveLink ? '8px' : '12px',
+                marginLeft: driveLink || successAction ? '8px' : '12px',
                 background: 'transparent',
                 border: 'none',
                 color: 'white',
@@ -2431,8 +2574,7 @@ export default function ContentEditorPage() {
             onClose={(success) => {
               setShowSaveAsTemplateModal(false);
               if (success) {
-                setSuccessMessage('Template saved successfully!');
-                setTimeout(() => setSuccessMessage(null), 3000);
+                showSuccessNotice('Template saved successfully!', { duration: 3000 });
               }
             }}
             contentId={id}

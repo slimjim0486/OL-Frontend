@@ -78,6 +78,7 @@ export default function ExportMenu({
   onExportEnd,
   onDownloadComplete,
   onExportBackground,
+  onBeforePptxExport,
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -229,6 +230,20 @@ export default function ExportMenu({
       return;
     }
     isExportingRef.current = true;
+
+    if (onBeforePptxExport) {
+      try {
+        const canProceed = await onBeforePptxExport();
+        if (canProceed === false) {
+          isExportingRef.current = false;
+          return;
+        }
+      } catch (err) {
+        console.error('PPTX export preflight failed:', err);
+        isExportingRef.current = false;
+        return;
+      }
+    }
 
     setIsExporting(true);
     setShowExportModal(true);

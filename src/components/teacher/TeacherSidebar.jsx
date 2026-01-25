@@ -28,6 +28,7 @@ import {
   Target,
   Download,
   Layout,
+  Sparkles,
 } from 'lucide-react';
 
 const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
@@ -65,16 +66,16 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
         { icon: PenTool, label: t('nav.createContent'), path: buildPath('/teacher/content/create') },
         { icon: ClipboardCheck, label: t('create.options.quiz.title'), path: buildPath('/teacher/quiz') },
         { icon: Layers, label: t('create.options.flashcards.title'), path: buildPath('/teacher/flashcards') },
-        // Grading feature hidden until implementation is complete
-        // {
-        //   icon: GraduationCap,
-        //   label: t('nav.grading'),
-        //   path: buildPath('/teacher/grading'),
-        //   badge: t('sidebar.badges.soon'),
-        //   disabled: true,
-        // },
       ],
     },
+    // Grading feature - commented out pending UX review
+    // {
+    //   section: t('sidebar.sections.grading', 'Grading'),
+    //   items: [
+    //     { icon: Sparkles, label: t('nav.aiGrader', 'AI Grader'), path: buildPath('/teacher/grading'), badge: t('sidebar.badges.new') },
+    //     { icon: GraduationCap, label: t('nav.rubrics', 'Rubrics'), path: buildPath('/teacher/rubrics') },
+    //   ],
+    // },
     {
       section: t('sidebar.sections.teacherTools'),
       items: [

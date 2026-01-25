@@ -53,6 +53,25 @@ const organizationSchema = {
     "https://www.instagram.com/orbitlearn",
     "https://twitter.com/orbitlearn"
   ],
+  "areaServed": [
+    { "@type": "Country", "name": "United Arab Emirates" },
+    { "@type": "Country", "name": "Saudi Arabia" },
+    { "@type": "Country", "name": "Qatar" },
+    { "@type": "Country", "name": "Kuwait" },
+    { "@type": "Country", "name": "Bahrain" },
+    { "@type": "Country", "name": "Oman" },
+    { "@type": "Country", "name": "United States" },
+    { "@type": "Country", "name": "United Kingdom" }
+  ],
+  "serviceType": [
+    "AI Lesson Plan Generation",
+    "Quiz and Assessment Creation",
+    "Flashcard Generation",
+    "IEP Goal Writing",
+    "Substitute Teacher Plan Generation",
+    "Audio Class Updates for Parents"
+  ],
+  "availableLanguage": ["English", "Arabic"],
   "parentOrganization": {
     "@type": "Organization",
     "name": "Jasmine Entertainment FZE",
@@ -309,6 +328,54 @@ const faqSchema = {
   ]
 };
 
+// IEP Goal Writer specific FAQ Schema for special education searches
+const iepFaqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How does the AI IEP goal writer work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Enter your student's present levels of performance, select the disability category (autism, SLD, speech/language, etc.) and goal area (reading, math, behavior, social skills), and our AI generates SMART goals with benchmarks and accommodation suggestions in under 2 minutes. Each goal includes baseline data, measurable criteria, and progress monitoring methods required by IDEA."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What disability categories does the IEP goal writer support?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The IEP Goal Writer supports all 13 IDEA disability categories: Autism, Deaf-Blindness, Deafness, Emotional Disturbance, Hearing Impairment, Intellectual Disability, Multiple Disabilities, Orthopedic Impairment, Other Health Impairment, Specific Learning Disability, Speech or Language Impairment, Traumatic Brain Injury, and Visual Impairment. Each category includes tailored accommodation and modification suggestions."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are the generated IEP goals compliant with federal requirements?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, all generated goals follow SMART criteria (Specific, Measurable, Achievable, Relevant, Time-bound) and include the components required by IDEA: present levels of performance, measurable annual goals, benchmarks or short-term objectives, and methods for measuring progress. Goals are designed to be legally defensible and audit-ready."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I generate IEP goals for multiple goal areas?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Absolutely. The IEP Goal Writer supports all common goal areas including Reading/Literacy, Written Expression, Mathematics, Speech/Language, Social/Emotional, Behavior, Fine Motor, Gross Motor, Daily Living Skills, and Transition. You can generate multiple goals in a single session and save them to your content library for the IEP meeting."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the IEP tool suggest accommodations and modifications?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, for each goal generated, the AI provides research-based accommodation and modification suggestions tailored to the student's disability category. These include classroom accommodations (extended time, preferential seating), instructional modifications (simplified instructions, visual supports), and assessment accommodations (read-aloud, scribe). Suggestions can be customized before export."
+      }
+    }
+  ]
+};
+
 // VideoObject Schema for teacher explainer video
 const videoSchema = {
   "@context": "https://schema.org",
@@ -365,7 +432,7 @@ const TeacherLandingPage = () => {
     <div className="min-h-screen bg-teacher-cream overflow-x-hidden">
       {/* SEO Meta Tags */}
       <Helmet>
-        <title>AI Lesson Plan Generator for Teachers | Orbit Learn Teacher Portal</title>
+        <title>AI Lesson Plan Generator | Create Lessons in 47 Seconds | Orbit Learn</title>
         <meta name="description" content="Create lesson plans, quizzes, flashcards, and IEP goals in seconds with AI. Save 10+ hours per week on lesson prep. Free plan available. No credit card required." />
         <meta name="keywords" content="AI lesson plan generator, teacher tools, lesson planning software, quiz generator, flashcard maker, IEP goal writer, substitute teacher plans, AI teaching assistant, classroom technology, educational AI" />
 
@@ -398,6 +465,9 @@ const TeacherLandingPage = () => {
         </script>
         <script type="application/ld+json">
           {JSON.stringify(faqSchema)}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify(iepFaqSchema)}
         </script>
         <script type="application/ld+json">
           {JSON.stringify(teacherReviewsSchema)}

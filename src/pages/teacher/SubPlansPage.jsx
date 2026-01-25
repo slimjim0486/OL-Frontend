@@ -932,9 +932,10 @@ const SubPlansPage = () => {
         refreshQuota?.();
         // Clear uploaded file after successful generation
         clearUploadedFile();
-        // Open the view modal with the new plan
-        setViewingPlan(result.data);
-        setShowViewModal(true);
+        const newPlan = result.data || result.subPlan || result;
+        if (newPlan?.id) {
+          navigate(`/teacher/sub-plans/${newPlan.id}`);
+        }
       }
     } catch (err) {
       const message = err.message?.toLowerCase?.() || '';
@@ -1050,12 +1051,75 @@ const SubPlansPage = () => {
     URL.revokeObjectURL(url);
   };
 
+  const normalizeList = (value) => {
+    if (Array.isArray(value)) return value.filter(Boolean);
+    if (!value) return [];
+    return [value];
+  };
+
+  const formatInfoLines = (lines, joiner = ' • ') => {
+    if (!Array.isArray(lines)) return '';
+    const filtered = lines.filter(Boolean);
+    return filtered.length ? filtered.join(joiner) : '';
+  };
+
+  const buildEmergencyInfoLines = (emergencyInfo) => {
+    if (!emergencyInfo) return [];
+    const lines = [];
+    if (emergencyInfo.officePhone) lines.push(`Office phone: ${emergencyInfo.officePhone}`);
+    if (emergencyInfo.nurseLocation) lines.push(`Nurse location: ${emergencyInfo.nurseLocation}`);
+    if (emergencyInfo.nearestTeacher) lines.push(`Nearest teacher: ${emergencyInfo.nearestTeacher}`);
+    if (emergencyInfo.fireDrillProcedure) lines.push(`Fire drill: ${emergencyInfo.fireDrillProcedure}`);
+    if (emergencyInfo.lockdownProcedure) lines.push(`Lockdown: ${emergencyInfo.lockdownProcedure}`);
+    return lines;
+  };
+
+  const buildClassroomInfoLines = (classroomInfo) => {
+    if (!classroomInfo) return [];
+    const lines = [];
+    if (classroomInfo.attentionSignal) lines.push(`Attention signal: ${classroomInfo.attentionSignal}`);
+    if (classroomInfo.bathroomPolicy) lines.push(`Bathroom policy: ${classroomInfo.bathroomPolicy}`);
+    if (classroomInfo.transitionProcedures) lines.push(`Transitions: ${classroomInfo.transitionProcedures}`);
+    if (classroomInfo.seatingChartLocation) lines.push(`Seating chart: ${classroomInfo.seatingChartLocation}`);
+    if (classroomInfo.lineUpProcedure) lines.push(`Line up: ${classroomInfo.lineUpProcedure}`);
+    if (classroomInfo.dismissalProcedure) lines.push(`Dismissal: ${classroomInfo.dismissalProcedure}`);
+    return lines;
+  };
+
+  const buildStudentNotesLines = (studentNotes) => {
+    if (!Array.isArray(studentNotes)) return [];
+    return studentNotes
+      .map(note => {
+        if (!note?.description) return null;
+        const label = note.type
+          ? `${note.type.charAt(0).toUpperCase()}${note.type.slice(1)}`
+          : 'Note';
+        return `${label}: ${note.description}`;
+      })
+      .filter(Boolean);
+  };
+
+  const getPlanEmergencyText = (plan, joiner = ' • ') => {
+    return plan.emergencyProcedures || formatInfoLines(buildEmergencyInfoLines(plan.emergencyInfo), joiner);
+  };
+
+  const getPlanClassroomText = (plan, joiner = ' • ') => {
+    return plan.classroomNotes || formatInfoLines(buildClassroomInfoLines(plan.classroomInfo), joiner);
+  };
+
+  const getPlanHelpfulText = (plan, joiner = ' • ') => {
+    return plan.helpfulStudents || formatInfoLines(buildStudentNotesLines(plan.studentNotes), joiner);
+  };
+
   const generatePrintHTML = (plan) => {
     // Data is stored directly on plan, not under plan.content
-    const schedule = plan.schedule || [];
-    const activities = plan.activities || [];
-    const materials = plan.materials || [];
-    const backupActivities = plan.backupActivities || [];
+    const schedule = Array.isArray(plan.schedule) ? plan.schedule : [];
+    const activities = Array.isArray(plan.activities) ? plan.activities : [];
+    const materials = Array.isArray(plan.materials) ? plan.materials : [];
+    const backupActivities = Array.isArray(plan.backupActivities) ? plan.backupActivities : [];
+    const emergencyText = getPlanEmergencyText(plan, '<br/>');
+    const classroomText = getPlanClassroomText(plan, '<br/>');
+    const helpfulText = getPlanHelpfulText(plan, '<br/>');
 
     return `
       <!DOCTYPE html>
@@ -1265,70 +1329,83 @@ const SubPlansPage = () => {
 
         ${schedule.length > 0 ? `
           <h2>Daily Schedule</h2>
-          ${schedule.map(item => `
-            <div class="schedule-item">
-              <div class="schedule-time">${item.startTime} - ${item.endTime}</div>
-              <div class="schedule-content">
-                <div class="schedule-title">${item.activity || item.title || 'Activity'}</div>
-                ${item.description ? `<div class="schedule-desc">${item.description}</div>` : ''}
+          ${schedule.map(item => {
+            const time = item.time || [item.startTime, item.endTime].filter(Boolean).join(' - ') || 'TBD';
+            const title = item.activity || item.title || 'Activity';
+            const description = item.description || item.notes;
+            return `
+              <div class="schedule-item">
+                <div class="schedule-time">${time}</div>
+                <div class="schedule-content">
+                  <div class="schedule-title">${title}</div>
+                  ${description ? `<div class="schedule-desc">${description}</div>` : ''}
+                </div>
               </div>
-            </div>
-          `).join('')}
+            `;
+          }).join('')}
         ` : ''}
 
         ${activities.length > 0 ? `
           <h2>Detailed Activities</h2>
-          ${activities.map(activity => `
-            <div class="activity-card">
-              <div class="activity-header">
-                <div class="activity-title">${activity.name || activity.title || 'Activity'}</div>
-                ${activity.duration ? `<div class="activity-duration">${activity.duration} min</div>` : ''}
-              </div>
-
-              ${activity.objectives && activity.objectives.length > 0 ? `
-                <div class="activity-section">
-                  <div class="activity-section-title">🎯 Objectives</div>
-                  <ul class="objectives-list">
-                    ${activity.objectives.map(obj => `<li>${obj}</li>`).join('')}
-                  </ul>
+          ${activities.map(activity => {
+            const objectives = normalizeList(activity.objectives);
+            const materialsList = normalizeList(activity.materials);
+            const stepSource = Array.isArray(activity.stepByStep)
+              ? (activity.stepByStep.length ? activity.stepByStep : activity.instructions)
+              : (activity.stepByStep || activity.instructions);
+            const steps = normalizeList(stepSource);
+            return `
+              <div class="activity-card">
+                <div class="activity-header">
+                  <div class="activity-title">${activity.name || activity.title || 'Activity'}</div>
+                  ${activity.duration ? `<div class="activity-duration">${activity.duration} min</div>` : ''}
                 </div>
-              ` : ''}
 
-              ${activity.description && !activity.objectives ? `
-                <p style="margin-top: 10px; font-size: 14px;">${activity.description}</p>
-              ` : ''}
-
-              ${activity.materials && activity.materials.length > 0 ? `
-                <div class="activity-section">
-                  <div class="activity-section-title">📦 Materials Needed</div>
-                  <div class="materials-tags">
-                    ${activity.materials.map(m => `<span class="material-tag">${m}</span>`).join('')}
+                ${objectives.length > 0 ? `
+                  <div class="activity-section">
+                    <div class="activity-section-title">🎯 Objectives</div>
+                    <ul class="objectives-list">
+                      ${objectives.map(obj => `<li>${obj}</li>`).join('')}
+                    </ul>
                   </div>
-                </div>
-              ` : ''}
+                ` : ''}
 
-              ${(activity.stepByStep || activity.instructions) && (activity.stepByStep?.length > 0 || activity.instructions?.length > 0) ? `
-                <div class="activity-section">
-                  <div class="activity-section-title">📝 Step-by-Step Instructions</div>
-                  <ol class="steps-list">
-                    ${(activity.stepByStep || activity.instructions).map(step => `<li>${step}</li>`).join('')}
-                  </ol>
-                </div>
-              ` : ''}
+                ${activity.description && objectives.length === 0 ? `
+                  <p style="margin-top: 10px; font-size: 14px;">${activity.description}</p>
+                ` : ''}
 
-              ${activity.assessmentTips ? `
-                <div class="tip-box">
-                  <strong>💡 Assessment Tip:</strong> ${activity.assessmentTips}
-                </div>
-              ` : ''}
+                ${materialsList.length > 0 ? `
+                  <div class="activity-section">
+                    <div class="activity-section-title">📦 Materials Needed</div>
+                    <div class="materials-tags">
+                      ${materialsList.map(m => `<span class="material-tag">${m}</span>`).join('')}
+                    </div>
+                  </div>
+                ` : ''}
 
-              ${activity.differentiationNotes ? `
-                <div class="tip-box warning">
-                  <strong>🔄 Differentiation:</strong> ${activity.differentiationNotes}
-                </div>
-              ` : ''}
-            </div>
-          `).join('')}
+                ${steps.length > 0 ? `
+                  <div class="activity-section">
+                    <div class="activity-section-title">📝 Step-by-Step Instructions</div>
+                    <ol class="steps-list">
+                      ${steps.map(step => `<li>${step}</li>`).join('')}
+                    </ol>
+                  </div>
+                ` : ''}
+
+                ${activity.assessmentTips ? `
+                  <div class="tip-box">
+                    <strong>💡 Assessment Tip:</strong> ${activity.assessmentTips}
+                  </div>
+                ` : ''}
+
+                ${activity.differentiationNotes ? `
+                  <div class="tip-box warning">
+                    <strong>🔄 Differentiation:</strong> ${activity.differentiationNotes}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
         ` : ''}
 
         ${materials.length > 0 ? `
@@ -1336,9 +1413,10 @@ const SubPlansPage = () => {
           <div class="materials-grid">
             ${materials.map(mat => `
               <div class="material-card">
-                <div class="material-name">${mat.item}</div>
+                <div class="material-name">${mat.item || mat.material || 'Material'}</div>
                 ${mat.location ? `<div class="material-detail">📍 ${mat.location}</div>` : ''}
                 ${mat.quantity ? `<div class="material-detail">📊 ${mat.quantity}</div>` : ''}
+                ${mat.notes ? `<div class="material-detail">${mat.notes}</div>` : ''}
                 ${mat.alternatives && mat.alternatives.length > 0 ? `
                   <div class="material-detail" style="color: #ff9800;">🔄 Alt: ${mat.alternatives.join(', ')}</div>
                 ` : ''}
@@ -1349,48 +1427,52 @@ const SubPlansPage = () => {
 
         ${backupActivities.length > 0 ? `
           <h2>Backup Activities (If Technology Fails)</h2>
-          ${backupActivities.map(backup => `
-            <div class="backup-card">
-              <div class="backup-header">
-                <div class="backup-title">⚡ ${backup.name}</div>
-                ${backup.duration ? `<div class="activity-duration">${backup.duration} min</div>` : ''}
-              </div>
-              ${backup.whenToUse ? `<div class="backup-when">When to use: ${backup.whenToUse}</div>` : ''}
-              ${backup.materials && backup.materials.length > 0 ? `
-                <div style="margin-bottom: 10px;">
-                  <strong style="font-size: 13px;">Materials:</strong>
-                  <div class="materials-tags" style="margin-top: 5px;">
-                    ${backup.materials.map(m => `<span class="material-tag">${m}</span>`).join('')}
-                  </div>
+          ${backupActivities.map(backup => {
+            const materialsList = normalizeList(backup.materials);
+            const instructionsList = normalizeList(backup.instructions);
+            return `
+              <div class="backup-card">
+                <div class="backup-header">
+                  <div class="backup-title">⚡ ${backup.name || backup.title || 'Backup Activity'}</div>
+                  ${backup.duration ? `<div class="activity-duration">${backup.duration} min</div>` : ''}
                 </div>
-              ` : ''}
-              ${backup.instructions && backup.instructions.length > 0 ? `
-                <ol class="steps-list">
-                  ${backup.instructions.map(inst => `<li>${inst}</li>`).join('')}
-                </ol>
-              ` : ''}
-            </div>
-          `).join('')}
+                ${backup.whenToUse ? `<div class="backup-when">When to use: ${backup.whenToUse}</div>` : ''}
+                ${materialsList.length > 0 ? `
+                  <div style="margin-bottom: 10px;">
+                    <strong style="font-size: 13px;">Materials:</strong>
+                    <div class="materials-tags" style="margin-top: 5px;">
+                      ${materialsList.map(m => `<span class="material-tag">${m}</span>`).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+                ${instructionsList.length > 0 ? `
+                  <ol class="steps-list">
+                    ${instructionsList.map(inst => `<li>${inst}</li>`).join('')}
+                  </ol>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
         ` : ''}
 
         <h2>Important Information</h2>
         <div class="notes-grid">
-          ${plan.emergencyProcedures ? `
+          ${emergencyText ? `
             <div class="note-card emergency">
               <div class="note-title">🚨 Emergency Procedures</div>
-              <div class="note-content">${plan.emergencyProcedures}</div>
+              <div class="note-content">${emergencyText}</div>
             </div>
           ` : ''}
-          ${plan.classroomNotes ? `
+          ${classroomText ? `
             <div class="note-card classroom">
               <div class="note-title">📝 Classroom Notes</div>
-              <div class="note-content">${plan.classroomNotes}</div>
+              <div class="note-content">${classroomText}</div>
             </div>
           ` : ''}
-          ${plan.helpfulStudents ? `
+          ${helpfulText ? `
             <div class="note-card students">
               <div class="note-title">👋 Helpful Students</div>
-              <div class="note-content">${plan.helpfulStudents}</div>
+              <div class="note-content">${helpfulText}</div>
             </div>
           ` : ''}
         </div>
@@ -1513,14 +1595,19 @@ const SubPlansPage = () => {
         ) : (
           /* Sub Plans List */
           <div className="space-y-4">
-            {subPlans.map((plan, index) => (
-              <motion.div
-                key={plan.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-                className="teacher-card overflow-hidden"
-              >
+            {subPlans.map((plan, index) => {
+              const schedulePreview = Array.isArray(plan.schedule) ? plan.schedule : [];
+              const emergencyPreview = getPlanEmergencyText(plan);
+              const helpfulPreview = getPlanHelpfulText(plan);
+              const classroomPreview = getPlanClassroomText(plan);
+              return (
+                <motion.div
+                  key={plan.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                  className="teacher-card overflow-hidden"
+                >
                 {/* Plan Header */}
                 <div
                   className="p-5 cursor-pointer hover:bg-teacher-paper/50 transition-colors"
@@ -1588,23 +1675,23 @@ const SubPlansPage = () => {
                     >
                       <div className="p-5 space-y-4">
                         {/* Quick Schedule Preview */}
-                        {plan.content?.schedule && (
+                        {schedulePreview.length > 0 && (
                           <div>
                             <h4 className="text-sm font-medium text-teacher-ink mb-3 flex items-center gap-2">
                               <Clock className="w-4 h-4 text-teacher-chalk" />
                               Daily Schedule
                             </h4>
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-                              {plan.content.schedule.slice(0, 6).map((item, idx) => (
+                              {schedulePreview.slice(0, 6).map((item, idx) => (
                                 <div
                                   key={idx}
                                   className="p-3 bg-teacher-paper rounded-lg border border-teacher-ink/5"
                                 >
                                   <p className="text-xs text-teacher-chalk font-medium">
-                                    {item.startTime} - {item.endTime}
+                                    {item.time || [item.startTime, item.endTime].filter(Boolean).join(' - ') || 'TBD'}
                                   </p>
                                   <p className="text-sm text-teacher-ink font-medium mt-1 truncate">
-                                    {item.title}
+                                    {item.activity || item.title || 'Activity'}
                                   </p>
                                 </div>
                               ))}
@@ -1614,36 +1701,36 @@ const SubPlansPage = () => {
 
                         {/* Key Information */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                          {plan.content?.emergencyProcedures && (
+                          {emergencyPreview && (
                             <div className="p-3 bg-teacher-coral/5 rounded-lg border border-teacher-coral/10">
                               <div className="flex items-center gap-2 mb-2">
                                 <Bell className="w-4 h-4 text-teacher-coral" />
                                 <span className="text-xs font-medium text-teacher-coral">Emergency Info</span>
                               </div>
                               <p className="text-sm text-teacher-ink line-clamp-2">
-                                {plan.content.emergencyProcedures}
+                                {emergencyPreview}
                               </p>
                             </div>
                           )}
-                          {plan.content?.helpfulStudents && (
+                          {helpfulPreview && (
                             <div className="p-3 bg-teacher-sage/5 rounded-lg border border-teacher-sage/10">
                               <div className="flex items-center gap-2 mb-2">
                                 <Users className="w-4 h-4 text-teacher-sage" />
                                 <span className="text-xs font-medium text-teacher-sage">Helpful Students</span>
                               </div>
                               <p className="text-sm text-teacher-ink line-clamp-2">
-                                {plan.content.helpfulStudents}
+                                {helpfulPreview}
                               </p>
                             </div>
                           )}
-                          {plan.content?.classroomNotes && (
+                          {classroomPreview && (
                             <div className="p-3 bg-teacher-gold/5 rounded-lg border border-teacher-gold/10">
                               <div className="flex items-center gap-2 mb-2">
                                 <MapPin className="w-4 h-4 text-teacher-gold" />
                                 <span className="text-xs font-medium text-teacher-gold">Classroom Notes</span>
                               </div>
                               <p className="text-sm text-teacher-ink line-clamp-2">
-                                {plan.content.classroomNotes}
+                                {classroomPreview}
                               </p>
                             </div>
                           )}
@@ -1697,8 +1784,9 @@ const SubPlansPage = () => {
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </motion.div>
-            ))}
+                </motion.div>
+              );
+            })}
           </div>
         )}
 

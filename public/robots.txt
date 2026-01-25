@@ -38,8 +38,9 @@ Disallow: /teacher/billing
 Disallow: /teacher/usage
 Disallow: /teacher/help
 
-# Allow teacher landing page for SEO
+# Allow teacher landing page and pricing for SEO
 Allow: /teacher$
+Allow: /teacher/pricing
 
 # Sitemap location
 Sitemap: https://orbitlearn.app/sitemap.xml

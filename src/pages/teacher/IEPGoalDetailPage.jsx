@@ -103,6 +103,44 @@ const IEPGoalDetailPage = () => {
     }
   };
 
+  const formatAccommodationTitle = (category) => {
+    if (!category) return 'Other';
+    const label = String(category).replace(/_/g, ' ').toLowerCase();
+    return label.replace(/\b\w/g, (char) => char.toUpperCase());
+  };
+
+  const groupSelectedAccommodations = (items) => {
+    if (!Array.isArray(items) || items.length === 0) return [];
+    const groups = new Map();
+    items.forEach((item) => {
+      const category = item?.category || 'other';
+      const key = String(category);
+      if (!groups.has(key)) {
+        groups.set(key, {
+          category: key,
+          title: formatAccommodationTitle(key),
+          accommodations: [],
+        });
+      }
+      groups.get(key).accommodations.push(item);
+    });
+    return Array.from(groups.values());
+  };
+
+  const getGoalsForSession = (data) => {
+    const selected = Array.isArray(data?.selectedGoals) ? data.selectedGoals : [];
+    if (selected.length > 0) return selected;
+    return Array.isArray(data?.generatedGoals) ? data.generatedGoals : [];
+  };
+
+  const getAccommodationsForSession = (data) => {
+    const selected = Array.isArray(data?.selectedAccommodations) ? data.selectedAccommodations : [];
+    if (selected.length > 0) {
+      return groupSelectedAccommodations(selected);
+    }
+    return Array.isArray(data?.accommodations) ? data.accommodations : [];
+  };
+
   const handleCopyGoal = async (goal) => {
     const text = `${goal.goalStatement}\n\nBaseline: ${goal.baseline}\nTarget: ${goal.target}\nMeasurement: ${goal.measurementMethod}\nTimeline: ${goal.timeframe || 'End of IEP period'}`;
     await navigator.clipboard.writeText(text);
@@ -113,6 +151,9 @@ const IEPGoalDetailPage = () => {
   const handleCopyAll = async () => {
     if (!session) return;
 
+    const goalsToCopy = getGoalsForSession(session);
+    const accommodationsToCopy = getAccommodationsForSession(session);
+
     let text = `IEP GOALS\n${'='.repeat(50)}\n\n`;
     text += `Student: ${session.studentIdentifier || 'N/A'}\n`;
     text += `Grade Level: ${session.gradeLevel}\n`;
@@ -122,7 +163,7 @@ const IEPGoalDetailPage = () => {
     text += `PRESENT LEVELS\n${'-'.repeat(30)}\n${session.presentLevels}\n\n`;
 
     text += `SMART GOALS\n${'-'.repeat(30)}\n`;
-    (session.generatedGoals || []).forEach((goal, idx) => {
+    goalsToCopy.forEach((goal, idx) => {
       text += `\nGoal ${idx + 1}:\n${goal.goalStatement}\n`;
       text += `  Baseline: ${goal.baseline}\n`;
       text += `  Target: ${goal.target}\n`;
@@ -131,10 +172,16 @@ const IEPGoalDetailPage = () => {
     });
 
     text += `\nACCOMMODATIONS\n${'-'.repeat(30)}\n`;
-    (Array.isArray(session.accommodations) ? session.accommodations : []).forEach(cat => {
+    accommodationsToCopy.forEach(cat => {
       text += `\n${cat.title || cat.category}:\n`;
       (cat.accommodations || []).forEach(item => {
-        text += `  - ${item.accommodation}\n`;
+        const label = typeof item === 'object' ? item.accommodation : item;
+        if (!label) return;
+        text += `  - ${label}\n`;
+        const detail = item.rationale || item.description || item.implementationTips;
+        if (detail) {
+          text += `    ${detail}\n`;
+        }
       });
     });
 
@@ -218,6 +265,12 @@ const IEPGoalDetailPage = () => {
     );
   }
 
+  const goalsToShow = getGoalsForSession(session);
+  const accommodationsToShow = getAccommodationsForSession(session);
+  const hasSelectedGoals = Array.isArray(session.selectedGoals) && session.selectedGoals.length > 0;
+  const hasSelectedAccommodations =
+    Array.isArray(session.selectedAccommodations) && session.selectedAccommodations.length > 0;
+
   return (
     <TeacherLayout
       title={session.studentIdentifier || 'IEP Goal Session'}
@@ -293,12 +346,12 @@ const IEPGoalDetailPage = () => {
               SMART Goals
             </h3>
             <span className="text-sm text-teacher-inkLight">
-              {(session.generatedGoals || []).length} goals generated
+              {goalsToShow.length} {hasSelectedGoals ? 'goals selected' : 'goals generated'}
             </span>
           </div>
 
           <div className="space-y-4">
-            {(session.generatedGoals || []).map((goal, idx) => (
+            {goalsToShow.map((goal, idx) => (
               <div
                 key={goal.id || idx}
                 className="p-5 bg-gradient-to-br from-teacher-paper to-teacher-chalk/30 rounded-xl border border-teacher-ink/5"
@@ -367,7 +420,7 @@ const IEPGoalDetailPage = () => {
         </motion.div>
 
         {/* Accommodations Section */}
-        {session.accommodations && (Array.isArray(session.accommodations) ? session.accommodations.length > 0 : true) && (
+        {accommodationsToShow.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -378,11 +431,11 @@ const IEPGoalDetailPage = () => {
               <div className="w-10 h-10 rounded-xl bg-teacher-gold/10 flex items-center justify-center">
                 <Settings className="w-5 h-5 text-teacher-gold" />
               </div>
-              Accommodations
+              {hasSelectedAccommodations ? 'Selected Accommodations' : 'Accommodations'}
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {(Array.isArray(session.accommodations) ? session.accommodations : []).map((catObj, catIdx) => {
+              {accommodationsToShow.map((catObj, catIdx) => {
                 const IconComponent = ACCOMMODATION_ICONS[catObj.category] || Settings;
                 return (
                   <div
@@ -401,9 +454,9 @@ const IEPGoalDetailPage = () => {
                             <span className="text-teacher-ink font-medium block">
                               {typeof item === 'object' ? item.accommodation : item}
                             </span>
-                            {item.rationale && (
+                            {(item.rationale || item.description || item.implementationTips) && (
                               <span className="text-sm text-teacher-inkLight mt-1 block">
-                                {item.rationale}
+                                {item.rationale || item.description || item.implementationTips}
                               </span>
                             )}
                           </div>

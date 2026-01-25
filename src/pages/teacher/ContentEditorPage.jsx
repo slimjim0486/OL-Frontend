@@ -1764,8 +1764,8 @@ export default function ContentEditorPage() {
 
                 return (
                   <div className="space-y-6">
-                    {/* Tab Navigation - Mobile Optimized */}
-                    <div className="flex gap-1 sm:gap-1.5 p-1 sm:p-1.5 bg-teacher-paper rounded-xl">
+                    {/* Tab Navigation - Horizontally Scrollable Pills */}
+                    <div className="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar">
                       {tabs.map((tab) => {
                         const Icon = tab.icon;
                         const isActive = activeTab === tab.id;
@@ -1774,27 +1774,22 @@ export default function ContentEditorPage() {
                             key={tab.id}
                             onClick={() => setActiveTab(tab.id)}
                             className={`
-                              flex-1 flex items-center justify-center gap-1.5 sm:gap-2
-                              px-2 sm:px-4 py-2 sm:py-2.5 rounded-lg font-medium
-                              text-xs sm:text-sm transition-all duration-200
-                              min-w-0
+                              flex items-center gap-2 whitespace-nowrap
+                              px-4 py-2.5 rounded-full font-medium
+                              text-sm transition-all duration-200
+                              flex-shrink-0
                               ${isActive
-                                ? 'bg-white text-teacher-ink shadow-sm'
-                                : 'text-teacher-inkLight hover:text-teacher-ink hover:bg-white/50'
+                                ? 'bg-teacher-chalk text-white shadow-md'
+                                : 'bg-white text-teacher-inkLight border border-teacher-ink/10 hover:border-teacher-ink/20 hover:text-teacher-ink'
                               }
                             `}
                           >
-                            <Icon className="w-4 h-4 flex-shrink-0" />
-                            {/* Show label on sm+ screens, hide on mobile */}
-                            <span className="hidden sm:inline truncate">{tab.label}</span>
-                            {/* Show short label on mobile only when active */}
-                            <span className="sm:hidden truncate">
-                              {isActive ? tab.label.split(' ')[0] : ''}
-                            </span>
+                            <Icon className={`w-4 h-4 ${isActive ? 'text-white' : ''}`} />
+                            <span>{tab.label}</span>
                             {tab.count > 0 && (
                               <span className={`
-                                text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded-full flex-shrink-0
-                                ${isActive ? `${currentSubjectColor.bg} ${currentSubjectColor.text}` : 'bg-teacher-ink/5 text-teacher-inkLight'}
+                                text-xs px-2 py-0.5 rounded-full font-semibold
+                                ${isActive ? 'bg-white/20 text-white' : `${currentSubjectColor.bg} ${currentSubjectColor.text}`}
                               `}>
                                 {tab.count}
                               </span>

@@ -134,6 +134,54 @@ const GenerateQuizPage = () => {
     loadExistingLessons();
   }, []);
 
+  const parseLessonContent = (lessonContent) => {
+    if (!lessonContent) return null;
+    if (typeof lessonContent === 'string') {
+      try {
+        return JSON.parse(lessonContent);
+      } catch {
+        return { rawContent: lessonContent };
+      }
+    }
+    return lessonContent;
+  };
+
+  const buildLessonText = (lesson) => {
+    const lc = parseLessonContent(lesson.lessonContent);
+    const parts = [];
+
+    if (lc) {
+      if (lc.title) parts.push(lc.title);
+      if (lc.summary) parts.push(lc.summary);
+      if (Array.isArray(lc.sections)) {
+        lc.sections.forEach(section => {
+          if (section.title) parts.push(section.title);
+          if (section.content) parts.push(section.content);
+        });
+      }
+      if (Array.isArray(lc.vocabulary)) {
+        lc.vocabulary.forEach(vocab => {
+          if (vocab.term && vocab.definition) {
+            parts.push(`${vocab.term}: ${vocab.definition}`);
+          }
+        });
+      }
+      if (Array.isArray(lc.objectives)) {
+        parts.push(...lc.objectives);
+      }
+      if (lc.teacherNotes) parts.push(lc.teacherNotes);
+      if (Array.isArray(lc.summaryPoints)) {
+        parts.push(...lc.summaryPoints);
+      }
+      if (lc.rawContent) parts.push(lc.rawContent);
+    }
+
+    const structuredText = parts.filter(Boolean).join('\n\n').trim();
+    if (structuredText) return structuredText;
+    if (lesson.extractedText) return lesson.extractedText;
+    return lesson.description || '';
+  };
+
   const loadExistingLessons = async () => {
     try {
       setLoadingLessons(true);
@@ -144,7 +192,10 @@ const GenerateQuizPage = () => {
         sortOrder: 'desc',
       });
       if (result.success) {
-        setExistingLessons(result.data.content || []);
+        const lessons = Array.isArray(result.data)
+          ? result.data
+          : result.data?.content || [];
+        setExistingLessons(lessons);
       }
     } catch (err) {
       console.error('Failed to load lessons:', err);
@@ -256,18 +307,9 @@ const GenerateQuizPage = () => {
   // Lesson selection
   const handleSelectLesson = (lesson) => {
     setSelectedLesson(lesson);
-    // Extract content from lesson
-    let lessonContent = '';
-    if (lesson.lessonContent) {
-      const lc = lesson.lessonContent;
-      if (lc.sections) {
-        lessonContent = lc.sections.map(s => `${s.title}\n${s.content}`).join('\n\n');
-      }
-      if (lc.summary) {
-        lessonContent = lc.summary + '\n\n' + lessonContent;
-      }
-    }
-    setContent(lessonContent || lesson.description || '');
+    const lessonText = buildLessonText(lesson);
+    setContent(lessonText);
+    setError(lessonText ? null : 'Selected lesson has no usable content to generate a quiz.');
     setQuizConfig(prev => ({
       ...prev,
       title: `Quiz: ${lesson.title}`,

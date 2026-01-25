@@ -133,13 +133,30 @@ const AdminSidebar = () => {
 
   const handleNavClick = (e, hash) => {
     if (hash) {
-      e.preventDefault();
-      const element = document.querySelector(hash);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // If we're already on the analytics page, scroll to the section
+      if (location.pathname === '/admin/analytics') {
+        e.preventDefault();
+        const element = document.querySelector(hash);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        // Update URL without navigation
+        window.history.pushState(null, '', `/admin/analytics${hash}`);
+      } else {
+        // If we're on a different page, navigate to analytics with hash
+        // Let the default Link behavior handle navigation
+        // The hash will be in the URL and we can scroll after page loads
+        navigate(`/admin/analytics${hash}`);
+        e.preventDefault();
+
+        // Scroll to element after navigation completes
+        setTimeout(() => {
+          const element = document.querySelector(hash);
+          if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }, 100);
       }
-      // Update URL without navigation
-      window.history.pushState(null, '', `/admin/analytics${hash}`);
     }
   };
 

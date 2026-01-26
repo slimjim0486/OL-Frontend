@@ -184,12 +184,13 @@ const getWeeklySamples = (allSamples, dismissedIds, count = 3) => {
 };
 
 // Single Sample Card Component
-const SampleCard = ({ sample, onDismiss, onTry, index }) => {
+const SampleCard = React.forwardRef(({ sample, onDismiss, onTry, index }, ref) => {
   const SubjectIcon = subjectIcons[sample.subject] || BookOpen;
   const colors = subjectColors[sample.subject] || subjectColors.ENGLISH;
 
   return (
     <motion.div
+      ref={ref}
       layout
       initial={{ opacity: 0, y: 20, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -328,10 +329,12 @@ const SampleCard = ({ sample, onDismiss, onTry, index }) => {
       </div>
     </motion.div>
   );
-};
+});
+
+SampleCard.displayName = 'SampleCard';
 
 // Audio Sample Card Component with built-in player
-const AudioSampleCard = ({ audio, onDismiss, index }) => {
+const AudioSampleCard = React.forwardRef(({ audio, onDismiss, index }, ref) => {
   const audioRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -394,6 +397,7 @@ const AudioSampleCard = ({ audio, onDismiss, index }) => {
 
   return (
     <motion.div
+      ref={ref}
       layout
       initial={{ opacity: 0, y: 20, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -595,7 +599,9 @@ const AudioSampleCard = ({ audio, onDismiss, index }) => {
       </div>
     </motion.div>
   );
-};
+});
+
+AudioSampleCard.displayName = 'AudioSampleCard';
 
 // Empty State when all samples dismissed
 const EmptyState = ({ onRestore }) => (

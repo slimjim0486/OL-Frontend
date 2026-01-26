@@ -77,7 +77,7 @@ export const chatAPI = {
    * @param {string} [data.lessonContext.summary] - Lesson summary
    * @param {Array} [data.conversationHistory] - Previous messages for context
    * @param {string} [data.selectedText] - Selected text from lesson content
-   * @returns {Promise<Object>} Response with AI reply
+   * @returns {Promise<Object>} Response with AI reply (may include image data)
    */
   sendMessage: async ({
     message,
@@ -87,6 +87,7 @@ export const chatAPI = {
     conversationHistory,
     selectedText,
   }) => {
+    // Use 90 second timeout because image generation requests can take 30-60 seconds
     return makeRequest('/chat', {
       method: 'POST',
       body: JSON.stringify({
@@ -97,7 +98,7 @@ export const chatAPI = {
         conversationHistory,
         selectedText,
       }),
-    });
+    }, { timeout: 90000 });
   },
 
   /**
@@ -153,6 +154,7 @@ export const chatAPI = {
    * @returns {Promise<Object>} Response with image data
    */
   generateInfographic: async ({ content, title, keyConcepts, childId, ageGroup }) => {
+    // Use 90 second timeout because image generation can take 30-60 seconds
     return makeRequest('/chat/infographic', {
       method: 'POST',
       body: JSON.stringify({
@@ -162,7 +164,7 @@ export const chatAPI = {
         childId,
         ageGroup,
       }),
-    });
+    }, { timeout: 90000 });
   },
 
   /**

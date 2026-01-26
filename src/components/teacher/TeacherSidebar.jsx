@@ -31,6 +31,25 @@ import {
   Sparkles,
 } from 'lucide-react';
 
+const getCurriculumBadge = (curriculum) => {
+  switch (curriculum) {
+    case 'BRITISH':
+      return 'British';
+    case 'AMERICAN':
+      return 'American';
+    case 'IB':
+      return 'IB';
+    case 'INDIAN_CBSE':
+      return 'CBSE';
+    case 'INDIAN_ICSE':
+      return 'ICSE';
+    case 'ARABIC':
+      return 'Arabic';
+    default:
+      return null;
+  }
+};
+
 const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -50,6 +69,28 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
     ?? (quota?.credits
       ? Math.min(100, (quota.credits.used / quota.credits.total) * 100)
       : 0);
+
+  const getTierIcon = (tier) => {
+    switch (tier?.toUpperCase()) {
+      case 'PROFESSIONAL':
+        return <Crown className="w-4 h-4 text-teacher-gold" />;
+      case 'BASIC':
+        return <Zap className="w-4 h-4 text-teacher-sage" />;
+      default:
+        return <Coffee className="w-4 h-4 text-teacher-inkLight" />;
+    }
+  };
+
+  const getTierBadgeClass = (tier) => {
+    switch (tier?.toUpperCase()) {
+      case 'PROFESSIONAL':
+        return 'teacher-badge professional';
+      case 'BASIC':
+        return 'teacher-badge basic';
+      default:
+        return 'teacher-badge free';
+    }
+  };
 
   const navItems = [
     {
@@ -79,9 +120,15 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
     {
       section: t('sidebar.sections.teacherTools'),
       items: [
-        { icon: Mic, label: t('nav.audioUpdates'), path: buildPath('/teacher/audio-updates'), badge: t('sidebar.badges.new') },
-        { icon: ClipboardList, label: t('nav.subPlans'), path: buildPath('/teacher/sub-plans'), badge: t('sidebar.badges.new') },
-        { icon: Target, label: t('nav.iepGoals'), path: buildPath('/teacher/iep-goals'), badge: t('sidebar.badges.new') },
+        {
+          icon: Sparkles,
+          label: t('nav.brainstorm', 'Brainstorm'),
+          path: buildPath('/teacher/brainstorm'),
+          badge: getCurriculumBadge(teacher?.preferredCurriculum) || t('sidebar.badges.new'),
+        },
+        { icon: Mic, label: t('nav.audioUpdates'), path: buildPath('/teacher/audio-updates') },
+        { icon: ClipboardList, label: t('nav.subPlans'), path: buildPath('/teacher/sub-plans') },
+        { icon: Target, label: t('nav.iepGoals'), path: buildPath('/teacher/iep-goals') },
       ],
     },
     {
@@ -95,28 +142,6 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
       ],
     },
   ];
-
-  const getTierIcon = (tier) => {
-    switch (tier?.toUpperCase()) {
-      case 'PROFESSIONAL':
-        return <Crown className="w-4 h-4 text-teacher-gold" />;
-      case 'BASIC':
-        return <Zap className="w-4 h-4 text-teacher-sage" />;
-      default:
-        return <Coffee className="w-4 h-4 text-teacher-inkLight" />;
-    }
-  };
-
-  const getTierBadgeClass = (tier) => {
-    switch (tier?.toUpperCase()) {
-      case 'PROFESSIONAL':
-        return 'teacher-badge professional';
-      case 'BASIC':
-        return 'teacher-badge basic';
-      default:
-        return 'teacher-badge free';
-    }
-  };
 
   // Determine if sidebar should show expanded content
   const showExpanded = isMobile || !collapsed;

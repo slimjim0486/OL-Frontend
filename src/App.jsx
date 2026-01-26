@@ -127,6 +127,8 @@ const SubPlansPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-to
 const SubPlanDetailPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/SubPlanDetailPage'));
 const IEPGoalsPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/IEPGoalsPage'));
 const IEPGoalDetailPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/IEPGoalDetailPage'));
+const BrainstormPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/BrainstormPageRedesign'));
+const BrainstormHistoryPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/BrainstormHistoryPage'));
 
 // Teacher Pages - Grading (commented out pending UX review)
 // const RubricsPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-grading" */ './pages/teacher/RubricsPage'));
@@ -564,6 +566,32 @@ const teacherRoutes = [
         element: (
             <ProtectedTeacherRoute>
                 <IEPGoalDetailPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // Teacher Tools - Brainstorm
+    {
+        path: 'brainstorm',
+        element: (
+            <ProtectedTeacherRoute>
+                <BrainstormPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'brainstorm/history',
+        element: (
+            <ProtectedTeacherRoute>
+                <BrainstormHistoryPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'brainstorm/:sessionId',
+        element: (
+            <ProtectedTeacherRoute>
+                <BrainstormPage />
             </ProtectedTeacherRoute>
         ),
     },

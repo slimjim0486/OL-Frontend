@@ -20,6 +20,8 @@ export { default as SubPlansPage } from './SubPlansPage';
 export { default as SubPlanDetailPage } from './SubPlanDetailPage';
 export { default as IEPGoalsPage } from './IEPGoalsPage';
 export { default as IEPGoalDetailPage } from './IEPGoalDetailPage';
+export { default as BrainstormPage } from './BrainstormPageRedesign';
+export { default as BrainstormHistoryPage } from './BrainstormHistoryPage';
 export { default as GoogleDriveCallbackPage } from './GoogleDriveCallbackPage';
 export { default as SamplePreviewPage } from './SamplePreviewPage';
 export { default as DownloadsPage } from './DownloadsPage';

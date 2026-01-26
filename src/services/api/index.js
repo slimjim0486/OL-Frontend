@@ -16,6 +16,7 @@ export { chatAPI, default as chat } from './chatAPI';
 export { parentDashboardAPI, default as parentDashboard } from './parentDashboardAPI';
 export { progressAPI, default as progress } from './progressAPI';
 export { quizAPI, default as quiz } from './quizAPI';
+export { brainstormAPI } from './brainstormAPI';
 
 // Backward compatibility - deprecated, use api/apiClient directly
 export { makeAuthenticatedRequest } from './apiUtils';

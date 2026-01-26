@@ -1031,6 +1031,7 @@ export const teacherAPI = {
     return teacherRequest(`/content/${contentId}/generate/infographic`, {
       method: 'POST',
       body: JSON.stringify(data),
+      timeout: GENERATION_TIMEOUT, // Image generation can take 30-60 seconds
     });
   },
 
@@ -2031,6 +2032,39 @@ export const teacherAPI = {
       method: 'POST',
       body: JSON.stringify({ curriculumType }),
     });
+  },
+
+  // Generic request helpers (used by feature-specific API wrappers)
+  get: async (endpoint, options = {}) => {
+    const filteredParams = options.params
+      ? Object.entries(options.params).reduce((acc, [key, value]) => {
+        if (value === undefined || value === null || value === '') {
+          return acc;
+        }
+        acc[key] = value;
+        return acc;
+      }, {})
+      : null;
+    const params = filteredParams ? new URLSearchParams(filteredParams).toString() : '';
+    const url = params ? `${endpoint}?${params}` : endpoint;
+    return teacherRequest(url, { method: 'GET', timeout: options.timeout });
+  },
+  post: async (endpoint, data, options = {}) => {
+    return teacherRequest(endpoint, {
+      method: 'POST',
+      body: data ? JSON.stringify(data) : undefined,
+      timeout: options.timeout,
+    });
+  },
+  patch: async (endpoint, data, options = {}) => {
+    return teacherRequest(endpoint, {
+      method: 'PATCH',
+      body: data ? JSON.stringify(data) : undefined,
+      timeout: options.timeout,
+    });
+  },
+  delete: async (endpoint) => {
+    return teacherRequest(endpoint, { method: 'DELETE' });
   },
 };
 

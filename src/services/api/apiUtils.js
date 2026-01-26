@@ -12,13 +12,19 @@ import { apiRequest, API_BASE_URL } from './apiClient.js';
  * Make an API request with automatic token refresh on 401
  * @param {string} endpoint - API endpoint (e.g., '/auth/me')
  * @param {Object} options - Fetch options
- * @param {number} retryCount - Internal retry counter (unused, kept for compatibility)
+ * @param {Object|number} configOrRetryCount - Config object or retry count for backward compatibility
+ * @param {number} [configOrRetryCount.timeout] - Request timeout in ms
+ * @param {number} [configOrRetryCount.retryCount] - Internal retry counter
  * @returns {Promise<Object>} Response data
  *
  * @deprecated Use apiClient.js directly instead
  */
-export async function makeAuthenticatedRequest(endpoint, options = {}, retryCount = 0) {
-  return apiRequest(endpoint, options, { retryCount });
+export async function makeAuthenticatedRequest(endpoint, options = {}, configOrRetryCount = {}) {
+  // Handle backward compatibility: if configOrRetryCount is a number, treat as retryCount
+  const config = typeof configOrRetryCount === 'number'
+    ? { retryCount: configOrRetryCount }
+    : configOrRetryCount;
+  return apiRequest(endpoint, options, config);
 }
 
 export { API_BASE_URL };

@@ -330,8 +330,8 @@ const Message = ({ message, isLatest }) => {
   );
 };
 
-// Thinking Indicator
-const ThinkingIndicator = () => (
+// Thinking Indicator - context-aware loader that shows what Ollie is working on
+const ThinkingIndicator = ({ statusMessage }) => (
   <motion.div
     initial={{ opacity: 0, y: 10 }}
     animate={{ opacity: 1, y: 0 }}
@@ -359,7 +359,14 @@ const ThinkingIndicator = () => (
           transition={{ duration: 0.6, repeat: Infinity, delay: 0.3 }}
           className="w-2 h-2 rounded-full bg-teacher-chalk"
         />
-        <span className="text-sm text-teacher-inkLight ml-2">Ollie is thinking...</span>
+        <motion.span
+          key={statusMessage}
+          initial={{ opacity: 0, x: -5 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="text-sm text-teacher-inkLight ml-2"
+        >
+          {statusMessage}
+        </motion.span>
       </div>
     </div>
   </motion.div>
@@ -620,6 +627,40 @@ const BrainstormPageRedesign = () => {
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+  const [thinkingStatusIndex, setThinkingStatusIndex] = useState(0);
+
+  // Get the last user message for context-aware loader
+  const lastUserMessage = useMemo(
+    () => [...messages].reverse().find((message) => message.role === 'USER'),
+    [messages]
+  );
+
+  // Generate context-aware thinking status messages
+  const thinkingStatusMessages = useMemo(() => {
+    const raw = lastUserMessage?.content?.trim() || '';
+    const snippet = raw.length > 60 ? `${raw.slice(0, 60).trim()}…` : raw;
+    const acknowledgement = snippet
+      ? `Got it — brainstorming about "${snippet}"…`
+      : 'Ollie is thinking…';
+    return [
+      acknowledgement,
+      'Pulling together a few strong angles…',
+      'Shaping this into classroom-ready moves…',
+    ];
+  }, [lastUserMessage]);
+
+  // Rotate through thinking status messages
+  useEffect(() => {
+    if (!sending) {
+      setThinkingStatusIndex(0);
+      return undefined;
+    }
+    setThinkingStatusIndex(0);
+    const interval = setInterval(() => {
+      setThinkingStatusIndex((prev) => (prev + 1) % thinkingStatusMessages.length);
+    }, 1800);
+    return () => clearInterval(interval);
+  }, [sending, thinkingStatusMessages]);
 
   // Scroll to bottom when messages change
   useEffect(() => {
@@ -930,7 +971,7 @@ const BrainstormPageRedesign = () => {
                       isLatest={index === messages.length - 1}
                     />
                   ))}
-                  {sending && <ThinkingIndicator />}
+                  {sending && <ThinkingIndicator statusMessage={thinkingStatusMessages[thinkingStatusIndex]} />}
                   <div ref={messagesEndRef} />
                 </div>
               ) : (

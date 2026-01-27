@@ -29,6 +29,7 @@ import {
   Download,
   Layout,
   Sparkles,
+  Gamepad2,
 } from 'lucide-react';
 
 const getCurriculumBadge = (curriculum) => {
@@ -126,6 +127,7 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
           path: buildPath('/teacher/brainstorm'),
           badge: getCurriculumBadge(teacher?.preferredCurriculum) || t('sidebar.badges.new'),
         },
+        { icon: Gamepad2, label: t('nav.games', 'Games'), path: buildPath('/teacher/games'), badge: t('sidebar.badges.new') },
         { icon: Mic, label: t('nav.audioUpdates'), path: buildPath('/teacher/audio-updates') },
         { icon: ClipboardList, label: t('nav.subPlans'), path: buildPath('/teacher/sub-plans') },
         { icon: Target, label: t('nav.iepGoals'), path: buildPath('/teacher/iep-goals') },

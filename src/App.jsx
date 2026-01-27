@@ -129,6 +129,7 @@ const IEPGoalsPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-to
 const IEPGoalDetailPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/IEPGoalDetailPage'));
 const BrainstormPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/BrainstormPageRedesign'));
 const BrainstormHistoryPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/BrainstormHistoryPage'));
+const GamesPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/GamesPage'));
 
 // Teacher Pages - Content Sharing & Discovery
 const DiscoverPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-sharing" */ './pages/teacher/DiscoverPage'));
@@ -623,6 +624,16 @@ const teacherRoutes = [
         element: (
             <ProtectedTeacherRoute>
                 <BrainstormPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // Games
+    {
+        path: 'games',
+        element: (
+            <ProtectedTeacherRoute>
+                <GamesPage />
             </ProtectedTeacherRoute>
         ),
     },

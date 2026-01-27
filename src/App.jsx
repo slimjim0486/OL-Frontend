@@ -254,8 +254,8 @@ function LanguageRedirect() {
                 // Native app users see splash screen first, then login
                 navigate(`/${targetLang}/splash${location.search}${location.hash}`, { replace: true });
             } else {
-                // Web users see the normal landing page
-                navigate(`/${targetLang}${location.search}${location.hash}`, { replace: true });
+                // Web users get redirected to teacher portal
+                navigate(`/${targetLang}/teacher${location.search}${location.hash}`, { replace: true });
             }
         };
 
@@ -722,6 +722,8 @@ const teacherRoutes = [
 const mainRoutes = [
     // Home page - wrapped to redirect native app users to splash
     { index: true, element: <NativeAwareHomePage /> },
+    // Explicit /home route for parent portal (used when redirecting from teacher landing)
+    { path: 'home', element: <NativeAwareHomePage /> },
 
     // Native app splash screen (redirects to login after animation)
     { path: 'splash', element: <SplashScreen /> },

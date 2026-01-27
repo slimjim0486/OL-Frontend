@@ -75,7 +75,7 @@ const TeacherLandingNav = () => {
               </button>
             ))}
             <Link
-              to={buildPath('/')}
+              to={buildPath('/home')}
               className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-teacher-ink/50 hover:text-teacher-terracotta transition-colors"
             >
               <Users className="w-4 h-4" />
@@ -131,7 +131,7 @@ const TeacherLandingNav = () => {
                   </button>
                 ))}
                 <Link
-                  to={buildPath('/')}
+                  to={buildPath('/home')}
                   className="flex items-center gap-2 w-full px-4 py-3 text-base font-semibold text-teacher-ink/60 hover:bg-teacher-terracotta/10 rounded-xl transition-colors"
                 >
                   <Users className="w-5 h-5" />

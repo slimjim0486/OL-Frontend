@@ -841,6 +841,147 @@ export const teacherAPI = {
   },
 
   // ============================================
+  // CONTENT SHARING HUB
+  // ============================================
+
+  /**
+   * Discover shared content with filters, sorting, and pagination
+   * params: { page, limit, contentType, subject, gradeLevel, category, search, sortBy }
+   */
+  discoverSharedContent: async (params = {}) => {
+    const queryParams = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        queryParams.append(key, value);
+      }
+    });
+    const query = queryParams.toString();
+    return teacherRequest(`/sharing/discover${query ? `?${query}` : ''}`, {
+      method: 'GET',
+    });
+  },
+
+  /**
+   * Get featured shared content
+   */
+  getFeaturedSharedContent: async () => {
+    return teacherRequest('/sharing/featured', { method: 'GET' });
+  },
+
+  /**
+   * Get popular shared content for a period ("week" | "month")
+   */
+  getPopularSharedContent: async (period = 'week') => {
+    return teacherRequest(`/sharing/popular?period=${encodeURIComponent(period)}`, {
+      method: 'GET',
+    });
+  },
+
+  /**
+   * Get a single shared content item by ID (public view)
+   */
+  getSharedContent: async (contentId) => {
+    return teacherRequest(`/sharing/shared/${contentId}`, { method: 'GET' });
+  },
+
+  /**
+   * Get related shared content
+   */
+  getRelatedSharedContent: async (contentId) => {
+    return teacherRequest(`/sharing/shared/${contentId}/related`, { method: 'GET' });
+  },
+
+  /**
+   * Get a teacher's public profile and shared content
+   */
+  getTeacherSharedProfile: async (teacherId) => {
+    return teacherRequest(`/sharing/teacher/${teacherId}`, { method: 'GET' });
+  },
+
+  /**
+   * Share a content item publicly with a category
+   */
+  shareContent: async (contentId, category) => {
+    return teacherRequest(`/sharing/${contentId}/share`, {
+      method: 'POST',
+      body: JSON.stringify({ category }),
+    });
+  },
+
+  /**
+   * Unshare a content item (make private)
+   */
+  unshareContent: async (contentId) => {
+    return teacherRequest(`/sharing/${contentId}/unshare`, {
+      method: 'POST',
+    });
+  },
+
+  /**
+   * Remix a shared content item (creates a draft copy with attribution)
+   */
+  remixSharedContent: async (contentId) => {
+    return teacherRequest(`/sharing/${contentId}/remix`, {
+      method: 'POST',
+    });
+  },
+
+  /**
+   * Like a shared content item
+   */
+  likeSharedContent: async (contentId) => {
+    return teacherRequest(`/sharing/${contentId}/like`, {
+      method: 'POST',
+    });
+  },
+
+  /**
+   * Unlike a shared content item
+   */
+  unlikeSharedContent: async (contentId) => {
+    return teacherRequest(`/sharing/${contentId}/like`, {
+      method: 'DELETE',
+    });
+  },
+
+  /**
+   * Get my shared content
+   */
+  getMySharedContent: async () => {
+    return teacherRequest('/sharing/my-shared', { method: 'GET' });
+  },
+
+  /**
+   * Get content I have remixed
+   */
+  getMyRemixedContent: async () => {
+    return teacherRequest('/sharing/my-remixes', { method: 'GET' });
+  },
+
+  /**
+   * Get content I have liked (paginated)
+   */
+  getMyLikedContent: async (params = {}) => {
+    const queryParams = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        queryParams.append(key, value);
+      }
+    });
+    const query = queryParams.toString();
+    return teacherRequest(`/sharing/my-likes${query ? `?${query}` : ''}`, {
+      method: 'GET',
+    });
+  },
+
+  /**
+   * Get my sharing statistics
+   */
+  getMySharingStats: async () => {
+    return teacherRequest('/sharing/my-stats', { method: 'GET' });
+  },
+
+  // ============================================
   // AI GENERATION
   // ============================================
 
@@ -882,6 +1023,46 @@ export const teacherAPI = {
     return teacherRequest(`/content/${contentId}/generate/study-guide`, {
       method: 'POST',
       body: JSON.stringify(data),
+    });
+  },
+
+  // ============================================
+  // GAMES
+  // ============================================
+
+  /**
+   * Generate or fetch the daily Connections puzzle
+   * @param {Object} data - { topic?, gradeLevel?, subject?, difficulty?, force? }
+   */
+  generateConnectionsPuzzle: async (data = {}) => {
+    return teacherRequest('/games/connections', {
+      method: 'POST',
+      body: JSON.stringify(data),
+      timeout: GENERATION_TIMEOUT,
+    });
+  },
+
+  /**
+   * Generate or fetch daily icebreaker prompts
+   * @param {Object} data - { category?, tone?, force? }
+   */
+  generateIcebreakerPrompts: async (data = {}) => {
+    return teacherRequest('/games/icebreaker', {
+      method: 'POST',
+      body: JSON.stringify(data),
+      timeout: GENERATION_TIMEOUT,
+    });
+  },
+
+  /**
+   * Generate vocabulary entries for the matching game
+   * @param {Object} data - { topic, gradeLevel?, subject?, count? }
+   */
+  generateVocabularyList: async (data) => {
+    return teacherRequest('/games/vocabulary', {
+      method: 'POST',
+      body: JSON.stringify(data),
+      timeout: GENERATION_TIMEOUT,
     });
   },
 

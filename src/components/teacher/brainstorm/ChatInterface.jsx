@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, Loader2 } from 'lucide-react';
 import MessageBubble from './MessageBubble';
 
@@ -9,11 +9,42 @@ const ChatInterface = ({
   onStandardsClick,
 }) => {
   const [input, setInput] = useState('');
+  const [statusIndex, setStatusIndex] = useState(0);
   const bottomRef = useRef(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, sending]);
+
+  const lastUserMessage = useMemo(
+    () => [...messages].reverse().find((message) => message.role === 'USER'),
+    [messages]
+  );
+
+  const statusMessages = useMemo(() => {
+    const raw = lastUserMessage?.content?.trim() || '';
+    const snippet = raw.length > 72 ? `${raw.slice(0, 72).trim()}…` : raw;
+    const acknowledgement = snippet
+      ? `Got it — brainstorming about “${snippet}”…`
+      : 'Got it — brainstorming…';
+    return [
+      acknowledgement,
+      'Pulling together a few strong angles…',
+      'Shaping this into classroom-ready moves…',
+    ];
+  }, [lastUserMessage]);
+
+  useEffect(() => {
+    if (!sending) {
+      setStatusIndex(0);
+      return undefined;
+    }
+    setStatusIndex(0);
+    const interval = setInterval(() => {
+      setStatusIndex((prev) => (prev + 1) % statusMessages.length);
+    }, 1600);
+    return () => clearInterval(interval);
+  }, [sending, statusMessages]);
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -41,7 +72,7 @@ const ChatInterface = ({
         {sending && (
           <div className="flex items-center gap-2 text-sm text-teacher-inkLight">
             <Loader2 className="w-4 h-4 animate-spin" />
-            Ollie is thinking...
+            {statusMessages[statusIndex]}
           </div>
         )}
         <div ref={bottomRef} />

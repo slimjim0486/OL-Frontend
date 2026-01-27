@@ -131,11 +131,6 @@ const BrainstormPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-
 const BrainstormHistoryPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/BrainstormHistoryPage'));
 const GamesPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/GamesPage'));
 
-// Teacher Pages - Content Sharing & Discovery
-const DiscoverPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-sharing" */ './pages/teacher/DiscoverPage'));
-const SharedContentViewPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-sharing" */ './pages/teacher/SharedContentViewPage'));
-const MySharedPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-sharing" */ './pages/teacher/MySharedPage'));
-
 // Teacher Pages - Grading (commented out pending UX review)
 // const RubricsPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-grading" */ './pages/teacher/RubricsPage'));
 // const RubricBuilderPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-grading" */ './pages/teacher/RubricBuilderPage'));
@@ -506,32 +501,6 @@ const teacherRoutes = [
         element: (
             <ProtectedTeacherRoute>
                 <TemplatesPage />
-            </ProtectedTeacherRoute>
-        ),
-    },
-
-    // Content Sharing & Discovery
-    {
-        path: 'discover',
-        element: (
-            <ProtectedTeacherRoute>
-                <DiscoverPage />
-            </ProtectedTeacherRoute>
-        ),
-    },
-    {
-        path: 'discover/:id',
-        element: (
-            <ProtectedTeacherRoute>
-                <SharedContentViewPage />
-            </ProtectedTeacherRoute>
-        ),
-    },
-    {
-        path: 'my-shared',
-        element: (
-            <ProtectedTeacherRoute>
-                <MySharedPage />
             </ProtectedTeacherRoute>
         ),
     },

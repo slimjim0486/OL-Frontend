@@ -7,6 +7,7 @@ import ExportMenu from '../../components/teacher/ExportMenu';
 import ExportLoadingModal from '../../components/teacher/ExportLoadingModal';
 import { useDownloadNotificationContext } from '../../components/teacher/downloads';
 import SaveAsTemplateModal from '../../components/teacher/SaveAsTemplateModal';
+import { ShareContentModal, RemixAttribution } from '../../components/teacher/sharing';
 import './ContentEditorPage.css';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import {
@@ -738,6 +739,10 @@ export default function ContentEditorPage() {
   // Save as template modal
   const [showSaveAsTemplateModal, setShowSaveAsTemplateModal] = useState(false);
 
+  // Content sharing
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
+
   // Expandable sections
   const [expandedSections, setExpandedSections] = useState({});
 
@@ -885,6 +890,48 @@ export default function ContentEditorPage() {
       }
     } catch (err) {
       setError(err.message || 'Failed to duplicate content');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Handle sharing content publicly
+  const handleShare = async (category) => {
+    try {
+      setIsSharing(true);
+      const response = await teacherAPI.shareContent(id, category);
+      if (response) {
+        setContent((prev) => ({
+          ...prev,
+          isPublic: true,
+          sharedAt: response.sharedAt || new Date().toISOString(),
+          shareCategory: category,
+        }));
+        setShowShareModal(false);
+        showSuccessNotice('Content shared publicly!', { duration: 3000 });
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to share content');
+    } finally {
+      setIsSharing(false);
+    }
+  };
+
+  // Handle unsharing content
+  const handleUnshare = async () => {
+    if (!confirm('Are you sure you want to unshare this content? It will no longer be visible to other teachers.')) {
+      return;
+    }
+    try {
+      setSaving(true);
+      await teacherAPI.unshareContent(id);
+      setContent((prev) => ({
+        ...prev,
+        isPublic: false,
+      }));
+      showSuccessNotice('Content is now private', { duration: 3000 });
+    } catch (err) {
+      setError(err.message || 'Failed to unshare content');
     } finally {
       setSaving(false);
     }
@@ -1657,6 +1704,14 @@ export default function ContentEditorPage() {
             <h1 style={styles.contentTitle} className="content-editor-title">{content.title}</h1>
           )}
 
+          {/* Show remix attribution if this content was remixed from another teacher */}
+          {content.remixedFromId && (
+            <RemixAttribution
+              originalId={content.remixedFromId}
+              style={{ marginTop: '8px', marginBottom: '12px' }}
+            />
+          )}
+
           <div style={styles.metaRow} className="content-editor-meta-row">
             <span style={{
               ...styles.typeBadge,
@@ -1700,13 +1755,46 @@ export default function ContentEditorPage() {
             </button>
           )}
           {content.status === 'PUBLISHED' && (
-            <button
-              onClick={() => handleStatusChange('ARCHIVED')}
-              style={styles.archiveButton}
-              disabled={saving}
-            >
-              Archive
-            </button>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              {content.isPublic ? (
+                <button
+                  onClick={handleUnshare}
+                  style={{
+                    ...styles.archiveButton,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    backgroundColor: colors.sage,
+                    boxShadow: `0 4px 0 ${colors.sageDark}`,
+                  }}
+                  disabled={saving}
+                >
+                  <Globe className="w-4 h-4" />
+                  Shared
+                </button>
+              ) : (
+                <button
+                  onClick={() => setShowShareModal(true)}
+                  style={{
+                    ...styles.publishButton,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                  disabled={saving}
+                >
+                  <Share2 className="w-4 h-4" />
+                  Share
+                </button>
+              )}
+              <button
+                onClick={() => handleStatusChange('ARCHIVED')}
+                style={styles.archiveButton}
+                disabled={saving}
+              >
+                Archive
+              </button>
+            </div>
           )}
           {content.status === 'ARCHIVED' && (
             <button
@@ -2595,6 +2683,15 @@ export default function ContentEditorPage() {
         exportType={exportType}
         contentTitle={content?.title}
         onContinueInBackground={() => handleExportBackground(exportType)}
+      />
+
+      {/* Share Content Modal */}
+      <ShareContentModal
+        isOpen={showShareModal}
+        onClose={() => setShowShareModal(false)}
+        onShare={handleShare}
+        content={content}
+        isSharing={isSharing}
       />
 
     </div>

@@ -117,9 +117,12 @@ export function TeacherAuthProvider({ children }) {
         setTeacher(teacherData);
         setIsInitialized(true);
 
-        // Set quota from response if available
-        if (data.quota) {
-          setQuota(data.quota);
+        // Fetch quota info after signup to ensure latest trial/credit data
+        try {
+          const quotaResponse = await teacherAPI.getQuota();
+          setQuota(quotaResponse.data || quotaResponse);
+        } catch (quotaErr) {
+          console.warn('Failed to fetch quota:', quotaErr);
         }
       }
 
@@ -199,17 +202,12 @@ export function TeacherAuthProvider({ children }) {
       setTeacher(teacherData);
       setIsInitialized(true);
 
-      // Set quota from response (already included)
-      if (data.quota) {
-        setQuota(data.quota);
-      } else {
-        // Fetch quota info if not included
-        try {
-          const quotaResponse = await teacherAPI.getQuota();
-          setQuota(quotaResponse.data || quotaResponse);
-        } catch (quotaErr) {
-          console.warn('Failed to fetch quota:', quotaErr);
-        }
+      // Fetch quota info to ensure latest trial/credit data
+      try {
+        const quotaResponse = await teacherAPI.getQuota();
+        setQuota(quotaResponse.data || quotaResponse);
+      } catch (quotaErr) {
+        console.warn('Failed to fetch quota:', quotaErr);
       }
 
       return { success: true, teacher: teacherData, isNewUser };
@@ -339,7 +337,7 @@ export function TeacherAuthProvider({ children }) {
     if (!teacher) return null;
     return {
       tier: teacher.subscriptionTier || 'FREE',
-      monthlyQuota: teacher.monthlyTokenQuota || 100000,
+      monthlyQuota: teacher.monthlyTokenQuota || 30000,
       currentUsage: teacher.currentMonthUsage || 0,
       quotaResetDate: teacher.quotaResetDate,
     };

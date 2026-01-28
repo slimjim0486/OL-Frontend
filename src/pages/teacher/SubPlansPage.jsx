@@ -598,7 +598,9 @@ const CreateSubPlanModal = ({
                   <div className="flex-1">
                     <p className="text-sm font-medium text-teacher-ink">~40 credits to generate</p>
                     <p className="text-xs text-teacher-inkLight">
-                      {quota?.credits?.total - quota?.credits?.used || 0} credits available
+                      {isTrialActive
+                        ? 'Unlimited credits available'
+                        : `${quota?.credits?.remaining ?? Math.max(0, (quota?.credits?.total || 0) - (quota?.credits?.used || 0))} credits available`}
                     </p>
                   </div>
                 </div>
@@ -675,6 +677,7 @@ const SubPlansPage = () => {
     checkCredits,
     percentUsed,
     creditsRemaining,
+    isTrialActive,
     OPERATION_CREDITS,
   } = useTeacherCreditLimit();
 

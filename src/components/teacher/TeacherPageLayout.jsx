@@ -19,6 +19,7 @@ import DashboardFooter from '../common/DashboardFooter';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { LogOut } from 'lucide-react';
+import TrialBanner from './TrialBanner';
 
 /**
  * Breadcrumb configuration for common paths
@@ -168,6 +169,7 @@ const TeacherPageLayout = ({
 
         {/* Content */}
         <div className={`relative z-10 ${noPadding ? '' : 'px-4 sm:px-6 lg:px-8 py-4 sm:py-6'} ${maxWidthClasses[maxWidth]} mx-auto w-full`}>
+          <TrialBanner />
           {/* Navigation Bar: Back button + Breadcrumbs */}
           <div className="flex items-center gap-4 mb-4">
             {/* Back Button */}

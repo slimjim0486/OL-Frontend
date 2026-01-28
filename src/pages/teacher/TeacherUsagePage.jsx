@@ -81,14 +81,19 @@ const TeacherUsagePage = () => {
   }, [period]);
 
   // Get credit info from quota response (uses new credit system)
-  const credits = quota?.credits || { subscription: 100, total: 100, used: 0, remaining: 100 };
+  const credits = quota?.credits || { subscription: 30, total: 30, used: 0, remaining: 30, rollover: 0, bonus: 0 };
+  const isTrialActive = Boolean(quota?.trial?.isActive);
+  const trialDaysRemaining = quota?.trial?.daysRemaining ?? null;
+  const trialEndsAt = quota?.trial?.endsAt ? new Date(quota.trial.endsAt) : null;
 
   // Calculate usage percentage based on subscription credits
-  const usagePercent = credits.subscription > 0
-    ? Math.min(100, (credits.used / credits.subscription) * 100)
-    : 0;
+  const usagePercent = isTrialActive
+    ? 0
+    : (credits.subscription > 0
+      ? Math.min(100, (credits.used / credits.subscription) * 100)
+      : 0);
 
-  // Format credits for display (credits are already human-readable: 100, 500, 2000)
+  // Format credits for display (credits are already human-readable: 30, 500, 2000)
   const formatCredits = (num) => {
     if (!num && num !== 0) return '0';
     // For large token values (legacy), convert to credits
@@ -129,10 +134,10 @@ const TeacherUsagePage = () => {
           icon: Coffee,
           color: 'teacher-inkLight',
           bgGradient: 'from-teacher-ink/5 to-teacher-ink/10',
-          credits: 100,
-          rolloverCap: 200,
+          credits: 30,
+          rolloverCap: 30,
           price: 'Free',
-          features: ['100 credits/month', 'Basic content generation', 'Quiz & flashcard creation', 'Rollover up to 200'],
+          features: ['7-day unlimited trial', '30 credits/month after trial', 'Basic content generation', 'Quiz & flashcard creation', 'Rollover up to 30'],
         };
     }
   };
@@ -247,49 +252,66 @@ const TeacherUsagePage = () => {
 
           {/* Big number + progress */}
           <div className="mb-6">
-            <div className="flex items-end gap-3 mb-3">
-              <span className="font-display text-4xl font-bold text-teacher-ink">
-                {formatCredits(credits.used)}
-              </span>
-              <span className="text-lg text-teacher-inkLight mb-1">
-                / {formatCredits(credits.subscription)} credits
-              </span>
-              <span className={`
-                ml-auto px-2 py-1 rounded-lg text-sm font-medium
-                ${usagePercent > 90
-                  ? 'bg-teacher-coral/10 text-teacher-coral'
-                  : usagePercent > 70
-                    ? 'bg-teacher-gold/10 text-teacher-gold'
-                    : 'bg-teacher-sage/10 text-teacher-sage'
-                }
-              `}>
-                {Math.round(usagePercent)}% used
-              </span>
-            </div>
-
-            {/* Show rollover/bonus if any */}
-            {(credits.rollover > 0 || credits.bonus > 0) && (
-              <div className="text-sm text-teacher-inkLight mb-2">
-                {credits.rollover > 0 && <span className="mr-3">+{credits.rollover} rollover</span>}
-                {credits.bonus > 0 && <span>+{credits.bonus} bonus</span>}
-                <span className="ml-2 text-teacher-ink font-medium">= {formatCredits(credits.total)} total available</span>
+            {isTrialActive ? (
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="font-display text-4xl font-bold text-teacher-ink">Unlimited</span>
+                  <p className="text-sm text-teacher-inkLight mt-1">
+                    Trial ends {trialDaysRemaining !== null ? `in ${trialDaysRemaining} day${trialDaysRemaining !== 1 ? 's' : ''}` : 'soon'}
+                    {trialEndsAt ? ` (${trialEndsAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})` : ''}
+                  </p>
+                </div>
+                <span className="px-2 py-1 rounded-lg text-sm font-medium bg-teacher-plum/10 text-teacher-plum">
+                  Trial
+                </span>
               </div>
-            )}
+            ) : (
+              <>
+                <div className="flex items-end gap-3 mb-3">
+                  <span className="font-display text-4xl font-bold text-teacher-ink">
+                    {formatCredits(credits.used)}
+                  </span>
+                  <span className="text-lg text-teacher-inkLight mb-1">
+                    / {formatCredits(credits.subscription)} credits
+                  </span>
+                  <span className={`
+                    ml-auto px-2 py-1 rounded-lg text-sm font-medium
+                    ${usagePercent > 90
+                      ? 'bg-teacher-coral/10 text-teacher-coral'
+                      : usagePercent > 70
+                        ? 'bg-teacher-gold/10 text-teacher-gold'
+                        : 'bg-teacher-sage/10 text-teacher-sage'
+                    }
+                  `}>
+                    {Math.round(usagePercent)}% used
+                  </span>
+                </div>
 
-            <div className="h-4 bg-teacher-ink/5 rounded-full overflow-hidden">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${usagePercent}%` }}
-                transition={{ duration: 1, ease: 'easeOut' }}
-                className={`h-full rounded-full ${
-                  usagePercent > 90
-                    ? 'bg-gradient-to-r from-teacher-coral to-red-400'
-                    : usagePercent > 70
-                      ? 'bg-gradient-to-r from-teacher-gold to-teacher-goldLight'
-                      : 'bg-gradient-to-r from-teacher-sage to-teacher-sageLight'
-                }`}
-              />
-            </div>
+                {/* Show rollover/bonus if any */}
+                {(credits.rollover > 0 || credits.bonus > 0) && (
+                  <div className="text-sm text-teacher-inkLight mb-2">
+                    {credits.rollover > 0 && <span className="mr-3">+{credits.rollover} rollover</span>}
+                    {credits.bonus > 0 && <span>+{credits.bonus} bonus</span>}
+                    <span className="ml-2 text-teacher-ink font-medium">= {formatCredits(credits.total)} total available</span>
+                  </div>
+                )}
+
+                <div className="h-4 bg-teacher-ink/5 rounded-full overflow-hidden">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${usagePercent}%` }}
+                    transition={{ duration: 1, ease: 'easeOut' }}
+                    className={`h-full rounded-full ${
+                      usagePercent > 90
+                        ? 'bg-gradient-to-r from-teacher-coral to-red-400'
+                        : usagePercent > 70
+                          ? 'bg-gradient-to-r from-teacher-gold to-teacher-goldLight'
+                          : 'bg-gradient-to-r from-teacher-sage to-teacher-sageLight'
+                    }`}
+                  />
+                </div>
+              </>
+            )}
           </div>
 
           {/* Mini chart */}

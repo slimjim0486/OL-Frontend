@@ -8,17 +8,54 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Zap, Crown, Coffee } from 'lucide-react';
+import { Zap, Crown, Coffee, Sparkles } from 'lucide-react';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 
 const CreditsPill = ({
   creditsUsed = 0,
-  creditsTotal = 100,
+  creditsTotal = 30,
   tier = 'FREE',
   compact = false,
+  trial = null,
 }) => {
   const { t } = useTranslation('teacher');
   const { buildPath } = useLocalizedPath();
+
+  const isTrialActive = Boolean(trial?.isActive);
+  const trialDaysRemaining = trial?.daysRemaining ?? null;
+
+  if (isTrialActive) {
+    return (
+      <Link
+        to={buildPath('/teacher/billing')}
+        className="
+          flex items-center gap-2
+          px-3 py-2
+          rounded-full
+          bg-gradient-to-r from-teacher-plum to-teacher-chalk
+          text-white
+          shadow-teacher-sm
+          hover:shadow-teacher-md
+          transition-all duration-200
+        "
+        title={t('header.trialTooltip', 'View plans & billing')}
+      >
+        <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
+          <Sparkles className="w-4 h-4" />
+        </div>
+        <div className="flex flex-col leading-tight">
+          <span className="text-[11px] font-bold uppercase tracking-wide">
+            {t('header.unlimitedTrial', 'Unlimited Trial')}
+          </span>
+          <span className="text-[10px] opacity-90">
+            {trialDaysRemaining !== null
+              ? `${trialDaysRemaining} day${trialDaysRemaining !== 1 ? 's' : ''} left`
+              : t('header.trialActive', 'Active now')}
+          </span>
+        </div>
+      </Link>
+    );
+  }
 
   const remaining = creditsTotal - creditsUsed;
   const usagePercent = Math.min(100, (creditsUsed / creditsTotal) * 100);

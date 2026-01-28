@@ -36,7 +36,7 @@ const faqSchema = {
       "name": "How much does Orbit Learn for Teachers cost?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Orbit Learn offers three teacher subscription tiers: Teacher Starter (FREE) with 100 credits/month for basic content generation. Teacher Plus at $9.99/month (or $95.90/year - save 20%) with 500 credits/month, full lesson generation, and email support. Teacher Pro at $24.99/month (or $239.90/year - save 20%) with 2,000 credits/month, AI-powered grading, infographic generation, and priority support. Both paid plans include a 7-day free trial."
+        "text": "Orbit Learn offers three teacher subscription tiers: Teacher Starter (FREE) with a 7-day unlimited trial followed by 30 credits/month for basic content generation. Teacher Plus at $9.99/month (or $95.90/year - save 20%) with 500 credits/month, full lesson generation, and email support. Teacher Pro at $24.99/month (or $239.90/year - save 20%) with 2,000 credits/month, AI-powered grading, infographic generation, and priority support. Both paid plans include a 7-day free trial."
       }
     },
     {
@@ -52,7 +52,7 @@ const faqSchema = {
       "name": "How does credit rollover work in Orbit Learn?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Unused subscription credits automatically roll over to the next month, up to your plan's rollover cap. Teacher Starter allows up to 200 rollover credits, Teacher Plus allows up to 1,000 rollover credits, and Teacher Pro allows up to 4,000 rollover credits. Rollover credits are used after your new monthly allocation and before any bonus credits from credit packs. This ensures you never lose credits if you have a lighter month."
+        "text": "Unused subscription credits automatically roll over to the next month, up to your plan's rollover cap. Teacher Starter allows up to 30 rollover credits, Teacher Plus allows up to 1,000 rollover credits, and Teacher Pro allows up to 4,000 rollover credits. Rollover credits are used after your new monthly allocation and before any bonus credits from credit packs. This ensures you never lose credits if you have a lighter month."
       }
     },
     {
@@ -65,10 +65,10 @@ const faqSchema = {
     },
     {
       "@type": "Question",
-      "name": "What can I create with 100 credits on the free plan?",
+      "name": "What can I create with 30 credits on the free plan?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "With 100 monthly credits on the free Teacher Starter plan, you can create approximately: 20 quiz generations, OR 10 full lessons, OR 25 paper gradings, OR 40 flashcard decks, OR 100 AI chat interactions with the assistant. The free plan is perfect for teachers who want to try Orbit Learn or have lighter content creation needs. You can always upgrade or purchase credit packs if you need more."
+        "text": "With 30 monthly credits on the free Teacher Starter plan (after your 7-day unlimited trial), you can create approximately: 6 quiz generations, OR 3 full lessons, OR 7 paper gradings, OR 12 flashcard decks, OR 30 AI chat interactions with the assistant. The free plan is perfect for teachers who want to try Orbit Learn or have lighter content creation needs. You can always upgrade or purchase credit packs if you need more."
       }
     },
     {
@@ -100,7 +100,7 @@ const faqSchema = {
       "name": "Is there a free trial for Orbit Learn teacher plans?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes, both Teacher Plus and Teacher Pro include a 7-day free trial with full access to all plan features and credits. During the trial, you can test AI lesson generation, quiz creation, flashcard generation, and (for Pro) grading and infographics. You can cancel anytime during the trial with no charge. After 7 days, your selected plan begins billing automatically unless cancelled. The free Teacher Starter plan requires no trial—it's free forever."
+        "text": "Yes, both Teacher Plus and Teacher Pro include a 7-day free trial with full access to all plan features and credits. During the trial, you can test AI lesson generation, quiz creation, flashcard generation, and (for Pro) grading and infographics. You can cancel anytime during the trial with no charge. After 7 days, your selected plan begins billing automatically unless cancelled. The free Teacher Starter plan includes a 7-day unlimited trial, then 30 credits/month."
       }
     },
     {
@@ -137,18 +137,19 @@ const PLANS = {
     name: 'Teacher Starter',
     tier: 'FREE',
     icon: Coffee,
-    credits: 100,
-    rolloverCap: 200,
+    credits: 30,
+    rolloverCap: 30,
     priceMonthly: 0,
     priceAnnual: 0,
     color: 'teacher-inkLight',
     bgGradient: 'from-teacher-ink/5 to-teacher-ink/10',
     features: [
-      '100 credits per month',
+      '7-day unlimited trial',
+      '30 credits per month after trial',
       'Basic content generation',
       'Quiz & flashcard creation',
       'Community support',
-      'Rollover up to 200 credits',
+      'Rollover up to 30 credits',
     ],
     limitations: [
       'No AI-powered grading',
@@ -352,19 +353,26 @@ const TeacherBillingPage = () => {
   }, [teacher?.subscriptionTier]); // Refetch when tier changes
 
   // Get credit info from quota
-  const credits = quota?.credits || { subscription: 100, total: 100, used: 0, remaining: 100, rollover: 0, bonus: 0 };
+  const credits = quota?.credits || { subscription: 30, total: 30, used: 0, remaining: 30, rollover: 0, bonus: 0 };
   const currentTier = teacher?.subscriptionTier || 'FREE';
   const currentPlan = PLANS[currentTier];
 
   // Subscription period info
-  const isInTrial = subscriptionData?.isInTrial;
-  const trialEndsAt = subscriptionData?.trialEndsAt ? new Date(subscriptionData.trialEndsAt) : null;
+  const freeTrial = quota?.trial;
+  const isFreeTrialActive = Boolean(freeTrial?.isActive);
+  const freeTrialEndsAt = freeTrial?.endsAt ? new Date(freeTrial.endsAt) : null;
+
+  const paidTrialActive = Boolean(subscriptionData?.isInTrial) && !isFreeTrialActive;
+  const paidTrialEndsAt = subscriptionData?.trialEndsAt ? new Date(subscriptionData.trialEndsAt) : null;
+
+  const isInTrial = isFreeTrialActive || paidTrialActive;
+  const trialEndsAt = isFreeTrialActive ? freeTrialEndsAt : (paidTrialActive ? paidTrialEndsAt : null);
   const currentPeriodEnd = subscriptionData?.subscription?.currentPeriodEnd
     ? new Date(subscriptionData.subscription.currentPeriodEnd)
     : null;
 
   // Calculate days until trial ends
-  const daysUntilTrialEnd = trialEndsAt
+  const daysUntilTrialEnd = isInTrial && trialEndsAt
     ? Math.ceil((trialEndsAt.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
     : null;
 
@@ -375,6 +383,9 @@ const TeacherBillingPage = () => {
       if (days <= 0) return 'Trial ended';
       if (days === 1) return 'Trial ends tomorrow';
       return `Trial ends in ${days} days (${trialEndsAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`;
+    }
+    if (isInTrial && !trialEndsAt) {
+      return 'Trial active';
     }
     if (currentPeriodEnd && currentTier !== 'FREE') {
       return `Renews on ${currentPeriodEnd.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}`;
@@ -475,7 +486,7 @@ const TeacherBillingPage = () => {
       {/* SEO Meta Tags */}
       <Helmet>
         <title>Teacher Plans & Pricing | Orbit Learn for Educators</title>
-        <meta name="description" content="Orbit Learn teacher pricing: Free plan with 100 credits, Plus at $9.99/mo with 500 credits, Pro at $24.99/mo with 2,000 credits. AI lesson generation, grading, and more." />
+        <meta name="description" content="Orbit Learn teacher pricing: Free plan with a 7-day unlimited trial then 30 credits, Plus at $9.99/mo with 500 credits, Pro at $24.99/mo with 2,000 credits. AI lesson generation, grading, and more." />
         <meta name="keywords" content="Orbit Learn pricing, teacher subscription, AI teaching tools cost, lesson generation credits, teacher pro plan" />
 
         {/* Open Graph */}
@@ -644,8 +655,10 @@ const TeacherBillingPage = () => {
                 )}
               </div>
               <p className="text-teacher-inkLight">
-                {currentPlan.credits.toLocaleString()} credits/month
-                {currentTier !== 'FREE' && ` • ${currentPlan.priceMonthly > 0 ? `${formatPrice(currentPlan.priceMonthly)}/mo` : 'Free'}`}
+                {isFreeTrialActive
+                  ? 'Unlimited trial active • 30 credits/month after trial'
+                  : `${currentPlan.credits.toLocaleString()} credits/month`}
+                {currentTier !== 'FREE' && !isFreeTrialActive && ` • ${currentPlan.priceMonthly > 0 ? `${formatPrice(currentPlan.priceMonthly)}/mo` : 'Free'}`}
               </p>
             </div>
           </div>
@@ -655,16 +668,23 @@ const TeacherBillingPage = () => {
             <div className="text-right">
               <div className="text-sm text-teacher-inkLight mb-1">Credits Available</div>
               <div className="font-display text-2xl font-bold text-teacher-ink">
-                {credits.remaining.toLocaleString()}
-                <span className="text-sm text-teacher-inkLight font-normal ml-1">
-                  / {credits.total.toLocaleString()}
-                </span>
+                {isFreeTrialActive ? 'Unlimited' : credits.remaining.toLocaleString()}
+                {!isFreeTrialActive && (
+                  <span className="text-sm text-teacher-inkLight font-normal ml-1">
+                    / {credits.total.toLocaleString()}
+                  </span>
+                )}
               </div>
-              {(credits.rollover > 0 || credits.bonus > 0) && (
+              {(credits.rollover > 0 || credits.bonus > 0) && !isFreeTrialActive && (
                 <div className="text-xs text-teacher-sage">
                   {credits.rollover > 0 && `+${credits.rollover} rollover`}
                   {credits.rollover > 0 && credits.bonus > 0 && ', '}
                   {credits.bonus > 0 && `+${credits.bonus} bonus`}
+                </div>
+              )}
+              {isFreeTrialActive && trialEndsAt && (
+                <div className="text-xs text-teacher-inkLight">
+                  Trial ends {trialEndsAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                 </div>
               )}
             </div>
@@ -686,29 +706,37 @@ const TeacherBillingPage = () => {
 
         {/* Usage Progress */}
         <div className="mt-6 pt-6 border-t border-teacher-ink/10">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-teacher-inkLight">Monthly Usage</span>
-            <span className="text-sm font-medium text-teacher-ink">
-              {credits.used.toLocaleString()} / {credits.subscription.toLocaleString()} credits
-            </span>
-          </div>
-          <div className="h-2 bg-teacher-ink/5 rounded-full overflow-hidden">
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${Math.min(100, (credits.used / credits.subscription) * 100)}%` }}
-              transition={{ duration: 1 }}
-              className={`h-full rounded-full ${
-                credits.used / credits.subscription > 0.9
-                  ? 'bg-teacher-coral'
-                  : credits.used / credits.subscription > 0.7
-                    ? 'bg-teacher-gold'
-                    : 'bg-teacher-sage'
-              }`}
-            />
-          </div>
-          <p className="text-xs text-teacher-inkLight mt-2">
-            {getResetDateText()}
-          </p>
+          {isFreeTrialActive ? (
+            <div className="text-sm text-teacher-inkLight">
+              Unlimited trial active. Usage tracking resumes after your trial ends.
+            </div>
+          ) : (
+            <>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm text-teacher-inkLight">Monthly Usage</span>
+                <span className="text-sm font-medium text-teacher-ink">
+                  {credits.used.toLocaleString()} / {credits.subscription.toLocaleString()} credits
+                </span>
+              </div>
+              <div className="h-2 bg-teacher-ink/5 rounded-full overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${Math.min(100, (credits.used / credits.subscription) * 100)}%` }}
+                  transition={{ duration: 1 }}
+                  className={`h-full rounded-full ${
+                    credits.used / credits.subscription > 0.9
+                      ? 'bg-teacher-coral'
+                      : credits.used / credits.subscription > 0.7
+                        ? 'bg-teacher-gold'
+                        : 'bg-teacher-sage'
+                  }`}
+                />
+              </div>
+              <p className="text-xs text-teacher-inkLight mt-2">
+                {getResetDateText()}
+              </p>
+            </>
+          )}
         </div>
       </motion.div>
 
@@ -1056,10 +1084,10 @@ const TeacherBillingPage = () => {
               <div className="p-4 bg-teacher-ink/5 rounded-xl">
                 <div className="flex items-center gap-2 mb-2">
                   <Coffee className="w-4 h-4 text-teacher-inkLight" />
-                  <span className="font-medium text-teacher-ink text-sm">Free (100 credits/month)</span>
+                  <span className="font-medium text-teacher-ink text-sm">Free (30 credits/month)</span>
                 </div>
                 <p className="text-sm text-teacher-inkLight">
-                  ~20 quiz generations, OR ~10 full lessons, OR ~25 paper gradings, OR ~100 chat messages
+                  ~6 quiz generations, OR ~3 full lessons, OR ~7 paper gradings, OR ~30 chat messages
                 </p>
               </div>
 

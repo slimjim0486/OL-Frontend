@@ -220,6 +220,7 @@ export default function GradingPage() {
   const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
   const { quota } = useTeacherAuth();
+  const isTrialActive = Boolean(quota?.trial?.isActive);
 
   // State
   const [rubrics, setRubrics] = useState([]);
@@ -550,7 +551,9 @@ export default function GradingPage() {
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-gray-600">Available</span>
                   <span className="font-medium text-gray-900">
-                    {quota?.remaining?.toLocaleString() || 0} credits
+                    {isTrialActive
+                      ? 'Unlimited credits'
+                      : `${(quota?.credits?.remaining ?? 0).toLocaleString()} credits`}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">

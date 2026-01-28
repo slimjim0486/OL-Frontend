@@ -52,12 +52,13 @@ export function useTeacherCreditLimit() {
   const [creditsNeeded, setCreditsNeeded] = useState(0);
 
   // Extract credit info from quota
+  const isTrialActive = Boolean(quota?.trial?.isActive);
   const creditsUsed = quota?.credits?.used ?? 0;
-  const creditsTotal = quota?.credits?.total ?? 100;
-  const creditsRemaining = Math.max(0, creditsTotal - creditsUsed);
+  const creditsTotal = quota?.credits?.total ?? 30;
+  const creditsRemaining = isTrialActive ? Number.MAX_SAFE_INTEGER : Math.max(0, creditsTotal - creditsUsed);
   const resetDate = quota?.quota?.resetDate ?? null;
   const currentTier = quota?.subscriptionTier ?? teacher?.subscriptionTier ?? 'FREE';
-  const percentUsed = creditsTotal > 0 ? (creditsUsed / creditsTotal) * 100 : 100;
+  const percentUsed = isTrialActive ? 0 : (creditsTotal > 0 ? (creditsUsed / creditsTotal) * 100 : 100);
 
   /**
    * Check if the teacher can afford an operation
@@ -65,10 +66,11 @@ export function useTeacherCreditLimit() {
    */
   const canAfford = useCallback(
     (operation, customCredits = null) => {
+      if (isTrialActive) return true;
       const needed = customCredits ?? OPERATION_CREDITS[operation] ?? 5;
       return creditsRemaining >= needed;
     },
-    [creditsRemaining]
+    [creditsRemaining, isTrialActive]
   );
 
   /**
@@ -83,6 +85,7 @@ export function useTeacherCreditLimit() {
    */
   const checkCredits = useCallback(
     (operation, customCredits = null, options = {}) => {
+      if (isTrialActive) return true;
       const needed = customCredits ?? OPERATION_CREDITS[operation] ?? 5;
       setCreditsNeeded(needed);
 
@@ -110,7 +113,7 @@ export function useTeacherCreditLimit() {
 
       return true;
     },
-    [percentUsed, creditsRemaining]
+    [percentUsed, creditsRemaining, isTrialActive]
   );
 
   /**
@@ -147,6 +150,7 @@ export function useTeacherCreditLimit() {
     percentUsed,
     resetDate,
     currentTier,
+    isTrialActive,
 
     // Methods
     checkCredits,

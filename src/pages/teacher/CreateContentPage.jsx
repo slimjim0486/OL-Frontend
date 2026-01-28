@@ -157,6 +157,7 @@ const CreateContentPage = () => {
     checkCredits,
     percentUsed,
     creditsRemaining,
+    isTrialActive,
     OPERATION_CREDITS,
   } = useTeacherCreditLimit();
 
@@ -806,7 +807,7 @@ const CreateContentPage = () => {
               </div>
               <div className="ml-auto hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 text-white/90 text-xs">
                 <Zap className="w-3 h-3" />
-                {formatCredits(quota?.tokensRemaining || 0)} credits
+                {isTrialActive ? 'Unlimited' : formatCredits(quota?.credits?.remaining ?? 0)} credits
               </div>
             </div>
           </div>

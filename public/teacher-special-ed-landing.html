@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IEP Goals & Sub Plans in Minutes | Orbit Learn for Special Ed Teachers</title>
+    <meta name="description" content="Generate SMART IEP goals with accommodations and emergency sub plans in minutes. Built for Special Education teachers. 100 free credits, no card required.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --forest: #2D5A3D;
+            --forest-dark: #1E3D29;
+            --forest-light: #3A7350;
+            --gold: #C4A962;
+            --gold-light: #E8D9A8;
+            --gold-dark: #9A8347;
+            --cream: #FAF8F3;
+            --cream-dark: #F0EDE4;
+            --charcoal: #2C2C2C;
+            --charcoal-light: #4A4A4A;
+            --white: #FFFFFF;
+            --success: #34A853;
+            --error: #EA4335;
+
+            --font-display: 'Fraunces', Georgia, serif;
+            --font-body: 'Source Sans 3', -apple-system, sans-serif;
+
+            --shadow-soft: 0 4px 20px rgba(45, 90, 61, 0.08);
+            --shadow-medium: 0 8px 40px rgba(45, 90, 61, 0.12);
+            --shadow-strong: 0 12px 60px rgba(45, 90, 61, 0.16);
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-xl: 32px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            font-size: 17px;
+            line-height: 1.6;
+            color: var(--charcoal);
+            background: var(--cream);
+            overflow-x: hidden;
+        }
+
+        /* Utility */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px 32px;
+            font-family: var(--font-body);
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-primary {
+            background: var(--forest);
+            color: var(--white);
+            box-shadow: 0 4px 16px rgba(45, 90, 61, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--forest-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(45, 90, 61, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--forest);
+            border: 2px solid var(--forest);
+        }
+
+        .btn-secondary:hover {
+            background: var(--forest);
+            color: var(--white);
+        }
+
+        .btn-large {
+            padding: 20px 40px;
+            font-size: 18px;
+            border-radius: var(--radius-lg);
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(250, 248, 243, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(45, 90, 61, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 72px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--forest);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .logo-text {
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .header-cta {
+            padding: 12px 24px;
+            font-size: 15px;
+        }
+
+        /* Hero */
+        .hero {
+            padding: 140px 0 100px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(196, 169, 98, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(45, 90, 61, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--gold-light);
+            border-radius: 100px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gold-dark);
+            margin-bottom: 24px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .hero-badge svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(36px, 5vw, 56px);
+            font-weight: 600;
+            line-height: 1.15;
+            color: var(--forest-dark);
+            margin-bottom: 24px;
+            animation: fadeInUp 0.6s ease-out 0.1s both;
+        }
+
+        .hero h1 span {
+            color: var(--gold-dark);
+            font-style: italic;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            color: var(--charcoal-light);
+            max-width: 680px;
+            margin: 0 auto 40px;
+            animation: fadeInUp 0.6s ease-out 0.2s both;
+        }
+
+        .hero-cta-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: center;
+            margin-bottom: 32px;
+            animation: fadeInUp 0.6s ease-out 0.3s both;
+        }
+
+        .hero-note {
+            font-size: 14px;
+            color: var(--charcoal-light);
+            animation: fadeInUp 0.6s ease-out 0.4s both;
+        }
+
+        .hero-note strong {
+            color: var(--forest);
+        }
+
+        /* Social Proof Bar */
+        .social-proof-bar {
+            padding: 48px 0;
+            background: var(--white);
+            border-top: 1px solid rgba(45, 90, 61, 0.08);
+            border-bottom: 1px solid rgba(45, 90, 61, 0.08);
+        }
+
+        .social-proof-content {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 48px;
+        }
+
+        .proof-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .proof-number {
+            font-family: var(--font-display);
+            font-size: 36px;
+            font-weight: 600;
+            color: var(--forest);
+            line-height: 1;
+        }
+
+        .proof-label {
+            font-size: 14px;
+            color: var(--charcoal-light);
+            margin-top: 4px;
+        }
+
+        .proof-divider {
+            width: 1px;
+            height: 48px;
+            background: rgba(45, 90, 61, 0.15);
+        }
+
+        /* Pain Points */
+        .pain-section {
+            padding: 100px 0;
+            background: var(--forest-dark);
+            color: var(--white);
+            position: relative;
+        }
+
+        .pain-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+
+        .pain-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .pain-section h2 {
+            font-family: var(--font-display);
+            font-size: clamp(28px, 4vw, 40px);
+            font-weight: 500;
+            margin-bottom: 48px;
+            line-height: 1.3;
+        }
+
+        .pain-section h2 span {
+            color: var(--gold);
+        }
+
+        .pain-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 32px;
+            margin-bottom: 48px;
+        }
+
+        .pain-item {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            padding: 32px 24px;
+            transition: all 0.3s ease;
+        }
+
+        .pain-item:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-4px);
+        }
+
+        .pain-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 16px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .pain-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .pain-item h3 {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .pain-item p {
+            font-size: 15px;
+            opacity: 0.8;
+            line-height: 1.5;
+        }
+
+        /* Features Section */
+        .features-section {
+            padding: 120px 0;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 80px;
+        }
+
+        .section-label {
+            display: inline-block;
+            padding: 6px 14px;
+            background: rgba(45, 90, 61, 0.1);
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--forest);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        .section-header h2 {
+            font-family: var(--font-display);
+            font-size: clamp(32px, 4vw, 44px);
+            font-weight: 600;
+            color: var(--forest-dark);
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .section-header p {
+            font-size: 18px;
+            color: var(--charcoal-light);
+        }
+
+        /* Feature Card */
+        .feature-card {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            margin-bottom: 120px;
+        }
+
+        .feature-card:nth-child(even) {
+            direction: rtl;
+        }
+
+        .feature-card:nth-child(even) > * {
+            direction: ltr;
+        }
+
+        .feature-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .feature-visual {
+            position: relative;
+        }
+
+        .feature-mockup {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-strong);
+            overflow: hidden;
+            border: 1px solid rgba(45, 90, 61, 0.1);
+        }
+
+        .mockup-header {
+            background: var(--forest);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .mockup-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .mockup-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .mockup-title {
+            color: var(--white);
+            font-size: 14px;
+            font-weight: 500;
+            flex: 1;
+            text-align: center;
+            margin-right: 40px;
+        }
+
+        .mockup-content {
+            padding: 32px;
+        }
+
+        .mockup-field {
+            margin-bottom: 20px;
+        }
+
+        .mockup-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--charcoal-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .mockup-input {
+            background: var(--cream);
+            border: 1px solid var(--cream-dark);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            font-size: 14px;
+            color: var(--charcoal);
+        }
+
+        .mockup-output {
+            background: linear-gradient(135deg, var(--gold-light) 0%, var(--cream) 100%);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            border-left: 4px solid var(--gold);
+        }
+
+        .mockup-output-title {
+            font-family: var(--font-display);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--forest-dark);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mockup-output-text {
+            font-size: 13px;
+            color: var(--charcoal);
+            line-height: 1.6;
+        }
+
+        .feature-badge {
+            position: absolute;
+            top: -12px;
+            right: 24px;
+            background: var(--gold);
+            color: var(--forest-dark);
+            padding: 8px 16px;
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(196, 169, 98, 0.4);
+        }
+
+        .feature-info h3 {
+            font-family: var(--font-display);
+            font-size: clamp(28px, 3vw, 36px);
+            font-weight: 600;
+            color: var(--forest-dark);
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .feature-info > p {
+            font-size: 18px;
+            color: var(--charcoal-light);
+            margin-bottom: 32px;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-bottom: 32px;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 16px;
+            font-size: 16px;
+        }
+
+        .feature-list-icon {
+            width: 24px;
+            height: 24px;
+            background: rgba(45, 90, 61, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .feature-list-icon svg {
+            width: 14px;
+            height: 14px;
+            color: var(--forest);
+        }
+
+        /* How It Works */
+        .how-section {
+            padding: 120px 0;
+            background: var(--white);
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            position: relative;
+        }
+
+        .steps-grid::before {
+            content: '';
+            position: absolute;
+            top: 48px;
+            left: 15%;
+            right: 15%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--gold-light), var(--gold), var(--gold-light));
+            z-index: 0;
+        }
+
+        .step-card {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-number {
+            width: 96px;
+            height: 96px;
+            background: var(--cream);
+            border: 3px solid var(--gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-family: var(--font-display);
+            font-size: 36px;
+            font-weight: 600;
+            color: var(--forest);
+        }
+
+        .step-card h3 {
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--forest-dark);
+            margin-bottom: 12px;
+        }
+
+        .step-card p {
+            font-size: 15px;
+            color: var(--charcoal-light);
+            max-width: 280px;
+            margin: 0 auto;
+        }
+
+        /* Testimonials */
+        .testimonials-section {
+            padding: 120px 0;
+            background: linear-gradient(180deg, var(--cream) 0%, var(--white) 100%);
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 32px;
+        }
+
+        .testimonial-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 36px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(45, 90, 61, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .testimonial-card:hover {
+            box-shadow: var(--shadow-medium);
+            transform: translateY(-4px);
+        }
+
+        .testimonial-stars {
+            color: var(--gold);
+            font-size: 18px;
+            margin-bottom: 16px;
+            letter-spacing: 2px;
+        }
+
+        .testimonial-text {
+            font-size: 17px;
+            line-height: 1.7;
+            color: var(--charcoal);
+            margin-bottom: 24px;
+            font-style: italic;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .testimonial-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--forest-light), var(--forest));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .testimonial-info h4 {
+            font-weight: 600;
+            color: var(--forest-dark);
+            margin-bottom: 2px;
+        }
+
+        .testimonial-info p {
+            font-size: 14px;
+            color: var(--charcoal-light);
+        }
+
+        /* Pricing */
+        .pricing-section {
+            padding: 120px 0;
+            background: var(--cream);
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .pricing-card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            padding: 40px;
+            box-shadow: var(--shadow-soft);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .pricing-card.featured {
+            border-color: var(--forest);
+            box-shadow: var(--shadow-strong);
+            transform: scale(1.02);
+        }
+
+        .pricing-card.featured::before {
+            content: 'Most Popular';
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--forest);
+            color: var(--white);
+            padding: 6px 20px;
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .pricing-header {
+            text-align: center;
+            padding-bottom: 28px;
+            border-bottom: 1px solid var(--cream-dark);
+            margin-bottom: 28px;
+        }
+
+        .pricing-name {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--forest-dark);
+            margin-bottom: 8px;
+        }
+
+        .pricing-price {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+
+        .pricing-currency {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--charcoal);
+        }
+
+        .pricing-amount {
+            font-family: var(--font-display);
+            font-size: 56px;
+            font-weight: 700;
+            color: var(--forest);
+            line-height: 1;
+        }
+
+        .pricing-period {
+            font-size: 16px;
+            color: var(--charcoal-light);
+        }
+
+        .pricing-desc {
+            font-size: 14px;
+            color: var(--charcoal-light);
+        }
+
+        .pricing-features {
+            list-style: none;
+            margin-bottom: 32px;
+        }
+
+        .pricing-features li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            font-size: 15px;
+            color: var(--charcoal);
+        }
+
+        .pricing-features li svg {
+            width: 20px;
+            height: 20px;
+            color: var(--success);
+            flex-shrink: 0;
+        }
+
+        .pricing-cta {
+            width: 100%;
+        }
+
+        /* FAQ */
+        .faq-section {
+            padding: 120px 0;
+            background: var(--white);
+        }
+
+        .faq-grid {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid var(--cream-dark);
+        }
+
+        .faq-question {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0;
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-align: left;
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--forest-dark);
+            transition: color 0.3s ease;
+        }
+
+        .faq-question:hover {
+            color: var(--forest);
+        }
+
+        .faq-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--cream);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .faq-item.active .faq-icon {
+            background: var(--forest);
+            color: var(--white);
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 300px;
+            padding-bottom: 24px;
+        }
+
+        .faq-answer p {
+            font-size: 16px;
+            color: var(--charcoal-light);
+            line-height: 1.7;
+        }
+
+        /* Final CTA */
+        .final-cta {
+            padding: 120px 0;
+            background: linear-gradient(135deg, var(--forest-dark) 0%, var(--forest) 100%);
+            color: var(--white);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .final-cta::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(196, 169, 98, 0.2) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .final-cta::after {
+            content: '';
+            position: absolute;
+            bottom: -100px;
+            left: -100px;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .final-cta-content {
+            position: relative;
+            z-index: 1;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .final-cta h2 {
+            font-family: var(--font-display);
+            font-size: clamp(32px, 4vw, 48px);
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .final-cta p {
+            font-size: 20px;
+            opacity: 0.9;
+            margin-bottom: 40px;
+        }
+
+        .final-cta .btn-primary {
+            background: var(--gold);
+            color: var(--forest-dark);
+        }
+
+        .final-cta .btn-primary:hover {
+            background: var(--gold-light);
+            transform: translateY(-2px);
+        }
+
+        .final-cta-note {
+            margin-top: 20px;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 48px 0;
+            background: var(--charcoal);
+            color: var(--white);
+        }
+
+        .footer-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--white);
+            text-decoration: none;
+        }
+
+        .footer-logo-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .footer-logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .footer-logo-text {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--white);
+        }
+
+        .footer-copy {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .feature-card {
+                grid-template-columns: 1fr;
+                gap: 48px;
+            }
+
+            .feature-card:nth-child(even) {
+                direction: ltr;
+            }
+
+            .steps-grid {
+                grid-template-columns: 1fr;
+                gap: 48px;
+            }
+
+            .steps-grid::before {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-inner {
+                height: 64px;
+            }
+
+            .hero {
+                padding: 100px 0 60px;
+            }
+
+            .social-proof-content {
+                gap: 32px;
+            }
+
+            .proof-divider {
+                display: none;
+            }
+
+            .pain-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pricing-card.featured {
+                transform: none;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .footer-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-cta-group {
+                flex-direction: column;
+            }
+
+            .btn-large {
+                width: 100%;
+            }
+
+            .testimonials-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-inner">
+                <a href="/" class="logo">
+                    <div class="logo-icon">
+                        <img src="assets/images/optimized/logo-160.png" alt="Orbit Learn">
+                    </div>
+                    <span class="logo-text">Orbit Learn</span>
+                </a>
+                <a href="https://orbitlearn.app/teacher/signup" class="btn btn-primary header-cta">
+                    Start Free
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                    </svg>
+                    Built for Special Ed Teachers
+                </div>
+                <h1>Stop Drowning in <span>IEP Paperwork</span> and Sub Plans</h1>
+                <p class="hero-subtitle">
+                    Generate SMART IEP goals with accommodations and emergency sub plans in minutes, not hours.
+                    AI that actually understands special education.
+                </p>
+                <div class="hero-cta-group">
+                    <a href="https://orbitlearn.app/teacher/signup" class="btn btn-primary btn-large">
+                        Start Free — 100 Credits
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                    <a href="#how-it-works" class="btn btn-secondary btn-large">
+                        See How It Works
+                    </a>
+                </div>
+                <p class="hero-note">
+                    <strong>No credit card required.</strong> Free forever plan available.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Proof Bar -->
+    <section class="social-proof-bar">
+        <div class="container">
+            <div class="social-proof-content">
+                <div class="proof-item">
+                    <div class="proof-number">5,000+</div>
+                    <div class="proof-label">Teachers Signed Up</div>
+                </div>
+                <div class="proof-divider"></div>
+                <div class="proof-item">
+                    <div class="proof-number">All 13</div>
+                    <div class="proof-label">Disability Categories</div>
+                </div>
+                <div class="proof-divider"></div>
+                <div class="proof-item">
+                    <div class="proof-number">5+ hrs</div>
+                    <div class="proof-label">Saved Per Week</div>
+                </div>
+                <div class="proof-divider"></div>
+                <div class="proof-item">
+                    <div class="proof-number">60 sec</div>
+                    <div class="proof-label">Avg. Generation Time</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pain Points -->
+    <section class="pain-section">
+        <div class="container">
+            <div class="pain-content">
+                <h2>We know the reality of <span>Special Ed teaching</span></h2>
+                <div class="pain-grid">
+                    <div class="pain-item">
+                        <div class="pain-icon">
+                            <img src="assets/landing/pain-iep-overwhelm.png" alt="IEP Season Overwhelm">
+                        </div>
+                        <h3>IEP Season Overwhelm</h3>
+                        <p>Writing 25+ IEPs with measurable goals and accommodations takes weeks of evenings and weekends.</p>
+                    </div>
+                    <div class="pain-item">
+                        <div class="pain-icon">
+                            <img src="assets/landing/pain-sick-day.png" alt="Sick Day Scramble">
+                        </div>
+                        <h3>Sick Day Scramble</h3>
+                        <p>You're sick at 6am and need detailed sub plans. Now you're working while you should be resting.</p>
+                    </div>
+                    <div class="pain-item">
+                        <div class="pain-icon">
+                            <img src="assets/landing/pain-paperwork-burden.png" alt="60% Paperwork">
+                        </div>
+                        <h3>60% Paperwork</h3>
+                        <p>Most of your time goes to documentation, not the students who need you most.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">AI-Powered Tools</span>
+                <h2>Your Special Ed Paperwork, Handled</h2>
+                <p>Purpose-built AI tools that understand IEP compliance, SMART goals, and what substitutes actually need.</p>
+            </div>
+
+            <!-- IEP Feature -->
+            <div class="feature-card">
+                <div class="feature-visual">
+                    <div class="feature-badge">Most Popular</div>
+                    <div class="feature-mockup">
+                        <div class="mockup-header">
+                            <div class="mockup-dots">
+                                <div class="mockup-dot"></div>
+                                <div class="mockup-dot"></div>
+                                <div class="mockup-dot"></div>
+                            </div>
+                            <div class="mockup-title">IEP Goal Generator</div>
+                        </div>
+                        <div class="mockup-content">
+                            <div class="mockup-field">
+                                <div class="mockup-label">Present Level</div>
+                                <div class="mockup-input">Student reads at 2nd grade level with difficulty decoding multisyllabic words...</div>
+                            </div>
+                            <div class="mockup-output">
+                                <div class="mockup-output-title">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                        <polyline points="22 4 12 14.01 9 11.01"/>
+                                    </svg>
+                                    Generated SMART Goal
+                                </div>
+                                <div class="mockup-output-text">
+                                    By [date], when given grade-level text, the student will decode multisyllabic words using syllabication strategies with 80% accuracy across 3 consecutive trials, as measured by teacher observation and running records.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="feature-info">
+                    <h3>IEP Goals That Actually Pass Compliance</h3>
+                    <p>Generate measurable, legally-compliant IEP goals in under 2 minutes. Just describe the present level, and our AI creates SMART goals with accommodations.</p>
+                    <ul class="feature-list">
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span>Measurable, specific, time-bound goals</span>
+                        </li>
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span>Accommodation suggestions by disability category</span>
+                        </li>
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span>Progress monitoring benchmarks included</span>
+                        </li>
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span>Aligned to state standards</span>
+                        </li>
+                    </ul>
+                    <a href="https://orbitlearn.app/teacher/signup" class="btn btn-primary">
+                        Try IEP Generator Free
+                    </a>
+                </div>
+            </div>
+
+            <!-- Sub Plans Feature -->
+            <div class="feature-card">
+                <div class="feature-visual">
+                    <div class="feature-mockup">
+                        <div class="mockup-header">
+                            <div class="mockup-dots">
+                                <div class="mockup-dot"></div>
+                                <div class="mockup-dot"></div>
+                                <div class="mockup-dot"></div>
+                            </div>
+                            <div class="mockup-title">Sub Plan Generator</div>
+                        </div>
+                        <div class="mockup-content">
+                            <div class="mockup-field">
+                                <div class="mockup-label">Today's Lesson Topic</div>
+                                <div class="mockup-input">Fractions - adding with unlike denominators, 5th grade</div>
+                            </div>
+                            <div class="mockup-output">
+                                <div class="mockup-output-title">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                        <polyline points="14 2 14 8 20 8"/>
+                                    </svg>
+                                    Complete Sub Plan Generated
+                                </div>
+                                <div class="mockup-output-text">
+                                    <strong>8:00-8:15</strong> - Warm-up: Fraction review worksheet (attached)<br>
+                                    <strong>8:15-8:45</strong> - Mini-lesson: Finding common denominators...<br>
+                                    <strong>Management:</strong> Table points system. Marcus sits near teacher...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="feature-info">
+                    <h3>Emergency Sub Plans in 60 Seconds</h3>
+                    <p>Sick at 6am? Generate detailed, actually-usable substitute plans instantly. Your sub will thank you — and so will your students.</p>
+                    <ul class="feature-list">
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span>Detailed timing and activity instructions</span>
+                        </li>
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span>Classroom management notes for your trickiest students</span>
+                        </li>
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span>Alternative activities if things go sideways</span>
+                        </li>
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span>Generate from your existing lessons</span>
+                        </li>
+                    </ul>
+                    <a href="https://orbitlearn.app/teacher/signup" class="btn btn-primary">
+                        Try Sub Plan Generator Free
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-section" id="how-it-works">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Simple Process</span>
+                <h2>From Overwhelmed to Done in 3 Steps</h2>
+                <p>No learning curve. No complicated setup. Just results.</p>
+            </div>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>Describe What You Need</h3>
+                    <p>Enter a present level for IEP goals, or describe your lesson topic for sub plans. That's it.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>AI Generates in Seconds</h3>
+                    <p>Our AI — trained on thousands of compliant IEPs and effective sub plans — creates quality output instantly.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Edit, Export, Done</h3>
+                    <p>Make any tweaks you want, then export to Word, PDF, or copy directly into your IEP system.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Teacher Love</span>
+                <h2>What Special Ed Teachers Say</h2>
+            </div>
+            <div class="testimonials-grid">
+                <div class="testimonial-card">
+                    <div class="testimonial-stars">★★★★★</div>
+                    <p class="testimonial-text">"IEP season used to mean 3 weeks of late nights. Last year I finished in 5 days using Orbit Learn. The goals actually passed admin review on the first try."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">JM</div>
+                        <div class="testimonial-info">
+                            <h4>Jessica M.</h4>
+                            <p>Resource Specialist, California</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <div class="testimonial-stars">★★★★★</div>
+                    <p class="testimonial-text">"I was skeptical about AI writing IEP goals. But these are better than what I was writing myself — more measurable, more specific. My district coordinator was impressed."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">DK</div>
+                        <div class="testimonial-info">
+                            <h4>David K.</h4>
+                            <p>SPED Teacher, Texas</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <div class="testimonial-stars">★★★★★</div>
+                    <p class="testimonial-text">"The sub plan generator is a lifesaver. I was home sick with the flu and had plans to my sub in 10 minutes. She said they were the best plans she'd ever received."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">SR</div>
+                        <div class="testimonial-info">
+                            <h4>Sarah R.</h4>
+                            <p>Inclusion Teacher, Ohio</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="pricing-section" id="pricing">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Simple Pricing</span>
+                <h2>Start Free, Upgrade When Ready</h2>
+                <p>7-day unlimited trial, then 30 free credits/month — enough for ~6 IEP goals or ~5 full sub plans. No credit card required.</p>
+            </div>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <div class="pricing-header">
+                        <div class="pricing-name">Free</div>
+                        <div class="pricing-price">
+                            <span class="pricing-currency">$</span>
+                            <span class="pricing-amount">0</span>
+                        </div>
+                        <div class="pricing-desc">7-day unlimited trial + 30 credits/mo</div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            IEP Goal Generator
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            Sub Plan Generator
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            Lesson & Quiz Creator
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            Export to PDF
+                        </li>
+                    </ul>
+                    <a href="https://orbitlearn.app/teacher/signup" class="btn btn-secondary pricing-cta">
+                        Start Free
+                    </a>
+                </div>
+                <div class="pricing-card featured">
+                    <div class="pricing-header">
+                        <div class="pricing-name">Teacher Plus</div>
+                        <div class="pricing-price">
+                            <span class="pricing-currency">$</span>
+                            <span class="pricing-amount">9.99</span>
+                            <span class="pricing-period">/mo</span>
+                        </div>
+                        <div class="pricing-desc">500 credits/month</div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            Everything in Free
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            5x more credits (500/mo)
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            Export to PowerPoint
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            Priority support
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            Credit rollover
+                        </li>
+                    </ul>
+                    <a href="https://orbitlearn.app/teacher/signup" class="btn btn-primary pricing-cta">
+                        Start Free Trial
+                    </a>
+                </div>
+                <div class="pricing-card">
+                    <div class="pricing-header">
+                        <div class="pricing-name">Teacher Pro</div>
+                        <div class="pricing-price">
+                            <span class="pricing-currency">$</span>
+                            <span class="pricing-amount">24.99</span>
+                            <span class="pricing-period">/mo</span>
+                        </div>
+                        <div class="pricing-desc">2,000 credits/month</div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            Everything in Plus
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            4x more credits (2,000/mo)
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            AI-powered grading
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            Infographic generator
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            Priority processing
+                        </li>
+                    </ul>
+                    <a href="https://orbitlearn.app/teacher/signup" class="btn btn-secondary pricing-cta">
+                        Start Free Trial
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section" id="faq">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Questions</span>
+                <h2>Frequently Asked Questions</h2>
+            </div>
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Are the IEP goals actually compliant?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Yes. Our AI is trained on thousands of compliant IEP goals and follows SMART criteria (Specific, Measurable, Achievable, Relevant, Time-bound). Goals include measurable criteria, assessment methods, and timelines. That said, you should always review and adjust to fit your specific student and district requirements.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Can I use this for different disability categories?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Absolutely. Our IEP tool supports all disability categories including SLD, Autism, ED, ID, Speech/Language, OHI, and more. Accommodation suggestions are tailored to each category and can be customized for individual student needs.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        How detailed are the sub plans?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Very detailed. Each plan includes: minute-by-minute timing, specific activity instructions, materials needed, classroom management tips for specific students, alternative activities if the main plan doesn't work, and emergency procedures. Your substitute will have everything they need.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Is student data secure?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>We take privacy seriously. We recommend not entering personally identifiable student information (names, specific details that could identify a student). Use descriptions like "the student" instead. All data is encrypted and we never sell or share your information.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        What happens when I run out of credits?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>You can upgrade to a paid plan for more monthly credits, or purchase a one-time credit pack starting at $4.99 for 100 credits. Everything you've already created remains accessible — you just can't generate new content until you have more credits.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Can my school pay for this?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Yes! We offer school and district licenses. You can also use our "Request School Purchase" feature to send your administrator a proposal with your usage stats and our school pricing. Many schools cover teacher tool subscriptions — it never hurts to ask.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta">
+        <div class="container">
+            <div class="final-cta-content">
+                <h2>Ready to Take Back Your Evenings?</h2>
+                <p>Join thousands of Special Ed teachers who've cut their paperwork time in half.</p>
+                <a href="https://orbitlearn.app/teacher/signup" class="btn btn-primary btn-large">
+                    Start Free — 7-Day Trial
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </a>
+                <p class="final-cta-note">No credit card required. Cancel anytime.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <a href="/" class="footer-logo">
+                    <div class="footer-logo-icon">
+                        <img src="assets/images/optimized/logo-80.png" alt="Orbit Learn">
+                    </div>
+                    <span class="footer-logo-text">Orbit Learn</span>
+                </a>
+                <div class="footer-links">
+                    <a href="/privacy">Privacy Policy</a>
+                    <a href="/terms">Terms of Service</a>
+                    <a href="mailto:support@orbitlearn.app">Contact</a>
+                </div>
+                <div class="footer-copy">
+                    © 2025 Orbit Learn. All rights reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // FAQ Accordion
+        document.querySelectorAll('.faq-question').forEach(button => {
+            button.addEventListener('click', () => {
+                const item = button.parentElement;
+                const isActive = item.classList.contains('active');
+
+                // Close all
+                document.querySelectorAll('.faq-item').forEach(faq => {
+                    faq.classList.remove('active');
+                });
+
+                // Open clicked if it wasn't active
+                if (!isActive) {
+                    item.classList.add('active');
+                }
+            });
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Header scroll effect
+        const header = document.querySelector('.header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                header.style.boxShadow = '0 2px 20px rgba(45, 90, 61, 0.1)';
+            } else {
+                header.style.boxShadow = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

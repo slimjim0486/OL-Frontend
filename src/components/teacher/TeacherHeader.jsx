@@ -5,11 +5,17 @@ import { useTranslation } from 'react-i18next';
 import { Search, HelpCircle, Menu } from 'lucide-react';
 import ActivityDropdown from './ActivityDropdown';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
+import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import CreditsPill from './CreditsPill';
 
 const TeacherHeader = ({ title, subtitle, actions, onMenuToggle }) => {
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
+  const { teacher, quota } = useTeacherAuth();
+
+  const creditsUsed = quota?.credits?.used ?? 0;
+  const creditsTotal = quota?.credits?.total ?? 30;
 
   return (
     <header className="sticky top-0 z-30 bg-teacher-cream/80 backdrop-blur-xl border-b border-teacher-ink/5">
@@ -74,6 +80,15 @@ const TeacherHeader = ({ title, subtitle, actions, onMenuToggle }) => {
 
             {/* Activity Dropdown */}
             <ActivityDropdown />
+
+            {/* Credits Pill */}
+            <CreditsPill
+              creditsUsed={creditsUsed}
+              creditsTotal={creditsTotal}
+              tier={teacher?.subscriptionTier}
+              compact={true}
+              trial={quota?.trial}
+            />
 
             {/* Custom Actions - hidden on mobile, shown as icon on tablet */}
             {actions && (

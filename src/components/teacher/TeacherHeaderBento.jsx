@@ -55,7 +55,7 @@ const TeacherHeaderBento = () => {
 
   // Get credit values
   const creditsUsed = quota?.credits?.used ?? 0;
-  const creditsTotal = quota?.credits?.total ?? 100;
+  const creditsTotal = quota?.credits?.total ?? 30;
 
   return (
     <header className="sticky top-0 z-30 bg-teacher-cream/80 backdrop-blur-xl border-b border-teacher-ink/5">
@@ -89,6 +89,7 @@ const TeacherHeaderBento = () => {
               creditsTotal={creditsTotal}
               tier={teacher?.subscriptionTier}
               compact={false}
+              trial={quota?.trial}
             />
 
             {/* Help */}

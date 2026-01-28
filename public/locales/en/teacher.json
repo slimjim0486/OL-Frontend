@@ -91,8 +91,12 @@
         "price": "$0",
         "period": "/month",
         "highlight": "No credit card required",
+        "feature1": "7-day unlimited trial",
+        "feature2": "30 AI credits/month after trial",
+        "feature3": "Lessons, quizzes & flashcards",
         "features": [
-          "100 AI credits/month",
+          "7-day unlimited trial",
+          "30 AI credits/month after trial",
           "Lessons, quizzes & flashcards",
           "Basic export options",
           "Email support"
@@ -156,7 +160,7 @@
       },
       "q5": {
         "question": "How do credits work?",
-        "answer": "Credits are used when you generate content. A typical lesson uses about 50 credits. Free accounts get 100 credits per month, and unused credits roll over on paid plans."
+        "answer": "Credits are used when you generate content. A typical lesson uses about 50 credits. Free accounts get a 7-day unlimited trial, then 30 credits per month, and unused credits roll over on paid plans."
       },
       "q6": {
         "question": "Can I cancel anytime?",
@@ -676,9 +680,9 @@
         "upgrade": "Upgrade",
         "manage": "Manage",
         "credits": {
-          "free": "100K credits/month",
-          "basic": "500K credits/month",
-          "professional": "2M credits/month"
+          "free": "30 credits/month",
+          "basic": "500 credits/month",
+          "professional": "2,000 credits/month"
         }
       },
       "export": {
@@ -840,7 +844,11 @@
     }
   },
   "header": {
+    "searchPlaceholder": "Search content...",
     "credits": "credits",
-    "creditsTooltip": "View usage & billing"
+    "creditsTooltip": "View usage & billing",
+    "unlimitedTrial": "Unlimited Trial",
+    "trialActive": "Active now",
+    "trialTooltip": "View plans & billing"
   }
 }

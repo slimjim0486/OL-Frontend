@@ -29,11 +29,11 @@ const TeacherPricingSection = () => {
       icon: Star,
       color: '#7BAE7F', // sage
       shadowColor: 'rgba(123,174,127,0.5)',
-      credits: '100',
+      credits: '30',
       features: [
-        t('landing.pricing.free.feature1', 'All 4 creation tools'),
-        t('landing.pricing.free.feature2', 'PDF, DOCX & PPT exports'),
-        t('landing.pricing.free.feature3', 'Teacher Toolkit'),
+        t('landing.pricing.free.feature1', '7-day unlimited trial'),
+        t('landing.pricing.free.feature2', '30 credits/month after trial'),
+        t('landing.pricing.free.feature3', 'Lessons, quizzes & flashcards'),
       ],
       cta: t('landing.pricing.free.cta', 'Start Free'),
       ctaLink: '/teacher/signup',

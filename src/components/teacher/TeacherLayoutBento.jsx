@@ -15,6 +15,7 @@ import DashboardFooter from '../common/DashboardFooter';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { LogOut } from 'lucide-react';
+import TrialBanner from './TrialBanner';
 
 const TeacherLayoutBento = ({ children }) => {
   const navigate = useNavigate();
@@ -80,6 +81,7 @@ const TeacherLayoutBento = ({ children }) => {
 
         {/* Content */}
         <div className="relative z-10 px-4 sm:px-6 lg:px-8 py-6 max-w-7xl mx-auto w-full">
+          <TrialBanner />
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

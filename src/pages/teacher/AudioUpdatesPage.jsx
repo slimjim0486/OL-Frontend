@@ -726,7 +726,9 @@ const CreateAudioUpdateModal = ({
                       <div className="flex-1">
                         <p className="text-sm font-medium text-teacher-ink">~75 credits for script + audio</p>
                         <p className="text-xs text-teacher-inkLight">
-                          {quota?.credits?.total - quota?.credits?.used || 0} credits available
+                          {isTrialActive
+                            ? 'Unlimited credits available'
+                            : `${quota?.credits?.remaining ?? Math.max(0, (quota?.credits?.total || 0) - (quota?.credits?.used || 0))} credits available`}
                         </p>
                       </div>
                     </div>
@@ -808,7 +810,9 @@ const CreateAudioUpdateModal = ({
                       <div className="flex-1">
                         <p className="text-sm font-medium text-teacher-ink">Audio generation uses ~50 credits</p>
                         <p className="text-xs text-teacher-inkLight">
-                          {quota?.credits?.total - quota?.credits?.used || 0} credits remaining
+                          {isTrialActive
+                            ? 'Unlimited credits remaining'
+                            : `${quota?.credits?.remaining ?? Math.max(0, (quota?.credits?.total || 0) - (quota?.credits?.used || 0))} credits remaining`}
                         </p>
                       </div>
                     </div>
@@ -921,6 +925,7 @@ const AudioUpdatesPage = () => {
     checkCredits,
     percentUsed,
     creditsRemaining,
+    isTrialActive,
     OPERATION_CREDITS,
   } = useTeacherCreditLimit();
 

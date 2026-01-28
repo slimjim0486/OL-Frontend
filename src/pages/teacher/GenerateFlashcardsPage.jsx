@@ -151,6 +151,7 @@ const GenerateFlashcardsPage = () => {
     checkCredits,
     percentUsed,
     creditsRemaining,
+    isTrialActive,
     OPERATION_CREDITS,
   } = useTeacherCreditLimit();
 
@@ -1066,7 +1067,9 @@ const GenerateFlashcardsPage = () => {
         <div className="mt-6 flex items-center justify-center gap-4 text-sm text-teacher-inkLight">
           <div className="flex items-center gap-2">
             <Zap className="w-4 h-4 text-teacher-plum" />
-            <span>Available: {formatCredits(quota?.tokensRemaining || 0)} credits</span>
+            <span>
+              Available: {isTrialActive ? 'Unlimited' : formatCredits(quota?.credits?.remaining ?? 0)} credits
+            </span>
           </div>
           <span>•</span>
           <span>Flashcard generation uses approximately 1-1.5K credits</span>

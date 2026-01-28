@@ -97,6 +97,7 @@ const GenerateQuizPage = () => {
     checkCredits,
     percentUsed,
     creditsRemaining,
+    isTrialActive,
     OPERATION_CREDITS,
   } = useTeacherCreditLimit();
 
@@ -999,7 +1000,9 @@ const GenerateQuizPage = () => {
         <div className="mt-6 flex items-center justify-center gap-4 text-sm text-teacher-inkLight">
           <div className="flex items-center gap-2">
             <Zap className="w-4 h-4 text-teacher-gold" />
-            <span>Available: {formatCredits(quota?.tokensRemaining || 0)} credits</span>
+            <span>
+              Available: {isTrialActive ? 'Unlimited' : formatCredits(quota?.credits?.remaining ?? 0)} credits
+            </span>
           </div>
           <span>•</span>
           <span>Quiz generation uses approximately 1.5-2K credits</span>

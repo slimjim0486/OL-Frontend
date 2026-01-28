@@ -18,6 +18,7 @@ import TeacherSidebar from './TeacherSidebar';
 import TeacherHeader from './TeacherHeader';
 import TeacherHeaderBento from './TeacherHeaderBento';
 import DashboardFooter from '../common/DashboardFooter';
+import TrialBanner from './TrialBanner';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 
@@ -268,6 +269,7 @@ const TeacherLayout = ({
 
           {/* Content */}
           <div className={`relative z-10 ${noPadding ? '' : 'px-4 sm:px-6 lg:px-8 py-4 sm:py-6'} ${maxWidthClasses[maxWidth]} mx-auto w-full`}>
+            <TrialBanner />
             {/* Navigation Bar: Back button + Breadcrumbs */}
             {!hideBreadcrumbs && (
               <div className="flex items-center gap-4 mb-4">
@@ -413,6 +415,7 @@ const TeacherLayout = ({
 
           {/* Content */}
           <div className="relative z-10 px-4 sm:px-6 lg:px-8 py-4 sm:py-6 max-w-7xl mx-auto w-full">
+            <TrialBanner />
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}

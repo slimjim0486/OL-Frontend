@@ -53,14 +53,20 @@ const ClassicDashboardContent = ({
   const { buildPath } = useLocalizedPath();
 
   // Calculate usage percentage
-  const usagePercent = quota?.quota?.percentUsed
-    ?? (quota?.credits
-      ? Math.min(100, (quota.credits.used / quota.credits.total) * 100)
-      : 0);
+  const isTrialActive = Boolean(quota?.trial?.isActive);
+  const trialDaysRemaining = quota?.trial?.daysRemaining ?? null;
+  const trialEndsAt = quota?.trial?.endsAt ? new Date(quota.trial.endsAt) : null;
+
+  const usagePercent = isTrialActive
+    ? 0
+    : (quota?.quota?.percentUsed
+      ?? (quota?.credits
+        ? Math.min(100, (quota.credits.used / quota.credits.total) * 100)
+        : 0));
 
   // Get credit values for display
   const creditsUsed = quota?.credits?.used ?? 0;
-  const creditsTotal = quota?.credits?.total ?? 100;
+  const creditsTotal = quota?.credits?.total ?? 30;
   const quotaResetDate = quota?.quota?.resetDate;
 
   // Calculate total content
@@ -174,27 +180,40 @@ const ClassicDashboardContent = ({
             <div>
               <p className="text-base font-medium text-teacher-inkLight">{t('dashboard.aiCredits')}</p>
               <p className="text-3xl font-display font-bold text-teacher-ink mt-1">
-                {creditsUsed}
-                <span className="text-lg text-teacher-inkLight font-normal"> / {creditsTotal}</span>
+                {isTrialActive ? 'Unlimited' : (
+                  <>
+                    {creditsUsed}
+                    <span className="text-lg text-teacher-inkLight font-normal"> / {creditsTotal}</span>
+                  </>
+                )}
               </p>
             </div>
             <div className="p-2 rounded-lg bg-teacher-gold/10">
               <TierIcon className="w-5 h-5 text-teacher-gold" />
             </div>
           </div>
-          <div className="teacher-progress mb-2">
-            <div
-              className={`teacher-progress-bar ${
-                usagePercent > 90 ? 'danger' : usagePercent > 70 ? 'warning' : ''
-              }`}
-              style={{ width: `${usagePercent}%` }}
-            />
-          </div>
-          <p className="text-sm text-teacher-inkLight">
-            {quotaResetDate
-              ? t('dashboard.resetsOn', { date: new Date(quotaResetDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) })
-              : t('dashboard.monthlyQuota')}
-          </p>
+          {isTrialActive ? (
+            <p className="text-sm text-teacher-inkLight">
+              Unlimited trial{trialDaysRemaining !== null ? ` - ${trialDaysRemaining} day${trialDaysRemaining !== 1 ? 's' : ''} left` : ''}
+              {trialEndsAt ? ` (ends ${trialEndsAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})` : ''}
+            </p>
+          ) : (
+            <>
+              <div className="teacher-progress mb-2">
+                <div
+                  className={`teacher-progress-bar ${
+                    usagePercent > 90 ? 'danger' : usagePercent > 70 ? 'warning' : ''
+                  }`}
+                  style={{ width: `${usagePercent}%` }}
+                />
+              </div>
+              <p className="text-sm text-teacher-inkLight">
+                {quotaResetDate
+                  ? t('dashboard.resetsOn', { date: new Date(quotaResetDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) })
+                  : t('dashboard.monthlyQuota')}
+              </p>
+            </>
+          )}
         </motion.div>
 
         {/* Content Created Card */}

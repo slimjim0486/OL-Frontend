@@ -72,6 +72,8 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
     ?? (quota?.credits
       ? Math.min(100, (quota.credits.used / quota.credits.total) * 100)
       : 0);
+  const isTrialActive = Boolean(quota?.trial?.isActive);
+  const trialDaysRemaining = quota?.trial?.daysRemaining ?? null;
 
   const getTierIcon = (tier) => {
     switch (tier?.toUpperCase()) {
@@ -346,27 +348,44 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
                 </span>
               </div>
 
-              <div className="teacher-progress mb-2">
-                <div
-                  className={`teacher-progress-bar ${
-                    quotaPercent > 90 ? 'danger' : quotaPercent > 70 ? 'warning' : ''
-                  }`}
-                  style={{ width: `${quotaPercent}%` }}
-                />
-              </div>
+              {isTrialActive ? (
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-teacher-inkLight">
+                    Unlimited trial{trialDaysRemaining !== null ? ` - ${trialDaysRemaining} day${trialDaysRemaining !== 1 ? 's' : ''} left` : ''}
+                  </span>
+                  <Link
+                    to={buildPath('/teacher/billing')}
+                    className="teacher-link text-xs"
+                    onClick={isMobile ? onToggle : undefined}
+                  >
+                    View Plans
+                  </Link>
+                </div>
+              ) : (
+                <>
+                  <div className="teacher-progress mb-2">
+                    <div
+                      className={`teacher-progress-bar ${
+                        quotaPercent > 90 ? 'danger' : quotaPercent > 70 ? 'warning' : ''
+                      }`}
+                      style={{ width: `${quotaPercent}%` }}
+                    />
+                  </div>
 
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-teacher-inkLight">
-                  {t('sidebar.used', { percent: Math.round(quotaPercent) })}
-                </span>
-                <Link
-                  to={buildPath('/teacher/usage')}
-                  className="teacher-link text-xs"
-                  onClick={isMobile ? onToggle : undefined}
-                >
-                  {t('sidebar.viewDetails')}
-                </Link>
-              </div>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-teacher-inkLight">
+                      {t('sidebar.used', { percent: Math.round(quotaPercent) })}
+                    </span>
+                    <Link
+                      to={buildPath('/teacher/usage')}
+                      className="teacher-link text-xs"
+                      onClick={isMobile ? onToggle : undefined}
+                    >
+                      {t('sidebar.viewDetails')}
+                    </Link>
+                  </div>
+                </>
+              )}
             </div>
           </motion.div>
         )}

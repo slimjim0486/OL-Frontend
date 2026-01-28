@@ -1,0 +1,126 @@
+/**
+ * CreditsPill Component
+ *
+ * A compact credits indicator for the header with a progress ring.
+ * Shows remaining credits and links to the usage/billing page.
+ */
+
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Zap, Crown, Coffee } from 'lucide-react';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
+
+const CreditsPill = ({
+  creditsUsed = 0,
+  creditsTotal = 100,
+  tier = 'FREE',
+  compact = false,
+}) => {
+  const { t } = useTranslation('teacher');
+  const { buildPath } = useLocalizedPath();
+
+  const remaining = creditsTotal - creditsUsed;
+  const usagePercent = Math.min(100, (creditsUsed / creditsTotal) * 100);
+
+  // Determine color based on usage
+  const getStatusColor = () => {
+    if (usagePercent > 90) return { ring: '#C75B39', text: 'text-teacher-coral' };
+    if (usagePercent > 70) return { ring: '#D4A853', text: 'text-teacher-gold' };
+    return { ring: '#7BAE7F', text: 'text-teacher-sage' };
+  };
+
+  const { ring: ringColor, text: textColor } = getStatusColor();
+
+  // Get tier icon
+  const TierIcon = tier?.toUpperCase() === 'PROFESSIONAL' ? Crown :
+                   tier?.toUpperCase() === 'BASIC' ? Zap : Coffee;
+
+  // SVG circle parameters
+  const size = compact ? 28 : 32;
+  const strokeWidth = 3;
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - (usagePercent / 100) * circumference;
+
+  return (
+    <Link
+      to={buildPath('/teacher/billing')}
+      className="
+        flex items-center gap-2
+        px-3 py-1.5
+        rounded-full
+        bg-white
+        border border-teacher-ink/10
+        hover:border-teacher-ink/20
+        hover:shadow-teacher-sm
+        transition-all duration-200
+        group
+      "
+      title={t('header.creditsTooltip', 'View usage & billing')}
+    >
+      {/* Progress ring */}
+      <div className="relative flex-shrink-0">
+        <svg
+          width={size}
+          height={size}
+          className="transform -rotate-90"
+        >
+          {/* Background circle */}
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            stroke="#E8E4DF"
+            strokeWidth={strokeWidth}
+          />
+          {/* Progress circle */}
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            stroke={ringColor}
+            strokeWidth={strokeWidth}
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={strokeDashoffset}
+            style={{
+              transition: 'stroke-dashoffset 0.5s ease-in-out',
+            }}
+          />
+        </svg>
+        {/* Center icon */}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <TierIcon className={`w-3.5 h-3.5 ${
+            tier?.toUpperCase() === 'PROFESSIONAL' ? 'text-teacher-gold' :
+            tier?.toUpperCase() === 'BASIC' ? 'text-teacher-sage' :
+            'text-teacher-inkLight'
+          }`} />
+        </div>
+      </div>
+
+      {/* Credits text */}
+      {!compact && (
+        <div className="flex flex-col">
+          <span className={`text-sm font-semibold ${textColor}`}>
+            {remaining}
+          </span>
+          <span className="text-[10px] text-teacher-inkLight -mt-0.5">
+            {t('header.credits', 'credits')}
+          </span>
+        </div>
+      )}
+
+      {/* Compact shows only number */}
+      {compact && (
+        <span className={`text-sm font-semibold ${textColor}`}>
+          {remaining}
+        </span>
+      )}
+    </Link>
+  );
+};
+
+export default CreditsPill;

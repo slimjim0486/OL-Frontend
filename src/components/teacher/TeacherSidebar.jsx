@@ -30,6 +30,8 @@ import {
   Layout,
   Sparkles,
   Gamepad2,
+  Compass,
+  Share2,
 } from 'lucide-react';
 
 const getCurriculumBadge = (curriculum) => {
@@ -100,6 +102,12 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
         { icon: LayoutDashboard, label: t('nav.dashboard'), path: buildPath('/teacher/dashboard') },
         { icon: BookOpen, label: t('nav.content'), path: buildPath('/teacher/content') },
         { icon: Layout, label: t('nav.templates', 'Templates'), path: buildPath('/teacher/templates') },
+        {
+          icon: Compass,
+          label: t('nav.discover', 'Discover'),
+          path: buildPath('/teacher/discover'),
+          badge: t('sidebar.badges.new'),
+        },
       ],
     },
     {
@@ -138,6 +146,7 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
       items: [
         { icon: BarChart3, label: t('quota.title'), path: buildPath('/teacher/usage') },
         { icon: Download, label: t('nav.downloads', 'Downloads'), path: buildPath('/teacher/downloads') },
+        { icon: Share2, label: t('nav.myShared', 'My Shared'), path: buildPath('/teacher/my-shared') },
         { icon: Settings, label: t('nav.settings'), path: buildPath('/teacher/settings') },
         // Sign Out - only shown on mobile for easy access
         ...(isMobile ? [{ icon: LogOut, label: t('common:nav.logout'), path: '#signout', isSignOut: true }] : []),

@@ -888,6 +888,67 @@ body.camera-active .fixed.inset-0.z-\[100\] {
 }
 
 /* ============================================
+   BENTO DASHBOARD GRID
+   ============================================ */
+
+/* Bento grid container */
+.bento-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+/* Bento card base styles */
+.bento-card {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bento-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Bento grid responsive layout */
+@media (min-width: 640px) {
+  .bento-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .bento-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+  }
+}
+
+/* Bento card size variants */
+.bento-hero {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.bento-wide {
+  grid-column: span 2;
+}
+
+.bento-full {
+  grid-column: 1 / -1;
+}
+
+/* Mobile: all cards stack */
+@media (max-width: 639px) {
+  .bento-hero,
+  .bento-wide,
+  .bento-full {
+    grid-column: span 1;
+    grid-row: span 1;
+  }
+}
+
+/* ============================================
    PPTX SLIDE IMAGES
    ============================================ */
 

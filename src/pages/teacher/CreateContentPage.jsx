@@ -774,14 +774,14 @@ const CreateContentPage = () => {
     return num.toString();
   };
 
-  // Header action - back to content
+  // Header action - back to dashboard
   const headerActions = (
     <Link
-      to={buildPath('/teacher/content')}
+      to={buildPath('/teacher/dashboard')}
       className="teacher-btn-secondary flex items-center gap-2"
     >
       <ArrowLeft className="w-4 h-4" />
-      <span className="hidden sm:inline">Back to Content</span>
+      <span className="hidden sm:inline">Back to Dashboard</span>
     </Link>
   );
 
@@ -790,6 +790,8 @@ const CreateContentPage = () => {
       title="Create with Ollie"
       subtitle="Your AI teaching assistant"
       headerActions={headerActions}
+      backTo="/teacher/dashboard"
+      backLabel="Back to Dashboard"
     >
       <div className="max-w-4xl mx-auto">
         {/* Chat Container */}

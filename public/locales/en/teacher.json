@@ -790,5 +790,57 @@
       "passwordMismatch": "Passwords do not match",
       "signUpFailed": "Failed to create account. Please try again."
     }
+  },
+  "bento": {
+    "createContent": {
+      "title": "Create Content",
+      "subtitle": "Start a new lesson with AI",
+      "description": "Upload a PDF, paste text, or describe what you want to teach. Ollie will help you create engaging lessons.",
+      "quickStart": "Quick start:",
+      "continueWorking": "Continue where you left off",
+      "cta": "Start Creating"
+    },
+    "quizzes": {
+      "subtitle": "AI-powered assessments"
+    },
+    "flashcards": {
+      "subtitle": "Study & memorize"
+    },
+    "created": "created",
+    "decks": "decks",
+    "items": "items",
+    "toolkit": {
+      "audioupdates": {
+        "desc": "Podcast-style parent updates"
+      },
+      "subplans": {
+        "desc": "Ready-to-use sub plans"
+      },
+      "iepgoals": {
+        "desc": "SMART goals & accommodations"
+      }
+    },
+    "templates": {
+      "subtitle": "Save & reuse"
+    },
+    "downloads": {
+      "subtitle": "Export content"
+    },
+    "games": {
+      "subtitle": "Interactive learning"
+    },
+    "brainstorm": {
+      "subtitle": "AI planning assistant"
+    },
+    "discover": {
+      "subtitle": "Community content"
+    },
+    "myShared": {
+      "subtitle": "Shared content"
+    }
+  },
+  "header": {
+    "credits": "credits",
+    "creditsTooltip": "View usage & billing"
   }
 }

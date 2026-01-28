@@ -1439,6 +1439,8 @@ const AudioUpdatesPage = () => {
       title="Audio Updates"
       subtitle="Create podcast-style updates for parents"
       headerActions={headerActions}
+      backTo="/teacher/dashboard"
+      backLabel="Back to Dashboard"
     >
       <div className="max-w-6xl mx-auto">
         {/* Credit Info Banner */}

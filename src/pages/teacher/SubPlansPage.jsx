@@ -1516,6 +1516,8 @@ const SubPlansPage = () => {
       title="Substitute Plans"
       subtitle="Create emergency sub plans for your classroom"
       headerActions={headerActions}
+      backTo="/teacher/dashboard"
+      backLabel="Back to Dashboard"
     >
       <div className="max-w-6xl mx-auto">
         {/* Credit Info Banner */}

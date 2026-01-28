@@ -7,6 +7,8 @@ import ExportMenu from '../../components/teacher/ExportMenu';
 import ExportLoadingModal from '../../components/teacher/ExportLoadingModal';
 import { useDownloadNotificationContext } from '../../components/teacher/downloads';
 import SaveAsTemplateModal from '../../components/teacher/SaveAsTemplateModal';
+import ShareContentModal from '../../components/teacher/sharing/ShareContentModal';
+import RemixAttribution from '../../components/teacher/sharing/RemixAttribution';
 import './ContentEditorPage.css';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import {
@@ -29,7 +31,6 @@ import {
   Languages,
   Layout,
   Download,
-  Share2,
   MoreHorizontal,
   FileDown,
 } from 'lucide-react';
@@ -738,6 +739,9 @@ export default function ContentEditorPage() {
   // Save as template modal
   const [showSaveAsTemplateModal, setShowSaveAsTemplateModal] = useState(false);
 
+  // Share modal
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+
   // Expandable sections
   const [expandedSections, setExpandedSections] = useState({});
 
@@ -834,6 +838,11 @@ export default function ContentEditorPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleShareUpdated = (updatedContent) => {
+    if (!updatedContent) return;
+    setContent((prev) => (prev ? { ...prev, ...updatedContent } : prev));
   };
 
   const handleSave = async () => {
@@ -1629,6 +1638,17 @@ export default function ContentEditorPage() {
         )}
       </AnimatePresence>
 
+      {content?.remixedFromId && (
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+          className="mb-4"
+        >
+          <RemixAttribution remixedFrom={content.remixedFrom} remixedFromId={content.remixedFromId} />
+        </motion.div>
+      )}
+
       {/* Content Header Card */}
       <motion.div
         style={styles.contentHeader}
@@ -1692,7 +1712,7 @@ export default function ContentEditorPage() {
         <div style={styles.statusActions} className="content-editor-status-actions">
           {content.status === 'DRAFT' && (
             <button
-              onClick={() => handleStatusChange('PUBLISHED')}
+              onClick={() => setShareModalOpen(true)}
               style={styles.publishButton}
               disabled={saving}
             >
@@ -2589,6 +2609,15 @@ export default function ContentEditorPage() {
         )}
       </AnimatePresence>
 
+      {content && (
+        <ShareContentModal
+          isOpen={shareModalOpen}
+          onClose={() => setShareModalOpen(false)}
+          content={content}
+          onUpdated={handleShareUpdated}
+        />
+      )}
+
       {/* Export Loading Modal for sidebar exports */}
       <ExportLoadingModal
         isOpen={exporting && showExportModal}
@@ -2882,6 +2911,10 @@ const styles = {
   },
   statusActions: {
     flexShrink: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-end',
+    gap: '6px',
   },
   publishButton: {
     padding: '12px 24px',

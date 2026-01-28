@@ -952,6 +952,8 @@ const IEPGoalsPage = () => {
       title="IEP Goal Writer"
       subtitle="Generate SMART goals and accommodations for IEP students"
       headerActions={headerActions}
+      backTo="/teacher/dashboard"
+      backLabel="Back to Dashboard"
     >
       <div className="max-w-6xl mx-auto">
         {/* Credit Info Banner */}

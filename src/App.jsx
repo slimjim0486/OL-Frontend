@@ -118,6 +118,9 @@ const CreateContentPage = lazyWithRetry(() => import(/* webpackChunkName: "teach
 const ContentEditorPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/ContentEditorPage'));
 const TeacherContentCreatePage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/TeacherContentCreatePage'));
 const TemplatesPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/TemplatesPage'));
+const DiscoverPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-sharing" */ './pages/teacher/DiscoverPage'));
+const SharedContentViewPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-sharing" */ './pages/teacher/SharedContentViewPage'));
+const MySharedPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-sharing" */ './pages/teacher/MySharedPage'));
 
 // Teacher Pages - Tools
 const GenerateQuizPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/GenerateQuizPage'));
@@ -491,6 +494,32 @@ const teacherRoutes = [
         element: (
             <ProtectedTeacherRoute>
                 <ContentEditorPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // Content sharing hub
+    {
+        path: 'discover',
+        element: (
+            <ProtectedTeacherRoute>
+                <DiscoverPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'discover/:id',
+        element: (
+            <ProtectedTeacherRoute>
+                <SharedContentViewPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'my-shared',
+        element: (
+            <ProtectedTeacherRoute>
+                <MySharedPage />
             </ProtectedTeacherRoute>
         ),
     },

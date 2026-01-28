@@ -4,7 +4,12 @@
 # Note: www to non-www redirects are handled in index.html via JavaScript
 # Cloudflare Pages only supports relative URLs in _redirects
 
+# Landing pages (static HTML) - must be BEFORE SPA fallback
+/teacher/special-ed /teacher-special-ed-landing.html 200
+
+# Allow direct access to the landing page HTML
+/teacher-special-ed-landing.html /teacher-special-ed-landing.html 200
+
 # SPA fallback - serve index.html for all routes and let React Router handle them
 # Use 200 status to rewrite (not redirect) so the URL stays the same
-/*.html /index.html 200
-/*/ /index.html 200
+/*    /index.html   200

@@ -67,6 +67,7 @@ export function useTeacherCreditLimit() {
   const canAfford = useCallback(
     (operation, customCredits = null) => {
       if (isTrialActive) return true;
+      if (operation === 'LESSON_GENERATION' && creditsRemaining > 0) return true;
       const needed = customCredits ?? OPERATION_CREDITS[operation] ?? 5;
       return creditsRemaining >= needed;
     },
@@ -86,6 +87,9 @@ export function useTeacherCreditLimit() {
   const checkCredits = useCallback(
     (operation, customCredits = null, options = {}) => {
       if (isTrialActive) return true;
+      if (operation === 'LESSON_GENERATION' && creditsRemaining > 0) {
+        return true;
+      }
       const needed = customCredits ?? OPERATION_CREDITS[operation] ?? 5;
       setCreditsNeeded(needed);
 

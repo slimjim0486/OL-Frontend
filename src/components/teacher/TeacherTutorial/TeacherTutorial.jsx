@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, X, Sparkles, Mic, ClipboardList, Target, Zap } from 'lucide-react';
+import { ArrowRight, X, Sparkles, Mic, ClipboardList, Target, Zap, Compass, Wrench } from 'lucide-react';
 import Ollie from '../../Avatar/Ollie';
 import './TeacherTutorial.css';
 
 /**
  * Tutorial step configurations for teachers
  * More professional tone than the child version
+ * Updated for the new Bento dashboard layout
  */
 const TUTORIAL_STEPS = [
   {
@@ -17,38 +18,28 @@ const TUTORIAL_STEPS = [
     titleKey: 'tutorial.teacher.welcome.title',
     messageKey: 'tutorial.teacher.welcome.message',
     defaultTitle: 'Welcome to Your AI Teaching Assistant!',
-    defaultMessage: "I'm Ollie! I'll help you create lessons, quizzes, and flashcards in seconds. Let me show you around your new superpower!",
+    defaultMessage: "I'm Ollie! I'll help you create lessons, quizzes, flashcards, and so much more. Let me give you a quick tour of your new teaching superpower!",
     icon: Sparkles,
   },
   {
-    id: 'dashboard',
-    targetKey: 'statsCards',
-    animation: 'pointing',
-    titleKey: 'tutorial.teacher.dashboard.title',
-    messageKey: 'tutorial.teacher.dashboard.message',
-    defaultTitle: 'Your Teaching Hub',
-    defaultMessage: "This is your dashboard - track AI credits, see your content at a glance, and access quick actions. Everything you need, right here.",
-    icon: null,
-  },
-  {
     id: 'create',
-    targetKey: 'createButton',
+    targetKey: 'heroCreate',
     animation: 'excited',
     titleKey: 'tutorial.teacher.create.title',
     messageKey: 'tutorial.teacher.create.message',
     defaultTitle: 'Create Content with AI',
-    defaultMessage: "Upload a PDF, paste your notes, or describe your topic. I'll generate complete lessons, quizzes, and flashcards tailored to your students' grade level.",
+    defaultMessage: "This is your starting point! Upload a PDF, paste notes, or just describe what you want to teach. I'll generate complete lessons, quizzes, and flashcards tailored to any grade level.",
     icon: Zap,
   },
   {
     id: 'toolkit',
     targetKey: 'toolkitSection',
-    animation: 'celebrating',
+    animation: 'pointing',
     titleKey: 'tutorial.teacher.toolkit.title',
     messageKey: 'tutorial.teacher.toolkit.message',
     defaultTitle: 'Your Teacher Toolkit',
-    defaultMessage: "Need more than lessons? Create Audio Updates for parents, Sub Plans for substitutes, or IEP Goals - all AI-powered and ready in minutes.",
-    icon: null,
+    defaultMessage: "Beyond lessons, you've got powerful tools here! Create Audio Updates to keep parents in the loop, Sub Plans when you're out, and SMART IEP Goals with accommodations - all AI-powered.",
+    icon: Wrench,
     features: [
       { icon: Mic, label: 'Audio Updates' },
       { icon: ClipboardList, label: 'Sub Plans' },
@@ -56,23 +47,33 @@ const TUTORIAL_STEPS = [
     ],
   },
   {
-    id: 'credits',
-    targetKey: 'creditsDisplay',
+    id: 'brainstorm',
+    targetKey: 'brainstormCard',
     animation: 'thinking',
-    titleKey: 'tutorial.teacher.credits.title',
-    messageKey: 'tutorial.teacher.credits.message',
-    defaultTitle: 'About AI Credits',
-    defaultMessage: "You have 100 free credits monthly. Most content costs 20-50 credits. Don't worry - you can always see your balance here, and you'll get a heads-up before running low.",
-    icon: null,
+    titleKey: 'tutorial.teacher.brainstorm.title',
+    messageKey: 'tutorial.teacher.brainstorm.message',
+    defaultTitle: 'Brainstorm with Ollie',
+    defaultMessage: "Stuck on ideas? Brainstorm is your AI planning partner! Describe any topic or learning goal, and I'll help you generate lesson ideas, activities, discussion questions, and creative approaches.",
+    icon: Sparkles,
+  },
+  {
+    id: 'discover',
+    targetKey: 'discoverCard',
+    animation: 'celebrating',
+    titleKey: 'tutorial.teacher.discover.title',
+    messageKey: 'tutorial.teacher.discover.message',
+    defaultTitle: 'Discover New Tools',
+    defaultMessage: "Check out Discover to find content shared by other teachers, get inspired by creative lesson ideas, and explore new AI tools as they're added. There's always something new to try!",
+    icon: Compass,
   },
   {
     id: 'start',
-    targetKey: 'createButton',
+    targetKey: 'heroCreate',
     animation: 'celebrating',
     titleKey: 'tutorial.teacher.start.title',
     messageKey: 'tutorial.teacher.start.message',
-    defaultTitle: 'Ready to Save Time?',
-    defaultMessage: "You're all set! Click here to create your first content. Upload that lesson plan you've been meaning to turn into a quiz - let's see what we can do together!",
+    defaultTitle: 'Ready to Save Hours?',
+    defaultMessage: "You're all set! Start by creating your first lesson - just click that big card. Upload that unit you've been meaning to turn into a quiz, or try brainstorming something new!",
     icon: Sparkles,
   },
 ];
@@ -119,7 +120,6 @@ const getBubblePosition = (spotlight, viewport) => {
   // Check available space
   const spaceAbove = spotlight.top - margin;
   const spaceBelow = viewport.height - spotlight.bottom - margin;
-  const spaceLeft = spotlight.left - margin;
   const spaceRight = viewport.width - spotlight.right - margin;
 
   // Prefer below, then above, then side

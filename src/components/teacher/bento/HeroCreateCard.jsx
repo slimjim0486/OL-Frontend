@@ -39,7 +39,7 @@ const HeroCreateCard = ({
       onClick={handleCardClick}
       className="
         relative overflow-hidden
-        sm:col-span-2 lg:col-span-2 lg:row-span-2
+        h-full
         rounded-2xl
         bg-gradient-to-br from-teacher-chalk via-teacher-chalkLight to-teacher-chalk
         p-6 lg:p-8

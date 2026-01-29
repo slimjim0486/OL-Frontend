@@ -51,7 +51,6 @@ const ToolkitSection = ({ delay = 0 }) => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay, ease: [0.4, 0, 0.2, 1] }}
-      className="col-span-full"
     >
       {/* Section label */}
       <div className="flex items-center gap-2 mb-4 px-1">

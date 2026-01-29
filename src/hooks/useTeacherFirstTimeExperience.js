@@ -8,13 +8,14 @@ const STORAGE_KEY_PREFIX = 'orbit_teacher_tutorial_';
 
 /**
  * Teacher tutorial steps configuration
+ * Updated for Bento dashboard with Brainstorm and Discover features
  */
 export const TEACHER_TUTORIAL_STEPS = {
   WELCOME: 0,
-  DASHBOARD: 1,
-  CREATE: 2,
-  TOOLKIT: 3,
-  CREDITS: 4,
+  CREATE: 1,
+  TOOLKIT: 2,
+  BRAINSTORM: 3,
+  DISCOVER: 4,
   START: 5,
 };
 

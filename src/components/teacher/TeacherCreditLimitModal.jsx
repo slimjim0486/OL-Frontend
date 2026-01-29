@@ -14,7 +14,6 @@ import {
   TrendingUp,
   Gift,
   Star,
-  CheckCircle2,
 } from 'lucide-react';
 
 /**
@@ -255,7 +254,7 @@ const TeacherCreditLimitModal = ({
   isOpen,
   onClose,
   creditsUsed = 0,
-  creditsTotal = 100,
+  creditsTotal = 30,
   creditsNeeded = 0,
   resetDate = null,
   currentTier = 'FREE',
@@ -488,10 +487,6 @@ const TeacherCreditLimitModal = ({
                     <div className="flex items-center gap-2 mb-2 sm:mb-3">
                       <Crown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teacher-plum" />
                       <h3 className="text-xs sm:text-sm font-semibold text-teacher-ink">Upgrade Your Plan</h3>
-                      <span className="ml-auto flex items-center gap-1 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-medium text-teacher-plum bg-teacher-plum/10 rounded-full">
-                        <CheckCircle2 className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                        7-day trial
-                      </span>
                     </div>
                     <div className="space-y-1.5 sm:space-y-2">
                       {UPGRADE_OPTIONS.map((plan, index) => (

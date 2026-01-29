@@ -18,7 +18,7 @@ const TeacherFAQSection = () => {
     },
     {
       question: t('landing.faq.q2.question', 'How many lessons can I create for free?'),
-      answer: t('landing.faq.q2.answer', 'The free tier includes a 7-day unlimited trial, then 30 credits per month—enough for roughly 2-3 lessons or 6 quizzes depending on length. Quizzes and flashcards use fewer credits. Your credits reset monthly, and you can upgrade anytime for more.'),
+      answer: t('landing.faq.q2.answer', 'The free tier includes 30 credits per month—enough for roughly 2-3 lessons or 6 quizzes depending on length. Quizzes and flashcards use fewer credits. Your credits reset monthly, and you can upgrade anytime for more.'),
     },
     {
       question: t('landing.faq.q3.question', 'Can I export and print my content?'),

@@ -137,7 +137,7 @@ const TeacherUsagePage = () => {
           credits: 30,
           rolloverCap: 30,
           price: 'Free',
-          features: ['7-day unlimited trial', '30 credits/month after trial', 'Basic content generation', 'Quiz & flashcard creation', 'Rollover up to 30'],
+          features: ['30 credits/month', 'Basic content generation', 'Quiz & flashcard creation', 'Rollover up to 30'],
         };
     }
   };

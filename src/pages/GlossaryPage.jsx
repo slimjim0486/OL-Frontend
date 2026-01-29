@@ -232,7 +232,7 @@ const glossaryTerms = [
   },
   {
     term: 'AI Credits',
-    definition: 'The unit of measurement for AI operations in Orbit Learn\'s Teacher Portal. Different operations consume different amounts of credits—for example, generating a lesson plan uses approximately 20-50 credits. Free tier includes 100 credits/month.',
+    definition: 'The unit of measurement for AI operations in Orbit Learn\'s Teacher Portal. Different operations consume different amounts of credits—for example, generating a lesson plan uses approximately 20-50 credits. The free tier includes 30 credits per month.',
     category: 'Orbit Learn',
     related: ['Teacher Portal', 'Content Generation'],
   },

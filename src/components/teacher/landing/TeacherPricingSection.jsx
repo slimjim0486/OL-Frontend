@@ -31,9 +31,9 @@ const TeacherPricingSection = () => {
       shadowColor: 'rgba(123,174,127,0.5)',
       credits: '30',
       features: [
-        t('landing.pricing.free.feature1', '7-day unlimited trial'),
-        t('landing.pricing.free.feature2', '30 credits/month after trial'),
-        t('landing.pricing.free.feature3', 'Lessons, quizzes & flashcards'),
+        t('landing.pricing.free.feature1', '30 credits/month'),
+        t('landing.pricing.free.feature2', 'Lessons, quizzes & flashcards'),
+        t('landing.pricing.free.feature3', 'Community support'),
       ],
       cta: t('landing.pricing.free.cta', 'Start Free'),
       ctaLink: '/teacher/signup',
@@ -53,7 +53,7 @@ const TeacherPricingSection = () => {
         t('landing.pricing.basic.feature2', 'Teacher Toolkit'),
         t('landing.pricing.basic.feature3', 'Priority generation'),
       ],
-      cta: t('landing.pricing.basic.cta', 'Start Trial'),
+      cta: t('landing.pricing.basic.cta', 'Upgrade'),
       ctaLink: '/teacher/signup?plan=basic',
       popular: true,
     },
@@ -71,7 +71,7 @@ const TeacherPricingSection = () => {
         t('landing.pricing.pro.feature2', 'Teacher Toolkit'),
         t('landing.pricing.pro.feature3', 'Unlimited audio updates'),
       ],
-      cta: t('landing.pricing.pro.cta', 'Start Trial'),
+      cta: t('landing.pricing.pro.cta', 'Upgrade'),
       ctaLink: '/teacher/signup?plan=professional',
       popular: false,
     },
@@ -224,7 +224,7 @@ const TeacherPricingSection = () => {
             {t('landing.pricing.footerNote1', 'All plans include unlimited exports • No watermarks • Cancel anytime')}
           </p>
           <p className="text-xs text-teacher-inkLight/60 mt-2">
-            {t('landing.pricing.footerNote2', '7-day free trial on paid plans')} •
+            {t('landing.pricing.footerNote2', 'Paid plans start immediately')} •
             <a href="mailto:support@orbitlearn.app" className="text-teacher-chalk hover:underline ltr:ml-1 rtl:mr-1">
               {t('landing.pricing.schoolPricing', 'School pricing available')}
             </a>

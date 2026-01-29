@@ -194,7 +194,7 @@ const ClassicDashboardContent = ({
           </div>
           {isTrialActive ? (
             <p className="text-sm text-teacher-inkLight">
-              Unlimited trial{trialDaysRemaining !== null ? ` - ${trialDaysRemaining} day${trialDaysRemaining !== 1 ? 's' : ''} left` : ''}
+              Trial{trialDaysRemaining !== null ? ` - ${trialDaysRemaining} day${trialDaysRemaining !== 1 ? 's' : ''} left` : ''}
               {trialEndsAt ? ` (ends ${trialEndsAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})` : ''}
             </p>
           ) : (

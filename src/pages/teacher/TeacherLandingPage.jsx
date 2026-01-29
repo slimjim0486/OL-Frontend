@@ -28,7 +28,7 @@ const softwareAppSchema = {
     "@type": "Offer",
     "price": "0",
     "priceCurrency": "USD",
-    "description": "Free tier with a 7-day unlimited trial then 30 credits. Pro plans from $9.99/month."
+    "description": "Free tier with 30 credits per month. Pro plans from $9.99/month."
   },
   "aggregateRating": {
     "@type": "AggregateRating",
@@ -205,7 +205,7 @@ const teacherHowToSchema = {
       "@type": "HowToStep",
       "position": 1,
       "name": "Sign Up for Free",
-      "text": "Create your free teacher account at orbitlearn.app/teacher with your email address. No credit card required. You'll start a 7-day unlimited trial, then receive 30 AI credits per month to keep creating content.",
+      "text": "Create your free teacher account at orbitlearn.app/teacher with your email address. No credit card required. You'll receive 30 AI credits per month to keep creating content.",
       "url": "https://orbitlearn.app/teacher/signup"
     },
     {
@@ -266,7 +266,7 @@ const faqSchema = {
       "name": "How do AI credits work for teachers?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "AI credits are the currency used for AI-powered features in Orbit Learn. Each operation uses a certain number of credits: lesson generation uses 15-25 credits, quiz generation uses 10-15 credits, flashcard sets use 8-12 credits, and IEP goals use 10-20 credits. Free accounts get a 7-day unlimited trial, then 30 credits monthly. Teacher Plus ($9.99/month) includes 500 credits with rollover, and Teacher Pro ($24.99/month) includes 2,000 credits plus premium features like AI grading. You can also purchase credit packs starting at $4.99 for 100 additional credits."
+        "text": "AI credits are the currency used for AI-powered features in Orbit Learn. Each operation uses a certain number of credits: lesson generation uses 15-25 credits, quiz generation uses 10-15 credits, flashcard sets use 8-12 credits, and IEP goals use 10-20 credits. Free accounts get 30 credits monthly. Teacher Plus ($9.99/month) includes 500 credits with rollover, and Teacher Pro ($24.99/month) includes 2,000 credits plus premium features like AI grading. You can also purchase credit packs starting at $4.99 for 100 additional credits."
       }
     },
     {
@@ -274,7 +274,7 @@ const faqSchema = {
       "name": "Is there a free plan for teachers?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes! Our free Teacher Starter plan includes a 7-day unlimited trial, then 30 credits per month—enough to create approximately 2-3 complete lesson plans or 6 quizzes monthly. The free tier includes basic lesson generation, quiz creation, flashcard generation, and full access to our content editor. No credit card is required to sign up. When you need more credits or want premium features like AI grading, audio class updates, and priority processing, you can upgrade to Teacher Plus or Teacher Pro with a 7-day free trial."
+        "text": "Yes! Our free Teacher Starter plan includes 30 credits per month—enough to create approximately 2-3 complete lesson plans or 6 quizzes monthly. The free tier includes basic lesson generation, quiz creation, flashcard generation, and full access to our content editor. No credit card is required to sign up. When you need more credits or want premium features like AI grading, audio class updates, and priority processing, you can upgrade to Teacher Plus or Teacher Pro."
       }
     },
     {
@@ -282,7 +282,7 @@ const faqSchema = {
       "name": "How much does Orbit Learn for Teachers cost?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Orbit Learn offers three tiers for teachers. Teacher Starter is completely free with a 7-day unlimited trial, then 30 credits/month. Teacher Plus costs $9.99/month (or $95.90/year, saving 20%) with 500 credits, credit rollover, email support, and all content types. Teacher Pro costs $24.99/month (or $239.90/year) with 2,000 credits, AI-powered grading, audio class updates for parents, infographic generation, and priority support. All paid plans include a 7-day free trial. You can also buy credit packs: 100 credits for $4.99, 300 for $12.99, or 500 for $19.99."
+        "text": "Orbit Learn offers three tiers for teachers. Teacher Starter is completely free with 30 credits/month. Teacher Plus costs $9.99/month (or $95.90/year, saving 20%) with 500 credits, credit rollover, email support, and all content types. Teacher Pro costs $24.99/month (or $239.90/year) with 2,000 credits, AI-powered grading, audio class updates for parents, infographic generation, and priority support. You can also buy credit packs: 100 credits for $4.99, 300 for $12.99, or 500 for $19.99."
       }
     },
     {
@@ -322,7 +322,7 @@ const faqSchema = {
       "name": "How do I get started with Orbit Learn for Teachers?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Getting started takes less than 2 minutes. Click 'Start Free' to create your teacher account with your email address. Verify your email, and you'll immediately start a 7-day unlimited trial (then 30 free credits/month). From your dashboard, click 'Create Content' to generate your first lesson plan—upload a PDF, paste text, or describe your topic. The AI will generate a complete lesson in under 60 seconds. You can then customize, export, or save to your content library. No credit card required, no commitments. Start saving hours every week with Orbit Learn."
+        "text": "Getting started takes less than 2 minutes. Click 'Start Free' to create your teacher account with your email address. Verify your email, and you'll immediately get 30 free credits per month. From your dashboard, click 'Create Content' to generate your first lesson plan—upload a PDF, paste text, or describe your topic. The AI will generate a complete lesson in under 60 seconds. You can then customize, export, or save to your content library. No credit card required, no commitments. Start saving hours every week with Orbit Learn."
       }
     }
   ]

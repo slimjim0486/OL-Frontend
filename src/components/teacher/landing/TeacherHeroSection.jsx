@@ -160,7 +160,7 @@ const TeacherHeroSection = () => {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-base md:text-lg lg:text-xl text-teacher-inkLight mb-8 max-w-2xl mx-auto"
           >
-            {t('landing.hero.subheadline', 'AI-powered lesson plans, quizzes, flashcards, and IEP goals. 7-day unlimited trial, then 30 credits/month.')}
+            {t('landing.hero.subheadline', 'AI-powered lesson plans, quizzes, flashcards, and IEP goals. Free plan includes 30 credits/month.')}
           </motion.p>
 
           {/* Single CTA */}

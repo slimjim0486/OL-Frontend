@@ -41,11 +41,11 @@ const TrialBanner = () => {
         <div className="text-sm sm:text-base text-teacher-ink">
           {isUrgent ? (
             <span className="font-semibold">
-              Your unlimited trial {urgencyText}! Upgrade now to keep creating without limits.
+              Your trial {urgencyText}! Upgrade now to keep creating without limits.
             </span>
           ) : (
             <span>
-              You're on your <strong>7-day unlimited trial</strong> - {daysLeft} day{daysLeft !== 1 ? 's' : ''} remaining.
+              You're on a trial — {daysLeft} day{daysLeft !== 1 ? 's' : ''} remaining.
             </span>
           )}
         </div>

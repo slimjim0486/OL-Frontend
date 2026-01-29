@@ -351,7 +351,7 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
               {isTrialActive ? (
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-teacher-inkLight">
-                    Unlimited trial{trialDaysRemaining !== null ? ` - ${trialDaysRemaining} day${trialDaysRemaining !== 1 ? 's' : ''} left` : ''}
+                    Trial{trialDaysRemaining !== null ? ` - ${trialDaysRemaining} day${trialDaysRemaining !== 1 ? 's' : ''} left` : ''}
                   </span>
                   <Link
                     to={buildPath('/teacher/billing')}

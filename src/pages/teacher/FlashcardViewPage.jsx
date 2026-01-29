@@ -48,7 +48,6 @@ import {
   BookOpen,
   GraduationCap,
   FileText,
-  Presentation,
   Mail,
   MessageCircle,
   Copy,
@@ -686,62 +685,6 @@ const FlashcardViewPage = () => {
     }
   }, [id, isExporting, content?.title]);
 
-  // Export PPTX handler
-  const handleExportPPTX = useCallback(async () => {
-    if (isExporting || !id) return;
-
-    setIsExporting(true);
-    setExportType('pptx');
-    setShowExportModal(true);
-    setShowExportMenu(false);
-
-    try {
-      // Queue async export
-      const queueResponse = await teacherAPI.exportContentPPTXAsync(id, {
-        theme: 'professional',
-        slideStyle: 'focused',
-        includeAnswers: true,
-        includeTeacherNotes: false,
-        includeInfographic: false,
-      });
-
-      if (!queueResponse.success) {
-        throw new Error(queueResponse.error || 'Failed to queue export');
-      }
-
-      const exportId = queueResponse.data?.exportId;
-
-      // Poll for completion (PPTX takes longer)
-      const maxAttempts = 60;
-      let attempts = 0;
-
-      while (attempts < maxAttempts) {
-        attempts++;
-        await new Promise(resolve => setTimeout(resolve, 5000));
-
-        const statusResponse = await teacherAPI.getDownload(exportId);
-        const exportData = statusResponse.data;
-
-        if (exportData?.status === 'COMPLETED' && exportData?.downloadUrl) {
-          const filename = exportData.filename || `${content?.title || 'Flashcards'} - Orbit Learn.pptx`;
-          await downloadFile(exportData.downloadUrl, filename);
-          break;
-        } else if (exportData?.status === 'FAILED') {
-          throw new Error(exportData.errorMessage || 'Export failed');
-        }
-      }
-    } catch (error) {
-      console.error('PPTX export error:', error);
-      alert(error.message?.includes('already in progress')
-        ? 'An export is already in progress. Check your Downloads page.'
-        : 'Failed to export PowerPoint. Please try again.');
-    } finally {
-      setIsExporting(false);
-      setExportType(null);
-      setShowExportModal(false);
-    }
-  }, [id, isExporting, content?.title]);
-
   // Share handlers
   const getShareUrl = useCallback(() => {
     return window.location.href;
@@ -980,24 +923,10 @@ const FlashcardViewPage = () => {
                   </div>
                 </button>
 
-                {/* PowerPoint Export */}
-                <button
-                  onClick={handleExportPPTX}
-                  disabled={isExporting}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-teacher-paper transition-colors text-left disabled:opacity-50"
-                >
-                  <div className="w-9 h-9 rounded-lg bg-orange-50 flex items-center justify-center flex-shrink-0">
-                    <Presentation className="w-4.5 h-4.5 text-orange-600" />
-                  </div>
-                  <div>
-                    <div className="font-medium text-teacher-ink text-sm">Download PowerPoint</div>
-                    <div className="text-xs text-teacher-inkLight">Present in classroom</div>
-                  </div>
-                </button>
               </div>
               <div className="px-3 py-2 bg-teacher-paper/50 border-t border-teacher-ink/5">
                 <p className="text-xs text-teacher-inkLight">
-                  Export all {cards.length} cards • PDF for print, PPT for presentation
+                  Export all {cards.length} cards as printable PDF
                 </p>
               </div>
             </motion.div>

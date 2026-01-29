@@ -2,11 +2,16 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { Globe } from 'lucide-react';
 
+// Temporarily hidden for US/Canada advertising campaign
+const SHOW_LANGUAGE_SWITCHER = false;
+
 /**
  * Language switcher component that toggles between English and Arabic.
  * Updates the URL to reflect the language change (e.g., /en/... ↔ /ar/...).
  */
 function LanguageSwitcher({ variant = 'default', className = '' }) {
+  // Hide for US/Canada market focus
+  if (!SHOW_LANGUAGE_SWITCHER) return null;
   const { i18n, t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();

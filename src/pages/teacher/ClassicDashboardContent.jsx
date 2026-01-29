@@ -482,11 +482,15 @@ const ClassicDashboardContent = ({
               {recentContent.map((item) => {
                 const config = contentTypeConfig[item.contentType] || contentTypeConfig.LESSON;
                 const Icon = config.icon;
+                // Route flashcard decks to the dedicated flashcard view page
+                const viewPath = item.contentType === 'FLASHCARD_DECK'
+                  ? buildPath(`/teacher/flashcards/${item.id}`)
+                  : buildPath(`/teacher/content/${item.id}`);
 
                 return (
                   <Link
                     key={item.id}
-                    to={buildPath(`/teacher/content/${item.id}`)}
+                    to={viewPath}
                     className="flex items-center gap-4 p-4 hover:bg-teacher-paper/50 transition-colors group"
                   >
                     <div className={`teacher-content-icon ${config.colorClass} flex-shrink-0`}>

@@ -1566,6 +1566,21 @@ export default function ContentEditorPage() {
         <div style={styles.headerActions} className="content-editor-header-actions">
           {!isEditing ? (
             <>
+              {/* Study Mode button for flashcard decks */}
+              {content?.contentType === 'FLASHCARD_DECK' && (
+                <Link
+                  to={buildPath(`/teacher/flashcards/${id}`)}
+                  style={{
+                    ...styles.primaryButton,
+                    background: `linear-gradient(135deg, ${colors.terracotta}, ${colors.terracottaLight})`,
+                    textDecoration: 'none',
+                    display: 'inline-flex',
+                  }}
+                  className="header-study-button"
+                >
+                  <Play className="w-4 h-4" style={{ marginRight: '6px' }} /> Study Mode
+                </Link>
+              )}
               <button
                 onClick={() => setShowExportOptionsModal(true)}
                 style={styles.secondaryButton}

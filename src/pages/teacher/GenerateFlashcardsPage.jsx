@@ -440,7 +440,7 @@ const GenerateFlashcardsPage = () => {
       });
 
       if (result.success) {
-        navigate(`/teacher/content/${result.data.id}`);
+        navigate(buildPath(`/teacher/flashcards/${result.data.id}`));
       } else {
         throw new Error(result.error || 'Failed to save flashcards');
       }
@@ -981,10 +981,10 @@ const GenerateFlashcardsPage = () => {
                     </button>
                     {savedContentId && (
                       <Link
-                        to={buildPath(`/teacher/content/${savedContentId}`)}
+                        to={buildPath(`/teacher/flashcards/${savedContentId}`)}
                         className="py-2.5 px-4 border border-teacher-ink/10 text-teacher-ink font-medium rounded-xl hover:bg-teacher-paper flex items-center justify-center gap-2 transition-colors"
                       >
-                        <FileText className="w-4 h-4" />
+                        <Eye className="w-4 h-4" />
                         View
                       </Link>
                     )}

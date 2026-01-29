@@ -452,6 +452,10 @@ const ContentListPage = () => {
             const typeConfig = CONTENT_TYPES[item.contentType] || CONTENT_TYPES.LESSON;
             const statusConfig = STATUS_BADGES[item.status] || STATUS_BADGES.DRAFT;
             const Icon = typeConfig.icon;
+            // Route flashcard decks to the dedicated flashcard view page
+            const viewPath = item.contentType === 'FLASHCARD_DECK'
+              ? buildPath(`/teacher/flashcards/${item.id}`)
+              : buildPath(`/teacher/content/${item.id}`);
 
             return (
               <motion.div
@@ -461,7 +465,7 @@ const ContentListPage = () => {
                 transition={{ delay: index * 0.05 }}
                 className="teacher-card group hover:shadow-teacher-lg hover:border-teacher-chalk/20 transition-all"
               >
-                <Link to={buildPath(`/teacher/content/${item.id}`)} className="block p-4 sm:p-6">
+                <Link to={viewPath} className="block p-4 sm:p-6">
                   <div className="flex items-start justify-between mb-3 sm:mb-4">
                     <div className={`inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl ${typeConfig.bgClass}`}>
                       <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${typeConfig.textClass}`} />

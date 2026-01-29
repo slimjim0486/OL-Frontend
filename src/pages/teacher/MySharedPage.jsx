@@ -163,14 +163,20 @@ export default function MySharedPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {shared.map((item) => (
-                <ContentCard
-                  key={item.id}
-                  content={item}
-                  showActions={false}
-                  detailPath={buildPath(`/teacher/content/${item.id}`)}
-                />
-              ))}
+              {shared.map((item) => {
+                // Route flashcard decks to the dedicated flashcard view page
+                const detailPath = item.contentType === 'FLASHCARD_DECK'
+                  ? buildPath(`/teacher/flashcards/${item.id}`)
+                  : buildPath(`/teacher/content/${item.id}`);
+                return (
+                  <ContentCard
+                    key={item.id}
+                    content={item}
+                    showActions={false}
+                    detailPath={detailPath}
+                  />
+                );
+              })}
             </div>
           )
         )}
@@ -189,7 +195,12 @@ export default function MySharedPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {remixes.map((item) => (
+              {remixes.map((item) => {
+                // Route flashcard decks to the dedicated flashcard view page
+                const viewPath = item.contentType === 'FLASHCARD_DECK'
+                  ? buildPath(`/teacher/flashcards/${item.id}`)
+                  : buildPath(`/teacher/content/${item.id}`);
+                return (
                 <div key={item.id} className="teacher-card p-5 border border-teacher-ink/5 flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -201,7 +212,7 @@ export default function MySharedPage() {
                       </h3>
                     </div>
                     <Link
-                      to={buildPath(`/teacher/content/${item.id}`)}
+                      to={viewPath}
                       className="teacher-btn-secondary inline-flex items-center gap-1.5 text-xs px-3 py-1.5"
                     >
                       Open
@@ -217,7 +228,8 @@ export default function MySharedPage() {
                     })}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )
         )}

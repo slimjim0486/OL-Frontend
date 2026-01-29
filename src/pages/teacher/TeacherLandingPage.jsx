@@ -324,15 +324,8 @@ const faqSchema = {
         "@type": "Answer",
         "text": "Getting started takes less than 2 minutes. Click 'Start Free' to create your teacher account with your email address. Verify your email, and you'll immediately get 30 free credits per month. From your dashboard, click 'Create Content' to generate your first lesson plan—upload a PDF, paste text, or describe your topic. The AI will generate a complete lesson in under 60 seconds. You can then customize, export, or save to your content library. No credit card required, no commitments. Start saving hours every week with Orbit Learn."
       }
-    }
-  ]
-};
-
-// IEP Goal Writer specific FAQ Schema for special education searches
-const iepFaqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
+    },
+    // IEP Goal Writer specific FAQs for special education searches
     {
       "@type": "Question",
       "name": "How does the AI IEP goal writer work?",
@@ -465,9 +458,6 @@ const TeacherLandingPage = () => {
         </script>
         <script type="application/ld+json">
           {JSON.stringify(faqSchema)}
-        </script>
-        <script type="application/ld+json">
-          {JSON.stringify(iepFaqSchema)}
         </script>
         <script type="application/ld+json">
           {JSON.stringify(teacherReviewsSchema)}

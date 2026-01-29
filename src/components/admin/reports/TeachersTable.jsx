@@ -108,9 +108,11 @@ const TeachersTable = () => {
   };
 
   // Format date
-  const formatDate = (dateStr) => {
-    if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleDateString('en-US', {
+  const formatDate = (dateStr, fallback = '-') => {
+    if (!dateStr) return fallback;
+    const date = new Date(dateStr);
+    if (Number.isNaN(date.getTime())) return fallback;
+    return date.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -254,7 +256,7 @@ const TeachersTable = () => {
                       )}
                     </td>
                     <td>{formatDate(teacher.createdAt)}</td>
-                    <td>{formatDate(teacher.lastLoginAt)}</td>
+                    <td>{formatDate(teacher.lastLoginAt, 'Never')}</td>
                   </tr>
                   {expandedId === teacher.id && (
                     <tr className="expanded-row">
@@ -624,9 +626,11 @@ const TeacherDetailsPanel = ({ details, isLoading }) => {
     );
   }
 
-  const formatDate = (dateStr) => {
-    if (!dateStr) return '-';
-    return new Date(dateStr).toLocaleDateString('en-US', {
+  const formatDate = (dateStr, fallback = '-') => {
+    if (!dateStr) return fallback;
+    const date = new Date(dateStr);
+    if (Number.isNaN(date.getTime())) return fallback;
+    return date.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -743,7 +747,7 @@ const TeacherDetailsPanel = ({ details, isLoading }) => {
             <dt>Created</dt>
             <dd>{formatDate(details.createdAt)}</dd>
             <dt>Last Login</dt>
-            <dd>{formatDate(details.lastLoginAt)}</dd>
+            <dd>{formatDate(details.lastLoginAt, 'Never')}</dd>
           </dl>
         </div>
       </div>

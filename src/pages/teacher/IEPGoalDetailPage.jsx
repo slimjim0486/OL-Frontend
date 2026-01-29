@@ -24,7 +24,6 @@ import {
   Trash2,
   RefreshCw,
   Download,
-  FileText,
   CheckCircle2,
 } from 'lucide-react';
 
@@ -83,6 +82,7 @@ const IEPGoalDetailPage = () => {
   const [error, setError] = useState(null);
   const [copiedGoalId, setCopiedGoalId] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [exportingPDF, setExportingPDF] = useState(false);
 
   useEffect(() => {
     loadSession();
@@ -188,6 +188,333 @@ const IEPGoalDetailPage = () => {
     await navigator.clipboard.writeText(text);
   };
 
+  const escapeHTML = (value) => {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  };
+
+  const formatWithLineBreaks = (value) => {
+    if (value === undefined || value === null || value === '') return '<span class="muted">N/A</span>';
+    return escapeHTML(value).replace(/\r?\n/g, '<br/>');
+  };
+
+  const generatePrintHTML = (data) => {
+    const goals = getGoalsForSession(data);
+    const accommodations = getAccommodationsForSession(data);
+    const progressPlans = Array.isArray(data?.progressMonitoring)
+      ? data.progressMonitoring
+      : data?.progressMonitoring ? [data.progressMonitoring] : [];
+    const studentName = data.studentIdentifier || 'IEP Goal Session';
+    const disability = DISABILITY_LABELS[data.disabilityCategory] || data.disabilityCategory || 'N/A';
+    const subjectArea = SUBJECT_LABELS[data.subjectArea] || data.subjectArea || 'N/A';
+    const createdDate = data.createdAt ? formatDate(data.createdAt) : 'N/A';
+
+    const goalsHTML = goals.length
+      ? goals.map((goal, idx) => {
+        const objectives = Array.isArray(goal.shortTermObjectives) ? goal.shortTermObjectives : [];
+        return `
+          <div class="goal">
+            <div class="goal-header">
+              <div class="goal-number">${idx + 1}</div>
+              <div class="goal-title">Goal ${idx + 1}</div>
+            </div>
+            <div class="goal-statement">${formatWithLineBreaks(goal.goalStatement)}</div>
+            <div class="goal-meta">
+              <div><span class="label">Baseline</span><span>${escapeHTML(goal.baseline || 'N/A')}</span></div>
+              <div><span class="label">Target</span><span>${escapeHTML(goal.target || 'N/A')}</span></div>
+              <div><span class="label">Measurement</span><span>${escapeHTML(goal.measurementMethod || 'N/A')}</span></div>
+              <div><span class="label">Timeline</span><span>${escapeHTML(goal.timeframe || 'End of IEP period')}</span></div>
+            </div>
+            ${objectives.length ? `
+              <div class="objectives">
+                <div class="label">Short-Term Objectives</div>
+                <ul>
+                  ${objectives.map((obj) => `<li>${escapeHTML(obj)}</li>`).join('')}
+                </ul>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('')
+      : '<div class="muted">No goals available.</div>';
+
+    const accommodationsHTML = accommodations.length
+      ? accommodations.map((cat) => {
+        const title = cat.title || cat.category || 'Other';
+        const items = Array.isArray(cat.accommodations) ? cat.accommodations : [];
+        return `
+          <div class="accommodation-group">
+            <h3>${escapeHTML(title)}</h3>
+            <ul>
+              ${items.map((item) => {
+                const label = typeof item === 'object' ? item.accommodation : item;
+                if (!label) return '';
+                const detail = typeof item === 'object'
+                  ? (item.rationale || item.description || item.implementationTips)
+                  : null;
+                return `
+                  <li>
+                    <span class="item-title">${escapeHTML(label)}</span>
+                    ${detail ? `<div class="item-detail">${escapeHTML(detail)}</div>` : ''}
+                  </li>
+                `;
+              }).join('')}
+            </ul>
+          </div>
+        `;
+      }).join('')
+      : '<div class="muted">No accommodations available.</div>';
+
+    const progressHTML = progressPlans.length
+      ? progressPlans.map((plan) => `
+        <div class="progress-card">
+          <div><span class="label">Assessment Tool</span><span>${escapeHTML(plan?.tool || 'N/A')}</span></div>
+          <div><span class="label">Frequency</span><span>${escapeHTML(plan?.frequency || 'N/A')}</span></div>
+          <div><span class="label">Data Collection</span><span>${escapeHTML(plan?.dataCollection || 'N/A')}</span></div>
+          <div><span class="label">Decision Rules</span><span>${escapeHTML(plan?.decisionRules || 'N/A')}</span></div>
+        </div>
+      `).join('')
+      : '<div class="muted">No progress monitoring plan provided.</div>';
+
+    return `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>IEP Goals - ${escapeHTML(studentName)}</title>
+        <style>
+          * { box-sizing: border-box; }
+          body {
+            margin: 0;
+            font-family: "Georgia", "Times New Roman", serif;
+            color: #1E2A3A;
+            background: #ffffff;
+          }
+          .page {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 36px 32px 48px;
+          }
+          .header {
+            border-bottom: 3px solid #4b3567;
+            padding-bottom: 18px;
+            margin-bottom: 24px;
+          }
+          h1 {
+            margin: 0;
+            font-size: 28px;
+            color: #4b3567;
+          }
+          .meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 6px 20px;
+            margin-top: 12px;
+            font-size: 13px;
+            color: #4b4b4b;
+          }
+          .meta span { display: block; }
+          .section {
+            margin-top: 28px;
+          }
+          .section h2 {
+            font-size: 18px;
+            color: #4b3567;
+            border-bottom: 2px solid #efe7f2;
+            padding-bottom: 8px;
+            margin: 0 0 14px 0;
+          }
+          .content {
+            font-size: 14px;
+            line-height: 1.6;
+          }
+          .goal {
+            border: 1px solid #efe7f2;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 14px;
+            background: #fbf9fd;
+            page-break-inside: avoid;
+          }
+          .goal-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+          }
+          .goal-number {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: #4b3567;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+          }
+          .goal-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #7c6f8e;
+          }
+          .goal-statement {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #1E2A3A;
+          }
+          .goal-meta {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px 16px;
+            font-size: 13px;
+          }
+          .goal-meta div {
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: #ffffff;
+            border: 1px solid #f1eaf5;
+          }
+          .label {
+            display: block;
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            color: #8b7f98;
+            margin-bottom: 4px;
+          }
+          .objectives {
+            margin-top: 12px;
+            padding: 10px 12px;
+            background: #f2eef7;
+            border-radius: 8px;
+            font-size: 13px;
+          }
+          .objectives ul {
+            margin: 8px 0 0 18px;
+            padding: 0;
+          }
+          .accommodation-group {
+            border: 1px solid #efe2cf;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            background: #fffaf2;
+            page-break-inside: avoid;
+          }
+          .accommodation-group h3 {
+            margin: 0 0 10px 0;
+            font-size: 15px;
+            color: #9a6a1d;
+          }
+          .accommodation-group ul {
+            margin: 0;
+            padding-left: 18px;
+          }
+          .accommodation-group li {
+            margin-bottom: 8px;
+            font-size: 13px;
+          }
+          .item-title {
+            font-weight: 600;
+            display: block;
+            color: #1E2A3A;
+          }
+          .item-detail {
+            margin-top: 4px;
+            color: #6e6a72;
+            font-size: 12px;
+          }
+          .progress-card {
+            border: 1px solid #dbe8dd;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            background: #f6fbf7;
+            page-break-inside: avoid;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px 16px;
+            font-size: 13px;
+          }
+          .muted {
+            color: #8b8b8b;
+            font-style: italic;
+            font-size: 13px;
+          }
+          @media print {
+            body { background: #ffffff; }
+            .page { padding: 24px 24px 32px; }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="page">
+          <div class="header">
+            <h1>${escapeHTML(studentName)}</h1>
+            <div class="meta">
+              <span><strong>Grade:</strong> ${escapeHTML(data.gradeLevel || 'N/A')}</span>
+              <span><strong>Subject:</strong> ${escapeHTML(subjectArea)}</span>
+              <span><strong>Disability:</strong> ${escapeHTML(disability)}</span>
+              <span><strong>Created:</strong> ${escapeHTML(createdDate)}</span>
+            </div>
+          </div>
+
+          <div class="section">
+            <h2>Present Levels of Performance</h2>
+            <div class="content">${formatWithLineBreaks(data.presentLevels)}</div>
+          </div>
+
+          <div class="section">
+            <h2>SMART Goals</h2>
+            ${goalsHTML}
+          </div>
+
+          <div class="section">
+            <h2>Accommodations</h2>
+            ${accommodationsHTML}
+          </div>
+
+          <div class="section">
+            <h2>Progress Monitoring</h2>
+            ${progressHTML}
+          </div>
+        </div>
+      </body>
+      </html>
+    `;
+  };
+
+  const handleExportPDF = () => {
+    if (!session) return;
+    setExportingPDF(true);
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      window.print();
+      setExportingPDF(false);
+      return;
+    }
+    printWindow.document.write(generatePrintHTML(session));
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.onafterprint = () => {
+      setExportingPDF(false);
+      printWindow.close();
+    };
+    setTimeout(() => {
+      printWindow.print();
+      setTimeout(() => {
+        setExportingPDF(false);
+      }, 1000);
+    }, 250);
+  };
+
   const handleDelete = async () => {
     if (!window.confirm('Are you sure you want to delete this IEP session?')) return;
 
@@ -218,6 +545,18 @@ const IEPGoalDetailPage = () => {
       >
         <Copy className="w-4 h-4" />
         <span className="hidden sm:inline">Copy All</span>
+      </button>
+      <button
+        onClick={handleExportPDF}
+        disabled={exportingPDF}
+        className="teacher-btn-secondary flex items-center gap-2"
+      >
+        {exportingPDF ? (
+          <Loader2 className="w-4 h-4 animate-spin" />
+        ) : (
+          <Download className="w-4 h-4" />
+        )}
+        <span className="hidden sm:inline">Export PDF</span>
       </button>
       <button
         onClick={handleDelete}
@@ -536,6 +875,18 @@ const IEPGoalDetailPage = () => {
             >
               <Copy className="w-4 h-4" />
               Copy All Content
+            </button>
+            <button
+              onClick={handleExportPDF}
+              disabled={exportingPDF}
+              className="teacher-btn-secondary flex items-center gap-2"
+            >
+              {exportingPDF ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Download className="w-4 h-4" />
+              )}
+              Export PDF
             </button>
           </div>
         </motion.div>

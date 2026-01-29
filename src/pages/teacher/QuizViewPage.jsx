@@ -884,43 +884,29 @@ export default function QuizViewPage() {
     setShowExportMenu(false);
     setExporting(true);
     setShowExportModal(true);
-    setExportProgress({ status: 'starting', message: 'Preparing PDF export...' });
+    setExportProgress({ status: 'processing', message: 'Generating PDF...' });
 
     try {
-      const result = await teacherAPI.requestExport(id, 'PDF', {});
+      const { blob, filename } = await teacherAPI.exportContentPDF(id, {
+        includeAnswers: true,
+      });
 
-      if (result.success && result.data?.exportId) {
-        const exportId = result.data.exportId;
-        let attempts = 0;
-        const maxAttempts = 60;
+      setExportProgress({ status: 'complete', message: 'Download starting...' });
 
-        const checkStatus = async () => {
-          attempts++;
-          const statusResult = await teacherAPI.getExportStatus(exportId);
+      // Create download link
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename || `${content?.title || 'quiz'}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
 
-          if (statusResult.success && statusResult.data) {
-            const { status, downloadUrl, filename } = statusResult.data;
-
-            if (status === 'COMPLETED' && downloadUrl) {
-              setExportProgress({ status: 'complete', message: 'Download starting...' });
-              await downloadFile(downloadUrl, filename || `${content.title || 'quiz'}.pdf`);
-              setTimeout(() => {
-                setShowExportModal(false);
-                setExportProgress(null);
-              }, 1500);
-            } else if (status === 'FAILED') {
-              throw new Error('Export failed');
-            } else if (attempts < maxAttempts) {
-              setExportProgress({ status: 'processing', message: 'Generating PDF...', progress: Math.min(90, attempts * 3) });
-              setTimeout(checkStatus, 2000);
-            } else {
-              throw new Error('Export timed out');
-            }
-          }
-        };
-
-        setTimeout(checkStatus, 1000);
-      }
+      setTimeout(() => {
+        setShowExportModal(false);
+        setExportProgress(null);
+      }, 1500);
     } catch (err) {
       console.error('Export error:', err);
       setExportProgress({ status: 'error', message: err.message || 'Export failed' });
@@ -945,10 +931,10 @@ export default function QuizViewPage() {
     }
   };
 
-  const handleShare = (platform) => {
+  const handleShare = async (platform) => {
     const url = `${window.location.origin}${buildPath(`/teacher/quiz/${id}`)}`;
     const title = content?.title || 'Quiz';
-    const text = `Check out this quiz: ${title}`;
+    const text = `Check out this quiz: ${title} - Study with Orbit Learn!`;
 
     switch (platform) {
       case 'copy':
@@ -960,10 +946,19 @@ export default function QuizViewPage() {
       case 'whatsapp':
         window.open(`https://wa.me/?text=${encodeURIComponent(text + '\n' + url)}`);
         break;
-      default:
+      case 'native':
         if (navigator.share) {
-          navigator.share({ title, text, url });
+          try {
+            await navigator.share({ title, text, url });
+          } catch (error) {
+            if (error.name !== 'AbortError') {
+              console.error('Share failed:', error);
+            }
+          }
         }
+        break;
+      default:
+        break;
     }
     setShowShareMenu(false);
   };
@@ -1018,15 +1013,130 @@ export default function QuizViewPage() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [currentQuestion, totalQuestions, answeredCount, quizCompleted, isReviewMode]);
 
-  // Header actions
+  // Header actions - matches FlashcardViewPage layout
   const headerActions = (
     <div className="flex items-center gap-2">
+      {/* Back Button */}
       <Link
         to={buildPath('/teacher/content')}
         className="teacher-btn-secondary flex items-center gap-2"
       >
         <ArrowLeft className="w-4 h-4" />
         <span className="hidden sm:inline">All Content</span>
+      </Link>
+
+      {/* Export Button with Dropdown */}
+      <div className="relative" ref={exportMenuRef}>
+        <button
+          onClick={() => setShowExportMenu(!showExportMenu)}
+          disabled={exporting}
+          className="teacher-btn-secondary flex items-center gap-2"
+        >
+          {exporting ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <Download className="w-4 h-4" />
+          )}
+          <span className="hidden sm:inline">Export</span>
+        </button>
+
+        <AnimatePresence>
+          {showExportMenu && (
+            <motion.div
+              initial={{ opacity: 0, y: -10, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 0.95 }}
+              transition={{ duration: 0.15 }}
+              className="absolute right-0 mt-2 w-56 bg-white rounded-xl border border-teacher-ink/10 shadow-xl z-50 overflow-hidden"
+            >
+              <div className="p-2 space-y-1">
+                {/* PDF Export */}
+                <button
+                  onClick={handleExportPDF}
+                  disabled={exporting}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-teacher-paper transition-colors text-left disabled:opacity-50"
+                >
+                  <div className="w-9 h-9 rounded-lg bg-red-50 flex items-center justify-center flex-shrink-0">
+                    <FileText className="w-4.5 h-4.5 text-red-600" />
+                  </div>
+                  <div>
+                    <div className="font-medium text-teacher-ink text-sm">Download PDF</div>
+                    <div className="text-xs text-teacher-inkLight">Print & share with students</div>
+                  </div>
+                </button>
+              </div>
+              <div className="px-3 py-2 bg-teacher-paper/50 border-t border-teacher-ink/5">
+                <p className="text-xs text-teacher-inkLight">
+                  Export all {totalQuestions} questions with answer key
+                </p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Share Button with Dropdown */}
+      <div className="relative" ref={shareMenuRef}>
+        <button
+          onClick={() => {
+            // Try native share first on mobile
+            if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
+              handleShare('native');
+            } else {
+              setShowShareMenu(!showShareMenu);
+            }
+          }}
+          className="teacher-btn-secondary flex items-center gap-2"
+        >
+          <Share2 className="w-4 h-4" />
+          <span className="hidden sm:inline">Share</span>
+        </button>
+
+        <AnimatePresence>
+          {showShareMenu && (
+            <motion.div
+              initial={{ opacity: 0, y: -10, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 0.95 }}
+              transition={{ duration: 0.15 }}
+              className="absolute right-0 mt-2 w-48 bg-white rounded-xl border border-teacher-ink/10 shadow-xl z-50 overflow-hidden"
+            >
+              <div className="p-2 space-y-1">
+                {SHARE_OPTIONS.map((option) => {
+                  const Icon = option.icon;
+                  const isCopyWithCheck = option.id === 'copy' && linkCopied;
+                  return (
+                    <button
+                      key={option.id}
+                      onClick={() => handleShare(option.id)}
+                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-teacher-paper transition-colors text-left"
+                    >
+                      <div className={`w-8 h-8 rounded-lg ${option.color} flex items-center justify-center flex-shrink-0 transition-colors`}>
+                        {isCopyWithCheck ? (
+                          <CheckCircle className="w-4 h-4 text-green-600" />
+                        ) : (
+                          <Icon className="w-4 h-4" />
+                        )}
+                      </div>
+                      <span className="font-medium text-teacher-ink text-sm">
+                        {isCopyWithCheck ? 'Copied!' : option.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* All Quizzes Link */}
+      <Link
+        to={buildPath('/teacher/content?type=QUIZ')}
+        className="teacher-btn-secondary flex items-center gap-2"
+      >
+        <ClipboardList className="w-4 h-4" />
+        <span className="hidden sm:inline">All Quizzes</span>
       </Link>
     </div>
   );
@@ -1160,76 +1270,6 @@ export default function QuizViewPage() {
               >
                 {showAnswers ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
-
-              {/* Export menu */}
-              <div className="relative" ref={exportMenuRef}>
-                <button
-                  onClick={() => setShowExportMenu(!showExportMenu)}
-                  className="p-2 bg-teacher-paper text-teacher-inkLight hover:text-teacher-ink rounded-lg transition-colors"
-                >
-                  <Download className="w-4 h-4" />
-                </button>
-
-                <AnimatePresence>
-                  {showExportMenu && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 8 }}
-                      className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-xl border border-teacher-ink/10 overflow-hidden z-50"
-                    >
-                      <button
-                        onClick={handleExportPDF}
-                        className="w-full flex items-center gap-3 px-4 py-3 hover:bg-teacher-paper transition-colors text-left"
-                      >
-                        <FileText className="w-4 h-4 text-rose-500" />
-                        <span className="text-sm font-medium text-teacher-ink">Export as PDF</span>
-                      </button>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-
-              {/* Share menu */}
-              <div className="relative" ref={shareMenuRef}>
-                <button
-                  onClick={() => setShowShareMenu(!showShareMenu)}
-                  className="p-2 bg-teacher-paper text-teacher-inkLight hover:text-teacher-ink rounded-lg transition-colors"
-                >
-                  <Share2 className="w-4 h-4" />
-                </button>
-
-                <AnimatePresence>
-                  {showShareMenu && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 8 }}
-                      className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-xl border border-teacher-ink/10 overflow-hidden z-50"
-                    >
-                      {SHARE_OPTIONS.map((option) => (
-                        <button
-                          key={option.id}
-                          onClick={() => handleShare(option.id)}
-                          className="w-full flex items-center gap-3 px-4 py-3 hover:bg-teacher-paper transition-colors text-left"
-                        >
-                          {option.id === 'copy' && linkCopied ? (
-                            <>
-                              <CheckCircle className="w-4 h-4 text-emerald-500" />
-                              <span className="text-sm font-medium text-emerald-600">Copied!</span>
-                            </>
-                          ) : (
-                            <>
-                              <option.icon className="w-4 h-4 text-teacher-inkLight" />
-                              <span className="text-sm font-medium text-teacher-ink">{option.label}</span>
-                            </>
-                          )}
-                        </button>
-                      ))}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
             </div>
           </div>
         </div>

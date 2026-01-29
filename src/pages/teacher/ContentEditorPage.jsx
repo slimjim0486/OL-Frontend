@@ -3,14 +3,15 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
-import ExportMenu from '../../components/teacher/ExportMenu';
 import ExportLoadingModal from '../../components/teacher/ExportLoadingModal';
 import { useDownloadNotificationContext } from '../../components/teacher/downloads';
 import SaveAsTemplateModal from '../../components/teacher/SaveAsTemplateModal';
 import ShareContentModal from '../../components/teacher/sharing/ShareContentModal';
 import RemixAttribution from '../../components/teacher/sharing/RemixAttribution';
+import SuggestionsPanel from '../../components/teacher/suggestions/SuggestionsPanel';
 import './ContentEditorPage.css';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import { useLessonSuggestions } from '../../hooks/useLessonSuggestions';
 import {
   Eye,
   BookOpen,
@@ -30,7 +31,6 @@ import {
   Beaker,
   Languages,
   Layout,
-  Download,
   MoreHorizontal,
   FileDown,
 } from 'lucide-react';
@@ -227,6 +227,97 @@ const GoogleDriveIcon = () => (
     <path d="M12 2L4.5 14h7l-1 8 8.5-12h-7l1-8z" strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
+
+const ExportOptionsCard = ({
+  contentType,
+  exporting,
+  exportType,
+  onExportPDF,
+  onExportPPTX,
+  onExportDrive,
+}) => {
+  const isLesson = contentType === 'LESSON';
+
+  return (
+    <div style={styles.actionCard}>
+      <div style={styles.actionCardHeader}>
+        <div style={styles.actionCardIconWrapper}>
+          <DownloadIcon />
+        </div>
+        <div>
+          <h3 style={styles.actionCardTitle}>Export Options</h3>
+          <p style={styles.actionCardDescription}>
+            Download or share your content
+          </p>
+        </div>
+      </div>
+      <div style={styles.generateButtons}>
+        <button
+          onClick={onExportPDF}
+          style={styles.generateButton}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'translateY(-2px)';
+            e.currentTarget.style.borderColor = colors.coral;
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.borderColor = `${colors.ink}15`;
+          }}
+        >
+          <span style={{...styles.generateIcon, background: `linear-gradient(135deg, ${colors.coral}, ${colors.coralLight})`}}>
+            {exporting && exportType === 'pdf' ? <SpinnerIcon /> : <PDFIcon />}
+          </span>
+          <span style={styles.generateText}>
+            <span style={styles.generateLabel}>Download PDF</span>
+            <span style={styles.generateHint}>Print-ready document</span>
+          </span>
+        </button>
+        {isLesson && (
+          <button
+            onClick={onExportPPTX}
+            style={styles.generateButton}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'translateY(-2px)';
+              e.currentTarget.style.borderColor = colors.terracotta;
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.borderColor = `${colors.ink}15`;
+            }}
+          >
+            <span style={{...styles.generateIcon, background: `linear-gradient(135deg, ${colors.terracotta}, ${colors.terracottaLight})`}}>
+              {exporting && exportType === 'pptx' ? <SpinnerIcon /> : <PowerPointIcon />}
+            </span>
+            <span style={styles.generateText}>
+              <span style={styles.generateLabel}>Download PowerPoint</span>
+              <span style={styles.generateHint}>Presentation slides</span>
+            </span>
+          </button>
+        )}
+        <button
+          onClick={onExportDrive}
+          style={styles.generateButton}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'translateY(-2px)';
+            e.currentTarget.style.borderColor = colors.sage;
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.borderColor = `${colors.ink}15`;
+          }}
+        >
+          <span style={{...styles.generateIcon, background: `linear-gradient(135deg, ${colors.sage}, ${colors.sageLight})`}}>
+            {exporting && exportType === 'drive' ? <SpinnerIcon /> : <GoogleDriveIcon />}
+          </span>
+          <span style={styles.generateText}>
+            <span style={styles.generateLabel}>Save to Google Drive</span>
+            <span style={styles.generateHint}>Cloud storage</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  );
+};
 
 // Subject icons mapping
 const subjectIcons = {
@@ -742,6 +833,9 @@ export default function ContentEditorPage() {
   // Share modal
   const [shareModalOpen, setShareModalOpen] = useState(false);
 
+  // Export options modal (header)
+  const [showExportOptionsModal, setShowExportOptionsModal] = useState(false);
+
   // Expandable sections
   const [expandedSections, setExpandedSections] = useState({});
 
@@ -765,6 +859,11 @@ export default function ContentEditorPage() {
   const [checkingExports, setCheckingExports] = useState(true);
 
   const { notifyDownload } = useDownloadNotificationContext();
+
+  const lessonSuggestions = useLessonSuggestions(
+    content?.contentType === 'LESSON' ? id : null,
+    { autoFetch: content?.contentType === 'LESSON' }
+  );
 
   // Detect mobile viewport
   useEffect(() => {
@@ -909,6 +1008,43 @@ export default function ContentEditorPage() {
       setDeleting(false);
       setShowDeleteModal(false);
     }
+  };
+
+  const handleRefreshSuggestions = async () => {
+    try {
+      await lessonSuggestions.triggerAnalysis();
+      await lessonSuggestions.fetchSuggestions();
+    } catch (err) {
+      console.warn('Failed to refresh suggestions', err);
+    }
+  };
+
+  const handleApplySuggestion = (suggestion) => {
+    if (!suggestion?.id) return;
+    lessonSuggestions.recordInteraction(suggestion.id, 'APPLIED');
+    setIsEditing(true);
+    showSuccessNotice('Suggestion marked as applied. Edit mode is ready for updates.', { duration: 4000 });
+  };
+
+  const handleDiscussSuggestion = (suggestion) => {
+    if (!suggestion?.id) return;
+    lessonSuggestions.recordInteraction(suggestion.id, 'BRAINSTORM_CLICKED');
+    const prompt = `I want to improve my lesson \"${content?.title || 'this lesson'}\". Suggestion: ${suggestion.title}. ${suggestion.summary} Can you help me brainstorm concrete steps and examples?`;
+    navigate(buildPath('/teacher/brainstorm'), {
+      state: {
+        prefillPrompt: prompt,
+        lessonId: id,
+      },
+    });
+  };
+
+  const handleExpandSuggestion = (suggestion) => {
+    if (!suggestion?.id) return;
+    lessonSuggestions.recordInteraction(suggestion.id, 'EXPANDED');
+  };
+
+  const handleUpgradeSuggestions = () => {
+    navigate(buildPath('/teacher/billing?tab=upgrade'));
   };
 
   const clearSuccessNotice = () => {
@@ -1410,6 +1546,7 @@ export default function ContentEditorPage() {
   const TypeIcon = contentTypeConfig[content?.contentType]?.icon || LessonIcon;
   const typeConfig = contentTypeConfig[content?.contentType] || contentTypeConfig.LESSON;
   const statusInfo = statusConfig[content?.status] || statusConfig.DRAFT;
+  const showSuggestions = content?.contentType === 'LESSON' && !isEditing;
 
   return (
     <div style={styles.container} className="content-editor-container">
@@ -1429,14 +1566,21 @@ export default function ContentEditorPage() {
         <div style={styles.headerActions} className="content-editor-header-actions">
           {!isEditing ? (
             <>
-              <ExportMenu
-                contentId={id}
-                contentTitle={content.title}
-                contentType={content.contentType}
-                onDownloadComplete={notifyDownloadReady}
-                onExportBackground={handleExportBackground}
-                onBeforePptxExport={handleBeforePptxExport}
-              />
+              <button
+                onClick={() => setShowExportOptionsModal(true)}
+                style={styles.secondaryButton}
+                className="header-export-button"
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'translateY(-2px)';
+                  e.currentTarget.style.boxShadow = `0 4px 0 ${colors.inkLight}40`;
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = `0 3px 0 ${colors.inkLight}30`;
+                }}
+              >
+                <DownloadIcon /> Export
+              </button>
               <button
                 onClick={() => navigate(buildPath('/teacher/downloads'))}
                 style={styles.secondaryButton}
@@ -1890,6 +2034,25 @@ export default function ContentEditorPage() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.4, delay: 0.2 }}
         >
+          {showSuggestions && isMobile && (
+            <div className="mb-4">
+              <SuggestionsPanel
+                status={lessonSuggestions.status}
+                suggestions={lessonSuggestions.suggestions}
+                isLoading={lessonSuggestions.isLoading}
+                isAnalyzing={lessonSuggestions.isAnalyzing}
+                error={lessonSuggestions.error}
+                teacherTier={teacher?.subscriptionTier}
+                onRefresh={handleRefreshSuggestions}
+                onApply={handleApplySuggestion}
+                onDismiss={lessonSuggestions.dismissSuggestion}
+                onDiscuss={handleDiscussSuggestion}
+                onExpand={handleExpandSuggestion}
+                onUpgrade={handleUpgradeSuggestions}
+                variant="mobile"
+              />
+            </div>
+          )}
           {/* Edit Mode Fields */}
           {isEditing && (
             <>
@@ -2283,84 +2446,33 @@ export default function ContentEditorPage() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.4, delay: 0.3 }}
         >
+          {showSuggestions && !isMobile && (
+            <div style={{ marginBottom: '20px' }}>
+              <SuggestionsPanel
+                status={lessonSuggestions.status}
+                suggestions={lessonSuggestions.suggestions}
+                isLoading={lessonSuggestions.isLoading}
+                isAnalyzing={lessonSuggestions.isAnalyzing}
+                error={lessonSuggestions.error}
+                teacherTier={teacher?.subscriptionTier}
+                onRefresh={handleRefreshSuggestions}
+                onApply={handleApplySuggestion}
+                onDismiss={lessonSuggestions.dismissSuggestion}
+                onDiscuss={handleDiscussSuggestion}
+                onExpand={handleExpandSuggestion}
+                onUpgrade={handleUpgradeSuggestions}
+              />
+            </div>
+          )}
           {/* Export Options */}
-          <div style={styles.actionCard}>
-            <div style={styles.actionCardHeader}>
-              <div style={styles.actionCardIconWrapper}>
-                <DownloadIcon />
-              </div>
-              <div>
-                <h3 style={styles.actionCardTitle}>Export Options</h3>
-                <p style={styles.actionCardDescription}>
-                  Download or share your content
-                </p>
-              </div>
-            </div>
-            <div style={styles.generateButtons}>
-              <button
-                onClick={handleExportPDF}
-                style={styles.generateButton}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-2px)';
-                  e.currentTarget.style.borderColor = colors.coral;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.borderColor = `${colors.ink}15`;
-                }}
-              >
-                <span style={{...styles.generateIcon, background: `linear-gradient(135deg, ${colors.coral}, ${colors.coralLight})`}}>
-                  {exporting && exportType === 'pdf' ? <SpinnerIcon /> : <PDFIcon />}
-                </span>
-                <span style={styles.generateText}>
-                  <span style={styles.generateLabel}>Download PDF</span>
-                  <span style={styles.generateHint}>Print-ready document</span>
-                </span>
-              </button>
-              {content?.contentType === 'LESSON' && (
-                <button
-                  onClick={handleExportPPTX}
-                  style={styles.generateButton}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.transform = 'translateY(-2px)';
-                    e.currentTarget.style.borderColor = colors.terracotta;
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = 'translateY(0)';
-                    e.currentTarget.style.borderColor = `${colors.ink}15`;
-                  }}
-                >
-                  <span style={{...styles.generateIcon, background: `linear-gradient(135deg, ${colors.terracotta}, ${colors.terracottaLight})`}}>
-                    {exporting && exportType === 'pptx' ? <SpinnerIcon /> : <PowerPointIcon />}
-                  </span>
-                  <span style={styles.generateText}>
-                    <span style={styles.generateLabel}>Download PowerPoint</span>
-                    <span style={styles.generateHint}>Presentation slides</span>
-                  </span>
-                </button>
-              )}
-              <button
-                onClick={handleSaveToDrive}
-                style={styles.generateButton}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-2px)';
-                  e.currentTarget.style.borderColor = colors.sage;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.borderColor = `${colors.ink}15`;
-                }}
-              >
-                <span style={{...styles.generateIcon, background: `linear-gradient(135deg, ${colors.sage}, ${colors.sageLight})`}}>
-                  {exporting && exportType === 'drive' ? <SpinnerIcon /> : <GoogleDriveIcon />}
-                </span>
-                <span style={styles.generateText}>
-                  <span style={styles.generateLabel}>Save to Google Drive</span>
-                  <span style={styles.generateHint}>Cloud storage</span>
-                </span>
-              </button>
-            </div>
-          </div>
+          <ExportOptionsCard
+            contentType={content?.contentType}
+            exporting={exporting}
+            exportType={exportType}
+            onExportPDF={handleExportPDF}
+            onExportPPTX={handleExportPPTX}
+            onExportDrive={handleSaveToDrive}
+          />
 
           {/* Quick Stats Card - Like SamplePreviewPage (Hidden on mobile - replaced by mobile action bar) */}
           {!isEditing && (
@@ -2617,6 +2729,54 @@ export default function ContentEditorPage() {
           onUpdated={handleShareUpdated}
         />
       )}
+
+      {/* Header Export Options Modal */}
+      <AnimatePresence>
+        {showExportOptionsModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            style={styles.modalOverlay}
+            onClick={() => setShowExportOptionsModal(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0, y: 10 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: 10 }}
+              style={styles.exportOptionsModal}
+              className="content-editor-modal export-options-modal"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => setShowExportOptionsModal(false)}
+                style={styles.exportOptionsCloseButton}
+                aria-label="Close export options"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              <ExportOptionsCard
+                contentType={content?.contentType}
+                exporting={exporting}
+                exportType={exportType}
+                onExportPDF={() => {
+                  setShowExportOptionsModal(false);
+                  handleExportPDF();
+                }}
+                onExportPPTX={() => {
+                  setShowExportOptionsModal(false);
+                  handleExportPPTX();
+                }}
+                onExportDrive={() => {
+                  setShowExportOptionsModal(false);
+                  handleSaveToDrive();
+                }}
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Export Loading Modal for sidebar exports */}
       <ExportLoadingModal
@@ -3680,6 +3840,30 @@ const styles = {
     justifyContent: 'center',
     zIndex: 1000,
     backdropFilter: 'blur(4px)',
+  },
+  exportOptionsModal: {
+    position: 'relative',
+    width: '92%',
+    maxWidth: '520px',
+    padding: 0,
+    backgroundColor: 'transparent',
+  },
+  exportOptionsCloseButton: {
+    position: 'absolute',
+    top: '12px',
+    right: '12px',
+    width: '32px',
+    height: '32px',
+    borderRadius: '999px',
+    border: `1px solid ${colors.ink}15`,
+    backgroundColor: 'white',
+    color: colors.inkLight,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    cursor: 'pointer',
+    boxShadow: `0 2px 6px ${colors.ink}12`,
+    transition: 'all 0.15s ease',
   },
   modal: {
     backgroundColor: 'white',

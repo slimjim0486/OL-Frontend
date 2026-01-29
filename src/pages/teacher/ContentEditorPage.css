@@ -567,12 +567,9 @@
     justify-content: center;
   }
 
-  /* Make Export menu span full width on first row */
-  .content-editor-header-actions .export-menu-container {
+  /* Make Export button span full width on first row */
+  .content-editor-header-actions .header-export-button {
     grid-column: 1 / -1;
-  }
-
-  .content-editor-header-actions .export-menu-container .export-button {
     width: 100%;
     justify-content: center;
   }

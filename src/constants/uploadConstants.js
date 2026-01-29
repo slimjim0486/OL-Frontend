@@ -2,19 +2,19 @@
 export const SUPPORTED_FILES = {
   'application/pdf': {
     extension: '.pdf',
-    maxSize: 10 * 1024 * 1024, // 10MB
+    maxSize: 25 * 1024 * 1024, // 25MB
     icon: 'FileText',
     label: 'PDF Document',
   },
   'application/vnd.ms-powerpoint': {
     extension: '.ppt',
-    maxSize: 10 * 1024 * 1024, // 10MB
+    maxSize: 25 * 1024 * 1024, // 25MB
     icon: 'FileText',
     label: 'PowerPoint Presentation',
   },
   'application/vnd.openxmlformats-officedocument.presentationml.presentation': {
     extension: '.pptx',
-    maxSize: 10 * 1024 * 1024, // 10MB
+    maxSize: 25 * 1024 * 1024, // 25MB
     icon: 'FileText',
     label: 'PowerPoint Presentation',
   },
@@ -53,8 +53,8 @@ export const ACCEPTED_FILE_TYPES = {
   'text/plain': ['.txt'],
 };
 
-// Maximum file size (10MB)
-export const MAX_FILE_SIZE = 10 * 1024 * 1024;
+// Maximum file size (25MB)
+export const MAX_FILE_SIZE = 25 * 1024 * 1024;
 
 // Subject options for K-8 (values must match backend Prisma Subject enum)
 export const SUBJECTS = [

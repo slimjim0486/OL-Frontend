@@ -11,16 +11,22 @@ import {
 
 /**
  * SessionDurationChart - Average session duration or token usage area chart
- * @param {string} title - Chart title (default: 'Session Duration')
- * @param {string} yAxisLabel - Y-axis label (default: 'Minutes')
- * @param {string} dataKey - Data key to plot (default: 'avgDuration')
+ * @param {string} title - Chart title (default: based on mode)
+ * @param {string} yAxisLabel - Y-axis label (default: based on mode)
+ * @param {string} dataKey - Data key to plot (default: based on mode)
+ * @param {string} secondaryKey - Secondary data key (default: based on mode)
+ * @param {string} secondaryLabel - Label for secondary metric (default: based on mode)
+ * @param {'duration'|'tokens'} mode - Chart mode
  */
 const SessionDurationChart = ({
   data,
   isLoading,
-  title = 'Session Duration',
-  yAxisLabel = 'Minutes',
-  dataKey = 'avgDuration',
+  title,
+  yAxisLabel,
+  dataKey,
+  secondaryKey,
+  secondaryLabel,
+  mode = 'duration',
 }) => {
   if (isLoading) {
     return (
@@ -52,7 +58,11 @@ const SessionDurationChart = ({
     );
   }
 
-  const isTokenMode = dataKey === 'tokensUsed';
+  const isTokenMode = mode === 'tokens';
+  const valueKey = dataKey || (isTokenMode ? 'tokensUsed' : 'avgDuration');
+  const secondaryKeyResolved = secondaryKey || (isTokenMode ? 'operationsCount' : 'totalSessions');
+  const secondaryLabelResolved = secondaryLabel || (isTokenMode ? 'Operations' : 'Sessions');
+  const chartTitle = title || (isTokenMode ? 'Token Usage Over Time' : 'Avg Session Duration');
 
   if (!data || data.length === 0) {
     return (
@@ -80,6 +90,7 @@ const SessionDurationChart = ({
   // Format date for display
   const formatDate = (dateStr) => {
     const date = new Date(dateStr);
+    if (Number.isNaN(date.getTime())) return String(dateStr);
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   };
 
@@ -93,25 +104,21 @@ const SessionDurationChart = ({
   // Transform data based on mode
   const chartData = data.map(d => ({
     date: formatDate(d.date),
-    value: isTokenMode ? (d.tokensUsed || 0) : (d.avgDuration || 0),
-    secondary: isTokenMode ? (d.operationsCount || 0) : (d.totalSessions || 0),
+    value: Number(d?.[valueKey]) || 0,
+    secondary: Number(d?.[secondaryKeyResolved]) || 0,
   }));
 
   // Calculate stats
-  const avgValue = isTokenMode
-    ? Math.round(data.reduce((sum, d) => sum + (d.tokensUsed || 0), 0) / data.length)
-    : Math.round(data.reduce((sum, d) => sum + (d.avgDuration || 0), 0) / data.length);
-  const totalSecondary = isTokenMode
-    ? data.reduce((sum, d) => sum + (d.operationsCount || 0), 0)
-    : data.reduce((sum, d) => sum + (d.totalSessions || 0), 0);
-  const latestValue = isTokenMode
-    ? (data[data.length - 1]?.tokensUsed || 0)
-    : (data[data.length - 1]?.avgDuration || 0);
+  const avgValue = Math.round(
+    data.reduce((sum, d) => sum + (Number(d?.[valueKey]) || 0), 0) / data.length
+  );
+  const totalSecondary = data.reduce((sum, d) => sum + (Number(d?.[secondaryKeyResolved]) || 0), 0);
+  const latestValue = Number(data[data.length - 1]?.[valueKey]) || 0;
 
   return (
     <div className="chart-container">
       <div className="chart-header">
-        <h3>{isTokenMode ? 'Token Usage Over Time' : 'Avg Session Duration'}</h3>
+        <h3>{chartTitle}</h3>
         <div className="chart-stats">
           <span className="stat">
             <strong>Today:</strong> {isTokenMode ? formatNumber(latestValue) : `${latestValue} min`}
@@ -162,8 +169,8 @@ const SessionDurationChart = ({
                 }
                 if (name === 'secondary') {
                   return isTokenMode
-                    ? [value.toLocaleString(), 'Operations']
-                    : [value.toLocaleString(), 'Sessions'];
+                    ? [value.toLocaleString(), secondaryLabelResolved]
+                    : [value.toLocaleString(), secondaryLabelResolved];
                 }
                 return [value, name];
               }}
@@ -185,7 +192,7 @@ const SessionDurationChart = ({
         <div className="summary-item">
           <span className="summary-value">{totalSecondary.toLocaleString()}</span>
           <span className="summary-label">
-            {isTokenMode ? 'Total Operations (30d)' : 'Total Sessions (30d)'}
+            {`Total ${secondaryLabelResolved} (30d)`}
           </span>
         </div>
       </div>

@@ -15,8 +15,11 @@ const EngagementTab = ({ userType = 'families' }) => {
   const [featureAdoption, setFeatureAdoption] = useState([]);
   const [engagementMetrics, setEngagementMetrics] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const isTeacher = userType === 'teachers';
+  const DAYS = 30;
+  const normalizeArray = (value) => Array.isArray(value) ? value : [];
 
   useEffect(() => {
     fetchData();
@@ -24,44 +27,66 @@ const EngagementTab = ({ userType = 'families' }) => {
 
   const fetchData = async () => {
     setIsLoading(true);
+    setError(null);
     try {
       if (isTeacher) {
         // Teacher-specific API calls
         const [tokenUsageRes, activityRes, adoptionRes, overviewRes] = await Promise.all([
-          adminAPI.getTeacherTokenUsageSeries(30),
-          adminAPI.getTeacherActivityBreakdown(30),
+          adminAPI.getTeacherTokenUsageSeries(DAYS),
+          adminAPI.getTeacherActivityBreakdown(DAYS),
           adminAPI.getTeacherFeatureAdoption(),
           adminAPI.getTeacherOverview(),
         ]);
 
-        setSessionDuration(tokenUsageRes?.data || []);
-        setActivityBreakdown(activityRes?.data || []);
+        const tokenSeriesRaw = normalizeArray(tokenUsageRes?.data);
+        const tokenSeries = tokenSeriesRaw.map(point => ({
+          date: point.date,
+          totalTokens: point.totalTokens ?? point.tokensUsed ?? 0,
+          activeTeachers: point.activeTeachers ?? point.operationsCount ?? 0,
+        }));
+
+        const activityData = normalizeArray(activityRes?.data);
+
+        setSessionDuration(tokenSeries);
+        setActivityBreakdown(activityData);
         setPlatformData([]); // Teachers don't have platform tracking
-        setFeatureAdoption(adoptionRes?.data || []);
+        setFeatureAdoption(normalizeArray(adoptionRes?.data));
+
+        const totalTokensUsed = overviewRes?.data?.totalTokensUsed
+          ?? tokenSeries.reduce((sum, d) => sum + (d.totalTokens || 0), 0);
+        const totalOperations = activityData.reduce((sum, d) => sum + (d.count || 0), 0);
+        const avgOperationsPerDay = overviewRes?.data?.avgOperationsPerDay
+          ?? (DAYS > 0 ? Math.round((totalOperations / DAYS) * 10) / 10 : 0);
+        const contentCreated = overviewRes?.data?.contentCreated || 0;
+        const activeTeachers7d = overviewRes?.data?.activeTeachers7d
+          ?? overviewRes?.data?.wau
+          ?? 0;
+
         setEngagementMetrics({
-          totalTokensUsed: overviewRes?.data?.totalTokensUsed || 0,
-          avgOperationsPerDay: overviewRes?.data?.avgOperationsPerDay || 0,
-          contentCreated: overviewRes?.data?.contentCreated || 0,
-          activeTeachers7d: overviewRes?.data?.activeTeachers7d || 0,
+          totalTokensUsed,
+          avgOperationsPerDay,
+          contentCreated,
+          activeTeachers7d,
         });
       } else {
         // Family-specific API calls
         const [sessionRes, activityRes, segmentsRes, adoptionRes, activeRes] = await Promise.all([
-          adminAPI.getSessionDurationSeries(30),
-          adminAPI.getActivityBreakdown(30),
+          adminAPI.getSessionDurationSeries(DAYS),
+          adminAPI.getActivityBreakdown(DAYS),
           adminAPI.getSegments(),
           adminAPI.getFeatureAdoption(),
-          adminAPI.getActiveUsers(30),
+          adminAPI.getActiveUsers(DAYS),
         ]);
 
-        setSessionDuration(sessionRes?.data || []);
-        setActivityBreakdown(activityRes?.data || []);
-        setPlatformData(segmentsRes?.data?.byPlatform || []);
-        setFeatureAdoption(adoptionRes?.data || []);
+        setSessionDuration(normalizeArray(sessionRes?.data));
+        setActivityBreakdown(normalizeArray(activityRes?.data));
+        setPlatformData(normalizeArray(segmentsRes?.data?.byPlatform));
+        setFeatureAdoption(normalizeArray(adoptionRes?.data));
         setEngagementMetrics(activeRes?.data?.engagement);
       }
     } catch (error) {
       console.error('Failed to fetch engagement data:', error);
+      setError(error.message || 'Failed to load engagement data');
     } finally {
       setIsLoading(false);
     }
@@ -109,7 +134,7 @@ const EngagementTab = ({ userType = 'families' }) => {
             <KPICard
               title="Content Created"
               value={contentCreated.toLocaleString()}
-              subtitle="Total items generated"
+              subtitle="Last 30 days"
               color="#8b5cf6"
               isLoading={isLoading}
             />
@@ -140,14 +165,14 @@ const EngagementTab = ({ userType = 'families' }) => {
             <KPICard
               title="Lessons Completed"
               value={lessonsCompleted.toLocaleString()}
-              subtitle="Today"
+              subtitle="Last 30 days"
               color="#8b5cf6"
               isLoading={isLoading}
             />
             <KPICard
               title="XP Awarded"
               value={totalXpAwarded.toLocaleString()}
-              subtitle="Today"
+              subtitle="Last 30 days"
               color="#f59e0b"
               isLoading={isLoading}
             />
@@ -162,8 +187,10 @@ const EngagementTab = ({ userType = 'families' }) => {
             data={sessionDuration}
             isLoading={isLoading}
             title={isTeacher ? 'Token Usage Over Time' : 'Session Duration'}
-            yAxisLabel={isTeacher ? 'Tokens' : 'Minutes'}
-            dataKey={isTeacher ? 'tokensUsed' : 'avgDuration'}
+            mode={isTeacher ? 'tokens' : 'duration'}
+            dataKey={isTeacher ? 'totalTokens' : 'avgDuration'}
+            secondaryKey={isTeacher ? 'activeTeachers' : 'totalSessions'}
+            secondaryLabel={isTeacher ? 'Active Teachers' : 'Sessions'}
           />
         </div>
         <div className="chart-col small">
@@ -194,6 +221,13 @@ const EngagementTab = ({ userType = 'families' }) => {
                 {[...Array(4)].map((_, i) => (
                   <div key={i} className="skeleton-row" />
                 ))}
+              </div>
+            ) : error ? (
+              <div className="empty-state">
+                {error}
+                <div className="retry-wrapper">
+                  <button className="retry-btn" onClick={fetchData}>Retry</button>
+                </div>
               </div>
             ) : featureAdoption.length === 0 ? (
               <div className="empty-state">No adoption data available</div>
@@ -309,6 +343,20 @@ const EngagementTab = ({ userType = 'families' }) => {
           padding: 40px;
           text-align: center;
           color: #6b7280;
+        }
+
+        .retry-wrapper {
+          margin-top: 12px;
+        }
+
+        .retry-btn {
+          padding: 8px 14px;
+          background: #2d2d44;
+          border: 2px solid #3d3d5c;
+          border-radius: 8px;
+          color: #ffffff;
+          font-size: 0.8125rem;
+          cursor: pointer;
         }
 
         .adoption-list {

@@ -283,43 +283,63 @@ const ContentListPage = () => {
       subtitle={pageInfo.subtitle}
       headerActions={headerActions}
     >
-      {/* Stats Cards */}
+      {/* Stats Cards - Clickable to filter by type */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8"
       >
-        <div className="teacher-stat-card">
+        <button
+          onClick={() => handleFilterChange('contentType', '')}
+          className={`teacher-stat-card text-left cursor-pointer transition-all hover:shadow-teacher-lg hover:border-teacher-chalk/30 ${
+            filters.contentType === '' ? 'ring-2 ring-teacher-ink ring-offset-2' : ''
+          }`}
+        >
           <div className="flex items-center justify-between mb-2">
             <FolderOpen className="w-5 h-5 sm:w-6 sm:h-6 text-teacher-ink" />
           </div>
           <p className="text-xl sm:text-2xl font-bold text-teacher-ink">{totalContent}</p>
           <p className="text-xs sm:text-sm text-teacher-inkLight">{t('content.totalContent')}</p>
-        </div>
+        </button>
 
-        <div className="teacher-stat-card">
+        <button
+          onClick={() => handleFilterChange('contentType', 'LESSON')}
+          className={`teacher-stat-card text-left cursor-pointer transition-all hover:shadow-teacher-lg hover:border-teacher-chalk/30 ${
+            filters.contentType === 'LESSON' ? 'ring-2 ring-teacher-chalk ring-offset-2' : ''
+          }`}
+        >
           <div className="flex items-center justify-between mb-2">
             <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-teacher-chalk" />
           </div>
           <p className="text-xl sm:text-2xl font-bold text-teacher-chalk">{stats?.byType?.LESSON || 0}</p>
           <p className="text-xs sm:text-sm text-teacher-inkLight">{t('content.filter.lessons')}</p>
-        </div>
+        </button>
 
-        <div className="teacher-stat-card">
+        <button
+          onClick={() => handleFilterChange('contentType', 'QUIZ')}
+          className={`teacher-stat-card text-left cursor-pointer transition-all hover:shadow-teacher-lg hover:border-teacher-chalk/30 ${
+            filters.contentType === 'QUIZ' ? 'ring-2 ring-teacher-sage ring-offset-2' : ''
+          }`}
+        >
           <div className="flex items-center justify-between mb-2">
             <ClipboardCheck className="w-5 h-5 sm:w-6 sm:h-6 text-teacher-sage" />
           </div>
           <p className="text-xl sm:text-2xl font-bold text-teacher-sage">{stats?.byType?.QUIZ || 0}</p>
           <p className="text-xs sm:text-sm text-teacher-inkLight">{t('content.filter.quizzes')}</p>
-        </div>
+        </button>
 
-        <div className="teacher-stat-card">
+        <button
+          onClick={() => handleFilterChange('contentType', 'FLASHCARD_DECK')}
+          className={`teacher-stat-card text-left cursor-pointer transition-all hover:shadow-teacher-lg hover:border-teacher-chalk/30 ${
+            filters.contentType === 'FLASHCARD_DECK' ? 'ring-2 ring-teacher-gold ring-offset-2' : ''
+          }`}
+        >
           <div className="flex items-center justify-between mb-2">
             <Layers className="w-5 h-5 sm:w-6 sm:h-6 text-teacher-gold" />
           </div>
           <p className="text-xl sm:text-2xl font-bold text-teacher-gold">{stats?.byType?.FLASHCARD_DECK || 0}</p>
           <p className="text-xs sm:text-sm text-teacher-inkLight">{t('content.filter.flashcards')}</p>
-        </div>
+        </button>
       </motion.div>
 
       {/* Filters */}

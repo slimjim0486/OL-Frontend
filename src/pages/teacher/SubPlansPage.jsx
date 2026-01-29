@@ -101,6 +101,7 @@ const CreateSubPlanModal = ({
   getRootProps,
   getInputProps,
   quota,
+  isTrialActive,
   onClose,
   onToggleLessonSelection,
   onGeneratePlan,
@@ -1812,6 +1813,7 @@ const SubPlansPage = () => {
               getRootProps={getRootProps}
               getInputProps={getInputProps}
               quota={quota}
+              isTrialActive={isTrialActive}
               onClose={handleCloseModal}
               onToggleLessonSelection={toggleLessonSelection}
               onGeneratePlan={handleGeneratePlan}

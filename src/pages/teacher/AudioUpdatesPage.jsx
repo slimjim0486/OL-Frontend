@@ -247,6 +247,7 @@ const CreateAudioUpdateModal = ({
   getRootProps,
   getInputProps,
   quota,
+  isTrialActive,
   actionLoading,
   onClose,
   onToggleLessonSelection,
@@ -1706,6 +1707,7 @@ const AudioUpdatesPage = () => {
               getRootProps={getRootProps}
               getInputProps={getInputProps}
               quota={quota}
+              isTrialActive={isTrialActive}
               actionLoading={actionLoading}
               onClose={handleCloseModal}
               onToggleLessonSelection={toggleLessonSelection}

@@ -129,6 +129,7 @@ const CreateIEPGoalsModal = ({
   disabilityCategories,
   subjectAreas,
   quota,
+  isTrialActive,
   onClose,
   onGenerateGoals,
   onRegenerate,
@@ -1190,6 +1191,7 @@ const IEPGoalsPage = () => {
               disabilityCategories={disabilityCategories}
               subjectAreas={subjectAreas}
               quota={quota}
+              isTrialActive={isTrialActive}
               onClose={handleCloseModal}
               onGenerateGoals={handleGenerateGoals}
               onRegenerate={handleRegenerate}

@@ -482,10 +482,12 @@ const ClassicDashboardContent = ({
               {recentContent.map((item) => {
                 const config = contentTypeConfig[item.contentType] || contentTypeConfig.LESSON;
                 const Icon = config.icon;
-                // Route flashcard decks to the dedicated flashcard view page
+                // Route flashcard decks and quizzes to dedicated view pages
                 const viewPath = item.contentType === 'FLASHCARD_DECK'
                   ? buildPath(`/teacher/flashcards/${item.id}`)
-                  : buildPath(`/teacher/content/${item.id}`);
+                  : item.contentType === 'QUIZ'
+                    ? buildPath(`/teacher/quiz/${item.id}`)
+                    : buildPath(`/teacher/content/${item.id}`);
 
                 return (
                   <Link

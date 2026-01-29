@@ -1581,6 +1581,21 @@ export default function ContentEditorPage() {
                   <Play className="w-4 h-4" style={{ marginRight: '6px' }} /> Study Mode
                 </Link>
               )}
+              {/* Take Quiz button for quiz content */}
+              {content?.contentType === 'QUIZ' && content?.quizContent?.questions?.length > 0 && (
+                <Link
+                  to={buildPath(`/teacher/quiz/${id}`)}
+                  style={{
+                    ...styles.primaryButton,
+                    background: `linear-gradient(135deg, ${colors.chalk}, ${colors.chalkLight})`,
+                    textDecoration: 'none',
+                    display: 'inline-flex',
+                  }}
+                  className="header-quiz-button"
+                >
+                  <Play className="w-4 h-4" style={{ marginRight: '6px' }} /> Take Quiz
+                </Link>
+              )}
               <button
                 onClick={() => setShowExportOptionsModal(true)}
                 style={styles.secondaryButton}

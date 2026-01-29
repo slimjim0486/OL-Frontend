@@ -435,7 +435,7 @@ const GenerateQuizPage = () => {
       });
 
       if (result.success) {
-        navigate(`/teacher/content/${result.data.id}`);
+        navigate(buildPath(`/teacher/quiz/${result.data.id}`));
       } else {
         throw new Error(result.error || 'Failed to save quiz');
       }
@@ -961,35 +961,6 @@ const GenerateQuizPage = () => {
                     );
                   })}
 
-                  {/* Action Buttons */}
-                  <div className="flex gap-3 pt-4 border-t border-teacher-ink/10">
-                    <button
-                      onClick={handleSaveQuiz}
-                      disabled={saving}
-                      className="flex-1 py-2.5 px-4 bg-teacher-chalk text-white font-medium rounded-xl hover:bg-teacher-chalkLight disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-colors"
-                    >
-                      {saving ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          Saving...
-                        </>
-                      ) : (
-                        <>
-                          <Save className="w-4 h-4" />
-                          Save Quiz
-                        </>
-                      )}
-                    </button>
-                    {savedContentId && (
-                      <Link
-                        to={buildPath(`/teacher/content/${savedContentId}`)}
-                        className="py-2.5 px-4 border border-teacher-ink/10 text-teacher-ink font-medium rounded-xl hover:bg-teacher-paper flex items-center justify-center gap-2 transition-colors"
-                      >
-                        <FileText className="w-4 h-4" />
-                        View
-                      </Link>
-                    )}
-                  </div>
                 </div>
               )}
             </div>
@@ -1008,6 +979,65 @@ const GenerateQuizPage = () => {
           <span>Quiz generation uses approximately 1.5-2K credits</span>
         </div>
       </div>
+
+      {/* Sticky Action Bar - appears when quiz is generated */}
+      <AnimatePresence>
+        {generatedQuiz && (
+          <motion.div
+            initial={{ y: 100, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 100, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+            className="fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-lg border-t border-teacher-ink/10 shadow-2xl"
+          >
+            <div className="max-w-5xl mx-auto px-4 py-4">
+              <div className="flex items-center justify-between gap-4">
+                {/* Quiz summary */}
+                <div className="hidden sm:flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teacher-gold to-teacher-goldLight flex items-center justify-center">
+                    <FileQuestion className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-teacher-ink">{generatedQuiz.title || 'Generated Quiz'}</h4>
+                    <p className="text-sm text-teacher-inkLight">
+                      {generatedQuiz.questions?.length || 0} questions • {generatedQuiz.totalPoints || generatedQuiz.questions?.length || 0} points
+                    </p>
+                  </div>
+                </div>
+
+                {/* Action buttons */}
+                <div className="flex items-center gap-3 flex-1 sm:flex-none justify-end">
+                  <button
+                    onClick={handleRegenerateQuiz}
+                    disabled={generating}
+                    className="px-4 py-2.5 border border-teacher-ink/20 text-teacher-ink font-medium rounded-xl hover:bg-teacher-paper disabled:opacity-50 flex items-center gap-2 transition-colors"
+                  >
+                    <RefreshCw className={`w-4 h-4 ${generating ? 'animate-spin' : ''}`} />
+                    <span className="hidden sm:inline">Regenerate</span>
+                  </button>
+                  <button
+                    onClick={handleSaveQuiz}
+                    disabled={saving}
+                    className="px-6 py-2.5 bg-gradient-to-r from-teacher-chalk to-teacher-chalkLight text-white font-semibold rounded-xl hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 transition-all"
+                  >
+                    {saving ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <span className="hidden sm:inline">Saving...</span>
+                      </>
+                    ) : (
+                      <>
+                        <BookOpen className="w-5 h-5" />
+                        Save & Take Quiz
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Credit Limit Modal */}
       <TeacherCreditLimitModal

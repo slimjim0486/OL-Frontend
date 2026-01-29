@@ -452,10 +452,12 @@ const ContentListPage = () => {
             const typeConfig = CONTENT_TYPES[item.contentType] || CONTENT_TYPES.LESSON;
             const statusConfig = STATUS_BADGES[item.status] || STATUS_BADGES.DRAFT;
             const Icon = typeConfig.icon;
-            // Route flashcard decks to the dedicated flashcard view page
+            // Route flashcard decks and quizzes to dedicated view pages
             const viewPath = item.contentType === 'FLASHCARD_DECK'
               ? buildPath(`/teacher/flashcards/${item.id}`)
-              : buildPath(`/teacher/content/${item.id}`);
+              : item.contentType === 'QUIZ'
+                ? buildPath(`/teacher/quiz/${item.id}`)
+                : buildPath(`/teacher/content/${item.id}`);
 
             return (
               <motion.div

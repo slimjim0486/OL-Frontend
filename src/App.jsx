@@ -126,6 +126,7 @@ const MySharedPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-sh
 const GenerateQuizPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/GenerateQuizPage'));
 const GenerateFlashcardsPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/GenerateFlashcardsPage'));
 const FlashcardViewPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/FlashcardViewPage'));
+const QuizViewPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/QuizViewPage'));
 const AudioUpdatesPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/AudioUpdatesPage'));
 const SubPlansPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/SubPlansPage'));
 const SubPlanDetailPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/SubPlanDetailPage'));
@@ -561,6 +562,16 @@ const teacherRoutes = [
         element: (
             <ProtectedTeacherRoute>
                 <FlashcardViewPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // Quiz View (standalone view for quizzes)
+    {
+        path: 'quiz/:id',
+        element: (
+            <ProtectedTeacherRoute>
+                <QuizViewPage />
             </ProtectedTeacherRoute>
         ),
     },

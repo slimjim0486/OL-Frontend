@@ -8,10 +8,10 @@ import { useDownloadNotificationContext } from '../../components/teacher/downloa
 import SaveAsTemplateModal from '../../components/teacher/SaveAsTemplateModal';
 import ShareContentModal from '../../components/teacher/sharing/ShareContentModal';
 import RemixAttribution from '../../components/teacher/sharing/RemixAttribution';
-import SuggestionsPanel from '../../components/teacher/suggestions/SuggestionsPanel';
+// import SuggestionsPanel from '../../components/teacher/suggestions/SuggestionsPanel';
 import './ContentEditorPage.css';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
-import { useLessonSuggestions } from '../../hooks/useLessonSuggestions';
+// import { useLessonSuggestions } from '../../hooks/useLessonSuggestions';
 import {
   Eye,
   BookOpen,
@@ -860,10 +860,10 @@ export default function ContentEditorPage() {
 
   const { notifyDownload } = useDownloadNotificationContext();
 
-  const lessonSuggestions = useLessonSuggestions(
-    content?.contentType === 'LESSON' ? id : null,
-    { autoFetch: content?.contentType === 'LESSON' }
-  );
+  // const lessonSuggestions = useLessonSuggestions(
+  //   content?.contentType === 'LESSON' ? id : null,
+  //   { autoFetch: content?.contentType === 'LESSON' }
+  // );
 
   // Detect mobile viewport
   useEffect(() => {
@@ -1010,42 +1010,43 @@ export default function ContentEditorPage() {
     }
   };
 
-  const handleRefreshSuggestions = async () => {
-    try {
-      await lessonSuggestions.triggerAnalysis();
-      await lessonSuggestions.fetchSuggestions();
-    } catch (err) {
-      console.warn('Failed to refresh suggestions', err);
-    }
-  };
+  // Suggestions handlers temporarily disabled
+  // const handleRefreshSuggestions = async () => {
+  //   try {
+  //     await lessonSuggestions.triggerAnalysis();
+  //     await lessonSuggestions.fetchSuggestions();
+  //   } catch (err) {
+  //     console.warn('Failed to refresh suggestions', err);
+  //   }
+  // };
 
-  const handleApplySuggestion = (suggestion) => {
-    if (!suggestion?.id) return;
-    lessonSuggestions.recordInteraction(suggestion.id, 'APPLIED');
-    setIsEditing(true);
-    showSuccessNotice('Suggestion marked as applied. Edit mode is ready for updates.', { duration: 4000 });
-  };
+  // const handleApplySuggestion = (suggestion) => {
+  //   if (!suggestion?.id) return;
+  //   lessonSuggestions.recordInteraction(suggestion.id, 'APPLIED');
+  //   setIsEditing(true);
+  //   showSuccessNotice('Suggestion marked as applied. Edit mode is ready for updates.', { duration: 4000 });
+  // };
 
-  const handleDiscussSuggestion = (suggestion) => {
-    if (!suggestion?.id) return;
-    lessonSuggestions.recordInteraction(suggestion.id, 'BRAINSTORM_CLICKED');
-    const prompt = `I want to improve my lesson \"${content?.title || 'this lesson'}\". Suggestion: ${suggestion.title}. ${suggestion.summary} Can you help me brainstorm concrete steps and examples?`;
-    navigate(buildPath('/teacher/brainstorm'), {
-      state: {
-        prefillPrompt: prompt,
-        lessonId: id,
-      },
-    });
-  };
+  // const handleDiscussSuggestion = (suggestion) => {
+  //   if (!suggestion?.id) return;
+  //   lessonSuggestions.recordInteraction(suggestion.id, 'BRAINSTORM_CLICKED');
+  //   const prompt = `I want to improve my lesson \"${content?.title || 'this lesson'}\". Suggestion: ${suggestion.title}. ${suggestion.summary} Can you help me brainstorm concrete steps and examples?`;
+  //   navigate(buildPath('/teacher/brainstorm'), {
+  //     state: {
+  //       prefillPrompt: prompt,
+  //       lessonId: id,
+  //     },
+  //   });
+  // };
 
-  const handleExpandSuggestion = (suggestion) => {
-    if (!suggestion?.id) return;
-    lessonSuggestions.recordInteraction(suggestion.id, 'EXPANDED');
-  };
+  // const handleExpandSuggestion = (suggestion) => {
+  //   if (!suggestion?.id) return;
+  //   lessonSuggestions.recordInteraction(suggestion.id, 'EXPANDED');
+  // };
 
-  const handleUpgradeSuggestions = () => {
-    navigate(buildPath('/teacher/billing?tab=upgrade'));
-  };
+  // const handleUpgradeSuggestions = () => {
+  //   navigate(buildPath('/teacher/billing?tab=upgrade'));
+  // };
 
   const clearSuccessNotice = () => {
     setSuccessMessage(null);
@@ -1546,7 +1547,7 @@ export default function ContentEditorPage() {
   const TypeIcon = contentTypeConfig[content?.contentType]?.icon || LessonIcon;
   const typeConfig = contentTypeConfig[content?.contentType] || contentTypeConfig.LESSON;
   const statusInfo = statusConfig[content?.status] || statusConfig.DRAFT;
-  const showSuggestions = content?.contentType === 'LESSON' && !isEditing;
+  // const showSuggestions = content?.contentType === 'LESSON' && !isEditing;
 
   return (
     <div style={styles.container} className="content-editor-container">
@@ -2064,25 +2065,6 @@ export default function ContentEditorPage() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.4, delay: 0.2 }}
         >
-          {showSuggestions && isMobile && (
-            <div className="mb-4">
-              <SuggestionsPanel
-                status={lessonSuggestions.status}
-                suggestions={lessonSuggestions.suggestions}
-                isLoading={lessonSuggestions.isLoading}
-                isAnalyzing={lessonSuggestions.isAnalyzing}
-                error={lessonSuggestions.error}
-                teacherTier={teacher?.subscriptionTier}
-                onRefresh={handleRefreshSuggestions}
-                onApply={handleApplySuggestion}
-                onDismiss={lessonSuggestions.dismissSuggestion}
-                onDiscuss={handleDiscussSuggestion}
-                onExpand={handleExpandSuggestion}
-                onUpgrade={handleUpgradeSuggestions}
-                variant="mobile"
-              />
-            </div>
-          )}
           {/* Edit Mode Fields */}
           {isEditing && (
             <>
@@ -2476,24 +2458,6 @@ export default function ContentEditorPage() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.4, delay: 0.3 }}
         >
-          {showSuggestions && !isMobile && (
-            <div style={{ marginBottom: '20px' }}>
-              <SuggestionsPanel
-                status={lessonSuggestions.status}
-                suggestions={lessonSuggestions.suggestions}
-                isLoading={lessonSuggestions.isLoading}
-                isAnalyzing={lessonSuggestions.isAnalyzing}
-                error={lessonSuggestions.error}
-                teacherTier={teacher?.subscriptionTier}
-                onRefresh={handleRefreshSuggestions}
-                onApply={handleApplySuggestion}
-                onDismiss={lessonSuggestions.dismissSuggestion}
-                onDiscuss={handleDiscussSuggestion}
-                onExpand={handleExpandSuggestion}
-                onUpgrade={handleUpgradeSuggestions}
-              />
-            </div>
-          )}
           {/* Export Options */}
           <ExportOptionsCard
             contentType={content?.contentType}

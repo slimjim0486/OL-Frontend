@@ -4,10 +4,12 @@
         xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
         http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
 
+  <!-- ===== MAIN LANDING PAGES ===== -->
+
   <!-- Main Landing Page (Parents/Students) -->
   <url>
     <loc>https://orbitlearn.app/</loc>
-    <lastmod>2026-01-24</lastmod>
+    <lastmod>2026-01-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -15,23 +17,41 @@
   <!-- Teacher Portal Landing Page -->
   <url>
     <loc>https://orbitlearn.app/teacher</loc>
-    <lastmod>2026-01-24</lastmod>
+    <lastmod>2026-01-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
 
-  <!-- Blog / Resources -->
+  <!-- Teacher Special Education Landing Page -->
   <url>
-    <loc>https://orbitlearn.app/blog</loc>
-    <lastmod>2026-01-24</lastmod>
-    <changefreq>weekly</changefreq>
+    <loc>https://orbitlearn.app/teacher/special-ed</loc>
+    <lastmod>2026-01-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- ===== INFORMATIONAL PAGES ===== -->
+
+  <!-- How It Works -->
+  <url>
+    <loc>https://orbitlearn.app/how-it-works</loc>
+    <lastmod>2026-01-30</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <!-- About Page -->
   <url>
     <loc>https://orbitlearn.app/about</loc>
-    <lastmod>2026-01-24</lastmod>
+    <lastmod>2026-01-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- FAQ Page -->
+  <url>
+    <loc>https://orbitlearn.app/faq</loc>
+    <lastmod>2026-01-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -39,37 +59,25 @@
   <!-- Contact Page -->
   <url>
     <loc>https://orbitlearn.app/contact</loc>
-    <lastmod>2026-01-24</lastmod>
+    <lastmod>2026-01-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
 
-  <!-- Legal Pages -->
+  <!-- Glossary Page -->
   <url>
-    <loc>https://orbitlearn.app/privacy-policy</loc>
-    <lastmod>2026-01-24</lastmod>
+    <loc>https://orbitlearn.app/glossary</loc>
+    <lastmod>2026-01-30</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
+    <priority>0.6</priority>
   </url>
 
-  <url>
-    <loc>https://orbitlearn.app/terms</loc>
-    <lastmod>2026-01-24</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
+  <!-- ===== PRICING PAGES ===== -->
 
-  <url>
-    <loc>https://orbitlearn.app/coppa</loc>
-    <lastmod>2026-01-24</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-
-  <!-- Pricing Page -->
+  <!-- Family Pricing -->
   <url>
     <loc>https://orbitlearn.app/pricing</loc>
-    <lastmod>2026-01-24</lastmod>
+    <lastmod>2026-01-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -77,9 +85,90 @@
   <!-- Teacher Pricing -->
   <url>
     <loc>https://orbitlearn.app/teacher/pricing</loc>
-    <lastmod>2026-01-24</lastmod>
+    <lastmod>2026-01-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+
+  <!-- ===== BLOG / RESOURCES ===== -->
+
+  <!-- Blog Index -->
+  <url>
+    <loc>https://orbitlearn.app/blog</loc>
+    <lastmod>2026-01-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Blog Post: 6am Text Substitute Plans -->
+  <url>
+    <loc>https://orbitlearn.app/blog/6am-text-substitute-plans-forever</loc>
+    <lastmod>2026-01-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Teacher AI Confession Sunday Planning -->
+  <url>
+    <loc>https://orbitlearn.app/blog/teacher-ai-confession-sunday-planning</loc>
+    <lastmod>2026-01-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Teacher Grading Hidden Cost Weekend Reckoning -->
+  <url>
+    <loc>https://orbitlearn.app/blog/teacher-grading-hidden-cost-weekend-reckoning</loc>
+    <lastmod>2026-01-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Curriculum Choice Expat Parents Guide -->
+  <url>
+    <loc>https://orbitlearn.app/blog/curriculum-choice-expat-parents-guide</loc>
+    <lastmod>2026-01-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Teacher Isolation Loneliest Profession -->
+  <url>
+    <loc>https://orbitlearn.app/blog/teacher-isolation-loneliest-profession</loc>
+    <lastmod>2026-01-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Differentiation Impossible Standard Teacher Story -->
+  <url>
+    <loc>https://orbitlearn.app/blog/differentiation-impossible-standard-teacher-story</loc>
+    <lastmod>2026-01-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- ===== LEGAL PAGES ===== -->
+
+  <url>
+    <loc>https://orbitlearn.app/privacy-policy</loc>
+    <lastmod>2026-01-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+
+  <url>
+    <loc>https://orbitlearn.app/terms</loc>
+    <lastmod>2026-01-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+
+  <url>
+    <loc>https://orbitlearn.app/coppa</loc>
+    <lastmod>2026-01-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
   </url>
 
 </urlset>

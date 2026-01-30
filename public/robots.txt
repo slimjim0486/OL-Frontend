@@ -39,7 +39,7 @@ Disallow: /teacher/usage
 Disallow: /teacher/help
 
 # Allow teacher landing page and pricing for SEO
-Allow: /teacher$
+Allow: /teacher
 Allow: /teacher/pricing
 
 # Sitemap location

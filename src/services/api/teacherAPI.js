@@ -1067,6 +1067,30 @@ export const teacherAPI = {
   },
 
   /**
+   * Generate or fetch daily teaching trivia
+   * @param {Object} data - { topic?, theme?, difficulty?, force? }
+   */
+  generateTrivia: async (data = {}) => {
+    return teacherRequest('/games/trivia', {
+      method: 'POST',
+      body: JSON.stringify(data),
+      timeout: GENERATION_TIMEOUT,
+    });
+  },
+
+  /**
+   * Generate or fetch daily crossword puzzle
+   * @param {Object} data - { topic?, difficulty?, force? }
+   */
+  generateCrossword: async (data = {}) => {
+    return teacherRequest('/games/crossword', {
+      method: 'POST',
+      body: JSON.stringify(data),
+      timeout: GENERATION_TIMEOUT,
+    });
+  },
+
+  /**
    * Analyze content
    */
   analyzeContent: async (content, options = {}) => {

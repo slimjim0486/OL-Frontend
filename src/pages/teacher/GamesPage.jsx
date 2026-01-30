@@ -2,14 +2,19 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
+  ArrowRight,
   BookOpen,
   CheckCircle2,
+  Circle,
   Dice5,
   Flag,
   Gamepad2,
   GraduationCap,
+  Grid3X3,
+  HelpCircle,
   Lightbulb,
   RefreshCw,
+  RotateCcw,
   Shuffle,
   Sparkles,
   Star,
@@ -17,6 +22,7 @@ import {
   Trophy,
   Users,
   Wand2,
+  XCircle,
   Zap,
 } from 'lucide-react';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
@@ -195,7 +201,30 @@ const icebreakerCategories = [
   { id: 'wordAssociation', label: 'Word Association', icon: Wand2, duration: '2-4 min' },
 ];
 
-const gamesTabs = [
+const mainTabs = [
+  {
+    id: 'for-me',
+    label: 'For Me',
+    description: 'Teacher-only brain breaks and personal puzzles.',
+    icon: Sparkles,
+    color: 'from-teacher-gold to-teacher-terracotta',
+    bgColor: 'bg-teacher-gold/10',
+    borderColor: 'border-teacher-gold/30',
+    iconColor: 'text-teacher-gold',
+  },
+  {
+    id: 'for-students',
+    label: 'For Students',
+    description: 'Student-ready activities for quick engagement.',
+    icon: GraduationCap,
+    color: 'from-teacher-sage to-teacher-sageLight',
+    bgColor: 'bg-teacher-sage/10',
+    borderColor: 'border-teacher-sage/30',
+    iconColor: 'text-teacher-sage',
+  },
+];
+
+const forMeTabs = [
   {
     id: 'daily',
     label: 'Daily Challenges',
@@ -206,6 +235,29 @@ const gamesTabs = [
     borderColor: 'border-teacher-gold/30',
     iconColor: 'text-teacher-gold',
   },
+  {
+    id: 'trivia',
+    label: 'Teaching Trivia',
+    description: 'Five quick questions about pedagogy and classroom culture.',
+    icon: Lightbulb,
+    color: 'from-teacher-terracotta to-teacher-terracottaLight',
+    bgColor: 'bg-teacher-terracotta/10',
+    borderColor: 'border-teacher-terracotta/30',
+    iconColor: 'text-teacher-terracotta',
+  },
+  {
+    id: 'crossword',
+    label: 'Quick Crossword',
+    description: 'A compact, education-themed crossword for a coffee break.',
+    icon: BookOpen,
+    color: 'from-teacher-chalk to-teacher-chalkLight',
+    bgColor: 'bg-teacher-chalk/10',
+    borderColor: 'border-teacher-chalk/30',
+    iconColor: 'text-teacher-chalk',
+  },
+];
+
+const forStudentTabs = [
   {
     id: 'classroom',
     label: 'Classroom Games',
@@ -1177,6 +1229,859 @@ const IcebreakerGenerator = () => {
   );
 };
 
+const FALLBACK_TRIVIA = {
+  title: 'Classroom Wisdom',
+  theme: 'Teaching Best Practices',
+  questions: [
+    {
+      question: 'What does "scaffolding" mean in educational terms?',
+      options: [
+        'Building furniture for classrooms',
+        'Providing temporary support structures for learning',
+        'Creating lesson plan outlines',
+        'Organizing student desks',
+      ],
+      correctIndex: 1,
+      explanation: 'Scaffolding refers to temporary instructional support that helps students achieve learning goals they couldn\'t reach independently.',
+    },
+    {
+      question: 'The "Zone of Proximal Development" was introduced by which theorist?',
+      options: ['Jean Piaget', 'Lev Vygotsky', 'John Dewey', 'Maria Montessori'],
+      correctIndex: 1,
+      explanation: 'Vygotsky\'s ZPD describes the space between what a learner can do independently and what they can achieve with guidance.',
+    },
+    {
+      question: 'What is a "formative assessment"?',
+      options: [
+        'A final exam at the end of a unit',
+        'An ongoing assessment during learning',
+        'A standardized state test',
+        'A student self-evaluation',
+      ],
+      correctIndex: 1,
+      explanation: 'Formative assessments are low-stakes checks during instruction that help teachers adjust their teaching in real-time.',
+    },
+    {
+      question: 'What does IEP stand for?',
+      options: [
+        'Individual Education Plan',
+        'Integrated Educational Program',
+        'Inclusive Education Policy',
+        'Instructional Evaluation Process',
+      ],
+      correctIndex: 0,
+      explanation: 'An IEP is a legal document that outlines specialized instruction and services for students with disabilities.',
+    },
+    {
+      question: 'Which teaching strategy involves students teaching each other?',
+      options: ['Direct instruction', 'Peer tutoring', 'Lecture method', 'Rote learning'],
+      correctIndex: 1,
+      explanation: 'Peer tutoring leverages student collaboration and can benefit both the tutor and tutee.',
+    },
+  ],
+};
+
+const TeacherTriviaGame = () => {
+  const [trivia, setTrivia] = useState(FALLBACK_TRIVIA);
+  const [topic, setTopic] = useState('');
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [isDailyLoading, setIsDailyLoading] = useState(true);
+  const [generationError, setGenerationError] = useState(null);
+  const [dailyLoadMessage, setDailyLoadMessage] = useState(null);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [selectedAnswer, setSelectedAnswer] = useState(null);
+  const [showExplanation, setShowExplanation] = useState(false);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [answeredQuestions, setAnsweredQuestions] = useState(new Set());
+  const hasInteractedRef = useRef(false);
+
+  const currentQuestion = trivia.questions[currentQuestionIndex];
+  const isGameComplete = answeredQuestions.size === trivia.questions.length;
+  const hasAnswered = answeredQuestions.has(currentQuestionIndex);
+
+  const resetGame = useCallback((nextTrivia) => {
+    setTrivia(nextTrivia);
+    setCurrentQuestionIndex(0);
+    setSelectedAnswer(null);
+    setShowExplanation(false);
+    setCorrectCount(0);
+    setAnsweredQuestions(new Set());
+  }, []);
+
+  const handleGenerateTrivia = useCallback(async () => {
+    if (isGenerating) return;
+    hasInteractedRef.current = true;
+    setIsGenerating(true);
+    setGenerationError(null);
+
+    try {
+      const response = await teacherAPI.generateTrivia({
+        topic: topic.trim() || undefined,
+        force: true,
+      });
+      const nextTrivia = response?.data;
+      if (!nextTrivia?.questions?.length) {
+        throw new Error('No trivia returned');
+      }
+      resetGame(nextTrivia);
+    } catch (error) {
+      console.error('Trivia generation failed:', error);
+      const quotaExceeded = error?.code === 'QUOTA_EXCEEDED' || error?.status === 402;
+      if (quotaExceeded) {
+        setGenerationError(error.message || 'You are out of credits for AI generation.');
+        return;
+      }
+      resetGame(FALLBACK_TRIVIA);
+      setGenerationError('AI is taking a break — here\'s a backup quiz.');
+    } finally {
+      setIsGenerating(false);
+    }
+  }, [isGenerating, resetGame, topic]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadDailyTrivia = async () => {
+      setIsDailyLoading(true);
+      setDailyLoadMessage(null);
+
+      try {
+        const response = await teacherAPI.generateTrivia({});
+        const nextTrivia = response?.data;
+        if (!nextTrivia?.questions?.length) {
+          throw new Error('Daily trivia missing');
+        }
+        if (!hasInteractedRef.current && isMounted) {
+          resetGame(nextTrivia);
+        }
+      } catch (error) {
+        console.error('Daily trivia load failed:', error);
+        if (!hasInteractedRef.current && isMounted) {
+          resetGame(FALLBACK_TRIVIA);
+        }
+        if (isMounted) {
+          setDailyLoadMessage('Could not load the daily trivia.');
+        }
+      } finally {
+        if (isMounted) {
+          setIsDailyLoading(false);
+        }
+      }
+    };
+
+    void loadDailyTrivia();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [resetGame]);
+
+  const handleSelectAnswer = (index) => {
+    if (hasAnswered) return;
+    setSelectedAnswer(index);
+  };
+
+  const handleSubmitAnswer = () => {
+    if (selectedAnswer === null || hasAnswered) return;
+    const isCorrect = selectedAnswer === currentQuestion.correctIndex;
+    if (isCorrect) {
+      setCorrectCount((prev) => prev + 1);
+    }
+    setAnsweredQuestions((prev) => new Set(prev).add(currentQuestionIndex));
+    setShowExplanation(true);
+  };
+
+  const handleNextQuestion = () => {
+    if (currentQuestionIndex < trivia.questions.length - 1) {
+      setCurrentQuestionIndex((prev) => prev + 1);
+      setSelectedAnswer(null);
+      setShowExplanation(false);
+    }
+  };
+
+  const handlePlayAgain = () => {
+    setCurrentQuestionIndex(0);
+    setSelectedAnswer(null);
+    setShowExplanation(false);
+    setCorrectCount(0);
+    setAnsweredQuestions(new Set());
+  };
+
+  const answerLabels = ['A', 'B', 'C', 'D'];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="relative overflow-hidden teacher-card p-6 space-y-5 border-2 border-teacher-terracotta/20"
+    >
+      <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-teacher-terracotta/10 via-transparent to-transparent rounded-bl-full pointer-events-none" />
+
+      <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div>
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-teacher-terracotta/20 to-teacher-coral/15 text-teacher-ink text-xs font-bold border border-teacher-terracotta/30">
+            <Lightbulb className="w-4 h-4 text-teacher-terracotta" />
+            Teaching Trivia
+            <span className="ml-1 px-2 py-0.5 rounded-full bg-teacher-terracotta/20 text-[10px] uppercase tracking-wide">Daily</span>
+          </div>
+          <h3 className="mt-3 text-xl md:text-2xl font-display font-bold text-teacher-ink">
+            {trivia.title}
+          </h3>
+          <p className="text-sm text-teacher-inkLight mt-1 max-w-2xl">
+            {trivia.theme} — Test your knowledge with 5 quick questions about teaching and education.
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-2 lg:items-end">
+          <div className="flex items-center gap-2.5">
+            <div className="px-3 py-2 rounded-xl border border-teacher-ink/10 bg-white text-sm text-teacher-ink min-w-[112px]">
+              <div className="text-xs uppercase tracking-wide text-teacher-inkLight/70">Score</div>
+              <div className="mt-0.5 font-semibold text-teacher-ink">{correctCount}/{trivia.questions.length}</div>
+            </div>
+            <button
+              type="button"
+              onClick={handleGenerateTrivia}
+              disabled={isGenerating}
+              className="teacher-btn-primary inline-flex items-center gap-2 text-sm px-4 py-2.5 disabled:opacity-60"
+            >
+              <RefreshCw className={`w-4 h-4 ${isGenerating ? 'animate-spin' : ''}`} />
+              {isGenerating ? 'Generating…' : 'New Trivia'}
+            </button>
+          </div>
+
+          <div className="w-full lg:w-[260px]">
+            <input
+              type="text"
+              value={topic}
+              onChange={(event) => setTopic(event.target.value)}
+              placeholder="Optional topic (e.g., assessment)"
+              className="w-full rounded-xl border border-teacher-ink/15 bg-white px-3 py-2 text-sm text-teacher-ink focus:outline-none focus:ring-2 focus:ring-teacher-chalk/40"
+            />
+          </div>
+
+          {generationError ? (
+            <p className="text-xs text-teacher-inkLight lg:text-right">
+              {generationError}
+            </p>
+          ) : isDailyLoading ? (
+            <p className="text-xs text-teacher-inkLight lg:text-right">
+              Loading daily trivia…
+            </p>
+          ) : dailyLoadMessage ? (
+            <p className="text-xs text-teacher-inkLight lg:text-right">
+              {dailyLoadMessage}
+            </p>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Progress dots */}
+      <div className="flex items-center justify-center gap-2">
+        {trivia.questions.map((_, index) => {
+          const isAnswered = answeredQuestions.has(index);
+          const isCurrent = index === currentQuestionIndex;
+          return (
+            <button
+              key={index}
+              type="button"
+              onClick={() => {
+                if (isAnswered) {
+                  setCurrentQuestionIndex(index);
+                  setSelectedAnswer(null);
+                  setShowExplanation(true);
+                }
+              }}
+              className={`w-3 h-3 rounded-full transition-all ${
+                isCurrent
+                  ? 'bg-teacher-terracotta scale-125'
+                  : isAnswered
+                    ? 'bg-teacher-sage cursor-pointer hover:scale-110'
+                    : 'bg-teacher-ink/20'
+              }`}
+            />
+          );
+        })}
+      </div>
+
+      {isGameComplete ? (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="rounded-2xl border-2 border-teacher-terracotta/30 bg-gradient-to-br from-teacher-terracotta/10 to-teacher-coral/10 p-8 text-center"
+        >
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-teacher-gold to-teacher-goldLight mb-4">
+            <Trophy className="w-8 h-8 text-white" />
+          </div>
+          <h4 className="text-2xl font-display font-bold text-teacher-ink">Trivia Complete!</h4>
+          <p className="text-lg text-teacher-inkLight mt-2">
+            You scored <span className="font-bold text-teacher-terracotta">{correctCount}</span> out of <span className="font-bold">{trivia.questions.length}</span>
+          </p>
+          <div className="mt-6 flex items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={handlePlayAgain}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white border-2 border-teacher-ink/15 text-sm font-semibold text-teacher-ink hover:border-teacher-terracotta/30 transition-colors"
+            >
+              <RotateCcw className="w-4 h-4" />
+              Play Again
+            </button>
+            <button
+              type="button"
+              onClick={handleGenerateTrivia}
+              disabled={isGenerating}
+              className="teacher-btn-primary inline-flex items-center gap-2 text-sm px-5 py-3 disabled:opacity-60"
+            >
+              <RefreshCw className={`w-4 h-4 ${isGenerating ? 'animate-spin' : ''}`} />
+              New Trivia
+            </button>
+          </div>
+        </motion.div>
+      ) : (
+        <div className="space-y-4">
+          <motion.div
+            key={currentQuestionIndex}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="rounded-2xl border-2 border-teacher-terracotta/20 bg-gradient-to-br from-white to-teacher-terracotta/5 p-6"
+          >
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-teacher-terracotta/70 mb-3">
+              <HelpCircle className="w-4 h-4" />
+              Question {currentQuestionIndex + 1} of {trivia.questions.length}
+            </div>
+            <h4 className="text-lg md:text-xl font-display font-bold text-teacher-ink leading-relaxed">
+              {currentQuestion.question}
+            </h4>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {currentQuestion.options.map((option, index) => {
+              const isSelected = selectedAnswer === index;
+              const isCorrect = index === currentQuestion.correctIndex;
+              const showResult = showExplanation;
+
+              let buttonStyle = 'bg-white text-teacher-ink border-teacher-ink/15 hover:border-teacher-terracotta/40 hover:shadow-md';
+              if (isSelected && !showResult) {
+                buttonStyle = 'bg-gradient-to-br from-teacher-terracotta to-teacher-coral text-white border-teacher-terracotta shadow-lg';
+              } else if (showResult && isCorrect) {
+                buttonStyle = 'bg-gradient-to-br from-teacher-sage to-teacher-sageLight text-white border-teacher-sage shadow-lg';
+              } else if (showResult && isSelected && !isCorrect) {
+                buttonStyle = 'bg-gradient-to-br from-teacher-terracotta/80 to-teacher-coral/80 text-white border-teacher-terracotta/60';
+              }
+
+              return (
+                <motion.button
+                  key={index}
+                  type="button"
+                  onClick={() => handleSelectAnswer(index)}
+                  disabled={hasAnswered}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                  whileHover={!hasAnswered ? { scale: 1.02, y: -2 } : {}}
+                  whileTap={!hasAnswered ? { scale: 0.98 } : {}}
+                  className={`relative flex items-start gap-3 p-4 rounded-2xl border-2 text-left transition-all ${buttonStyle} ${hasAnswered ? 'cursor-default' : 'cursor-pointer'}`}
+                >
+                  <span className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
+                    isSelected && !showResult
+                      ? 'bg-white/20 text-white'
+                      : showResult && isCorrect
+                        ? 'bg-white/20 text-white'
+                        : 'bg-teacher-ink/10 text-teacher-ink'
+                  }`}>
+                    {answerLabels[index]}
+                  </span>
+                  <span className="font-medium leading-snug pt-1">{option}</span>
+                  {showResult && isCorrect && (
+                    <CheckCircle2 className="absolute top-4 right-4 w-5 h-5 text-white" />
+                  )}
+                  {showResult && isSelected && !isCorrect && (
+                    <XCircle className="absolute top-4 right-4 w-5 h-5 text-white" />
+                  )}
+                </motion.button>
+              );
+            })}
+          </div>
+
+          {showExplanation && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="rounded-2xl border-2 border-teacher-sage/30 bg-gradient-to-br from-teacher-sage/10 to-teacher-sageLight/10 p-5"
+            >
+              <div className="flex items-center gap-2 text-sm font-bold text-teacher-sage mb-2">
+                <Lightbulb className="w-4 h-4" />
+                Explanation
+              </div>
+              <p className="text-sm text-teacher-ink leading-relaxed">
+                {currentQuestion.explanation}
+              </p>
+            </motion.div>
+          )}
+
+          <div className="flex items-center justify-between pt-2">
+            <div className="text-sm text-teacher-inkLight">
+              {hasAnswered
+                ? selectedAnswer === currentQuestion.correctIndex
+                  ? '✓ Correct!'
+                  : '✗ Not quite'
+                : 'Select an answer'}
+            </div>
+            {!hasAnswered ? (
+              <button
+                type="button"
+                onClick={handleSubmitAnswer}
+                disabled={selectedAnswer === null}
+                className="teacher-btn-primary inline-flex items-center gap-2 text-sm px-5 py-2.5 disabled:opacity-40"
+              >
+                Submit Answer
+              </button>
+            ) : currentQuestionIndex < trivia.questions.length - 1 ? (
+              <button
+                type="button"
+                onClick={handleNextQuestion}
+                className="teacher-btn-primary inline-flex items-center gap-2 text-sm px-5 py-2.5"
+              >
+                Next Question
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            ) : null}
+          </div>
+        </div>
+      )}
+    </motion.div>
+  );
+};
+
+const FALLBACK_CROSSWORD = {
+  title: 'Classroom Basics',
+  size: 10,
+  clues: [
+    { number: 1, clue: 'Learning objective target', answer: 'GOAL', row: 0, col: 0, direction: 'across' },
+    { number: 2, clue: 'Student work collection', answer: 'WORK', row: 0, col: 0, direction: 'down' },
+    { number: 3, clue: 'Daily attendance check', answer: 'ROLL', row: 2, col: 4, direction: 'across' },
+    { number: 4, clue: 'Instruction delivery method', answer: 'LESSON', row: 1, col: 2, direction: 'down' },
+    { number: 5, clue: 'End-of-class summary', answer: 'RECAP', row: 4, col: 0, direction: 'across' },
+    { number: 6, clue: 'Learning group activity', answer: 'GROUP', row: 3, col: 3, direction: 'down' },
+    { number: 7, clue: 'Classroom behavior system', answer: 'RULES', row: 5, col: 1, direction: 'across' },
+    { number: 8, clue: 'Student desk arrangement', answer: 'SEATING', row: 4, col: 5, direction: 'down' },
+  ],
+};
+
+const CROSSWORD_DIFFICULTIES = [
+  { id: 'easy', label: 'Easy', description: 'Common terms', color: 'teacher-sage' },
+  { id: 'medium', label: 'Medium', description: 'Mixed vocabulary', color: 'teacher-gold' },
+  { id: 'hard', label: 'Hard', description: 'Pedagogy jargon', color: 'teacher-terracotta' },
+];
+
+const QuickCrosswordGame = () => {
+  const [crossword, setCrossword] = useState(FALLBACK_CROSSWORD);
+  const [topic, setTopic] = useState('');
+  const [difficulty, setDifficulty] = useState('medium');
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [isDailyLoading, setIsDailyLoading] = useState(true);
+  const [generationError, setGenerationError] = useState(null);
+  const [dailyLoadMessage, setDailyLoadMessage] = useState(null);
+  const [userAnswers, setUserAnswers] = useState({});
+  const [selectedClue, setSelectedClue] = useState(null);
+  const [showHints, setShowHints] = useState(false);
+  const hasInteractedRef = useRef(false);
+  const inputRefs = useRef({});
+
+  const acrossClues = crossword.clues.filter((c) => c.direction === 'across');
+  const downClues = crossword.clues.filter((c) => c.direction === 'down');
+
+  const getClueKey = (clue) => `${clue.number}-${clue.direction}`;
+
+  const resetGame = useCallback((nextCrossword) => {
+    setCrossword(nextCrossword);
+    setUserAnswers({});
+    setSelectedClue(null);
+    setShowHints(false);
+  }, []);
+
+  const handleGenerateCrossword = useCallback(async () => {
+    if (isGenerating) return;
+    hasInteractedRef.current = true;
+    setIsGenerating(true);
+    setGenerationError(null);
+
+    try {
+      const response = await teacherAPI.generateCrossword({
+        topic: topic.trim() || undefined,
+        difficulty,
+        force: true,
+      });
+      const nextCrossword = response?.data;
+      if (!nextCrossword?.clues?.length) {
+        throw new Error('No crossword returned');
+      }
+      resetGame(nextCrossword);
+    } catch (error) {
+      console.error('Crossword generation failed:', error);
+      const quotaExceeded = error?.code === 'QUOTA_EXCEEDED' || error?.status === 402;
+      if (quotaExceeded) {
+        setGenerationError(error.message || 'You are out of credits for AI generation.');
+        return;
+      }
+      resetGame(FALLBACK_CROSSWORD);
+      setGenerationError('AI is taking a break — here\'s a backup puzzle.');
+    } finally {
+      setIsGenerating(false);
+    }
+  }, [isGenerating, resetGame, topic, difficulty]);
+
+  // Track if initial load is complete
+  const isInitialLoadCompleteRef = useRef(false);
+
+  // Auto-generate when difficulty changes (after initial load)
+  useEffect(() => {
+    // Skip if initial load hasn't completed yet
+    if (!isInitialLoadCompleteRef.current) {
+      return;
+    }
+
+    // Skip if already generating
+    if (isGenerating) {
+      return;
+    }
+
+    let isMounted = true;
+
+    const generateForDifficulty = async () => {
+      hasInteractedRef.current = true;
+      setIsGenerating(true);
+      setGenerationError(null);
+
+      try {
+        const response = await teacherAPI.generateCrossword({
+          topic: topic.trim() || undefined,
+          difficulty,
+          force: true,
+        });
+        const nextCrossword = response?.data;
+        if (!nextCrossword?.clues?.length) {
+          throw new Error('No crossword returned');
+        }
+        if (isMounted) {
+          resetGame(nextCrossword);
+        }
+      } catch (error) {
+        console.error('Crossword generation failed:', error);
+        if (isMounted) {
+          const quotaExceeded = error?.code === 'QUOTA_EXCEEDED' || error?.status === 402;
+          if (quotaExceeded) {
+            setGenerationError(error.message || 'You are out of credits for AI generation.');
+          } else {
+            resetGame(FALLBACK_CROSSWORD);
+            setGenerationError('AI is taking a break — here\'s a backup puzzle.');
+          }
+        }
+      } finally {
+        if (isMounted) {
+          setIsGenerating(false);
+        }
+      }
+    };
+
+    void generateForDifficulty();
+
+    return () => {
+      isMounted = false;
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [difficulty]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadDailyCrossword = async () => {
+      setIsDailyLoading(true);
+      setDailyLoadMessage(null);
+
+      try {
+        const response = await teacherAPI.generateCrossword({});
+        const nextCrossword = response?.data;
+        if (!nextCrossword?.clues?.length) {
+          throw new Error('Daily crossword missing');
+        }
+        if (!hasInteractedRef.current && isMounted) {
+          resetGame(nextCrossword);
+        }
+      } catch (error) {
+        console.error('Daily crossword load failed:', error);
+        if (!hasInteractedRef.current && isMounted) {
+          resetGame(FALLBACK_CROSSWORD);
+        }
+        if (isMounted) {
+          setDailyLoadMessage('Could not load the daily crossword.');
+        }
+      } finally {
+        if (isMounted) {
+          setIsDailyLoading(false);
+          // Mark initial load as complete so difficulty changes trigger generation
+          isInitialLoadCompleteRef.current = true;
+        }
+      }
+    };
+
+    void loadDailyCrossword();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [resetGame]);
+
+  const handleInputChange = (clueKey, index, value) => {
+    const letter = value.toUpperCase().replace(/[^A-Z]/g, '').slice(-1);
+    setUserAnswers((prev) => {
+      const current = prev[clueKey] || '';
+      const arr = current.split('');
+      arr[index] = letter;
+      return { ...prev, [clueKey]: arr.join('') };
+    });
+
+    // Auto-focus next cell
+    if (letter && index < crossword.clues.find((c) => getClueKey(c) === clueKey)?.answer.length - 1) {
+      const nextRef = inputRefs.current[`${clueKey}-${index + 1}`];
+      if (nextRef) {
+        nextRef.focus();
+      }
+    }
+  };
+
+  const handleKeyDown = (clueKey, index, event) => {
+    if (event.key === 'Backspace' && !userAnswers[clueKey]?.[index] && index > 0) {
+      const prevRef = inputRefs.current[`${clueKey}-${index - 1}`];
+      if (prevRef) {
+        prevRef.focus();
+      }
+    }
+  };
+
+  const checkAnswer = (clue) => {
+    const key = getClueKey(clue);
+    const userAnswer = userAnswers[key] || '';
+    return userAnswer.toUpperCase() === clue.answer.toUpperCase();
+  };
+
+  const solvedCount = crossword.clues.filter(checkAnswer).length;
+  const isComplete = solvedCount === crossword.clues.length;
+
+  const renderClueInput = (clue) => {
+    const key = getClueKey(clue);
+    const userAnswer = userAnswers[key] || '';
+    const isSelected = selectedClue === key;
+    const isSolved = checkAnswer(clue);
+
+    return (
+      <div
+        key={key}
+        className={`rounded-xl border-2 p-4 transition-all cursor-pointer ${
+          isSolved
+            ? 'bg-gradient-to-br from-teacher-sage/15 to-teacher-sageLight/10 border-teacher-sage/40'
+            : isSelected
+              ? 'bg-gradient-to-br from-teacher-chalk/10 to-white border-teacher-chalk/50 shadow-md'
+              : 'bg-white border-teacher-ink/15 hover:border-teacher-chalk/30'
+        }`}
+        onClick={() => setSelectedClue(key)}
+      >
+        <div className="flex items-center gap-2 mb-2">
+          <span className={`px-2 py-0.5 rounded-md text-xs font-bold ${
+            isSolved ? 'bg-teacher-sage/20 text-teacher-sage' : 'bg-teacher-ink/10 text-teacher-ink'
+          }`}>
+            {clue.number} {clue.direction === 'across' ? '→' : '↓'}
+          </span>
+          {isSolved && <CheckCircle2 className="w-4 h-4 text-teacher-sage" />}
+        </div>
+        <p className="text-sm text-teacher-ink mb-3">{clue.clue}</p>
+        <div className="flex gap-1.5">
+          {clue.answer.split('').map((_, index) => (
+            <input
+              key={index}
+              ref={(el) => {
+                inputRefs.current[`${key}-${index}`] = el;
+              }}
+              type="text"
+              maxLength={1}
+              value={userAnswer[index] || ''}
+              onChange={(e) => handleInputChange(key, index, e.target.value)}
+              onKeyDown={(e) => handleKeyDown(key, index, e)}
+              onFocus={() => setSelectedClue(key)}
+              className={`w-9 h-9 rounded-lg border-2 text-center font-bold text-sm uppercase transition-all focus:outline-none focus:ring-2 focus:ring-teacher-chalk/50 ${
+                isSolved
+                  ? 'bg-teacher-sage/20 border-teacher-sage/40 text-teacher-sage'
+                  : showHints && clue.answer[index]
+                    ? 'bg-teacher-gold/10 border-teacher-gold/30 text-teacher-gold'
+                    : 'bg-white border-teacher-ink/20 text-teacher-ink'
+              }`}
+              disabled={isSolved}
+            />
+          ))}
+        </div>
+        {showHints && !isSolved && (
+          <p className="text-xs text-teacher-gold mt-2 font-medium">
+            Hint: {clue.answer.length} letters
+          </p>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="relative overflow-hidden teacher-card p-6 space-y-5 border-2 border-teacher-chalk/20"
+    >
+      <div className="absolute top-0 left-0 w-64 h-64 bg-gradient-to-br from-teacher-chalk/10 via-transparent to-transparent rounded-br-full pointer-events-none" />
+
+      <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div>
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-teacher-chalk/20 to-teacher-chalkLight/15 text-teacher-ink text-xs font-bold border border-teacher-chalk/30">
+            <Grid3X3 className="w-4 h-4 text-teacher-chalk" />
+            Quick Crossword
+            <span className="ml-1 px-2 py-0.5 rounded-full bg-teacher-chalk/20 text-[10px] uppercase tracking-wide">Daily</span>
+          </div>
+          <h3 className="mt-3 text-xl md:text-2xl font-display font-bold text-teacher-ink">
+            {crossword.title}
+          </h3>
+          <p className="text-sm text-teacher-inkLight mt-1 max-w-2xl">
+            A compact crossword perfect for a coffee break. Fill in the answers below.
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-2 lg:items-end">
+          <div className="flex items-center gap-2.5">
+            <div className="px-3 py-2 rounded-xl border border-teacher-ink/10 bg-white text-sm text-teacher-ink min-w-[112px]">
+              <div className="text-xs uppercase tracking-wide text-teacher-inkLight/70">Solved</div>
+              <div className="mt-0.5 font-semibold text-teacher-ink">{solvedCount}/{crossword.clues.length}</div>
+            </div>
+            <button
+              type="button"
+              onClick={handleGenerateCrossword}
+              disabled={isGenerating}
+              className="teacher-btn-primary inline-flex items-center gap-2 text-sm px-4 py-2.5 disabled:opacity-60"
+            >
+              <RefreshCw className={`w-4 h-4 ${isGenerating ? 'animate-spin' : ''}`} />
+              {isGenerating ? 'Generating…' : 'New Puzzle'}
+            </button>
+          </div>
+
+          <div className="w-full lg:w-[260px]">
+            <input
+              type="text"
+              value={topic}
+              onChange={(event) => setTopic(event.target.value)}
+              placeholder="Optional topic (e.g., science)"
+              className="w-full rounded-xl border border-teacher-ink/15 bg-white px-3 py-2 text-sm text-teacher-ink focus:outline-none focus:ring-2 focus:ring-teacher-chalk/40"
+            />
+          </div>
+
+          {/* Difficulty Selector */}
+          <div className="flex items-center gap-1.5">
+            {CROSSWORD_DIFFICULTIES.map((diff) => {
+              const isActive = difficulty === diff.id;
+              return (
+                <button
+                  key={diff.id}
+                  type="button"
+                  onClick={() => setDifficulty(diff.id)}
+                  title={diff.description}
+                  className={`text-xs font-semibold px-3 py-1.5 rounded-lg border transition-all ${
+                    isActive
+                      ? diff.id === 'easy'
+                        ? 'bg-teacher-sage/15 border-teacher-sage/40 text-teacher-sage'
+                        : diff.id === 'hard'
+                          ? 'bg-teacher-terracotta/15 border-teacher-terracotta/40 text-teacher-terracotta'
+                          : 'bg-teacher-gold/15 border-teacher-gold/40 text-teacher-gold'
+                      : 'bg-white border-teacher-ink/15 text-teacher-inkLight hover:border-teacher-ink/30'
+                  }`}
+                >
+                  {diff.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowHints((prev) => !prev)}
+            className={`text-xs font-semibold px-3 py-1.5 rounded-lg border transition-colors ${
+              showHints
+                ? 'bg-teacher-gold/15 border-teacher-gold/30 text-teacher-gold'
+                : 'bg-white border-teacher-ink/15 text-teacher-inkLight hover:border-teacher-gold/30'
+            }`}
+          >
+            {showHints ? 'Hide Hints' : 'Show Hints'}
+          </button>
+
+          {generationError ? (
+            <p className="text-xs text-teacher-inkLight lg:text-right">
+              {generationError}
+            </p>
+          ) : isDailyLoading ? (
+            <p className="text-xs text-teacher-inkLight lg:text-right">
+              Loading daily crossword…
+            </p>
+          ) : dailyLoadMessage ? (
+            <p className="text-xs text-teacher-inkLight lg:text-right">
+              {dailyLoadMessage}
+            </p>
+          ) : null}
+        </div>
+      </div>
+
+      {isComplete ? (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="rounded-2xl border-2 border-teacher-sage/40 bg-gradient-to-br from-teacher-sage/15 to-teacher-sageLight/10 p-8 text-center"
+        >
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-teacher-sage to-teacher-sageLight mb-4">
+            <CheckCircle2 className="w-8 h-8 text-white" />
+          </div>
+          <h4 className="text-2xl font-display font-bold text-teacher-ink">Puzzle Complete!</h4>
+          <p className="text-lg text-teacher-inkLight mt-2">
+            You solved all {crossword.clues.length} clues!
+          </p>
+          <div className="mt-6">
+            <button
+              type="button"
+              onClick={handleGenerateCrossword}
+              disabled={isGenerating}
+              className="teacher-btn-primary inline-flex items-center gap-2 text-sm px-5 py-3 disabled:opacity-60"
+            >
+              <RefreshCw className={`w-4 h-4 ${isGenerating ? 'animate-spin' : ''}`} />
+              Play Another
+            </button>
+          </div>
+        </motion.div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 text-sm font-bold text-teacher-chalk">
+              <ArrowRight className="w-4 h-4" />
+              Across
+            </div>
+            <div className="space-y-3">
+              {acrossClues.map(renderClueInput)}
+            </div>
+          </div>
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 text-sm font-bold text-teacher-chalk">
+              <ArrowRight className="w-4 h-4 rotate-90" />
+              Down
+            </div>
+            <div className="space-y-3">
+              {downClues.map(renderClueInput)}
+            </div>
+          </div>
+        </div>
+      )}
+    </motion.div>
+  );
+};
+
 const ComingSoonCard = ({ title, description, badge }) => (
   <motion.div
     whileHover={{ scale: 1.01, y: -2 }}
@@ -1206,7 +2111,21 @@ const ComingSoonCard = ({ title, description, badge }) => (
 
 const GamesPage = () => {
   const { t } = useTranslation('teacher');
-  const [activeTab, setActiveTab] = useState(gamesTabs[0].id);
+  const [activeMainTab, setActiveMainTab] = useState(mainTabs[0].id);
+  const [activeForMeTab, setActiveForMeTab] = useState(forMeTabs[0].id);
+  const [activeStudentTab, setActiveStudentTab] = useState(forStudentTabs[0].id);
+  const activeSubTabs = activeMainTab === 'for-me' ? forMeTabs : forStudentTabs;
+  const activeSubTabId = activeMainTab === 'for-me' ? activeForMeTab : activeStudentTab;
+  const activeMain = mainTabs.find((tab) => tab.id === activeMainTab);
+  const activeSub = activeSubTabs.find((tab) => tab.id === activeSubTabId);
+
+  const handleSubTabChange = (nextId) => {
+    if (activeMainTab === 'for-me') {
+      setActiveForMeTab(nextId);
+    } else {
+      setActiveStudentTab(nextId);
+    }
+  };
 
   return (
     <TeacherLayout
@@ -1288,7 +2207,7 @@ const GamesPage = () => {
               transition={{ delay: 0.4 }}
               className="text-base md:text-lg text-white/80 mt-3 leading-relaxed"
             >
-              Use AI to spin up daily challenges, classroom games, and fast icebreakers.
+              Choose For Me for teacher brain breaks or For Students for icebreakers and classroom games.
               Everything here is optional and designed to help you reset or energize your room in minutes.
             </motion.p>
 
@@ -1314,23 +2233,23 @@ const GamesPage = () => {
           </div>
         </motion.section>
 
-        {/* Tab Navigation with colorful pills */}
+        {/* Main + sub tab navigation */}
         <section className="space-y-4">
           <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1">
-            {gamesTabs.map((tab, index) => {
+            {mainTabs.map((tab, index) => {
               const Icon = tab.icon;
-              const isActive = tab.id === activeTab;
+              const isActive = tab.id === activeMainTab;
               return (
                 <motion.button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => setActiveMainTab(tab.id)}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 * index }}
                   whileHover={{ scale: 1.02, y: -2 }}
                   whileTap={{ scale: 0.98 }}
-                  className={`relative flex items-center gap-2.5 px-5 py-3 rounded-2xl text-sm font-semibold whitespace-nowrap transition-all ${
+                  className={`relative flex items-center gap-2.5 px-6 py-3.5 rounded-2xl text-sm font-semibold whitespace-nowrap transition-all ${
                     isActive
                       ? `bg-gradient-to-r ${tab.color} text-white shadow-lg shadow-teacher-ink/15`
                       : `bg-white text-teacher-ink border-2 ${tab.borderColor} hover:shadow-md`
@@ -1342,7 +2261,7 @@ const GamesPage = () => {
                   {tab.label}
                   {isActive && (
                     <motion.div
-                      layoutId="activeTabIndicator"
+                      layoutId="activeMainTabIndicator"
                       className="absolute -bottom-1 left-1/2 w-8 h-1 rounded-full bg-white/50"
                       style={{ x: '-50%' }}
                     />
@@ -1353,20 +2272,66 @@ const GamesPage = () => {
           </div>
 
           <motion.div
-            key={activeTab}
+            key={activeMainTab}
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
             className="flex items-center gap-2 text-sm text-teacher-inkLight pl-1"
           >
-            <span className={`w-2 h-2 rounded-full bg-gradient-to-r ${gamesTabs.find((tab) => tab.id === activeTab)?.color}`} />
-            {gamesTabs.find((tab) => tab.id === activeTab)?.description}
+            <span className={`w-2 h-2 rounded-full bg-gradient-to-r ${activeMain?.color}`} />
+            {activeMain?.description}
+          </motion.div>
+
+          <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1 pt-2">
+            {activeSubTabs.map((tab, index) => {
+              const Icon = tab.icon;
+              const isActive = tab.id === activeSubTabId;
+              return (
+                <motion.button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => handleSubTabChange(tab.id)}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.08 * index }}
+                  whileHover={{ scale: 1.02, y: -2 }}
+                  whileTap={{ scale: 0.98 }}
+                  className={`relative flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-semibold whitespace-nowrap transition-all ${
+                    isActive
+                      ? `bg-gradient-to-r ${tab.color} text-white shadow-lg shadow-teacher-ink/15`
+                      : `bg-white text-teacher-ink border-2 ${tab.borderColor} hover:shadow-md`
+                  }`}
+                >
+                  <span className={`p-1.5 rounded-lg ${isActive ? 'bg-white/20' : tab.bgColor}`}>
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-white' : tab.iconColor}`} />
+                  </span>
+                  {tab.label}
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeSubTabIndicator"
+                      className="absolute -bottom-1 left-1/2 w-7 h-1 rounded-full bg-white/50"
+                      style={{ x: '-50%' }}
+                    />
+                  )}
+                </motion.button>
+              );
+            })}
+          </div>
+
+          <motion.div
+            key={activeSubTabId}
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="flex items-center gap-2 text-sm text-teacher-inkLight pl-1"
+          >
+            <span className={`w-2 h-2 rounded-full bg-gradient-to-r ${activeSub?.color}`} />
+            {activeSub?.description}
           </motion.div>
         </section>
 
         <AnimatePresence mode="wait">
-          {activeTab === 'daily' && (
+          {activeMainTab === 'for-me' && activeSubTabId === 'daily' && (
             <motion.section
-              key="daily"
+              key="for-me-daily"
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
@@ -1374,24 +2339,38 @@ const GamesPage = () => {
               className="space-y-4"
             >
               <ConnectionsGame />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <ComingSoonCard
-                  title="Teaching Trivia"
-                  description="Five quick questions about pedagogy, classroom history, and education culture."
-                  badge="Daily"
-                />
-                <ComingSoonCard
-                  title="Quick Crossword"
-                  description="A compact, education-themed crossword you can finish during a coffee break."
-                  badge="Daily"
-                />
-              </div>
             </motion.section>
           )}
 
-          {activeTab === 'classroom' && (
+          {activeMainTab === 'for-me' && activeSubTabId === 'trivia' && (
             <motion.section
-              key="classroom"
+              key="for-me-trivia"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18 }}
+              className="space-y-4"
+            >
+              <TeacherTriviaGame />
+            </motion.section>
+          )}
+
+          {activeMainTab === 'for-me' && activeSubTabId === 'crossword' && (
+            <motion.section
+              key="for-me-crossword"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18 }}
+              className="space-y-4"
+            >
+              <QuickCrosswordGame />
+            </motion.section>
+          )}
+
+          {activeMainTab === 'for-students' && activeSubTabId === 'classroom' && (
+            <motion.section
+              key="for-students-classroom"
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
@@ -1424,9 +2403,9 @@ const GamesPage = () => {
             </motion.section>
           )}
 
-          {activeTab === 'icebreakers' && (
+          {activeMainTab === 'for-students' && activeSubTabId === 'icebreakers' && (
             <motion.section
-              key="icebreakers"
+              key="for-students-icebreakers"
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}

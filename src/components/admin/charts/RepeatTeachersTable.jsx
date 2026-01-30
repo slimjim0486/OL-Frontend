@@ -5,13 +5,22 @@ import { adminAPI } from '../../../services/api/adminAPI';
  * RepeatTeachersTable - Shows engaged/repeat teachers with engagement metrics
  * Features: Summary cards, filterable table, engagement tiers
  */
+const DEFAULT_REPEAT_CRITERIA = {
+  minDays: 2,
+  minEvents: 1,
+  minContent: 1,
+  limit: 500,
+  includeAll: true,
+  allLimit: 2000,
+};
+
 const RepeatTeachersTable = () => {
   const [data, setData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
   // Filters
-  const [minDays, setMinDays] = useState(2);
+  const [minDays, setMinDays] = useState(0);
   const [tierFilter, setTierFilter] = useState('all');
   const [sortBy, setSortBy] = useState('distinctUsageDays');
   const [sortOrder, setSortOrder] = useState('desc');
@@ -24,10 +33,12 @@ const RepeatTeachersTable = () => {
 
     try {
       const response = await adminAPI.getTeacherRepeatUsers({
-        minDays: 1, // Fetch all, filter client-side for flexibility
-        minEvents: 1,
-        minContent: 1,
-        limit: 500,
+        minDays: DEFAULT_REPEAT_CRITERIA.minDays, // Keep summary consistent with "repeat" definition
+        minEvents: DEFAULT_REPEAT_CRITERIA.minEvents,
+        minContent: DEFAULT_REPEAT_CRITERIA.minContent,
+        limit: DEFAULT_REPEAT_CRITERIA.limit,
+        includeAll: DEFAULT_REPEAT_CRITERIA.includeAll,
+        allLimit: DEFAULT_REPEAT_CRITERIA.allLimit,
       });
 
       if (response?.data) {
@@ -45,13 +56,30 @@ const RepeatTeachersTable = () => {
     fetchData();
   }, [fetchData]);
 
+  const matchesRepeatCriteria = (teacher) => (
+    teacher.distinctUsageDays >= DEFAULT_REPEAT_CRITERIA.minDays ||
+    teacher.totalUsageEvents >= DEFAULT_REPEAT_CRITERIA.minEvents ||
+    teacher.contentCreated >= DEFAULT_REPEAT_CRITERIA.minContent
+  );
+
+  const allTeachers = data?.allTeachers || data?.teachers || [];
+  const repeatTeachers = data?.teachers || allTeachers.filter(matchesRepeatCriteria);
+  const isRepeatView = selectedCard === 'repeat' || selectedCard === null;
+  const baseTeachers = isRepeatView ? repeatTeachers : allTeachers;
+
   // Filter and sort teachers
-  const filteredTeachers = data?.teachers
+  const filteredTeachers = baseTeachers
     ?.filter(t => {
       // Filter by minimum days
-      if (t.distinctUsageDays < minDays) return false;
+      if (minDays > 0 && t.distinctUsageDays < minDays) return false;
       // Filter by engagement tier
-      if (tierFilter !== 'all' && t.engagementTier !== tierFilter) return false;
+      if (tierFilter !== 'all') {
+        if (tierFilter === 'one-time') {
+          if (!(t.engagementTier === 'light' || t.engagementTier === 'one-time')) return false;
+        } else if (t.engagementTier !== tierFilter) {
+          return false;
+        }
+      }
       return true;
     })
     ?.sort((a, b) => {
@@ -77,13 +105,13 @@ const RepeatTeachersTable = () => {
     if (selectedCard === cardType) {
       // Clicking the same card again resets filters
       setSelectedCard(null);
-      setMinDays(2);
+      setMinDays(0);
       setTierFilter('all');
     } else {
       setSelectedCard(cardType);
       switch (cardType) {
         case 'repeat':
-          setMinDays(2);
+          setMinDays(0);
           setTierFilter('all');
           break;
         case 'super':
@@ -95,8 +123,8 @@ const RepeatTeachersTable = () => {
           setTierFilter('regular');
           break;
         case 'one-time':
-          setMinDays(1);
           setTierFilter('one-time');
+          setMinDays(0);
           break;
         default:
           break;
@@ -163,6 +191,9 @@ const RepeatTeachersTable = () => {
   }
 
   const summary = data?.summary || {};
+  const totalBaseCount = isRepeatView
+    ? (summary.repeatTeachers ?? repeatTeachers.length)
+    : (summary.totalTeachers ?? allTeachers.length);
 
   return (
     <div className="repeat-teachers-card">
@@ -225,6 +256,7 @@ const RepeatTeachersTable = () => {
         <div className="filter-group">
           <label>Min Days Active:</label>
           <select value={minDays} onChange={(e) => { setMinDays(Number(e.target.value)); setSelectedCard(null); }}>
+            <option value={0}>0+ days</option>
             <option value={1}>1+ days</option>
             <option value={2}>2+ days</option>
             <option value={3}>3+ days</option>
@@ -246,13 +278,13 @@ const RepeatTeachersTable = () => {
           {selectedCard && (
             <button
               className="clear-filter-btn"
-              onClick={() => { setSelectedCard(null); setMinDays(2); setTierFilter('all'); }}
+              onClick={() => { setSelectedCard(null); setMinDays(0); setTierFilter('all'); }}
             >
               Clear filter
             </button>
           )}
           <span className="results-count">
-            Showing {filteredTeachers.length} teachers
+            Showing {filteredTeachers.length} of {totalBaseCount || filteredTeachers.length} teachers
           </span>
         </div>
       </div>

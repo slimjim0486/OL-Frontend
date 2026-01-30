@@ -1,11 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import {
+  AlertCircle,
   ArrowRight,
   BookOpen,
   CheckCircle2,
   Circle,
+  CreditCard,
   Dice5,
   Flag,
   Gamepad2,
@@ -27,6 +30,63 @@ import {
 } from 'lucide-react';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import { teacherAPI } from '../../services/api/teacherAPI';
+
+// Reusable quota exceeded banner component
+const QuotaExceededBanner = ({ message, onDismiss }) => {
+  const navigate = useNavigate();
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+      className="rounded-xl border-2 border-teacher-terracotta/30 bg-gradient-to-r from-teacher-terracotta/10 via-teacher-terracotta/5 to-transparent p-4"
+    >
+      <div className="flex items-start gap-3">
+        <div className="flex-shrink-0 w-10 h-10 rounded-full bg-teacher-terracotta/20 flex items-center justify-center">
+          <AlertCircle className="w-5 h-5 text-teacher-terracotta" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <h4 className="text-sm font-semibold text-teacher-ink mb-1">
+            Out of AI Credits
+          </h4>
+          <p className="text-sm text-teacher-inkLight leading-relaxed mb-3">
+            {message || "You've used all your AI credits for this billing period. Upgrade your plan or purchase credits to continue generating content."}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => navigate('/teacher/billing')}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-teacher-terracotta text-white text-sm font-medium hover:bg-teacher-terracotta/90 transition-colors shadow-sm"
+            >
+              <CreditCard className="w-4 h-4" />
+              Upgrade Plan
+            </button>
+            {onDismiss && (
+              <button
+                type="button"
+                onClick={onDismiss}
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm text-teacher-inkLight hover:text-teacher-ink hover:bg-teacher-ink/5 transition-colors"
+              >
+                Dismiss
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+// Simple error message for non-quota errors
+const GenerationErrorMessage = ({ message }) => (
+  <p className="text-xs text-teacher-inkLight">{message}</p>
+);
+
+// Helper to check if error is quota-related
+const isQuotaError = (error) => {
+  return error?.code === 'QUOTA_EXCEEDED' || error?.status === 402;
+};
 
 // Floating decoration component for playful backgrounds
 const FloatingShapes = () => (
@@ -296,6 +356,7 @@ const ConnectionsGame = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isDailyLoading, setIsDailyLoading] = useState(true);
   const [generationError, setGenerationError] = useState(null);
+  const [isQuotaExceeded, setIsQuotaExceeded] = useState(false);
   const [dailyLoadMessage, setDailyLoadMessage] = useState(null);
   const [selectedWords, setSelectedWords] = useState([]);
   const [solvedCategoryIndexes, setSolvedCategoryIndexes] = useState([]);
@@ -352,6 +413,7 @@ const ConnectionsGame = () => {
     hasInteractedRef.current = true;
     setIsGenerating(true);
     setGenerationError(null);
+    setIsQuotaExceeded(false);
 
     try {
       const response = await teacherAPI.generateConnectionsPuzzle({
@@ -365,13 +427,14 @@ const ConnectionsGame = () => {
       resetPuzzleState(nextPuzzle);
     } catch (error) {
       console.error('Connections generation failed:', error);
-      const quotaExceeded = error?.code === 'QUOTA_EXCEEDED' || error?.status === 402;
+      const quotaExceeded = isQuotaError(error);
       if (quotaExceeded) {
+        setIsQuotaExceeded(true);
         setGenerationError(error.message || 'You are out of credits for AI generation.');
         return;
       }
       resetPuzzleState(pickLocalConnectionsPuzzle());
-      setGenerationError('AI is taking a break — here’s a fresh local puzzle.');
+      setGenerationError('AI is taking a break — here is a fresh local puzzle.');
     } finally {
       setIsGenerating(false);
     }
@@ -541,10 +604,8 @@ const ConnectionsGame = () => {
             />
           </div>
 
-          {generationError ? (
-            <p className="text-xs text-teacher-inkLight lg:text-right">
-              {generationError}
-            </p>
+          {generationError && !isQuotaExceeded ? (
+            <GenerationErrorMessage message={generationError} />
           ) : isDailyLoading ? (
             <p className="text-xs text-teacher-inkLight lg:text-right">
               Loading daily puzzle…
@@ -556,6 +617,16 @@ const ConnectionsGame = () => {
           ) : null}
         </div>
       </div>
+
+      {isQuotaExceeded && (
+        <QuotaExceededBanner
+          message={generationError}
+          onDismiss={() => {
+            setIsQuotaExceeded(false);
+            setGenerationError(null);
+          }}
+        />
+      )}
 
       {feedback && (
         <div
@@ -713,6 +784,7 @@ const VocabularyMatchGame = () => {
   const [topic, setTopic] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationError, setGenerationError] = useState(null);
+  const [isQuotaExceeded, setIsQuotaExceeded] = useState(false);
   const [inputText, setInputText] = useState(DEFAULT_VOCAB);
   const [entries, setEntries] = useState(() => parseVocabulary(DEFAULT_VOCAB));
   const [cards, setCards] = useState(() => buildMatchCards(parseVocabulary(DEFAULT_VOCAB)));
@@ -766,6 +838,7 @@ const VocabularyMatchGame = () => {
 
     setIsGenerating(true);
     setGenerationError(null);
+    setIsQuotaExceeded(false);
 
     try {
       const response = await teacherAPI.generateVocabularyList({
@@ -788,10 +861,13 @@ const VocabularyMatchGame = () => {
       resetGameWithEntries(nextEntries);
     } catch (error) {
       console.error('Vocabulary generation failed:', error);
-      const quotaExceeded = error?.code === 'QUOTA_EXCEEDED' || error?.status === 402;
-      setGenerationError(quotaExceeded
-        ? (error.message || 'You are out of credits for AI generation.')
-        : 'Could not generate vocabulary right now.');
+      const quotaExceeded = isQuotaError(error);
+      if (quotaExceeded) {
+        setIsQuotaExceeded(true);
+        setGenerationError(error.message || 'You are out of credits for AI generation.');
+      } else {
+        setGenerationError('Could not generate vocabulary right now.');
+      }
     } finally {
       setIsGenerating(false);
     }
@@ -888,12 +964,20 @@ const VocabularyMatchGame = () => {
                 {isGenerating ? 'Generating…' : 'Generate'}
               </button>
             </div>
-            {generationError && (
-              <div className="text-xs text-teacher-inkLight">
-                {generationError}
-              </div>
+            {generationError && !isQuotaExceeded && (
+              <GenerationErrorMessage message={generationError} />
             )}
           </div>
+
+          {isQuotaExceeded && (
+            <QuotaExceededBanner
+              message={generationError}
+              onDismiss={() => {
+                setIsQuotaExceeded(false);
+                setGenerationError(null);
+              }}
+            />
+          )}
 
           <label className="text-sm font-semibold text-teacher-ink" htmlFor="vocab-input">
             Vocabulary List
@@ -994,6 +1078,7 @@ const IcebreakerGenerator = () => {
   const [isLoadingPrompts, setIsLoadingPrompts] = useState(false);
   const [isRefreshingPrompts, setIsRefreshingPrompts] = useState(false);
   const [promptError, setPromptError] = useState(null);
+  const [isQuotaExceeded, setIsQuotaExceeded] = useState(false);
 
   const prompts = aiPromptsByCategory[activeCategory] || ICEBREAKER_PROMPTS[activeCategory];
   const promptsRef = useRef(prompts);
@@ -1014,6 +1099,7 @@ const IcebreakerGenerator = () => {
 
     setIsLoadingPrompts(true);
     setPromptError(null);
+    setIsQuotaExceeded(false);
 
     try {
       const response = await teacherAPI.generateIcebreakerPrompts({
@@ -1033,11 +1119,14 @@ const IcebreakerGenerator = () => {
       return nextPrompts;
     } catch (error) {
       console.error('Icebreaker generation failed:', error);
-      const quotaExceeded = error?.code === 'QUOTA_EXCEEDED' || error?.status === 402;
+      const quotaExceeded = isQuotaError(error);
       const fallbackPrompts = aiPromptsByCategory[categoryId] || ICEBREAKER_PROMPTS[categoryId];
-      setPromptError(quotaExceeded
-        ? (error.message || 'You are out of credits for AI generation.')
-        : 'Using built-in prompts for now.');
+      if (quotaExceeded) {
+        setIsQuotaExceeded(true);
+        setPromptError(error.message || 'You are out of credits for AI generation.');
+      } else {
+        setPromptError('Using built-in prompts for now.');
+      }
       return fallbackPrompts;
     } finally {
       setIsLoadingPrompts(false);
@@ -1160,9 +1249,21 @@ const IcebreakerGenerator = () => {
         <Sparkles className="absolute top-4 right-4 w-6 h-6 text-teacher-plum/20" />
         <Star className="absolute bottom-4 left-4 w-5 h-5 text-teacher-gold/20" />
 
+        {isQuotaExceeded && (
+          <div className="relative mb-4">
+            <QuotaExceededBanner
+              message={promptError}
+              onDismiss={() => {
+                setIsQuotaExceeded(false);
+                setPromptError(null);
+              }}
+            />
+          </div>
+        )}
+
         <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="flex-1">
-            {(isLoadingPrompts || promptError) && (
+            {(isLoadingPrompts || (promptError && !isQuotaExceeded)) && (
               <div className="text-xs text-teacher-inkLight mb-2">
                 {isLoadingPrompts ? 'Loading fresh prompts…' : promptError}
               </div>
@@ -1287,6 +1388,7 @@ const TeacherTriviaGame = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isDailyLoading, setIsDailyLoading] = useState(true);
   const [generationError, setGenerationError] = useState(null);
+  const [isQuotaExceeded, setIsQuotaExceeded] = useState(false);
   const [dailyLoadMessage, setDailyLoadMessage] = useState(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState(null);
@@ -1313,6 +1415,7 @@ const TeacherTriviaGame = () => {
     hasInteractedRef.current = true;
     setIsGenerating(true);
     setGenerationError(null);
+    setIsQuotaExceeded(false);
 
     try {
       const response = await teacherAPI.generateTrivia({
@@ -1326,8 +1429,9 @@ const TeacherTriviaGame = () => {
       resetGame(nextTrivia);
     } catch (error) {
       console.error('Trivia generation failed:', error);
-      const quotaExceeded = error?.code === 'QUOTA_EXCEEDED' || error?.status === 402;
+      const quotaExceeded = isQuotaError(error);
       if (quotaExceeded) {
+        setIsQuotaExceeded(true);
         setGenerationError(error.message || 'You are out of credits for AI generation.');
         return;
       }
@@ -1459,10 +1563,8 @@ const TeacherTriviaGame = () => {
             />
           </div>
 
-          {generationError ? (
-            <p className="text-xs text-teacher-inkLight lg:text-right">
-              {generationError}
-            </p>
+          {generationError && !isQuotaExceeded ? (
+            <GenerationErrorMessage message={generationError} />
           ) : isDailyLoading ? (
             <p className="text-xs text-teacher-inkLight lg:text-right">
               Loading daily trivia…
@@ -1474,6 +1576,16 @@ const TeacherTriviaGame = () => {
           ) : null}
         </div>
       </div>
+
+      {isQuotaExceeded && (
+        <QuotaExceededBanner
+          message={generationError}
+          onDismiss={() => {
+            setIsQuotaExceeded(false);
+            setGenerationError(null);
+          }}
+        />
+      )}
 
       {/* Progress dots */}
       <div className="flex items-center justify-center gap-2">
@@ -1680,6 +1792,7 @@ const QuickCrosswordGame = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isDailyLoading, setIsDailyLoading] = useState(true);
   const [generationError, setGenerationError] = useState(null);
+  const [isQuotaExceeded, setIsQuotaExceeded] = useState(false);
   const [dailyLoadMessage, setDailyLoadMessage] = useState(null);
   const [userAnswers, setUserAnswers] = useState({});
   const [selectedClue, setSelectedClue] = useState(null);
@@ -1704,6 +1817,7 @@ const QuickCrosswordGame = () => {
     hasInteractedRef.current = true;
     setIsGenerating(true);
     setGenerationError(null);
+    setIsQuotaExceeded(false);
 
     try {
       const response = await teacherAPI.generateCrossword({
@@ -1718,8 +1832,9 @@ const QuickCrosswordGame = () => {
       resetGame(nextCrossword);
     } catch (error) {
       console.error('Crossword generation failed:', error);
-      const quotaExceeded = error?.code === 'QUOTA_EXCEEDED' || error?.status === 402;
+      const quotaExceeded = isQuotaError(error);
       if (quotaExceeded) {
+        setIsQuotaExceeded(true);
         setGenerationError(error.message || 'You are out of credits for AI generation.');
         return;
       }
@@ -1751,6 +1866,7 @@ const QuickCrosswordGame = () => {
       hasInteractedRef.current = true;
       setIsGenerating(true);
       setGenerationError(null);
+      setIsQuotaExceeded(false);
 
       try {
         const response = await teacherAPI.generateCrossword({
@@ -1768,8 +1884,9 @@ const QuickCrosswordGame = () => {
       } catch (error) {
         console.error('Crossword generation failed:', error);
         if (isMounted) {
-          const quotaExceeded = error?.code === 'QUOTA_EXCEEDED' || error?.status === 402;
+          const quotaExceeded = isQuotaError(error);
           if (quotaExceeded) {
+            setIsQuotaExceeded(true);
             setGenerationError(error.message || 'You are out of credits for AI generation.');
           } else {
             resetGame(FALLBACK_CROSSWORD);
@@ -2015,10 +2132,8 @@ const QuickCrosswordGame = () => {
             {showHints ? 'Hide Hints' : 'Show Hints'}
           </button>
 
-          {generationError ? (
-            <p className="text-xs text-teacher-inkLight lg:text-right">
-              {generationError}
-            </p>
+          {generationError && !isQuotaExceeded ? (
+            <GenerationErrorMessage message={generationError} />
           ) : isDailyLoading ? (
             <p className="text-xs text-teacher-inkLight lg:text-right">
               Loading daily crossword…
@@ -2030,6 +2145,16 @@ const QuickCrosswordGame = () => {
           ) : null}
         </div>
       </div>
+
+      {isQuotaExceeded && (
+        <QuotaExceededBanner
+          message={generationError}
+          onDismiss={() => {
+            setIsQuotaExceeded(false);
+            setGenerationError(null);
+          }}
+        />
+      )}
 
       {isComplete ? (
         <motion.div

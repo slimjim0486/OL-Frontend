@@ -907,11 +907,15 @@ const router = createBrowserRouter([
         path: '/teacher',
         element: <TeacherLanguageRedirect />,
     },
+    // Specific teacher redirects for SEO (must be before wildcard)
+    { path: '/teacher/pricing', element: <Navigate to="/teacher#pricing" replace /> },
+    { path: '/teacher/features', element: <Navigate to="/teacher#features" replace /> },
     {
         path: '/teacher/*',
         element: <TeacherLanguageRedirect />,
     },
     // Legacy routes without language prefix - redirect to /:lang/path
+    { path: '/privacy', element: <Navigate to="/privacy-policy" replace /> },
     { path: '/blog', element: <LegacyRouteRedirect /> },
     { path: '/blog/*', element: <LegacyRouteRedirect /> },
     { path: '/login', element: <LegacyRouteRedirect /> },

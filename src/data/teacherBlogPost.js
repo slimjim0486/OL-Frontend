@@ -58,9 +58,9 @@ export const teacherBlogPost = {
   linkSuggestions: {
     internal: [
       { anchor: 'Teacher Portal', url: '/teacher/signup', context: 'Sign up CTA' },
-      { anchor: 'AI-powered content generation', url: '/teacher/features', context: 'Feature explanation' },
-      { anchor: 'pricing plans', url: '/teacher/pricing', context: 'Pricing mention' },
-      { anchor: 'IEP Goal Writer', url: '/teacher/features#iep', context: 'IEP feature mention' }
+      { anchor: 'AI-powered content generation', url: '/teacher#features', context: 'Feature explanation' },
+      { anchor: 'pricing plans', url: '/teacher#pricing', context: 'Pricing mention' },
+      { anchor: 'IEP Goal Writer', url: '/teacher#features', context: 'IEP feature mention' }
     ],
     external: [
       { anchor: 'RAND Corporation study', url: 'https://www.rand.org/education-and-labor/projects/measuring-teacher-effectiveness.html', context: 'Research citation' },

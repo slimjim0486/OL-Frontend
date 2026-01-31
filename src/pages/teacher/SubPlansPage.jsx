@@ -597,7 +597,7 @@ const CreateSubPlanModal = ({
                 <div className="flex items-center gap-3 p-3 bg-teacher-chalk/10 rounded-xl">
                   <Zap className="w-5 h-5 text-teacher-chalk flex-shrink-0" />
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-teacher-ink">~40 credits to generate</p>
+                    <p className="text-sm font-medium text-teacher-ink">~5 credits to generate</p>
                     <p className="text-xs text-teacher-inkLight">
                       {isTrialActive
                         ? 'Unlimited credits available'
@@ -1543,7 +1543,7 @@ const SubPlansPage = () => {
           </div>
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-teacher-chalk/20 text-teacher-chalk text-sm font-medium">
             <Zap className="w-4 h-4" />
-            ~40 credits per plan
+            ~5 credits per plan
           </div>
         </motion.div>
 

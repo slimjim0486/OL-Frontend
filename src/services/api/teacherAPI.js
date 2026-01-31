@@ -1112,10 +1112,10 @@ export const teacherAPI = {
       throw new Error('Only PDF files are supported');
     }
 
-    // Validate file size (10MB max)
-    const maxSize = 10 * 1024 * 1024;
+    // Validate file size (50MB max)
+    const maxSize = 50 * 1024 * 1024;
     if (file.size > maxSize) {
-      throw new Error('PDF files must be under 10MB');
+      throw new Error('PDF files must be under 50MB');
     }
 
     // Convert file to base64
@@ -1168,10 +1168,10 @@ export const teacherAPI = {
       throw new Error('Only PowerPoint files (.ppt, .pptx) are supported');
     }
 
-    // Validate file size (10MB max)
-    const maxSize = 10 * 1024 * 1024;
+    // Validate file size (50MB max)
+    const maxSize = 50 * 1024 * 1024;
     if (file.size > maxSize) {
-      throw new Error('PowerPoint files must be under 10MB');
+      throw new Error('PowerPoint files must be under 50MB');
     }
 
     // Convert file to base64

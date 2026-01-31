@@ -80,7 +80,7 @@ export const DEFAULT_LESSON = {
 
 // Supported file types
 export const SUPPORTED_FILE_TYPES = {
-  'application/pdf': { ext: '.pdf', maxSize: 10 * 1024 * 1024 }, // 10MB
+  'application/pdf': { ext: '.pdf', maxSize: 50 * 1024 * 1024 }, // 50MB
   'image/png': { ext: '.png', maxSize: 5 * 1024 * 1024 },        // 5MB
   'image/jpeg': { ext: '.jpg', maxSize: 5 * 1024 * 1024 },       // 5MB
   'image/webp': { ext: '.webp', maxSize: 5 * 1024 * 1024 },      // 5MB

@@ -389,8 +389,8 @@ const CreateContentPage = () => {
         setError('Please select a PDF or PowerPoint file');
         return;
       }
-      if (file.size > 10 * 1024 * 1024) {
-        setError('Files must be under 10MB');
+      if (file.size > 50 * 1024 * 1024) {
+        setError('Files must be under 50MB');
         return;
       }
       setSelectedFile(file);
@@ -406,8 +406,8 @@ const CreateContentPage = () => {
         setError('Please drop a PDF or PowerPoint file');
         return;
       }
-      if (file.size > 10 * 1024 * 1024) {
-        setError('Files must be under 10MB');
+      if (file.size > 50 * 1024 * 1024) {
+        setError('Files must be under 50MB');
         return;
       }
       setSelectedFile(file);

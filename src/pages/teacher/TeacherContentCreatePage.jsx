@@ -172,7 +172,7 @@ const TeacherContentCreatePage = () => {
       'text/plain': ['.txt'],
     },
     maxFiles: 1,
-    maxSize: 10 * 1024 * 1024, // 10MB
+    maxSize: 50 * 1024 * 1024, // 50MB
   });
 
   // Calculate estimated credits

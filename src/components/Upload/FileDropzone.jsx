@@ -20,7 +20,7 @@ const FileDropzone = ({ onFileSelect, selectedFile, onClear, disabled }) => {
             'text/plain': ['.txt'],
         },
         maxFiles: 1,
-        maxSize: 10 * 1024 * 1024, // 10MB
+        maxSize: 50 * 1024 * 1024, // 50MB
         disabled,
     });
 

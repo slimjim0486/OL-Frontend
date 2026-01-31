@@ -299,7 +299,7 @@ export async function extractText(file, onProgress = () => {}) {
  * @throws {Error} If invalid
  */
 export function validateFile(file) {
-  const maxSize = 10 * 1024 * 1024; // 10MB
+  const maxSize = 50 * 1024 * 1024; // 50MB
   const allowedTypes = [
     'application/pdf',
     'application/vnd.ms-powerpoint',

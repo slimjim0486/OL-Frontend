@@ -11,6 +11,11 @@
     "/*.svg",
     "/*.jpg",
     "/*.jpeg",
-    "/*.webp"
+    "/*.webp",
+    "/iep-goal-generator",
+    "/iep-goal-generator.html",
+    "/substitute-teacher-plans",
+    "/substitute-teacher-plans.html",
+    "/teacher-special-ed-landing.html"
   ]
 }

@@ -12,6 +12,8 @@
     "/*.jpg",
     "/*.jpeg",
     "/*.webp",
-    "/*.html"
+    "/*-landing.html",
+    "/iep-goal-generator",
+    "/substitute-teacher-plans"
   ]
 }

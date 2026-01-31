@@ -7,10 +7,10 @@
 # ===== SEO LANDING PAGES (static HTML) - must be BEFORE SPA fallback =====
 
 # IEP Goal Generator - Primary SEO URL
-/iep-goal-generator /iep-goal-generator.html 200
+/iep-goal-generator /iep-goal-generator-landing.html 200
 
 # Substitute Teacher Plans - Primary SEO URL
-/substitute-teacher-plans /substitute-teacher-plans.html 200
+/substitute-teacher-plans /substitute-teacher-plans-landing.html 200
 
 # Legacy Special Ed landing page - redirect to IEP page
 /teacher/special-ed /iep-goal-generator 301
@@ -24,9 +24,7 @@
 /emergency-sub-plans /substitute-teacher-plans 301
 /substitute-lesson-plans /substitute-teacher-plans 301
 
-# Allow direct access to the HTML files
-/iep-goal-generator.html /iep-goal-generator.html 200
-/substitute-teacher-plans.html /substitute-teacher-plans.html 200
+# Legacy HTML file access - redirect to clean URLs
 /teacher-special-ed-landing.html /iep-goal-generator 301
 
 # SPA fallback - serve index.html for all routes and let React Router handle them

@@ -11,6 +11,52 @@ const CoppaCompliancePage = () => {
   const lastUpdated = 'December 13, 2025';
   const [expandedSections, setExpandedSections] = useState({});
 
+  // Structured data for SEO
+  const webPageSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "COPPA Compliance & Children's Privacy Policy",
+    "description": "Learn how Orbit Learn protects children's privacy under COPPA. Our Children's Privacy Policy explains data collection, parental consent, and safety measures for K-8 students.",
+    "url": "https://orbitlearn.app/coppa",
+    "datePublished": "2025-12-13",
+    "dateModified": lastUpdated.replace(/(\w+)\s(\d+),\s(\d+)/, (_, month, day, year) => {
+      const months = { January: '01', February: '02', March: '03', April: '04', May: '05', June: '06',
+                       July: '07', August: '08', September: '09', October: '10', November: '11', December: '12' };
+      return `${year}-${months[month]}-${day.padStart(2, '0')}`;
+    }),
+    "publisher": {
+      "@type": "Organization",
+      "name": "Orbit Learn",
+      "url": "https://orbitlearn.app",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://orbitlearn.app/orbit-learn-logo.png"
+      }
+    },
+    "mainEntity": {
+      "@type": "WebPage",
+      "name": "Children's Privacy Policy",
+      "description": "COPPA-compliant privacy policy for children under 13 using Orbit Learn"
+    },
+    "breadcrumb": {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://orbitlearn.app"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "COPPA Compliance",
+          "item": "https://orbitlearn.app/coppa"
+        }
+      ]
+    }
+  };
+
   const toggleSection = (section) => {
     setExpandedSections(prev => ({
       ...prev,
@@ -43,7 +89,25 @@ const CoppaCompliancePage = () => {
       <Helmet>
         <title>COPPA Compliance & Children's Privacy | Orbit Learn</title>
         <meta name="description" content="Learn how Orbit Learn protects children's privacy under COPPA. Our Children's Privacy Policy explains data collection, parental consent, and safety measures for K-8 students." />
+        <meta name="robots" content="index, follow" />
         <link rel="canonical" href="https://orbitlearn.app/coppa" />
+
+        {/* Open Graph */}
+        <meta property="og:title" content="COPPA Compliance & Children's Privacy | Orbit Learn" />
+        <meta property="og:description" content="Learn how Orbit Learn protects children's privacy under COPPA. Our Children's Privacy Policy explains data collection, parental consent, and safety measures." />
+        <meta property="og:url" content="https://orbitlearn.app/coppa" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Orbit Learn" />
+
+        {/* Twitter Card */}
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="COPPA Compliance & Children's Privacy | Orbit Learn" />
+        <meta name="twitter:description" content="Learn how Orbit Learn protects children's privacy under COPPA." />
+
+        {/* Structured Data */}
+        <script type="application/ld+json">
+          {JSON.stringify(webPageSchema)}
+        </script>
       </Helmet>
 
       {/* Header */}

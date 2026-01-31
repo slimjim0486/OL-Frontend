@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Substitute Teacher Plan Generator | Emergency Sub Plans in 60 Seconds | Orbit Learn</title>
+    <meta name="description" content="Generate detailed substitute teacher plans instantly. Include timing, activities, classroom management tips, and emergency procedures. Sick at 6am? Plans ready in 60 seconds.">
+    <meta name="keywords" content="substitute teacher plans, sub plans, emergency sub plans, substitute lesson plans, sub plan generator, AI sub plans, teacher absence plans, guest teacher plans">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Free Substitute Teacher Plan Generator | Sub Plans in 60 Seconds">
+    <meta property="og:description" content="Generate detailed substitute teacher plans instantly. Timing, activities, management tips, and backup plans included. Free to try.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://orbitlearn.app/substitute-teacher-plans">
+    <meta property="og:image" content="https://orbitlearn.app/assets/og/substitute-teacher-plans-og.png">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Free Substitute Teacher Plan Generator | Sub Plans in 60 Seconds">
+    <meta name="twitter:description" content="Generate detailed substitute teacher plans instantly. Timing, activities, management tips included.">
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://orbitlearn.app/substitute-teacher-plans">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/assets/images/optimized/logo-80.png">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Schema.org Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Orbit Learn Substitute Teacher Plan Generator",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web",
+        "url": "https://orbitlearn.app/substitute-teacher-plans",
+        "description": "AI-powered substitute teacher plan generator that creates detailed, actually-usable sub plans in under 60 seconds.",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD",
+            "description": "Free tier with 100 credits"
+        },
+        "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingValue": "4.9",
+            "ratingCount": "187"
+        },
+        "featureList": [
+            "Minute-by-minute scheduling",
+            "Classroom management notes",
+            "Alternative activities",
+            "Emergency procedures",
+            "Student-specific instructions",
+            "Export to PDF and Word"
+        ]
+    }
+    </script>
+
+    <!-- FAQ Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "How detailed are the substitute teacher plans?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Very detailed. Each plan includes minute-by-minute timing, specific activity instructions, materials needed, classroom management tips, alternative activities if the main plan doesn't work, emergency procedures, and notes for specific students who may need extra attention."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Can I generate sub plans from my existing lessons?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Yes! You can either describe your lesson topic and let the AI generate a complete sub plan, or you can import your existing lesson content and the AI will create substitute-friendly instructions based on that material."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "How fast can I create emergency sub plans?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Most substitute teacher plans are generated in under 60 seconds. If you're sick at 6am and need plans sent to your school immediately, you can have detailed, professional sub plans ready within minutes."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "What grade levels does the sub plan generator support?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "The substitute teacher plan generator works for all grade levels from Pre-K through 12th grade. Plans are automatically adjusted for age-appropriate activities, timing, and classroom management strategies."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Can I try the substitute teacher plan generator for free?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Yes! You get 100 free credits when you sign up - enough for approximately 15-20 complete substitute teacher plans. No credit card required."
+                }
+            }
+        ]
+    }
+    </script>
+
+    <style>
+        :root {
+            --forest: #2D5A3D;
+            --forest-dark: #1E3D29;
+            --forest-light: #3A7350;
+            --gold: #C4A962;
+            --gold-light: #E8D9A8;
+            --gold-dark: #9A8347;
+            --cream: #FAF8F3;
+            --cream-dark: #F0EDE4;
+            --charcoal: #2C2C2C;
+            --charcoal-light: #4A4A4A;
+            --white: #FFFFFF;
+            --success: #34A853;
+            --error: #EA4335;
+            --blue: #2563EB;
+            --blue-light: #DBEAFE;
+
+            --font-display: 'Fraunces', Georgia, serif;
+            --font-body: 'Source Sans 3', -apple-system, sans-serif;
+
+            --shadow-soft: 0 4px 20px rgba(45, 90, 61, 0.08);
+            --shadow-medium: 0 8px 40px rgba(45, 90, 61, 0.12);
+            --shadow-strong: 0 12px 60px rgba(45, 90, 61, 0.16);
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-xl: 32px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            font-size: 17px;
+            line-height: 1.6;
+            color: var(--charcoal);
+            background: var(--cream);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px 32px;
+            font-family: var(--font-body);
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-primary {
+            background: var(--forest);
+            color: var(--white);
+            box-shadow: 0 4px 16px rgba(45, 90, 61, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--forest-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(45, 90, 61, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--forest);
+            border: 2px solid var(--forest);
+        }
+
+        .btn-secondary:hover {
+            background: var(--forest);
+            color: var(--white);
+        }
+
+        .btn-large {
+            padding: 20px 40px;
+            font-size: 18px;
+            border-radius: var(--radius-lg);
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(250, 248, 243, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(45, 90, 61, 0.1);
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 72px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--forest);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .logo-text {
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .header-nav {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .header-nav a {
+            color: var(--charcoal);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .header-nav a:hover {
+            color: var(--forest);
+        }
+
+        .header-cta {
+            padding: 12px 24px;
+            font-size: 15px;
+        }
+
+        /* Hero */
+        .hero {
+            padding: 140px 0 100px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--blue-light);
+            border-radius: 100px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--blue);
+            margin-bottom: 24px;
+        }
+
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(36px, 5vw, 56px);
+            font-weight: 600;
+            line-height: 1.15;
+            color: var(--forest-dark);
+            margin-bottom: 24px;
+        }
+
+        .hero h1 span {
+            color: var(--blue);
+            font-style: italic;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            color: var(--charcoal-light);
+            max-width: 680px;
+            margin: 0 auto 40px;
+        }
+
+        .hero-cta-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: center;
+            margin-bottom: 32px;
+        }
+
+        .hero-note {
+            font-size: 14px;
+            color: var(--charcoal-light);
+        }
+
+        .hero-note strong {
+            color: var(--forest);
+        }
+
+        /* Pain Section */
+        .pain-section {
+            padding: 80px 0;
+            background: var(--forest-dark);
+            color: var(--white);
+        }
+
+        .pain-content {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .pain-section h2 {
+            font-family: var(--font-display);
+            font-size: clamp(24px, 3vw, 32px);
+            font-weight: 500;
+            margin-bottom: 48px;
+            line-height: 1.4;
+        }
+
+        .pain-section h2 span {
+            color: var(--gold);
+        }
+
+        .pain-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+        }
+
+        .pain-item {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-lg);
+            padding: 32px 24px;
+            text-align: center;
+        }
+
+        .pain-emoji {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .pain-item h3 {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .pain-item p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        /* Demo Section */
+        .demo-section {
+            padding: 100px 0;
+            background: var(--cream);
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .demo-mockup {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-strong);
+            overflow: hidden;
+            border: 1px solid rgba(45, 90, 61, 0.1);
+        }
+
+        .mockup-header {
+            background: var(--blue);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .mockup-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .mockup-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .mockup-title {
+            color: var(--white);
+            font-size: 14px;
+            font-weight: 500;
+            flex: 1;
+            text-align: center;
+            margin-right: 40px;
+        }
+
+        .mockup-content {
+            padding: 32px;
+        }
+
+        .mockup-field {
+            margin-bottom: 20px;
+        }
+
+        .mockup-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--charcoal-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .mockup-input {
+            background: var(--cream);
+            border: 1px solid var(--cream-dark);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            font-size: 14px;
+            color: var(--charcoal);
+        }
+
+        .mockup-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .mockup-select {
+            background: var(--cream);
+            border: 1px solid var(--cream-dark);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            font-size: 13px;
+            color: var(--charcoal);
+        }
+
+        .mockup-btn {
+            background: var(--blue);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 14px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .mockup-output {
+            background: linear-gradient(135deg, var(--blue-light) 0%, var(--cream) 100%);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            border-left: 4px solid var(--blue);
+        }
+
+        .mockup-output-title {
+            font-family: var(--font-display);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--forest-dark);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mockup-schedule {
+            font-size: 13px;
+            color: var(--charcoal);
+        }
+
+        .schedule-item {
+            display: flex;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px dashed rgba(0,0,0,0.1);
+        }
+
+        .schedule-item:last-child {
+            border-bottom: none;
+        }
+
+        .schedule-time {
+            font-weight: 600;
+            color: var(--blue);
+            min-width: 80px;
+        }
+
+        .schedule-activity {
+            flex: 1;
+        }
+
+        .mockup-management {
+            background: #FEF3C7;
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            margin-top: 12px;
+            font-size: 12px;
+        }
+
+        .mockup-management-title {
+            font-weight: 600;
+            color: #92400E;
+            margin-bottom: 4px;
+        }
+
+        .mockup-management-text {
+            color: #78350F;
+        }
+
+        .demo-info h2 {
+            font-family: var(--font-display);
+            font-size: clamp(28px, 3vw, 40px);
+            font-weight: 600;
+            color: var(--forest-dark);
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .demo-info > p {
+            font-size: 18px;
+            color: var(--charcoal-light);
+            margin-bottom: 32px;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-bottom: 32px;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 16px;
+            font-size: 16px;
+        }
+
+        .feature-list-icon {
+            width: 24px;
+            height: 24px;
+            background: rgba(37, 99, 235, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .feature-list-icon svg {
+            width: 14px;
+            height: 14px;
+            color: var(--blue);
+        }
+
+        /* What's Included */
+        .included-section {
+            padding: 100px 0;
+            background: var(--white);
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 60px;
+        }
+
+        .section-label {
+            display: inline-block;
+            padding: 6px 14px;
+            background: rgba(37, 99, 235, 0.1);
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--blue);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        .section-header h2 {
+            font-family: var(--font-display);
+            font-size: clamp(32px, 4vw, 44px);
+            font-weight: 600;
+            color: var(--forest-dark);
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .section-header p {
+            font-size: 18px;
+            color: var(--charcoal-light);
+        }
+
+        .included-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+        }
+
+        .included-card {
+            background: var(--cream);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            text-align: center;
+        }
+
+        .included-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--blue-light);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 28px;
+        }
+
+        .included-card h3 {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--forest-dark);
+            margin-bottom: 12px;
+        }
+
+        .included-card p {
+            font-size: 15px;
+            color: var(--charcoal-light);
+            line-height: 1.6;
+        }
+
+        /* How It Works */
+        .how-section {
+            padding: 120px 0;
+            background: var(--cream);
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            position: relative;
+        }
+
+        .steps-grid::before {
+            content: '';
+            position: absolute;
+            top: 48px;
+            left: 15%;
+            right: 15%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--blue-light), var(--blue), var(--blue-light));
+            z-index: 0;
+        }
+
+        .step-card {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-number {
+            width: 96px;
+            height: 96px;
+            background: var(--white);
+            border: 3px solid var(--blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-family: var(--font-display);
+            font-size: 36px;
+            font-weight: 600;
+            color: var(--blue);
+        }
+
+        .step-card h3 {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--forest-dark);
+            margin-bottom: 12px;
+        }
+
+        .step-card p {
+            font-size: 15px;
+            color: var(--charcoal-light);
+            max-width: 280px;
+            margin: 0 auto;
+        }
+
+        /* Testimonials */
+        .testimonials-section {
+            padding: 120px 0;
+            background: var(--white);
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 32px;
+        }
+
+        .testimonial-card {
+            background: var(--cream);
+            border-radius: var(--radius-lg);
+            padding: 36px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .testimonial-stars {
+            color: var(--gold);
+            font-size: 18px;
+            margin-bottom: 16px;
+            letter-spacing: 2px;
+        }
+
+        .testimonial-text {
+            font-size: 17px;
+            line-height: 1.7;
+            color: var(--charcoal);
+            margin-bottom: 24px;
+            font-style: italic;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .testimonial-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--blue), var(--forest));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .testimonial-info h4 {
+            font-weight: 600;
+            color: var(--forest-dark);
+            margin-bottom: 2px;
+        }
+
+        .testimonial-info p {
+            font-size: 14px;
+            color: var(--charcoal-light);
+        }
+
+        /* FAQ */
+        .faq-section {
+            padding: 120px 0;
+            background: var(--cream);
+        }
+
+        .faq-grid {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid var(--cream-dark);
+            background: var(--white);
+            margin-bottom: 12px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .faq-question {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-align: left;
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--forest-dark);
+            transition: color 0.3s ease;
+        }
+
+        .faq-question:hover {
+            color: var(--blue);
+        }
+
+        .faq-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--blue-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+            color: var(--blue);
+        }
+
+        .faq-item.active .faq-icon {
+            background: var(--blue);
+            color: var(--white);
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 400px;
+            padding: 0 24px 24px;
+        }
+
+        .faq-answer p {
+            font-size: 16px;
+            color: var(--charcoal-light);
+            line-height: 1.7;
+        }
+
+        /* Pricing */
+        .pricing-section {
+            padding: 120px 0;
+            background: var(--white);
+        }
+
+        .pricing-highlight {
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto 48px;
+            padding: 32px;
+            background: var(--cream);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .pricing-highlight h3 {
+            font-family: var(--font-display);
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--forest-dark);
+            margin-bottom: 12px;
+        }
+
+        .pricing-highlight p {
+            font-size: 18px;
+            color: var(--charcoal-light);
+            margin-bottom: 24px;
+        }
+
+        .pricing-highlight .btn {
+            min-width: 240px;
+        }
+
+        /* CTA */
+        .final-cta {
+            padding: 120px 0;
+            background: linear-gradient(135deg, var(--blue) 0%, var(--forest) 100%);
+            color: var(--white);
+            text-align: center;
+        }
+
+        .final-cta-content {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .final-cta h2 {
+            font-family: var(--font-display);
+            font-size: clamp(32px, 4vw, 48px);
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .final-cta p {
+            font-size: 20px;
+            opacity: 0.9;
+            margin-bottom: 40px;
+        }
+
+        .final-cta .btn-primary {
+            background: var(--white);
+            color: var(--blue);
+        }
+
+        .final-cta .btn-primary:hover {
+            background: var(--cream);
+            transform: translateY(-2px);
+        }
+
+        .final-cta-note {
+            margin-top: 20px;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 48px 0;
+            background: var(--charcoal);
+            color: var(--white);
+        }
+
+        .footer-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--white);
+            text-decoration: none;
+        }
+
+        .footer-logo-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .footer-logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .footer-logo-text {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--white);
+        }
+
+        .footer-copy {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .demo-grid {
+                grid-template-columns: 1fr;
+                gap: 48px;
+            }
+            .header-nav {
+                display: none;
+            }
+            .included-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-inner {
+                height: 64px;
+            }
+            .hero {
+                padding: 100px 0 60px;
+            }
+            .pain-grid {
+                grid-template-columns: 1fr;
+            }
+            .steps-grid {
+                grid-template-columns: 1fr;
+            }
+            .steps-grid::before {
+                display: none;
+            }
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            .footer-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-cta-group {
+                flex-direction: column;
+            }
+            .btn-large {
+                width: 100%;
+            }
+            .testimonials-grid {
+                grid-template-columns: 1fr;
+            }
+            .mockup-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-inner">
+                <a href="/" class="logo">
+                    <div class="logo-icon">
+                        <img src="/assets/images/optimized/logo-160.png" alt="Orbit Learn">
+                    </div>
+                    <span class="logo-text">Orbit Learn</span>
+                </a>
+                <nav class="header-nav">
+                    <a href="/teacher">All Teacher Tools</a>
+                    <a href="/iep-goal-generator">IEP Goals</a>
+                    <a href="/teacher/pricing">Pricing</a>
+                </nav>
+                <a href="/teacher/signup" class="btn btn-primary header-cta">
+                    Try Free
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    Sick at 6am? Plans ready in 60 seconds.
+                </div>
+                <h1>Generate <span>Substitute Teacher Plans</span> Instantly</h1>
+                <p class="hero-subtitle">
+                    Create detailed, actually-usable sub plans with timing, activities, classroom management notes,
+                    and backup plans. Your substitute will thank you.
+                </p>
+                <div class="hero-cta-group">
+                    <a href="/teacher/signup" class="btn btn-primary btn-large">
+                        Try Sub Plan Generator Free
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                    <a href="#demo" class="btn btn-secondary btn-large">
+                        See Example Plan
+                    </a>
+                </div>
+                <p class="hero-note">
+                    <strong>100 free credits</strong> — No credit card required
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pain Section -->
+    <section class="pain-section">
+        <div class="container">
+            <div class="pain-content">
+                <h2>We know the <span>6am scramble</span> all too well</h2>
+                <div class="pain-grid">
+                    <div class="pain-item">
+                        <div class="pain-emoji">🤒</div>
+                        <h3>Sick Day Guilt</h3>
+                        <p>You're running a fever but spending an hour writing plans instead of resting.</p>
+                    </div>
+                    <div class="pain-item">
+                        <div class="pain-emoji">😰</div>
+                        <h3>Last-Minute Panic</h3>
+                        <p>Emergency at 6am means scrambling to text a colleague or write vague "show a movie" plans.</p>
+                    </div>
+                    <div class="pain-item">
+                        <div class="pain-emoji">😬</div>
+                        <h3>Sub Feedback</h3>
+                        <p>"Plans were unclear" or "Students said there was nothing to do" — the notes no teacher wants.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Section -->
+    <section class="demo-section" id="demo">
+        <div class="container">
+            <div class="demo-grid">
+                <div class="demo-mockup">
+                    <div class="mockup-header">
+                        <div class="mockup-dots">
+                            <div class="mockup-dot"></div>
+                            <div class="mockup-dot"></div>
+                            <div class="mockup-dot"></div>
+                        </div>
+                        <div class="mockup-title">Sub Plan Generator</div>
+                    </div>
+                    <div class="mockup-content">
+                        <div class="mockup-field">
+                            <div class="mockup-label">Today's Lesson Topic</div>
+                            <div class="mockup-input">Fractions - adding with unlike denominators</div>
+                        </div>
+                        <div class="mockup-row">
+                            <div>
+                                <div class="mockup-label">Grade Level</div>
+                                <div class="mockup-select">5th Grade</div>
+                            </div>
+                            <div>
+                                <div class="mockup-label">Class Period</div>
+                                <div class="mockup-select">8:00am - 9:30am</div>
+                            </div>
+                        </div>
+                        <button class="mockup-btn">📋 Generate Sub Plan</button>
+                        <div class="mockup-output">
+                            <div class="mockup-output-title">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                </svg>
+                                Generated Sub Plan
+                            </div>
+                            <div class="mockup-schedule">
+                                <div class="schedule-item">
+                                    <span class="schedule-time">8:00-8:15</span>
+                                    <span class="schedule-activity">Warm-up: Fraction review worksheet (in blue folder on desk)</span>
+                                </div>
+                                <div class="schedule-item">
+                                    <span class="schedule-time">8:15-8:45</span>
+                                    <span class="schedule-activity">Mini-lesson: Finding common denominators using visual models</span>
+                                </div>
+                                <div class="schedule-item">
+                                    <span class="schedule-time">8:45-9:15</span>
+                                    <span class="schedule-activity">Independent practice: Workbook pages 42-43</span>
+                                </div>
+                                <div class="schedule-item">
+                                    <span class="schedule-time">9:15-9:30</span>
+                                    <span class="schedule-activity">Exit ticket + cleanup</span>
+                                </div>
+                            </div>
+                            <div class="mockup-management">
+                                <div class="mockup-management-title">⚠️ Classroom Notes</div>
+                                <div class="mockup-management-text">Marcus (back row, red jacket) needs movement breaks every 20 min. Table points system on whiteboard. If finished early, students may read from classroom library.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="demo-info">
+                    <h2>Sub Plans That Actually Work</h2>
+                    <p>Our AI creates plans so detailed, your substitute will feel like they've taught your class before. No more "show a video" backup plans.</p>
+                    <ul class="feature-list">
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span><strong>Minute-by-minute timing</strong> — So subs know exactly what to do when</span>
+                        </li>
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span><strong>Materials & locations</strong> — "Blue folder on desk" not "somewhere in the room"</span>
+                        </li>
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span><strong>Classroom management</strong> — Notes on specific students, reward systems, routines</span>
+                        </li>
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span><strong>Backup activities</strong> — When Plan A goes sideways at 8:47am</span>
+                        </li>
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span><strong>Emergency procedures</strong> — Fire drill, lockdown, nurse contact</span>
+                        </li>
+                    </ul>
+                    <a href="/teacher/signup" class="btn btn-primary">
+                        Generate Your First Sub Plan Free
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- What's Included -->
+    <section class="included-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Complete Plans</span>
+                <h2>Everything Your Substitute Needs</h2>
+                <p>We've taught. We know what subs actually need to survive your classroom.</p>
+            </div>
+            <div class="included-grid">
+                <div class="included-card">
+                    <div class="included-icon">📅</div>
+                    <h3>Detailed Schedule</h3>
+                    <p>Time-blocked activities with clear start and end times. No guessing what comes next.</p>
+                </div>
+                <div class="included-card">
+                    <div class="included-icon">📂</div>
+                    <h3>Materials List</h3>
+                    <p>Exactly where everything is located. "Worksheets in blue folder, top drawer of filing cabinet."</p>
+                </div>
+                <div class="included-card">
+                    <div class="included-icon">👥</div>
+                    <h3>Student Notes</h3>
+                    <p>Which students need extra attention, accommodation reminders, and who sits where.</p>
+                </div>
+                <div class="included-card">
+                    <div class="included-icon">🎯</div>
+                    <h3>Learning Objectives</h3>
+                    <p>What students should learn so subs can answer "why are we doing this?"</p>
+                </div>
+                <div class="included-card">
+                    <div class="included-icon">🔄</div>
+                    <h3>Backup Plans</h3>
+                    <p>When the video won't play or students finish early. Always have Plan B ready.</p>
+                </div>
+                <div class="included-card">
+                    <div class="included-icon">🚨</div>
+                    <h3>Emergency Info</h3>
+                    <p>Fire drill procedures, lockdown protocol, nurse location, admin contacts.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-section" id="how-it-works">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">How It Works</span>
+                <h2>From "I'm Sick" to "Plans Sent" in 3 Steps</h2>
+                <p>Faster than texting a colleague to beg for help.</p>
+            </div>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>Describe Your Lesson</h3>
+                    <p>Enter the topic, grade level, and class time. Or import from your existing lesson.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>AI Generates Plan</h3>
+                    <p>In under 60 seconds, get a complete sub plan with timing, materials, and management tips.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Export & Send</h3>
+                    <p>Download as PDF, email to your school, or share a link. Go back to bed.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Teacher Reviews</span>
+                <h2>What Teachers Are Saying</h2>
+            </div>
+            <div class="testimonials-grid">
+                <div class="testimonial-card">
+                    <div class="testimonial-stars">★★★★★</div>
+                    <p class="testimonial-text">"The sub plan generator is a lifesaver. I was home sick with the flu and had plans to my sub in 10 minutes. She said they were the best plans she'd ever received."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">SR</div>
+                        <div class="testimonial-info">
+                            <h4>Sarah R.</h4>
+                            <p>5th Grade Teacher, Ohio</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <div class="testimonial-stars">★★★★★</div>
+                    <p class="testimonial-text">"I used to dread calling in sick because of the plans. Now I can be genuinely sick without the guilt. The classroom management notes are especially helpful."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">MJ</div>
+                        <div class="testimonial-info">
+                            <h4>Marcus J.</h4>
+                            <p>Middle School Math, Georgia</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <div class="testimonial-stars">★★★★★</div>
+                    <p class="testimonial-text">"My principal commented that our sub coverage has improved dramatically. Subs actually want to cover my class now because the plans are so clear."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">KL</div>
+                        <div class="testimonial-info">
+                            <h4>Kim L.</h4>
+                            <p>3rd Grade Teacher, Texas</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section" id="faq">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">FAQs</span>
+                <h2>Questions About the Sub Plan Generator</h2>
+            </div>
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <button class="faq-question">
+                        How detailed are the substitute teacher plans?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Very detailed. Each plan includes minute-by-minute timing, specific activity instructions, materials needed with exact locations, classroom management tips for specific students, alternative activities if the main plan doesn't work, and emergency procedures. Your substitute will have everything they need to run your class smoothly.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Can I generate plans from my existing lessons?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Yes! You can either describe your lesson topic and let the AI generate a complete sub plan, or you can import your existing lesson content and the AI will create substitute-friendly instructions based on that material. It adapts your lesson into a format that any substitute can follow.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        How fast can I create emergency sub plans?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Most substitute teacher plans are generated in under 60 seconds. If you're sick at 6am and need plans sent to your school immediately, you can have detailed, professional sub plans ready and exported as a PDF within 2-3 minutes total.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        What grade levels are supported?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>The substitute teacher plan generator works for all grade levels from Pre-K through 12th grade. Plans are automatically adjusted for age-appropriate activities, timing (shorter segments for younger students), and classroom management strategies that work for each age group.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        How many sub plans can I generate for free?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>You get 100 free credits when you sign up — enough for approximately 15-20 complete substitute teacher plans. No credit card required. After your free credits, you can upgrade to a paid plan or purchase one-time credit packs starting at $4.99.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Can I save and reuse plans for recurring absences?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Absolutely. All your generated plans are saved to your account. You can duplicate and modify them for recurring appointments (like weekly PD days), create templates for common situations, and build a library of go-to plans for different subjects and occasions.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="pricing-section" id="pricing">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Simple Pricing</span>
+                <h2>Start Free, Upgrade When You Need More</h2>
+            </div>
+            <div class="pricing-highlight">
+                <h3>100 Free Credits</h3>
+                <p>Get started with ~15-20 substitute teacher plans. No credit card required.</p>
+                <a href="/teacher/signup" class="btn btn-primary btn-large">
+                    Start Free Now
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta">
+        <div class="container">
+            <div class="final-cta-content">
+                <h2>Next Time You're Sick, Rest — Don't Stress</h2>
+                <p>Join thousands of teachers who've stopped dreading the "calling in sick" sub plan scramble.</p>
+                <a href="/teacher/signup" class="btn btn-primary btn-large">
+                    Try Sub Plan Generator Free
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </a>
+                <p class="final-cta-note">100 free credits · No credit card required · Cancel anytime</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <a href="/" class="footer-logo">
+                    <div class="footer-logo-icon">
+                        <img src="/assets/images/optimized/logo-80.png" alt="Orbit Learn">
+                    </div>
+                    <span class="footer-logo-text">Orbit Learn</span>
+                </a>
+                <div class="footer-links">
+                    <a href="/teacher">Teacher Tools</a>
+                    <a href="/iep-goal-generator">IEP Goals</a>
+                    <a href="/privacy-policy">Privacy</a>
+                    <a href="/terms">Terms</a>
+                    <a href="mailto:support@orbitlearn.app">Contact</a>
+                </div>
+                <div class="footer-copy">
+                    © 2026 Orbit Learn. All rights reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // FAQ Accordion
+        document.querySelectorAll('.faq-question').forEach(button => {
+            button.addEventListener('click', () => {
+                const item = button.parentElement;
+                const isActive = item.classList.contains('active');
+                document.querySelectorAll('.faq-item').forEach(faq => faq.classList.remove('active'));
+                if (!isActive) item.classList.add('active');
+            });
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // Header scroll effect
+        const header = document.querySelector('.header');
+        window.addEventListener('scroll', () => {
+            header.style.boxShadow = window.scrollY > 50 ? '0 2px 20px rgba(45, 90, 61, 0.1)' : 'none';
+        });
+    </script>
+</body>
+</html>

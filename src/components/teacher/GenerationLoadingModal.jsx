@@ -12,7 +12,10 @@ import {
   Pencil,
   Star,
   Heart,
-  Zap
+  Zap,
+  RefreshCw,
+  Wifi,
+  WifiOff
 } from 'lucide-react';
 
 // Encouraging messages that rotate during generation
@@ -25,6 +28,13 @@ const ENCOURAGING_MESSAGES = [
   { text: "Your students are going to love this!", emoji: "❤️" },
   { text: "Almost there, hang tight...", emoji: "🎯" },
   { text: "Quality takes time, and you deserve the best!", emoji: "🌟" },
+];
+
+// Messages shown during reconnection
+const RECONNECTING_MESSAGES = [
+  { text: "Connection hiccup — no worries, reconnecting now!", emoji: "🔄" },
+  { text: "Whoops! Let me try that again...", emoji: "🔁" },
+  { text: "Brief interruption — picking up where we left off!", emoji: "🌐" },
 ];
 
 // Fun teaching tips that rotate
@@ -104,12 +114,21 @@ const GenerationLoadingModal = ({
   includeQuiz = false,
   includeFlashcards = false,
   includeInfographic = false,
+  isRetrying = false,
 }) => {
   const [messageIndex, setMessageIndex] = useState(0);
   const [tipIndex, setTipIndex] = useState(0);
   const [startTime, setStartTime] = useState(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [simulatedProgress, setSimulatedProgress] = useState(0);
+  const [reconnectMessageIndex, setReconnectMessageIndex] = useState(0);
+
+  // Pick a random reconnecting message when retry starts
+  useEffect(() => {
+    if (isRetrying) {
+      setReconnectMessageIndex(Math.floor(Math.random() * RECONNECTING_MESSAGES.length));
+    }
+  }, [isRetrying]);
 
   // Calculate time estimate based on content type and options (capped at 3 minutes)
   const timeEstimate = useMemo(() => {
@@ -237,14 +256,18 @@ const GenerationLoadingModal = ({
   const currentTip = TEACHING_TIPS[tipIndex];
   const TipIcon = currentTip.icon;
 
+  // Determine if we're in a reconnecting state
+  const isReconnecting = isRetrying || currentStep === 'reconnecting';
+
   // Determine Ollie's "mood" based on step and progress
   const ollieState = useMemo(() => {
     if (currentStep === 'completed') return 'celebrating';
     if (currentStep === 'failed') return 'worried';
+    if (isReconnecting) return 'reconnecting';
     if (displayProgress < 20) return 'thinking';
     if (displayProgress < 60) return 'working';
     return 'excited';
-  }, [currentStep, displayProgress]);
+  }, [currentStep, displayProgress, isReconnecting]);
 
   return (
     <AnimatePresence>
@@ -363,10 +386,14 @@ const GenerationLoadingModal = ({
 
                   {/* Ollie avatar with glow */}
                   <motion.div
-                    className="relative w-28 h-28 rounded-full overflow-hidden border-4 border-teacher-gold/30 bg-gradient-to-br from-teacher-paper to-white shadow-xl"
+                    className={`relative w-28 h-28 rounded-full overflow-hidden border-4 ${
+                      isReconnecting ? 'border-teacher-chalk/50' : 'border-teacher-gold/30'
+                    } bg-gradient-to-br from-teacher-paper to-white shadow-xl`}
                     animate={
                       ollieState === 'celebrating'
                         ? { scale: [1, 1.1, 1], rotate: [0, 5, -5, 0] }
+                        : ollieState === 'reconnecting'
+                        ? { scale: [1, 0.98, 1], opacity: [1, 0.8, 1] }
                         : ollieState === 'thinking'
                         ? { scale: [1, 1.02, 1] }
                         : ollieState === 'working'
@@ -374,13 +401,17 @@ const GenerationLoadingModal = ({
                         : { y: [0, -5, 0] }
                     }
                     transition={{
-                      duration: ollieState === 'celebrating' ? 0.5 : 1.5,
+                      duration: ollieState === 'celebrating' ? 0.5 : ollieState === 'reconnecting' ? 1 : 1.5,
                       repeat: Infinity,
                       ease: "easeInOut",
                     }}
                   >
                     {/* Glow effect */}
-                    <div className="absolute inset-0 bg-gradient-to-br from-teacher-gold/20 to-transparent" />
+                    <div className={`absolute inset-0 ${
+                      isReconnecting
+                        ? 'bg-gradient-to-br from-teacher-chalk/30 to-transparent'
+                        : 'bg-gradient-to-br from-teacher-gold/20 to-transparent'
+                    }`} />
                     <img
                       src="/assets/images/ollie-avatar.png"
                       alt="Ollie"
@@ -390,12 +421,23 @@ const GenerationLoadingModal = ({
 
                   {/* Activity indicator */}
                   <motion.div
-                    className="absolute -bottom-2 -right-2 w-10 h-10 rounded-full bg-gradient-to-br from-teacher-gold to-teacher-chalk shadow-lg flex items-center justify-center"
+                    className={`absolute -bottom-2 -right-2 w-10 h-10 rounded-full shadow-lg flex items-center justify-center ${
+                      isReconnecting
+                        ? 'bg-gradient-to-br from-teacher-chalk to-teacher-inkLight'
+                        : 'bg-gradient-to-br from-teacher-gold to-teacher-chalk'
+                    }`}
                     animate={{ scale: [1, 1.1, 1] }}
                     transition={{ duration: 0.8, repeat: Infinity }}
                   >
                     {currentStep === 'completed' ? (
                       <Check className="w-5 h-5 text-white" />
+                    ) : isReconnecting ? (
+                      <motion.div
+                        animate={{ rotate: 360 }}
+                        transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                      >
+                        <RefreshCw className="w-5 h-5 text-white" />
+                      </motion.div>
                     ) : (
                       <motion.div
                         animate={{ rotate: 360 }}
@@ -408,21 +450,39 @@ const GenerationLoadingModal = ({
                 </div>
               </div>
 
-              {/* Encouraging message */}
+              {/* Encouraging message - or reconnecting message */}
               <div className="text-center mb-6 h-16">
                 <AnimatePresence mode="wait">
-                  <motion.div
-                    key={messageIndex}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <p className="text-2xl mb-1">{ENCOURAGING_MESSAGES[messageIndex].emoji}</p>
-                    <p className="text-lg font-medium text-teacher-ink">
-                      {ENCOURAGING_MESSAGES[messageIndex].text}
-                    </p>
-                  </motion.div>
+                  {isReconnecting ? (
+                    <motion.div
+                      key="reconnecting"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <p className="text-2xl mb-1">{RECONNECTING_MESSAGES[reconnectMessageIndex].emoji}</p>
+                      <p className="text-lg font-medium text-teacher-ink">
+                        {RECONNECTING_MESSAGES[reconnectMessageIndex].text}
+                      </p>
+                      <p className="text-sm text-teacher-inkLight mt-1">
+                        Your lesson will be ready shortly
+                      </p>
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key={messageIndex}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <p className="text-2xl mb-1">{ENCOURAGING_MESSAGES[messageIndex].emoji}</p>
+                      <p className="text-lg font-medium text-teacher-ink">
+                        {ENCOURAGING_MESSAGES[messageIndex].text}
+                      </p>
+                    </motion.div>
+                  )}
                 </AnimatePresence>
               </div>
 
@@ -532,12 +592,26 @@ const GenerationLoadingModal = ({
 
               {/* "Not stuck" indicator */}
               <div className="mt-4 flex items-center justify-center gap-2 text-xs text-teacher-inkLight">
-                <motion.div
-                  className="w-2 h-2 rounded-full bg-teacher-sage"
-                  animate={{ scale: [1, 1.3, 1], opacity: [0.5, 1, 0.5] }}
-                  transition={{ duration: 1, repeat: Infinity }}
-                />
-                <span>Ollie is actively working on your content</span>
+                {isReconnecting ? (
+                  <>
+                    <motion.div
+                      animate={{ rotate: 360 }}
+                      transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
+                    >
+                      <RefreshCw className="w-3 h-3 text-teacher-chalk" />
+                    </motion.div>
+                    <span>Reconnecting — your progress is safe</span>
+                  </>
+                ) : (
+                  <>
+                    <motion.div
+                      className="w-2 h-2 rounded-full bg-teacher-sage"
+                      animate={{ scale: [1, 1.3, 1], opacity: [0.5, 1, 0.5] }}
+                      transition={{ duration: 1, repeat: Infinity }}
+                    />
+                    <span>Ollie is actively working on your content</span>
+                  </>
+                )}
               </div>
             </div>
           </motion.div>

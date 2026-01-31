@@ -26,6 +26,7 @@ import {
   X,
   AlertCircle,
   FileEdit,
+  RefreshCw,
 } from 'lucide-react';
 import GenerationLoadingModal from '../../components/teacher/GenerationLoadingModal';
 import TeacherCreditLimitModal from '../../components/teacher/TeacherCreditLimitModal';
@@ -1226,12 +1227,15 @@ const CreateContentPage = () => {
                         <div className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full border-2 border-white flex items-center justify-center ${
                           generationProgress.step === 'completed' ? 'bg-teacher-sage' :
                           generationProgress.step === 'failed' ? 'bg-teacher-coral' :
+                          generationProgress.step === 'reconnecting' || generationProgress.isRetrying ? 'bg-teacher-chalk' :
                           'bg-teacher-gold animate-pulse'
                         }`}>
                           {generationProgress.step === 'completed' ? (
                             <Check className="w-3 h-3 text-white" />
                           ) : generationProgress.step === 'failed' ? (
                             <AlertCircle className="w-3 h-3 text-white" />
+                          ) : generationProgress.step === 'reconnecting' || generationProgress.isRetrying ? (
+                            <RefreshCw className="w-3 h-3 text-white animate-spin" />
                           ) : (
                             <Sparkles className="w-3 h-3 text-white" />
                           )}
@@ -1246,6 +1250,8 @@ const CreateContentPage = () => {
                           {generationProgress.step === 'generating_quiz' && 'Crafting engaging quiz questions...'}
                           {generationProgress.step === 'generating_flashcards' && 'Creating study flashcards...'}
                           {generationProgress.step === 'generating_infographic' && 'Designing visual elements...'}
+                          {generationProgress.step === 'reconnecting' && 'Reconnecting — your progress is safe...'}
+                          {generationProgress.step === 'finalizing' && 'Putting it all together...'}
                           {generationProgress.step === 'completed' && 'All components ready!'}
                         </p>
                       </div>
@@ -1300,10 +1306,12 @@ const CreateContentPage = () => {
                     <>
                       <Loader2 className="w-5 h-5 animate-spin" />
                       {generationProgress.step === 'starting' ? 'Getting ready...' :
+                       generationProgress.step === 'reconnecting' ? 'Reconnecting...' :
                        generationProgress.step === 'generating_lesson' ? 'Creating lesson...' :
                        generationProgress.step === 'generating_quiz' ? 'Creating quiz...' :
                        generationProgress.step === 'generating_flashcards' ? 'Creating flashcards...' :
                        generationProgress.step === 'generating_infographic' ? 'Creating infographic...' :
+                       generationProgress.step === 'finalizing' ? 'Finishing up...' :
                        'Finishing up...'}
                     </>
                   ) : (
@@ -1598,6 +1606,7 @@ const CreateContentPage = () => {
         includeQuiz={lessonDetails.includeQuiz}
         includeFlashcards={lessonDetails.includeFlashcards}
         includeInfographic={lessonDetails.includeInfographic}
+        isRetrying={generationProgress.isRetrying}
       />
 
       {/* Credit Limit Modal */}

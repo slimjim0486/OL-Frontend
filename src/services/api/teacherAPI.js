@@ -1243,136 +1243,238 @@ export const teacherAPI = {
   /**
    * Generate a full lesson with quiz, flashcards, and optional infographic
    * Uses Server-Sent Events (SSE) for real-time progress updates
+   * Automatically falls back to sync endpoint if SSE connection fails
    * @param {Object} data - Lesson generation options
    * @param {Function} onProgress - Callback for progress updates
    * @returns {Promise<Object>} The generated lesson with all components
    */
   generateFullLesson: async (data, onProgress) => {
-    // Helper function to make the SSE request
-    const makeRequest = async (token) => {
-      const response = await fetch(`${API_BASE_URL}/api/teacher/content/generate/full-lesson`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        credentials: 'include',
-        body: JSON.stringify(data),
-      });
-      return response;
-    };
+    // Helper to attempt SSE streaming generation
+    const trySSEGeneration = async () => {
+      // Helper function to make the SSE request
+      const makeRequest = async (token) => {
+        const response = await fetch(`${API_BASE_URL}/api/teacher/content/generate/full-lesson`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          credentials: 'include',
+          body: JSON.stringify(data),
+        });
+        return response;
+      };
 
-    let token = teacherTokenManager.getAccessToken();
-    let response = await makeRequest(token);
+      let token = teacherTokenManager.getAccessToken();
+      let response = await makeRequest(token);
 
-    // Handle 401 - try to refresh token and retry once
-    if (response.status === 401) {
-      try {
-        await teacherTokenManager.refreshAccessToken();
-        token = teacherTokenManager.getAccessToken();
-        response = await makeRequest(token);
-      } catch (refreshError) {
-        // Refresh failed - clear tokens and throw user-friendly error
-        teacherTokenManager.clearTokens();
-        const error = new Error('Your session has expired. Please sign in again to continue.');
-        error.code = 'SESSION_EXPIRED';
-        throw error;
-      }
-    }
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      // Map technical errors to user-friendly messages
-      let userMessage = errorData.error || 'Failed to generate lesson';
-
-      // Handle validation errors with details - extract the actual field error messages
-      if (errorData.details && Array.isArray(errorData.details) && errorData.details.length > 0) {
-        const fieldErrors = errorData.details
-          .map((d) => d.message || `${d.field}: invalid`)
-          .join('. ');
-        userMessage = fieldErrors;
-      }
-
-      if (userMessage.toLowerCase().includes('invalid token') || userMessage.toLowerCase().includes('unauthorized')) {
-        teacherTokenManager.clearTokens();
-        userMessage = 'Your session has expired. Please sign in again to continue.';
-        const error = new Error(userMessage);
-        error.code = 'SESSION_EXPIRED';
-        throw error;
-      }
-
-      const error = new Error(userMessage);
-      error.status = response.status;
-      // Set QUOTA_EXCEEDED code for 402 responses
-      if (response.status === 402) {
-        error.code = 'QUOTA_EXCEEDED';
-      }
-      throw error;
-    }
-
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = '';
-    let finalResult = null;
-
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-
-      buffer += decoder.decode(value, { stream: true });
-
-      // Process complete SSE events from buffer
-      const lines = buffer.split('\n');
-      buffer = lines.pop() || ''; // Keep incomplete line in buffer
-
-      let eventType = '';
-      let eventData = '';
-
-      for (const line of lines) {
-        if (line.startsWith('event: ')) {
-          eventType = line.slice(7).trim();
-        } else if (line.startsWith('data: ')) {
-          eventData = line.slice(6);
-
-          if (eventType && eventData) {
-            try {
-              const parsed = JSON.parse(eventData);
-
-              if (eventType === 'progress' && onProgress) {
-                onProgress(parsed);
-              } else if (eventType === 'complete') {
-                finalResult = parsed;
-              } else if (eventType === 'error') {
-                const rawMessage = parsed.error || 'Generation failed';
-                const error = new Error(sanitizeTimeoutMessage(rawMessage));
-                // Preserve error code from SSE event or detect quota errors from message
-                if (parsed.code) {
-                  error.code = parsed.code;
-                } else if (rawMessage.toLowerCase().includes('credit') || rawMessage.toLowerCase().includes('quota')) {
-                  error.code = 'QUOTA_EXCEEDED';
-                }
-                throw error;
-              }
-            } catch (parseError) {
-              // Ignore parse errors for partial data, but handle error events
-              if (eventType === 'error') {
-                const error = new Error('Generation failed');
-                throw error;
-              }
-            }
-          }
-
-          eventType = '';
-          eventData = '';
+      // Handle 401 - try to refresh token and retry once
+      if (response.status === 401) {
+        try {
+          await teacherTokenManager.refreshAccessToken();
+          token = teacherTokenManager.getAccessToken();
+          response = await makeRequest(token);
+        } catch (refreshError) {
+          // Refresh failed - clear tokens and throw user-friendly error
+          teacherTokenManager.clearTokens();
+          const error = new Error('Your session has expired. Please sign in again to continue.');
+          error.code = 'SESSION_EXPIRED';
+          throw error;
         }
       }
-    }
 
-    if (!finalResult) {
-      throw new Error('No result received from generation');
-    }
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        // Map technical errors to user-friendly messages
+        let userMessage = errorData.error || 'Failed to generate lesson';
 
-    return finalResult;
+        // Handle validation errors with details - extract the actual field error messages
+        if (errorData.details && Array.isArray(errorData.details) && errorData.details.length > 0) {
+          const fieldErrors = errorData.details
+            .map((d) => d.message || `${d.field}: invalid`)
+            .join('. ');
+          userMessage = fieldErrors;
+        }
+
+        if (userMessage.toLowerCase().includes('invalid token') || userMessage.toLowerCase().includes('unauthorized')) {
+          teacherTokenManager.clearTokens();
+          userMessage = 'Your session has expired. Please sign in again to continue.';
+          const error = new Error(userMessage);
+          error.code = 'SESSION_EXPIRED';
+          throw error;
+        }
+
+        const error = new Error(userMessage);
+        error.status = response.status;
+        // Set QUOTA_EXCEEDED code for 402 responses
+        if (response.status === 402) {
+          error.code = 'QUOTA_EXCEEDED';
+        }
+        throw error;
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let finalResult = null;
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+
+        // Process complete SSE events from buffer
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || ''; // Keep incomplete line in buffer
+
+        let eventType = '';
+        let eventData = '';
+
+        for (const line of lines) {
+          if (line.startsWith('event: ')) {
+            eventType = line.slice(7).trim();
+          } else if (line.startsWith('data: ')) {
+            eventData = line.slice(6);
+
+            if (eventType && eventData) {
+              try {
+                const parsed = JSON.parse(eventData);
+
+                if (eventType === 'progress' && onProgress) {
+                  onProgress(parsed);
+                } else if (eventType === 'complete') {
+                  finalResult = parsed;
+                } else if (eventType === 'error') {
+                  const rawMessage = parsed.error || 'Generation failed';
+                  const error = new Error(sanitizeTimeoutMessage(rawMessage));
+                  // Preserve error code from SSE event or detect quota errors from message
+                  if (parsed.code) {
+                    error.code = parsed.code;
+                  } else if (rawMessage.toLowerCase().includes('credit') || rawMessage.toLowerCase().includes('quota')) {
+                    error.code = 'QUOTA_EXCEEDED';
+                  }
+                  throw error;
+                }
+              } catch (parseError) {
+                // Ignore parse errors for partial data, but handle error events
+                if (eventType === 'error') {
+                  const error = new Error('Generation failed');
+                  throw error;
+                }
+              }
+            }
+
+            eventType = '';
+            eventData = '';
+          }
+        }
+      }
+
+      if (!finalResult) {
+        // Mark this as a connection issue for fallback handling
+        const error = new Error('No result received from generation');
+        error.code = 'SSE_CONNECTION_FAILED';
+        throw error;
+      }
+
+      return finalResult;
+    };
+
+    // Helper to run sync generation with simulated progress
+    const trySyncGeneration = async () => {
+      // Simulate progress updates for better UX during sync generation
+      const progressSteps = [
+        { step: 'generating_lesson', message: 'Creating your lesson content...', progress: 20 },
+        { step: 'generating_lesson', message: 'Building lesson sections...', progress: 35 },
+        { step: 'generating_quiz', message: 'Crafting quiz questions...', progress: 50 },
+        { step: 'generating_flashcards', message: 'Building flashcard deck...', progress: 70 },
+        { step: 'finalizing', message: 'Putting it all together...', progress: 90 },
+      ];
+
+      let progressIndex = 0;
+      const progressInterval = setInterval(() => {
+        if (progressIndex < progressSteps.length && onProgress) {
+          onProgress(progressSteps[progressIndex]);
+          progressIndex++;
+        }
+      }, 3000); // Update every 3 seconds
+
+      try {
+        const result = await teacherRequest('/content/generate/full-lesson-sync', {
+          method: 'POST',
+          body: JSON.stringify(data),
+          timeout: GENERATION_TIMEOUT,
+        });
+
+        clearInterval(progressInterval);
+
+        // Send completion progress
+        if (onProgress) {
+          onProgress({
+            step: 'completed',
+            message: 'Your lesson is ready!',
+            progress: 100,
+          });
+        }
+
+        return result;
+      } catch (error) {
+        clearInterval(progressInterval);
+        throw error;
+      }
+    };
+
+    // Try SSE first, fall back to sync if connection fails
+    try {
+      return await trySSEGeneration();
+    } catch (sseError) {
+      // Check if this is a connection/streaming issue that warrants a fallback
+      const isConnectionIssue =
+        sseError.code === 'SSE_CONNECTION_FAILED' ||
+        sseError.message === 'No result received from generation' ||
+        sseError.message.includes('network') ||
+        sseError.message.includes('fetch') ||
+        sseError.name === 'TypeError'; // Often indicates network issues
+
+      // Don't fallback for auth errors, quota errors, or actual generation failures
+      const shouldNotFallback =
+        sseError.code === 'SESSION_EXPIRED' ||
+        sseError.code === 'QUOTA_EXCEEDED' ||
+        sseError.status === 401 ||
+        sseError.status === 402 ||
+        sseError.status === 403;
+
+      if (isConnectionIssue && !shouldNotFallback) {
+        // Notify user we're retrying with a friendly message
+        if (onProgress) {
+          onProgress({
+            step: 'reconnecting',
+            message: 'Connection interrupted — retrying automatically...',
+            progress: 5,
+            isRetrying: true,
+          });
+        }
+
+        // Small delay before retry for UX
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+
+        if (onProgress) {
+          onProgress({
+            step: 'reconnecting',
+            message: 'Reconnected! Continuing with your lesson...',
+            progress: 10,
+            isRetrying: true,
+          });
+        }
+
+        // Try sync generation as fallback
+        return await trySyncGeneration();
+      }
+
+      // For non-connection errors, throw the original error
+      throw sseError;
+    }
   },
 
   /**

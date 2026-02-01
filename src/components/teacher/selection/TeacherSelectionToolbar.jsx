@@ -1,11 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowDown, RefreshCw, ArrowUp, Languages, Mic, Copy, X, Loader2 } from 'lucide-react';
+import { ArrowDown, RefreshCw, ArrowUp, Languages, Copy, X, Loader2 } from 'lucide-react';
 import { useTeacherSelectionContext } from '../../../context/TeacherSelectionContext';
 import TeacherLanguageSelector from './TeacherLanguageSelector';
 
 const TeacherSelectionToolbar = ({
-  onVoiceClick,
   onApplyReplace = () => {},
   onApplyInsert = () => {},
   isApplying = false,
@@ -30,7 +29,7 @@ const TeacherSelectionToolbar = ({
     { type: 'redraft', icon: RefreshCw, label: 'Redraft', color: '#6366F1' },
     { type: 'expand', icon: ArrowUp, label: 'Expand', color: '#F59E0B' },
     { type: 'translate', icon: Languages, label: 'Translate', color: '#3B82F6' },
-    { type: 'voice', icon: Mic, label: 'Voice', color: '#EF4444', isExternal: true },
+    // { type: 'voice', icon: Mic, label: 'Voice', color: '#EF4444', isExternal: true },
   ];
 
   const hasSelection = !!currentSelection;
@@ -40,10 +39,10 @@ const TeacherSelectionToolbar = ({
     : '';
 
   const handleToolbarAction = (action) => {
-    if (action.type === 'voice') {
-      onVoiceClick?.();
-      return;
-    }
+    // if (action.type === 'voice') {
+    //   onVoiceClick?.();
+    //   return;
+    // }
     if (!hasSelection) return;
     if (action.type === 'translate') {
       setShowLanguageSelector(true);

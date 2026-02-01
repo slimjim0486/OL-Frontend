@@ -18,7 +18,7 @@ import {
   useTeacherSelectionContext,
 } from '../../context/TeacherSelectionContext';
 import TeacherSelectionToolbar from '../../components/teacher/selection/TeacherSelectionToolbar';
-import TeacherVoiceInput from '../../components/teacher/voice/TeacherVoiceInput';
+// import TeacherVoiceInput from '../../components/teacher/voice/TeacherVoiceInput';
 import TeacherCreditLimitModal from '../../components/teacher/TeacherCreditLimitModal';
 import { useTeacherCreditLimit } from '../../hooks/useTeacherCreditLimit';
 import {
@@ -1015,8 +1015,6 @@ const TeacherSelectionControls = ({
   setContent,
   contentId,
   showSuccessNotice,
-  showVoiceModal,
-  setShowVoiceModal,
 }) => {
   const {
     currentSelection,
@@ -1116,17 +1114,16 @@ const TeacherSelectionControls = ({
   return (
     <>
       <TeacherSelectionToolbar
-        onVoiceClick={() => setShowVoiceModal(true)}
         onApplyReplace={() => applySelectionResult('replace')}
         onApplyInsert={() => applySelectionResult('insert')}
         isApplying={isApplying}
         canApply={canApply}
         applyHint={applyHint}
       />
-      <TeacherVoiceInput
+      {/* <TeacherVoiceInput
         isOpen={showVoiceModal}
         onClose={() => setShowVoiceModal(false)}
-      />
+      /> */}
     </>
   );
 };
@@ -1162,7 +1159,7 @@ export default function ContentEditorPage() {
   const [generating, setGenerating] = useState(false);
 
   // Voice modal
-  const [showVoiceModal, setShowVoiceModal] = useState(false);
+  // const [showVoiceModal, setShowVoiceModal] = useState(false);
 
   // Delete modal
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -3571,8 +3568,6 @@ export default function ContentEditorPage() {
         setContent={setContent}
         contentId={id}
         showSuccessNotice={showSuccessNotice}
-        showVoiceModal={showVoiceModal}
-        setShowVoiceModal={setShowVoiceModal}
       />
     </TeacherSelectionProvider>
   );

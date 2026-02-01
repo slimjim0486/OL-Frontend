@@ -500,13 +500,22 @@ export const adminAPI = {
    * @param {number} options.minContent - Minimum content created (default 1)
    * @param {number} options.limit - Max results to return (default 100)
    */
-  async getTeacherRepeatUsers({ minDays = 2, minEvents = 1, minContent = 1, limit = 100 } = {}) {
+  async getTeacherRepeatUsers({
+    minDays = 2,
+    minEvents = 1,
+    minContent = 1,
+    limit = 100,
+    includeAll = false,
+    allLimit,
+  } = {}) {
     const params = new URLSearchParams({
       minDays: minDays.toString(),
       minEvents: minEvents.toString(),
       minContent: minContent.toString(),
       limit: limit.toString(),
     });
+    if (includeAll) params.append('includeAll', 'true');
+    if (allLimit !== undefined) params.append('allLimit', allLimit.toString());
     return adminRequest(`/api/admin/analytics/teacher/repeat-users?${params}`);
   },
 
@@ -600,7 +609,7 @@ export const adminAPI = {
    * Get paginated list of teachers
    * @param {Object} options - Query options
    */
-  async getTeachers({ page = 1, limit = 20, search, sortBy, sortOrder, subscriptionTier, dateFrom, dateTo } = {}) {
+  async getTeachers({ page = 1, limit = 20, search, sortBy, sortOrder, subscriptionTier, pricingTier, dateFrom, dateTo } = {}) {
     const params = new URLSearchParams();
     params.append('page', page.toString());
     params.append('limit', limit.toString());
@@ -608,6 +617,7 @@ export const adminAPI = {
     if (sortBy) params.append('sortBy', sortBy);
     if (sortOrder) params.append('sortOrder', sortOrder);
     if (subscriptionTier) params.append('subscriptionTier', subscriptionTier);
+    if (pricingTier) params.append('pricingTier', pricingTier);
     if (dateFrom) params.append('dateFrom', dateFrom);
     if (dateTo) params.append('dateTo', dateTo);
 

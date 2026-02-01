@@ -16,7 +16,7 @@ const TeachersTable = () => {
   const [searchDebounced, setSearchDebounced] = useState('');
   const [sortBy, setSortBy] = useState('createdAt');
   const [sortOrder, setSortOrder] = useState('desc');
-  const [tierFilter, setTierFilter] = useState('');
+  const [pricingFilter, setPricingFilter] = useState('');
 
   // Expanded row for details
   const [expandedId, setExpandedId] = useState(null);
@@ -41,7 +41,7 @@ const TeachersTable = () => {
         search: searchDebounced,
         sortBy,
         sortOrder,
-        subscriptionTier: tierFilter,
+        pricingTier: pricingFilter,
       });
 
       if (response?.data) {
@@ -58,7 +58,7 @@ const TeachersTable = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [pagination.page, pagination.limit, searchDebounced, sortBy, sortOrder, tierFilter]);
+  }, [pagination.page, pagination.limit, searchDebounced, sortBy, sortOrder, pricingFilter]);
 
   useEffect(() => {
     fetchTeachers();
@@ -67,7 +67,7 @@ const TeachersTable = () => {
   // Reset to page 1 when filters change
   useEffect(() => {
     setPagination(prev => ({ ...prev, page: 1 }));
-  }, [searchDebounced, tierFilter]);
+  }, [searchDebounced, pricingFilter]);
 
   // Handle sorting
   const handleSort = (field) => {
@@ -119,6 +119,11 @@ const TeachersTable = () => {
     });
   };
 
+  const formatNumber = (value) => {
+    if (value === null || value === undefined) return '0';
+    return Number(value).toLocaleString();
+  };
+
   // Sort indicator
   const SortIcon = ({ field }) => {
     if (sortBy !== field) return <span className="sort-icon neutral" />;
@@ -145,14 +150,14 @@ const TeachersTable = () => {
 
         <div className="filters">
           <select
-            value={tierFilter}
-            onChange={(e) => setTierFilter(e.target.value)}
+            value={pricingFilter}
+            onChange={(e) => setPricingFilter(e.target.value)}
             className="filter-select"
           >
             <option value="">All Tiers</option>
-            <option value="FREE">Free</option>
-            <option value="BASIC">Basic</option>
-            <option value="PROFESSIONAL">Professional</option>
+            <option value="GENERATE">Generate</option>
+            <option value="DOWNLOAD">Download</option>
+            <option value="SUBSCRIBED">Subscribed</option>
           </select>
         </div>
       </div>
@@ -176,10 +181,8 @@ const TeachersTable = () => {
               <th className="sortable" onClick={() => handleSort('firstName')}>
                 Name <SortIcon field="firstName" />
               </th>
-              <th className="sortable" onClick={() => handleSort('subscriptionTier')}>
-                Tier <SortIcon field="subscriptionTier" />
-              </th>
-              <th>Credits Used</th>
+              <th>Tier</th>
+              <th>Downloads</th>
               <th>Content</th>
               <th>Verified</th>
               <th className="sortable" onClick={() => handleSort('createdAt')}>
@@ -231,20 +234,11 @@ const TeachersTable = () => {
                         : '-'}
                     </td>
                     <td>
-                      <TeacherTierBadge tier={teacher.subscriptionTier} />
+                      <TeacherTierBadge tier={teacher.pricingTier || teacher.subscriptionTier} />
                     </td>
                     <td>
-                      <div className="quota-cell">
-                        <div className="quota-bar">
-                          <div
-                            className="quota-fill"
-                            style={{
-                              width: `${Math.min(teacher.quotaUsedPercent || 0, 100)}%`,
-                              background: teacher.quotaUsedPercent > 90 ? '#ef4444' : teacher.quotaUsedPercent > 70 ? '#f59e0b' : '#10b981'
-                            }}
-                          />
-                        </div>
-                        <span className="quota-text">{teacher.quotaUsedPercent || 0}%</span>
+                      <div className="downloads-cell">
+                        <span className="downloads-count">{formatNumber(teacher.downloadsCount || 0)}</span>
                       </div>
                     </td>
                     <td>{teacher.contentCount || 0}</td>
@@ -495,6 +489,17 @@ const TeachersTable = () => {
           min-width: 35px;
         }
 
+        .downloads-cell {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+
+        .downloads-count {
+          font-weight: 600;
+          color: #e5e7eb;
+        }
+
         .verified-badge {
           font-size: 0.75rem;
           font-weight: 600;
@@ -674,8 +679,10 @@ const TeacherDetailsPanel = ({ details, isLoading }) => {
         <div className="details-section">
           <h4>Subscription</h4>
           <dl>
-            <dt>Tier</dt>
-            <dd><TeacherTierBadge tier={details.subscriptionTier} /></dd>
+            <dt>Pricing Tier</dt>
+            <dd><TeacherTierBadge tier={details.pricingTier || details.subscriptionTier} /></dd>
+            <dt>Plan</dt>
+            <dd>{details.subscriptionTier || '-'}</dd>
             <dt>Status</dt>
             <dd><StatusBadge status={details.subscriptionStatus} /></dd>
             <dt>Stripe Customer</dt>
@@ -708,6 +715,8 @@ const TeacherDetailsPanel = ({ details, isLoading }) => {
           <dl>
             <dt>Content Items</dt>
             <dd>{details.contentCount || 0}</dd>
+            <dt>Downloads</dt>
+            <dd>{formatNumber(details.downloadsCount || details.exportsCount || 0)}</dd>
             <dt>Rubrics</dt>
             <dd>{details.rubricsCount || 0}</dd>
             <dt>Templates</dt>
@@ -956,19 +965,23 @@ const detailsPanelStyles = `
  * Teacher Tier Badge Component
  */
 const TeacherTierBadge = ({ tier }) => {
-  const colors = {
-    FREE: { bg: 'rgba(107, 114, 128, 0.2)', text: '#9ca3af' },
-    BASIC: { bg: 'rgba(59, 130, 246, 0.2)', text: '#3b82f6' },
-    PROFESSIONAL: { bg: 'rgba(16, 185, 129, 0.2)', text: '#10b981' },
+  const normalized = String(tier || '').toUpperCase();
+  const tiers = {
+    GENERATE: { label: 'Generate', bg: 'rgba(107, 114, 128, 0.2)', text: '#9ca3af' },
+    DOWNLOAD: { label: 'Download', bg: 'rgba(245, 158, 11, 0.2)', text: '#f59e0b' },
+    SUBSCRIBED: { label: 'Subscribed', bg: 'rgba(16, 185, 129, 0.2)', text: '#10b981' },
+    FREE: { label: 'Generate', bg: 'rgba(107, 114, 128, 0.2)', text: '#9ca3af' },
+    BASIC: { label: 'Subscribed', bg: 'rgba(16, 185, 129, 0.2)', text: '#10b981' },
+    PROFESSIONAL: { label: 'Subscribed', bg: 'rgba(16, 185, 129, 0.2)', text: '#10b981' },
   };
-  const style = colors[tier] || colors.FREE;
+  const style = tiers[normalized] || tiers.FREE;
 
   return (
     <span
       className="tier-badge"
       style={{ background: style.bg, color: style.text }}
     >
-      {tier || 'FREE'}
+      {style.label}
       <style>{`
         .tier-badge {
           display: inline-block;

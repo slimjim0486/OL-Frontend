@@ -44,7 +44,7 @@ const BREADCRUMB_CONFIG = {
   '/teacher/sub-plans': { label: 'Sub Plans' },
   '/teacher/iep-goals': { label: 'IEP Goals' },
   '/teacher/settings': { label: 'Settings' },
-  '/teacher/usage': { label: 'Usage Stats' },
+  '/teacher/usage': { label: 'Pricing & Downloads' },
   '/teacher/billing': { label: 'Billing' },
   '/teacher/help': { label: 'Help & Support' },
   '/teacher/grading': { label: 'Grading' },

@@ -159,8 +159,10 @@ const CreateContentPage = () => {
     percentUsed,
     creditsRemaining,
     isTrialActive,
+    isUnlimited,
     OPERATION_CREDITS,
   } = useTeacherCreditLimit();
+  const isDownloadPricing = quota?.pricingModel === 'DOWNLOADS';
 
   // Template state
   const [selectedTemplate, setSelectedTemplate] = useState(null);
@@ -552,7 +554,7 @@ const CreateContentPage = () => {
     if (!canProceed) {
       setGenerationProgress({
         step: 'failed',
-        message: 'Not enough credits to generate this lesson.',
+        message: 'Unable to start generation right now.',
         progress: 0,
         completedSteps: [],
       });
@@ -732,6 +734,18 @@ const CreateContentPage = () => {
 
       // Handle quota exceeded - show upgrade modal
       if (isCreditError) {
+        if (isUnlimited || isDownloadPricing) {
+          setError('Unable to generate lesson right now. Please try again.');
+          setConversationStage('gathering');
+          setGenerationProgress({
+            step: 'failed',
+            message: 'Unable to generate lesson.',
+            progress: 0,
+            completedSteps: [],
+          });
+          return;
+        }
+
         // Parse credits needed from error message if available
         const creditsNeededMatch = err.message?.match(/need\s+(\d+)\s+credit/i);
         const creditsNeeded = creditsNeededMatch ? parseInt(creditsNeededMatch[1], 10) : estimatedCreditsNeeded;
@@ -806,10 +820,17 @@ const CreateContentPage = () => {
                 <h2 className="text-white font-semibold text-base sm:text-lg">Ollie</h2>
                 <p className="text-white/80 text-xs sm:text-sm">Ready to help you create amazing content</p>
               </div>
-              <div className="ml-auto hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 text-white/90 text-xs">
-                <Zap className="w-3 h-3" />
-                {isTrialActive ? 'Unlimited' : formatCredits(quota?.credits?.remaining ?? 0)} credits
-              </div>
+              {isDownloadPricing ? (
+                <div className="ml-auto hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 text-white/90 text-xs">
+                  <Sparkles className="w-3 h-3" />
+                  Unlimited generation
+                </div>
+              ) : (
+                <div className="ml-auto hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 text-white/90 text-xs">
+                  <Zap className="w-3 h-3" />
+                  {isTrialActive ? 'Unlimited' : formatCredits(quota?.credits?.remaining ?? 0)} credits
+                </div>
+              )}
             </div>
           </div>
 
@@ -1047,6 +1068,7 @@ const CreateContentPage = () => {
                     {LESSON_TYPES.map((type) => {
                       const Icon = type.icon;
                       const isSelected = lessonDetails.lessonType === type.id;
+                      const badgeText = isDownloadPricing ? 'Free' : type.credits;
 
                       return (
                         <button
@@ -1073,13 +1095,15 @@ const CreateContentPage = () => {
                             <div className="flex-1 min-w-0 pr-6">
                               <div className="flex items-center gap-2 flex-wrap">
                                 <h4 className="font-semibold text-teacher-ink text-sm sm:text-base">{type.name}</h4>
-                                <span className={`text-[10px] sm:text-xs px-2 py-0.5 rounded-full ${
-                                  isSelected
-                                    ? `bg-${type.color}/20 text-${type.color}`
-                                    : 'bg-teacher-ink/5 text-teacher-inkLight'
-                                }`}>
-                                  {type.credits}
-                                </span>
+                                {badgeText && (
+                                  <span className={`text-[10px] sm:text-xs px-2 py-0.5 rounded-full ${
+                                    isSelected
+                                      ? `bg-${type.color}/20 text-${type.color}`
+                                      : 'bg-teacher-ink/5 text-teacher-inkLight'
+                                  }`}>
+                                    {badgeText}
+                                  </span>
+                                )}
                               </div>
                               <p className="text-xs sm:text-sm text-teacher-inkLight mt-1 line-clamp-2">{type.description}</p>
                               <div className="mt-2 flex flex-wrap gap-1">
@@ -1583,14 +1607,16 @@ const CreateContentPage = () => {
           </div>
         </div>
 
-        {/* Credits Info */}
+        {/* Info */}
         <div className="mt-4 flex items-center justify-center gap-2 text-xs sm:text-sm text-teacher-inkLight">
           <Info className="w-4 h-4" />
           <span>
-            {lessonDetails.lessonType === 'full'
-              ? 'Full lesson uses approximately 8-12K credits'
-              : 'Lesson guide uses approximately 2-3K credits'
-            }
+            {isDownloadPricing
+              ? 'Generate and preview for free. Downloads start at $1.99.'
+              : (lessonDetails.lessonType === 'full'
+                ? 'Full lesson uses approximately 8-12K credits'
+                : 'Lesson guide uses approximately 2-3K credits'
+              )}
           </span>
         </div>
       </div>

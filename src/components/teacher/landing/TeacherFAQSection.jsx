@@ -17,12 +17,12 @@ const TeacherFAQSection = () => {
       answer: t('landing.faq.q1.answer', 'You can create four types of content: complete lesson plans with objectives and activities, quizzes with auto-generated answer keys, flashcard study decks, and visual infographics. All content is standards-aligned and grade-appropriate.'),
     },
     {
-      question: t('landing.faq.q2.question', 'How many lessons can I create for free?'),
-      answer: t('landing.faq.q2.answer', 'The free tier includes 30 credits per month—enough for roughly 2-3 lessons or 6 quizzes depending on length. Quizzes and flashcards use fewer credits. Your credits reset monthly, and you can upgrade anytime for more.'),
+      question: t('landing.faq.q2.question', 'Is creation free?'),
+      answer: t('landing.faq.q2.answer', 'Yes. Generate and preview unlimited lessons, quizzes, and flashcards for free. You only pay when you download.'),
     },
     {
-      question: t('landing.faq.q3.question', 'Can I export and print my content?'),
-      answer: t('landing.faq.q3.answer', 'Yes! All plans include unlimited exports to PDF and DOCX with professional, print-ready formatting. No watermarks on any plan—your materials look like you created them yourself.'),
+      question: t('landing.faq.q3.question', 'How do downloads work?'),
+      answer: t('landing.faq.q3.answer', 'Download a lesson PDF for $1.99 or the full bundle for $2.99. If you download regularly, Unlimited downloads are $14.99/month or $99/year.'),
     },
   ];
 

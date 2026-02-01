@@ -60,7 +60,7 @@ const TeacherSettingsPage = () => {
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
-  const { teacher, updateProfile, signOut, refreshAuth } = useTeacherAuth();
+  const { teacher, updateProfile, signOut, refreshAuth, quota } = useTeacherAuth();
 
   // Active tab
   const [activeTab, setActiveTab] = useState('profile');
@@ -285,6 +285,12 @@ const TeacherSettingsPage = () => {
 
   const tierInfo = getTierInfo(teacher?.subscriptionTier);
   const TierIcon = tierInfo.icon;
+  const isDownloadPricing = quota?.pricingModel === 'DOWNLOADS';
+  const planLabel = isDownloadPricing
+    ? (teacher?.subscriptionTier === 'FREE'
+      ? t('settings.tiers.FREE', 'Free')
+      : t('billing.unlimited', 'Unlimited'))
+    : t(`settings.tiers.${tierInfo.labelKey}`);
 
   const tabs = [
     { id: 'profile', labelKey: 'profile', icon: User },
@@ -353,7 +359,7 @@ const TeacherSettingsPage = () => {
                     <div className="flex items-center gap-2 mt-2">
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${tierInfo.bg} ${tierInfo.color}`}>
                         <TierIcon className="w-3.5 h-3.5" />
-                        {t(`settings.tiers.${tierInfo.labelKey}`)} {t('settings.profile.plan')}
+                        {planLabel} {t('settings.profile.plan')}
                       </span>
                       {teacher?.emailVerified && (
                         <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-teacher-sage/10 text-teacher-sage">
@@ -842,13 +848,17 @@ const TeacherSettingsPage = () => {
                       <TierIcon className={`w-6 h-6 ${tierInfo.color}`} />
                     </div>
                     <div>
-                      <p className="font-semibold text-teacher-ink">{t(`settings.tiers.${tierInfo.labelKey}`)} {t('settings.profile.plan')}</p>
+                      <p className="font-semibold text-teacher-ink">{planLabel} {t('settings.profile.plan')}</p>
                       <p className="text-sm text-teacher-inkLight">
-                        {teacher?.subscriptionTier === 'FREE'
-                          ? t('settings.account.subscription.credits.free')
-                          : teacher?.subscriptionTier === 'BASIC'
-                            ? t('settings.account.subscription.credits.basic')
-                            : t('settings.account.subscription.credits.professional')}
+                        {isDownloadPricing
+                          ? (teacher?.subscriptionTier === 'FREE'
+                            ? t('settings.account.subscription.downloads.free', 'Free to create • Pay per download')
+                            : t('settings.account.subscription.downloads.unlimited', 'Unlimited downloads included'))
+                          : (teacher?.subscriptionTier === 'FREE'
+                            ? t('settings.account.subscription.credits.free')
+                            : teacher?.subscriptionTier === 'BASIC'
+                              ? t('settings.account.subscription.credits.basic')
+                              : t('settings.account.subscription.credits.professional'))}
                       </p>
                     </div>
                   </div>

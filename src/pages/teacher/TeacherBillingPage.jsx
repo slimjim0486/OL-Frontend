@@ -1,32 +1,28 @@
-import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
-import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import {
-  Crown,
-  Zap,
-  Coffee,
-  CheckCircle2,
+  FileText,
+  Package,
   Sparkles,
   CreditCard,
-  RefreshCw,
-  ChevronRight,
-  Package,
-  AlertCircle,
+  CheckCircle2,
+  Calendar,
   ExternalLink,
-  Gift,
-  TrendingUp,
-  Shield,
-  Clock,
-  Star,
-  PartyPopper,
 } from 'lucide-react';
 
-// JSON-LD FAQ Schema for SEO/GEO - Teacher Pricing & Billing FAQs
+const PRICING = {
+  pdf: 199,
+  bundle: 299,
+  monthly: 1499,
+  annual: 9900,
+};
+
+const formatPrice = (cents) => `$${(cents / 100).toFixed(2)}`;
+
+// JSON-LD FAQ Schema for SEO/GEO - Teacher Pricing FAQs
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -36,1128 +32,257 @@ const faqSchema = {
       "name": "How much does Orbit Learn for Teachers cost?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Orbit Learn offers three teacher subscription tiers: Teacher Starter (FREE) with 30 credits/month for basic content generation. Teacher Plus at $9.99/month (or $95.90/year - save 20%) with 500 credits/month, full lesson generation, and email support. Teacher Pro at $24.99/month (or $239.90/year - save 20%) with 2,000 credits/month, AI-powered grading, infographic generation, and priority support."
+        "text": "Orbit Learn is free to generate and preview unlimited lessons. Downloads are paid: $1.99 for a lesson PDF or $2.99 for the full bundle. Unlimited downloads are available for $14.99/month or $99/year."
       }
     },
     {
       "@type": "Question",
-      "name": "What are Orbit Learn credits?",
+      "name": "What is included in the full bundle?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Credits are the currency used to generate AI-powered educational content in Orbit Learn. Different content types use different amounts of credits based on complexity: content analysis uses about 5 credits, quiz generation uses 3 credits, flashcard decks use 2.5 credits, full lessons use 12 credits, paper grading uses 4 credits, infographics use 15 credits, and chat messages use 1 credit each. Your subscription includes monthly credits that refresh each billing cycle."
+        "text": "The bundle includes the lesson PDF, quiz + answer key, flashcards, infographic, Google Slides export, and PowerPoint export."
       }
     },
     {
       "@type": "Question",
-      "name": "How does credit rollover work in Orbit Learn?",
+      "name": "When should I choose Unlimited downloads?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Unused subscription credits automatically roll over to the next month, up to your plan's rollover cap. Teacher Starter allows up to 30 rollover credits, Teacher Plus allows up to 1,000 rollover credits, and Teacher Pro allows up to 4,000 rollover credits. Rollover credits are used after your new monthly allocation and before any bonus credits from credit packs. This ensures you never lose credits if you have a lighter month."
+        "text": "If you download five or more lessons in a month, Unlimited downloads is the better value. Five bundles cost $14.95, which is essentially the same as $14.99/month."
       }
     },
     {
       "@type": "Question",
-      "name": "Do purchased credit packs expire?",
+      "name": "Can I cancel my Unlimited subscription anytime?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No, credit packs (bonus credits) never expire. Once purchased, bonus credits remain in your account indefinitely until used. They are consumed after your monthly subscription credits and rollover credits are depleted. Credit packs are available in three sizes: 100 credits for $4.99, 300 credits for $12.99 (save 13%), and 500 credits for $19.99 (save 20%). They're perfect for covering unexpected usage spikes."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What can I create with 30 credits on the free plan?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "With 30 monthly credits on the free Teacher Starter plan, you can create approximately: 6 quiz generations, OR 3 full lessons, OR 7 paper gradings, OR 12 flashcard decks, OR 30 AI chat interactions with the assistant. The free plan is perfect for teachers who want to try Orbit Learn or have lighter content creation needs. You can always upgrade or purchase credit packs if you need more."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What's included in Orbit Learn Teacher Pro?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Teacher Pro ($24.99/month) is our most comprehensive plan, including: 2,000 credits monthly with up to 4,000 rollover credits, all content types (lessons, quizzes, flashcards), AI-powered paper grading with detailed feedback, infographic generation for visual learning materials, Audio Class Updates for parent communication, IEP Goal Writer for special education, Substitute Teacher Plan Generator, priority processing for faster content generation, and priority email support."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can I cancel my Orbit Learn teacher subscription anytime?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes, you can cancel your subscription at any time with no cancellation fees or long-term commitment. When you cancel, your subscription remains active until the end of your current billing period, giving you full access to your credits and features. You can cancel and manage your subscription through the Stripe customer portal by clicking 'Manage Billing' on the billing page. After cancellation, your account reverts to the free tier."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How do I upgrade my Orbit Learn teacher subscription?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Upgrading is simple: visit the Plans & Billing page in your teacher dashboard, select your desired plan (Teacher Plus or Teacher Pro), choose monthly or annual billing, and click to upgrade. Payment is processed securely through Stripe. When upgrading mid-cycle, you receive immediate access to higher credit limits and features. Your new billing cycle begins immediately."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Is there a free trial for Orbit Learn teacher plans?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "We no longer offer free trials. The free Teacher Starter plan includes 30 credits per month, and paid plans start immediately with higher monthly credits and premium features. You can cancel anytime."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What payment methods does Orbit Learn accept?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Orbit Learn accepts all major credit and debit cards (Visa, Mastercard, American Express, Discover) through our secure payment processor, Stripe. We also support Apple Pay and Google Pay where available. All transactions are encrypted and we never store your full card details on our servers. For annual subscriptions, payment is collected upfront for the full year at the discounted rate."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How do I downgrade my teacher subscription?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "To downgrade your subscription, click 'Manage Billing' on the Plans & Billing page to access the Stripe customer portal. From there, you can change your plan or cancel entirely. Downgrades take effect at the end of your current billing period—you keep full access until then. When downgrading from Pro to Plus or to Free, any rollover credits exceeding your new plan's cap will be adjusted. Bonus credits from purchased packs are never affected."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does Orbit Learn offer school or district pricing?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes, Orbit Learn offers organization pricing for schools and districts with volume discounts and centralized billing. Organization tiers include: Starter (1 million tokens/month) for small schools, Professional (5 million tokens/month) for medium schools, and Enterprise (custom allocation) for large districts. Organization plans include admin dashboards, teacher invitation management, shared resource libraries, and dedicated support. Contact schools@orbitlearn.app for custom pricing and pilot programs."
+        "text": "Yes. You can cancel anytime from the billing portal and keep access until the end of your billing period."
       }
     }
   ]
 };
 
-
-// Plan configuration matching backend
-const PLANS = {
-  FREE: {
-    name: 'Teacher Starter',
-    tier: 'FREE',
-    icon: Coffee,
-    credits: 30,
-    rolloverCap: 30,
-    priceMonthly: 0,
-    priceAnnual: 0,
-    color: 'teacher-inkLight',
-    bgGradient: 'from-teacher-ink/5 to-teacher-ink/10',
-    features: [
-      '30 credits per month',
-      'Basic content generation',
-      'Quiz & flashcard creation',
-      'Community support',
-      'Rollover up to 30 credits',
-    ],
-    limitations: [
-      'No AI-powered grading',
-      'No infographic generation',
-      'Standard processing speed',
-    ],
-  },
-  BASIC: {
-    name: 'Teacher Plus',
-    tier: 'BASIC',
-    icon: Zap,
-    credits: 500,
-    rolloverCap: 1000,
-    priceMonthly: 9.99,
-    priceAnnual: 95.90,
-    color: 'teacher-sage',
-    bgGradient: 'from-teacher-sage/10 to-teacher-sageLight/10',
-    popular: false,
-    features: [
-      '500 credits per month',
-      'All content types',
-      'Full lesson generation',
-      'Email support',
-      'Rollover up to 1,000 credits',
-    ],
-    trialDays: 0,
-  },
-  PROFESSIONAL: {
-    name: 'Teacher Pro',
-    tier: 'PROFESSIONAL',
-    icon: Crown,
-    credits: 2000,
-    rolloverCap: 4000,
-    priceMonthly: 24.99,
-    priceAnnual: 239.90,
-    color: 'teacher-gold',
-    bgGradient: 'from-teacher-gold/10 to-teacher-goldLight/10',
-    popular: true,
-    features: [
-      '2,000 credits per month',
-      'All content types',
-      'Priority processing',
-      'AI-powered grading',
-      'Infographic generation',
-      'Rollover up to 4,000 credits',
-      'Priority email support',
-    ],
-    trialDays: 0,
-  },
-};
-
-// Credit pack configuration
-const CREDIT_PACKS = [
-  {
-    id: 'teacher_pack_100',
-    credits: 100,
-    price: 4.99,
-    pricePerCredit: 0.05,
-    savings: null,
-  },
-  {
-    id: 'teacher_pack_300',
-    credits: 300,
-    price: 12.99,
-    pricePerCredit: 0.043,
-    savings: 'Save 13%',
-    popular: true,
-  },
-  {
-    id: 'teacher_pack_500',
-    credits: 500,
-    price: 19.99,
-    pricePerCredit: 0.04,
-    savings: 'Save 20%',
-  },
-];
-
 const TeacherBillingPage = () => {
-  const { teacher, quota, refreshAuth } = useTeacherAuth();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { buildPath } = useLocalizedPath();
-  const [billingPeriod, setBillingPeriod] = useState('monthly');
+  const { teacher } = useTeacherAuth();
+  const [subscriptionInfo, setSubscriptionInfo] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [subscriptionData, setSubscriptionData] = useState(null);
-  const [successMessage, setSuccessMessage] = useState(null);
 
-  // Get promo code from URL if present (e.g., ?promo=EARLYBIRD30)
-  const promoCode = searchParams.get('promo');
-  const [promoDetails, setPromoDetails] = useState(null);
-  const [promoLoading, setPromoLoading] = useState(false);
-  const [promoError, setPromoError] = useState(null);
-
-  // Fetch promo code details from Stripe via backend
-  useEffect(() => {
-    if (!promoCode) {
-      setPromoDetails(null);
-      return;
-    }
-
-    const validatePromo = async () => {
-      setPromoLoading(true);
-      setPromoError(null);
-      try {
-        const response = await teacherAPI.validatePromoCode(promoCode);
-        if (response.success && response.data) {
-          setPromoDetails(response.data);
-        } else {
-          setPromoError('Invalid or expired promo code');
-          setPromoDetails(null);
-        }
-      } catch (err) {
-        console.error('Failed to validate promo code:', err);
-        setPromoError(err.message || 'Failed to validate promo code');
-        setPromoDetails(null);
-      } finally {
-        setPromoLoading(false);
-      }
-    };
-
-    validatePromo();
-  }, [promoCode]);
-
-  // Calculate discounted price based on promo details
-  const getDiscountedPrice = (originalPrice) => {
-    if (!promoDetails || originalPrice === 0) return null;
-    if (promoDetails.percentOff) {
-      return originalPrice * (1 - promoDetails.percentOff / 100);
-    }
-    if (promoDetails.amountOff) {
-      // amountOff is in cents for USD
-      const amountOffDollars = promoDetails.amountOff / 100;
-      return Math.max(0, originalPrice - amountOffDollars);
-    }
-    return null;
-  };
-
-  // Get promo description text
-  const getPromoDescription = () => {
-    if (!promoDetails) return null;
-    const discountText = promoDetails.percentOff
-      ? `${promoDetails.percentOff}% off`
-      : promoDetails.amountOff
-        ? `$${(promoDetails.amountOff / 100).toFixed(2)} off`
-        : '';
-
-    let durationText = '';
-    if (promoDetails.duration === 'forever') {
-      durationText = 'forever';
-    } else if (promoDetails.duration === 'once') {
-      durationText = 'your first payment';
-    } else if (promoDetails.duration === 'repeating' && promoDetails.durationInMonths) {
-      durationText = `your first ${promoDetails.durationInMonths} month${promoDetails.durationInMonths > 1 ? 's' : ''}`;
-    }
-
-    return `${discountText}${durationText ? ` for ${durationText}` : ''}`;
-  };
-
-  // Format price in USD
-  const formatPrice = (amount) => {
-    if (amount === 0) return '$0';
-    return `$${amount.toFixed(2)}`;
-  };
-
-  // Handle return from Stripe checkout
-  useEffect(() => {
-    const success = searchParams.get('success');
-    const tier = searchParams.get('tier');
-    const creditsSuccess = searchParams.get('credits');
-    const cancelled = searchParams.get('cancelled');
-
-    if (success === 'true') {
-      setSuccessMessage(`Welcome to ${PLANS[tier]?.name || 'your new plan'}! Your subscription is now active.`);
-      // Clear URL params
-      setSearchParams({});
-      // Refresh teacher data to get updated subscription
-      refreshAuth();
-    } else if (creditsSuccess === 'success') {
-      setSuccessMessage('Credit pack purchased successfully! Your bonus credits are now available.');
-      setSearchParams({});
-      refreshAuth();
-    } else if (cancelled === 'true') {
-      setError('Checkout was cancelled. No charges were made.');
-      setSearchParams({});
-    }
-  }, [searchParams, setSearchParams, refreshAuth]);
-
-  // Fetch subscription data
   useEffect(() => {
     const fetchSubscription = async () => {
       try {
         const response = await teacherAPI.getSubscription();
-        if (response.success) {
-          setSubscriptionData(response.data);
+        if (response?.success) {
+          setSubscriptionInfo(response.data?.subscription || null);
         }
       } catch (err) {
-        console.error('Failed to fetch subscription:', err);
+        console.error('Failed to load subscription info:', err);
       }
     };
+
     fetchSubscription();
-  }, [teacher?.subscriptionTier]); // Refetch when tier changes
+  }, []);
 
-  // Get credit info from quota
-  const credits = quota?.credits || { subscription: 30, total: 30, used: 0, remaining: 30, rollover: 0, bonus: 0 };
-  const currentTier = teacher?.subscriptionTier || 'FREE';
-  const currentPlan = PLANS[currentTier];
-
-  // Subscription period info
-  const freeTrial = quota?.trial;
-  const isFreeTrialActive = Boolean(freeTrial?.isActive);
-  const freeTrialEndsAt = freeTrial?.endsAt ? new Date(freeTrial.endsAt) : null;
-
-  const paidTrialActive = Boolean(subscriptionData?.isInTrial) && !isFreeTrialActive;
-  const paidTrialEndsAt = subscriptionData?.trialEndsAt ? new Date(subscriptionData.trialEndsAt) : null;
-
-  const isInTrial = isFreeTrialActive || paidTrialActive;
-  const trialEndsAt = isFreeTrialActive ? freeTrialEndsAt : (paidTrialActive ? paidTrialEndsAt : null);
-  const currentPeriodEnd = subscriptionData?.subscription?.currentPeriodEnd
-    ? new Date(subscriptionData.subscription.currentPeriodEnd)
+  const isSubscriber = teacher?.subscriptionStatus === 'ACTIVE' || subscriptionInfo?.status === 'active';
+  const currentPeriodEnd = subscriptionInfo?.currentPeriodEnd
+    ? new Date(subscriptionInfo.currentPeriodEnd)
     : null;
+  const isAnnual = Boolean(subscriptionInfo?.isAnnual);
 
-  // Calculate days until trial ends
-  const daysUntilTrialEnd = isInTrial && trialEndsAt
-    ? Math.ceil((trialEndsAt.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
-    : null;
-
-  // Format reset/renewal date
-  const getResetDateText = () => {
-    if (isInTrial && trialEndsAt) {
-      const days = daysUntilTrialEnd;
-      if (days <= 0) return 'Trial ended';
-      if (days === 1) return 'Trial ends tomorrow';
-      return `Trial ends in ${days} days (${trialEndsAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`;
-    }
-    if (isInTrial && !trialEndsAt) {
-      return 'Trial active';
-    }
-    if (currentPeriodEnd && currentTier !== 'FREE') {
-      return `Renews on ${currentPeriodEnd.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}`;
-    }
-    // Fallback for FREE tier
-    const nextMonth = new Date();
-    nextMonth.setMonth(nextMonth.getMonth() + 1);
-    nextMonth.setDate(1);
-    return `Resets on ${nextMonth.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}`;
-  };
-
-  // Handle subscription upgrade
-  const handleUpgrade = async (tier, isAnnual = false) => {
+  const handleSubscribe = async (plan) => {
     setLoading(true);
     setError(null);
-
     try {
-      const successUrl = `${window.location.origin}${buildPath('/teacher/billing')}?success=true&tier=${tier}`;
-      const cancelUrl = `${window.location.origin}${buildPath('/teacher/billing')}?cancelled=true`;
-
-      const response = await teacherAPI.createCheckoutSession(
-        tier,
-        isAnnual,
-        successUrl,
-        cancelUrl,
-        promoCode // Pass promo code if present in URL
-      );
-
-      if (response.success && response.data?.url) {
-        window.location.href = response.data.url;
-      } else {
-        throw new Error(response.error || 'Failed to create checkout session');
+      const redirectUrl = window.location.href;
+      const response = await teacherAPI.createUnlimitedCheckout(plan, redirectUrl, redirectUrl);
+      const url = response?.data?.url || response?.url;
+      if (url) {
+        window.location.href = url;
       }
     } catch (err) {
-      setError(err.message || 'Failed to start checkout. Please try again.');
-    } finally {
+      console.error('Subscription checkout failed:', err);
+      setError(err.message || 'Failed to start subscription. Please try again.');
       setLoading(false);
     }
   };
 
-  // Handle credit pack purchase
-  const handleBuyCredits = async (packId) => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const successUrl = `${window.location.origin}${buildPath('/teacher/billing')}?credits=success`;
-      const cancelUrl = `${window.location.origin}${buildPath('/teacher/billing')}?credits=cancelled`;
-
-      const response = await teacherAPI.createCreditPackCheckout(
-        packId,
-        successUrl,
-        cancelUrl
-      );
-
-      if (response.success && response.data?.url) {
-        window.location.href = response.data.url;
-      } else {
-        throw new Error(response.error || 'Failed to create checkout session');
-      }
-    } catch (err) {
-      setError(err.message || 'Failed to start checkout. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Handle manage billing (Stripe portal)
   const handleManageBilling = async () => {
     setLoading(true);
     setError(null);
-
     try {
-      const returnUrl = `${window.location.origin}${buildPath('/teacher/billing')}`;
-      const response = await teacherAPI.createPortalSession(returnUrl);
-
-      if (response.success && response.data?.url) {
-        window.location.href = response.data.url;
-      } else {
-        throw new Error(response.error || 'Failed to open billing portal');
+      const response = await teacherAPI.createPortalSession(window.location.href);
+      const url = response?.data?.url || response?.url;
+      if (url) {
+        window.location.href = url;
       }
     } catch (err) {
+      console.error('Billing portal failed:', err);
       setError(err.message || 'Failed to open billing portal. Please try again.');
-    } finally {
       setLoading(false);
     }
   };
 
-  // Calculate annual savings
-  const getAnnualSavings = (plan) => {
-    const monthlyCost = plan.priceMonthly * 12;
-    const annualCost = plan.priceAnnual;
-    return ((monthlyCost - annualCost) / monthlyCost * 100).toFixed(0);
-  };
-
   return (
-    <>
-      {/* SEO Meta Tags */}
-      <Helmet>
-        <title>Teacher Plans & Pricing | Orbit Learn for Educators</title>
-        <meta name="description" content="Orbit Learn teacher pricing: Free plan with 30 credits/month, Plus at $9.99/mo with 500 credits, Pro at $24.99/mo with 2,000 credits. AI lesson generation, grading, and more." />
-        <meta name="keywords" content="Orbit Learn pricing, teacher subscription, AI teaching tools cost, lesson generation credits, teacher pro plan" />
-
-        {/* Open Graph */}
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://orbitlearn.app/teacher/billing" />
-        <meta property="og:title" content="Teacher Plans & Pricing | Orbit Learn" />
-        <meta property="og:description" content="AI-powered teaching tools starting free. Upgrade for more credits, grading, and premium features." />
-
-        {/* Twitter */}
-        <meta name="twitter:card" content="summary" />
-        <meta name="twitter:title" content="Teacher Plans & Pricing | Orbit Learn" />
-        <meta name="twitter:description" content="AI-powered teaching tools starting free. Upgrade for more credits and premium features." />
-
-        <link rel="canonical" href="https://orbitlearn.app/teacher/billing" />
-
-        {/* JSON-LD Structured Data */}
-        <script type="application/ld+json">
-          {JSON.stringify(faqSchema)}
-        </script>
-      </Helmet>
-
     <TeacherLayout
       title="Plans & Billing"
-      subtitle="Manage your subscription and purchase credits"
+      subtitle="Create and preview for free. Pay only when you download."
     >
-      {/* Success Alert */}
-      <AnimatePresence>
-        {successMessage && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="mb-6 p-4 bg-teacher-sage/10 border-2 border-teacher-sage/30 rounded-xl flex items-start gap-3"
-          >
-            <PartyPopper className="w-5 h-5 text-teacher-sage flex-shrink-0 mt-0.5" />
-            <div className="flex-1">
-              <p className="text-teacher-sage font-medium">{successMessage}</p>
-            </div>
-            <button
-              onClick={() => setSuccessMessage(null)}
-              className="text-teacher-sage/60 hover:text-teacher-sage"
-            >
-              &times;
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <Helmet>
+        <title>Teacher Pricing | Orbit Learn</title>
+        <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
+      </Helmet>
 
-      {/* Error Alert */}
-      <AnimatePresence>
-        {error && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="mb-6 p-4 bg-red-50 border-2 border-red-200 rounded-xl flex items-start gap-3"
-          >
-            <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
-            <div className="flex-1">
-              <p className="text-red-700 font-medium">{error}</p>
-            </div>
-            <button
-              onClick={() => setError(null)}
-              className="text-red-400 hover:text-red-600"
-            >
-              &times;
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Promo Code Banner */}
-      {promoCode && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className={`mb-6 p-5 rounded-xl border-2 ${
-            promoError
-              ? 'bg-red-50 border-red-200'
-              : promoLoading
-                ? 'bg-teacher-ink/5 border-teacher-ink/20'
-                : 'bg-gradient-to-r from-teacher-gold/20 to-teacher-gold/5 border-teacher-gold/40'
-          }`}
-        >
-          <div className="flex items-start gap-4">
-            <div className={`p-2 rounded-lg ${
-              promoError ? 'bg-red-100' : promoLoading ? 'bg-teacher-ink/10' : 'bg-teacher-gold/20'
-            }`}>
-              {promoLoading ? (
-                <RefreshCw className="w-6 h-6 text-teacher-inkLight animate-spin" />
-              ) : promoError ? (
-                <AlertCircle className="w-6 h-6 text-red-500" />
-              ) : (
-                <Gift className="w-6 h-6 text-teacher-gold" />
-              )}
-            </div>
-            <div className="flex-1">
-              {promoLoading ? (
-                <p className="text-teacher-inkLight font-medium">Validating promo code...</p>
-              ) : promoError ? (
-                <>
-                  <p className="text-red-700 font-medium">{promoError}</p>
-                  <p className="text-sm text-red-500 mt-1">
-                    Code: <span className="font-mono">{promoCode.toUpperCase()}</span>
-                  </p>
-                </>
-              ) : promoDetails ? (
-                <>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="font-bold text-teacher-gold text-lg">
-                      {promoDetails.percentOff
-                        ? `${promoDetails.percentOff}% OFF`
-                        : promoDetails.amountOff
-                          ? `$${(promoDetails.amountOff / 100).toFixed(2)} OFF`
-                          : 'Special Offer'}
-                    </span>
-                    {promoDetails.name && (
-                      <span className="px-2 py-0.5 bg-teacher-plum/20 text-teacher-plum text-xs font-semibold rounded-full">
-                        {promoDetails.name}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-teacher-ink font-medium">
-                    {getPromoDescription()}
-                  </p>
-                  <p className="text-sm text-teacher-inkLight mt-1">
-                    Code: <span className="font-mono font-bold text-teacher-gold">{promoCode.toUpperCase()}</span>
-                    {promoDetails.duration === 'repeating' && promoDetails.durationInMonths && (
-                      <> • Applies to first {promoDetails.durationInMonths} month{promoDetails.durationInMonths > 1 ? 's' : ''}</>
-                    )}
-                  </p>
-                </>
-              ) : (
-                <p className="text-teacher-inkLight font-medium">
-                  Promo code <span className="font-mono font-bold">{promoCode.toUpperCase()}</span> will be applied at checkout
-                </p>
-              )}
-            </div>
-          </div>
-        </motion.div>
+      {error && (
+        <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+          {error}
+        </div>
       )}
 
-      {/* Current Plan Summary */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="teacher-card p-6 mb-8"
-      >
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <div className="flex items-start gap-4">
-            <div className={`p-3 rounded-xl bg-${currentPlan.color}/20`}>
-              <currentPlan.icon className={`w-8 h-8 text-${currentPlan.color}`} />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <h2 className="font-display text-xl font-bold text-teacher-ink">
-                  {currentPlan.name}
-                </h2>
-                <span className={`teacher-badge ${currentTier.toLowerCase()}`}>
-                  Current Plan
-                </span>
-                {isInTrial && daysUntilTrialEnd > 0 && (
-                  <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-teacher-gold/20 text-teacher-gold">
-                    {daysUntilTrialEnd} day{daysUntilTrialEnd !== 1 ? 's' : ''} left in trial
-                  </span>
-                )}
-              </div>
-                <p className="text-teacher-inkLight">
-                  {isFreeTrialActive
-                  ? 'Trial active'
-                  : `${currentPlan.credits.toLocaleString()} credits/month`}
-                {currentTier !== 'FREE' && !isFreeTrialActive && ` • ${currentPlan.priceMonthly > 0 ? `${formatPrice(currentPlan.priceMonthly)}/mo` : 'Free'}`}
-              </p>
-            </div>
+      {/* Current Plan */}
+      <div className="teacher-card p-6 mb-8">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <p className="text-sm text-teacher-inkLight">Current plan</p>
+            <h2 className="text-2xl font-bold text-teacher-ink">
+              {isSubscriber ? 'Unlimited Downloads' : 'Free to Create'}
+            </h2>
+            <p className="text-sm text-teacher-inkLight mt-1">
+              {isSubscriber
+                ? `Renews ${isAnnual ? 'annually' : 'monthly'}${currentPeriodEnd ? ` • Next billing ${currentPeriodEnd.toLocaleDateString()}` : ''}`
+                : 'Unlimited generation + full-quality previews'}
+            </p>
           </div>
 
-          <div className="flex items-center gap-4">
-            {/* Credit Balance */}
-            <div className="text-right">
-              <div className="text-sm text-teacher-inkLight mb-1">Credits Available</div>
-              <div className="font-display text-2xl font-bold text-teacher-ink">
-                {isFreeTrialActive ? 'Unlimited' : credits.remaining.toLocaleString()}
-                {!isFreeTrialActive && (
-                  <span className="text-sm text-teacher-inkLight font-normal ml-1">
-                    / {credits.total.toLocaleString()}
-                  </span>
-                )}
-              </div>
-              {(credits.rollover > 0 || credits.bonus > 0) && !isFreeTrialActive && (
-                <div className="text-xs text-teacher-sage">
-                  {credits.rollover > 0 && `+${credits.rollover} rollover`}
-                  {credits.rollover > 0 && credits.bonus > 0 && ', '}
-                  {credits.bonus > 0 && `+${credits.bonus} bonus`}
-                </div>
-              )}
-              {isFreeTrialActive && trialEndsAt && (
-                <div className="text-xs text-teacher-inkLight">
-                  Trial ends {trialEndsAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                </div>
-              )}
-            </div>
-
-            {/* Manage Billing Button (for paid users) */}
-            {currentTier !== 'FREE' && (
+          <div className="flex flex-wrap gap-3">
+            {isSubscriber ? (
               <button
                 onClick={handleManageBilling}
                 disabled={loading}
-                className="teacher-btn-secondary flex items-center gap-2"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-teacher-ink/20 text-teacher-ink font-semibold hover:bg-teacher-paper transition"
               >
-                <CreditCard className="w-4 h-4" />
+                <ExternalLink className="w-4 h-4" />
                 Manage Billing
-                <ExternalLink className="w-3 h-3" />
+              </button>
+            ) : (
+              <button
+                onClick={() => handleSubscribe('monthly')}
+                disabled={loading}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teacher-chalk text-white font-semibold hover:shadow-md transition"
+              >
+                <Sparkles className="w-4 h-4" />
+                Start Unlimited
               </button>
             )}
           </div>
         </div>
+      </div>
 
-        {/* Usage Progress */}
-        <div className="mt-6 pt-6 border-t border-teacher-ink/10">
-          {isFreeTrialActive ? (
-            <div className="text-sm text-teacher-inkLight">
-              Trial active. Usage tracking resumes after your trial ends.
+      {/* Pricing Cards */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
+        {/* Pay per download */}
+        <div className="teacher-card p-6">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 rounded-xl bg-teacher-chalk/10 flex items-center justify-center">
+              <FileText className="w-5 h-5 text-teacher-chalk" />
             </div>
-          ) : (
-            <>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-teacher-inkLight">Monthly Usage</span>
-                <span className="text-sm font-medium text-teacher-ink">
-                  {credits.used.toLocaleString()} / {credits.subscription.toLocaleString()} credits
-                </span>
-              </div>
-              <div className="h-2 bg-teacher-ink/5 rounded-full overflow-hidden">
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${Math.min(100, (credits.used / credits.subscription) * 100)}%` }}
-                  transition={{ duration: 1 }}
-                  className={`h-full rounded-full ${
-                    credits.used / credits.subscription > 0.9
-                      ? 'bg-teacher-coral'
-                      : credits.used / credits.subscription > 0.7
-                        ? 'bg-teacher-gold'
-                        : 'bg-teacher-sage'
-                  }`}
-                />
-              </div>
-              <p className="text-xs text-teacher-inkLight mt-2">
-                {getResetDateText()}
-              </p>
-            </>
-          )}
-        </div>
-      </motion.div>
-
-      {/* Subscription Plans */}
-      <div className="mb-12">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h3 className="font-display text-xl font-semibold text-teacher-ink">
-              Subscription Plans
-            </h3>
-            <p className="text-teacher-inkLight text-sm mt-1">
-              Choose the plan that fits your teaching needs
-            </p>
+            <div>
+              <h3 className="text-lg font-bold text-teacher-ink">Pay per download</h3>
+              <p className="text-sm text-teacher-inkLight">Perfect for occasional downloads</p>
+            </div>
           </div>
 
-          {/* Billing Toggle */}
-          <div className="flex items-center gap-2 p-1 bg-teacher-ink/5 rounded-xl">
-            <button
-              onClick={() => setBillingPeriod('monthly')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                billingPeriod === 'monthly'
-                  ? 'bg-white shadow-sm text-teacher-ink'
-                  : 'text-teacher-inkLight hover:text-teacher-ink'
-              }`}
-            >
-              Monthly
-            </button>
-            <button
-              onClick={() => setBillingPeriod('annual')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
-                billingPeriod === 'annual'
-                  ? 'bg-white shadow-sm text-teacher-ink'
-                  : 'text-teacher-inkLight hover:text-teacher-ink'
-              }`}
-            >
-              Annual
-              <span className="text-xs px-1.5 py-0.5 bg-teacher-sage/20 text-teacher-sage rounded-full">
-                Save 20%
-              </span>
-            </button>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between p-4 rounded-xl border border-teacher-ink/10">
+              <div>
+                <div className="font-semibold text-teacher-ink">PDF Only</div>
+                <div className="text-xs text-teacher-inkLight">Lesson PDF download</div>
+              </div>
+              <div className="text-lg font-bold text-teacher-ink">{formatPrice(PRICING.pdf)}</div>
+            </div>
+
+            <div className="flex items-center justify-between p-4 rounded-xl border border-teacher-gold/40 bg-teacher-gold/5">
+              <div>
+                <div className="font-semibold text-teacher-ink">Full Bundle</div>
+                <div className="text-xs text-teacher-inkLight">PDF + Quiz + Flashcards + Infographic + Slides + PowerPoint</div>
+              </div>
+              <div className="text-lg font-bold text-teacher-ink">{formatPrice(PRICING.bundle)}</div>
+            </div>
+          </div>
+
+          <div className="mt-4 text-sm text-teacher-inkLight">
+            Most teachers choose the bundle — it’s just $1 more for everything.
           </div>
         </div>
 
-        {/* Plan Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {Object.entries(PLANS).map(([tier, plan], index) => {
-            const isCurrentPlan = tier === currentTier;
-            const canUpgrade = !isCurrentPlan && (
-              (currentTier === 'FREE') ||
-              (currentTier === 'BASIC' && tier === 'PROFESSIONAL')
-            );
-            const price = billingPeriod === 'annual' ? plan.priceAnnual : plan.priceMonthly;
-            const PlanIcon = plan.icon;
+        {/* Unlimited */}
+        <div className="teacher-card p-6 border-2 border-teacher-chalk/40">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 rounded-xl bg-teacher-chalk/10 flex items-center justify-center">
+              <Package className="w-5 h-5 text-teacher-chalk" />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-teacher-ink">Unlimited downloads</h3>
+              <p className="text-sm text-teacher-inkLight">Best value for weekly planning</p>
+            </div>
+          </div>
 
-            return (
-              <motion.div
-                key={tier}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-                className={`relative teacher-card p-6 ${
-                  plan.popular ? 'ring-2 ring-teacher-gold' : ''
-                } ${isCurrentPlan ? 'bg-teacher-paper/50' : ''}`}
-              >
-                {/* Popular Badge */}
-                {plan.popular && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                    <span className="px-3 py-1 bg-teacher-gold text-white text-xs font-bold rounded-full flex items-center gap-1">
-                      <Star className="w-3 h-3" />
-                      Most Popular
-                    </span>
-                  </div>
-                )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              onClick={() => handleSubscribe('monthly')}
+              disabled={loading}
+              className="flex flex-col items-start gap-1 p-4 rounded-xl border border-teacher-ink/10 hover:border-teacher-ink/30 transition"
+            >
+              <span className="text-xs text-teacher-inkLight">Monthly</span>
+              <span className="text-lg font-bold text-teacher-ink">{formatPrice(PRICING.monthly)}/mo</span>
+            </button>
+            <button
+              onClick={() => handleSubscribe('annual')}
+              disabled={loading}
+              className="relative flex flex-col items-start gap-1 p-4 rounded-xl border border-teacher-ink/10 hover:border-teacher-ink/30 transition"
+            >
+              <span className="absolute -top-2 right-3 text-[10px] font-bold bg-teacher-chalk text-white px-2 py-0.5 rounded-full">Save 45%</span>
+              <span className="text-xs text-teacher-inkLight">Annual</span>
+              <span className="text-lg font-bold text-teacher-ink">{formatPrice(PRICING.annual)}/yr</span>
+              <span className="text-[11px] text-teacher-inkLight">$8.25/mo equivalent</span>
+            </button>
+          </div>
 
-                {/* Plan Header */}
-                <div className={`w-12 h-12 rounded-xl bg-${plan.color}/20 flex items-center justify-center mb-4`}>
-                  <PlanIcon className={`w-6 h-6 text-${plan.color}`} />
-                </div>
+          <ul className="mt-4 space-y-2 text-sm text-teacher-ink">
+            {[
+              'Unlimited downloads (all formats)',
+              'All answer keys + infographics',
+              'Google Slides + PowerPoint exports',
+              'Priority AI generation',
+            ].map((item) => (
+              <li key={item} className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-teacher-sage" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
 
-                <h4 className="font-display text-lg font-bold text-teacher-ink mb-1">
-                  {plan.name}
-                </h4>
-
-                {/* Price Display with Promo Discount */}
-                {(() => {
-                  const monthlyPrice = billingPeriod === 'annual' ? price / 12 : price;
-                  const discountedMonthly = getDiscountedPrice(monthlyPrice);
-                  const hasDiscount = discountedMonthly !== null && price > 0;
-
-                  return (
-                    <>
-                      <div className="flex items-baseline gap-2 mb-1">
-                        {hasDiscount ? (
-                          <>
-                            <span className="font-display text-3xl font-bold text-teacher-gold">
-                              {formatPrice(discountedMonthly)}
-                            </span>
-                            <span className="text-lg text-teacher-inkLight line-through">
-                              {formatPrice(monthlyPrice)}
-                            </span>
-                          </>
-                        ) : (
-                          <span className="font-display text-3xl font-bold text-teacher-ink">
-                            {formatPrice(monthlyPrice)}
-                          </span>
-                        )}
-                        <span className="text-teacher-inkLight">/month</span>
-                      </div>
-                      {hasDiscount && promoDetails && (
-                        <p className="text-sm text-teacher-gold font-medium mb-2">
-                          {promoDetails.percentOff
-                            ? `${promoDetails.percentOff}% off`
-                            : `$${(promoDetails.amountOff / 100).toFixed(2)} off`}
-                          {promoDetails.duration === 'repeating' && promoDetails.durationInMonths
-                            ? ` for ${promoDetails.durationInMonths} month${promoDetails.durationInMonths > 1 ? 's' : ''}`
-                            : promoDetails.duration === 'once'
-                              ? ' (first month)'
-                              : promoDetails.duration === 'forever'
-                                ? ' (forever)'
-                                : ''}
-                        </p>
-                      )}
-                    </>
-                  );
-                })()}
-
-                {billingPeriod === 'annual' && price > 0 && (
-                  <p className="text-sm text-teacher-sage mb-4">
-                    {formatPrice(price)} billed annually (Save {getAnnualSavings(plan)}%)
-                  </p>
-                )}
-
-                {/* Credits Highlight */}
-                <div className="p-3 bg-teacher-ink/5 rounded-xl mb-4">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-teacher-gold" />
-                    <span className="font-semibold text-teacher-ink">
-                      {plan.credits.toLocaleString()} credits/month
-                    </span>
-                  </div>
-                  <p className="text-xs text-teacher-inkLight mt-1">
-                    Rollover up to {plan.rolloverCap.toLocaleString()} credits
-                  </p>
-                </div>
-
-                {/* Features */}
-                <ul className="space-y-2 mb-6">
-                  {plan.features.map((feature, i) => (
-                    <li key={i} className="flex items-start gap-2 text-sm text-teacher-ink">
-                      <CheckCircle2 className={`w-4 h-4 text-${plan.color} flex-shrink-0 mt-0.5`} />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-
-                {/* Action Button */}
-                {isCurrentPlan ? (
-                  <button
-                    disabled
-                    className="w-full py-3 px-4 rounded-xl bg-teacher-ink/5 text-teacher-inkLight font-medium cursor-default"
-                  >
-                    Current Plan
-                  </button>
-                ) : canUpgrade ? (
-                  <button
-                    onClick={() => handleUpgrade(tier, billingPeriod === 'annual')}
-                    disabled={loading}
-                    className={`w-full py-3 px-4 rounded-xl font-semibold transition-all ${
-                      plan.popular
-                        ? 'teacher-btn-gold'
-                        : 'teacher-btn-primary'
-                    } flex items-center justify-center gap-2`}
-                  >
-                    {loading ? (
-                      <RefreshCw className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <>
-                        {plan.trialDays ? (
-                          <>Start {plan.trialDays}-Day Free Trial</>
-                        ) : (
-                          <>Upgrade to {plan.name}</>
-                        )}
-                        <ChevronRight className="w-4 h-4" />
-                      </>
-                    )}
-                  </button>
-                ) : (
-                  <button
-                    disabled
-                    className="w-full py-3 px-4 rounded-xl bg-teacher-ink/5 text-teacher-inkLight font-medium cursor-default"
-                  >
-                    {tier === 'FREE' ? 'Downgrade via Portal' : 'Not Available'}
-                  </button>
-                )}
-
-                {/* Trial Info */}
-                {canUpgrade && plan.trialDays && (
-                  <p className="text-center text-xs text-teacher-inkLight mt-2">
-                    {plan.trialDays}-day free trial, cancel anytime
-                  </p>
-                )}
-              </motion.div>
-            );
-          })}
+          <div className="mt-4 text-sm text-teacher-inkLight">
+            <Calendar className="inline w-4 h-4 mr-2 text-teacher-inkLight" />
+            After 5 bundles, Unlimited is the better deal.
+          </div>
         </div>
       </div>
 
-      {/* Credit Packs */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
-        className="mb-12"
-      >
-        <div className="flex items-center gap-3 mb-6">
-          <div className="p-2 rounded-lg bg-teacher-plum/20">
-            <Package className="w-5 h-5 text-teacher-plum" />
+      {/* Simple explanation */}
+      <div className="teacher-card p-6 bg-gradient-to-r from-teacher-paper to-white">
+        <div className="flex items-start gap-4">
+          <div className="w-10 h-10 rounded-xl bg-teacher-sage/10 flex items-center justify-center">
+            <CreditCard className="w-5 h-5 text-teacher-sage" />
           </div>
           <div>
-            <h3 className="font-display text-xl font-semibold text-teacher-ink">
-              Credit Packs
-            </h3>
-            <p className="text-teacher-inkLight text-sm">
-              Need more credits? Purchase additional credits that never expire
+            <h4 className="text-lg font-semibold text-teacher-ink">Simple, transparent pricing</h4>
+            <p className="text-sm text-teacher-inkLight mt-1">
+              Generate and preview as much as you want for free. When you’re ready to download, choose a one‑time purchase or Unlimited.
             </p>
           </div>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {CREDIT_PACKS.map((pack, index) => (
-            <motion.div
-              key={pack.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 + index * 0.1 }}
-              className={`teacher-card p-5 ${pack.popular ? 'ring-2 ring-teacher-plum' : ''}`}
-            >
-              {pack.popular && (
-                <span className="inline-block px-2 py-0.5 bg-teacher-plum/10 text-teacher-plum text-xs font-semibold rounded-full mb-3">
-                  Best Value
-                </span>
-              )}
-
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <Gift className="w-5 h-5 text-teacher-plum" />
-                  <span className="font-display text-xl font-bold text-teacher-ink">
-                    {pack.credits}
-                  </span>
-                  <span className="text-teacher-inkLight">credits</span>
-                </div>
-                {pack.savings && (
-                  <span className="text-xs px-2 py-0.5 bg-teacher-sage/20 text-teacher-sage rounded-full font-medium">
-                    {pack.savings}
-                  </span>
-                )}
-              </div>
-
-              <div className="flex items-baseline gap-1 mb-4">
-                <span className={`font-display text-2xl font-bold text-teacher-ink `}>
-                  {formatPrice(pack.price)}
-                </span>
-                <span className="text-sm text-teacher-inkLight">
-                  ({formatPrice(pack.pricePerCredit)}/credit)
-                </span>
-              </div>
-
-              <button
-                onClick={() => handleBuyCredits(pack.id)}
-                disabled={loading}
-                className="w-full teacher-btn-secondary flex items-center justify-center gap-2"
-              >
-                {loading ? (
-                  <RefreshCw className="w-4 h-4 animate-spin" />
-                ) : (
-                  <>
-                    <CreditCard className="w-4 h-4" />
-                    Purchase
-                  </>
-                )}
-              </button>
-            </motion.div>
-          ))}
-        </div>
-
-        <p className="text-center text-sm text-teacher-inkLight mt-4">
-          <Gift className="w-4 h-4 inline mr-1" />
-          Bonus credits never expire and are used after your monthly subscription credits
-        </p>
-      </motion.div>
-
-      {/* Trust Signals */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.5 }}
-        className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8"
-      >
-        <div className="flex items-center gap-3 p-4 bg-teacher-paper/50 rounded-xl">
-          <Shield className="w-8 h-8 text-teacher-sage" />
-          <div>
-            <div className="font-medium text-teacher-ink">Secure Payments</div>
-            <div className="text-xs text-teacher-inkLight">Powered by Stripe</div>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 p-4 bg-teacher-paper/50 rounded-xl">
-          <Clock className="w-8 h-8 text-teacher-chalk" />
-          <div>
-            <div className="font-medium text-teacher-ink">Cancel Anytime</div>
-            <div className="text-xs text-teacher-inkLight">No long-term commitment</div>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 p-4 bg-teacher-paper/50 rounded-xl">
-          <TrendingUp className="w-8 h-8 text-teacher-gold" />
-          <div>
-            <div className="font-medium text-teacher-ink">Credits Rollover</div>
-            <div className="text-xs text-teacher-inkLight">Unused credits carry over</div>
-          </div>
-        </div>
-      </motion.div>
-
-      {/* FAQ */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6 }}
-        className="teacher-card p-6"
-      >
-        <h3 className="font-display text-lg font-semibold text-teacher-ink mb-4">
-          Frequently Asked Questions
-        </h3>
-        <div className="space-y-6">
-          <div>
-            <h4 className="font-medium text-teacher-ink mb-1">What are credits?</h4>
-            <p className="text-sm text-teacher-inkLight">
-              Credits are used to generate AI-powered content like lessons, quizzes, flashcards, and more.
-              Different content types use different amounts of credits based on complexity.
-            </p>
-          </div>
-
-          <div>
-            <h4 className="font-medium text-teacher-ink mb-2">What can I create with my credits?</h4>
-            <div className="space-y-4">
-              {/* Free Tier */}
-              <div className="p-4 bg-teacher-ink/5 rounded-xl">
-                <div className="flex items-center gap-2 mb-2">
-                  <Coffee className="w-4 h-4 text-teacher-inkLight" />
-                  <span className="font-medium text-teacher-ink text-sm">Free (30 credits/month)</span>
-                </div>
-                <p className="text-sm text-teacher-inkLight">
-                  ~6 quiz generations, OR ~3 full lessons, OR ~7 paper gradings, OR ~30 chat messages
-                </p>
-              </div>
-
-              {/* Basic Tier */}
-              <div className="p-4 bg-teacher-sage/10 rounded-xl">
-                <div className="flex items-center gap-2 mb-2">
-                  <Zap className="w-4 h-4 text-teacher-sage" />
-                  <span className="font-medium text-teacher-ink text-sm">Basic (500 credits/month)</span>
-                </div>
-                <p className="text-sm text-teacher-inkLight mb-2">
-                  A typical active teacher might use per month:
-                </p>
-                <ul className="text-sm text-teacher-inkLight space-y-1 ml-4">
-                  <li>10 content analyses (50 credits)</li>
-                  <li>15 quizzes (45 credits)</li>
-                  <li>10 flashcard decks (25 credits)</li>
-                  <li>5 full lessons (60 credits)</li>
-                  <li>50 paper gradings (200 credits)</li>
-                  <li>100 chat messages (100 credits)</li>
-                </ul>
-                <p className="text-xs text-teacher-sage mt-2 font-medium">Total: ~480 credits/month</p>
-              </div>
-
-              {/* Pro Tier */}
-              <div className="p-4 bg-teacher-gold/10 rounded-xl">
-                <div className="flex items-center gap-2 mb-2">
-                  <Crown className="w-4 h-4 text-teacher-gold" />
-                  <span className="font-medium text-teacher-ink text-sm">Professional (2,000 credits/month)</span>
-                </div>
-                <p className="text-sm text-teacher-inkLight mb-2">
-                  Power user or teachers with multiple classes:
-                </p>
-                <ul className="text-sm text-teacher-inkLight space-y-1 ml-4">
-                  <li>30 content analyses (150 credits)</li>
-                  <li>50 quizzes (150 credits)</li>
-                  <li>30 flashcard decks (75 credits)</li>
-                  <li>20 full lessons (240 credits)</li>
-                  <li>200 paper gradings (800 credits)</li>
-                  <li>10 infographics (150 credits)</li>
-                  <li>300 chat messages (300 credits)</li>
-                </ul>
-                <p className="text-xs text-teacher-gold mt-2 font-medium">Total: ~1,865 credits/month</p>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <h4 className="font-medium text-teacher-ink mb-1">How does credit rollover work?</h4>
-            <p className="text-sm text-teacher-inkLight">
-              Unused subscription credits roll over to the next month, up to your plan's rollover cap.
-              For example, the Basic plan allows up to 1,000 rollover credits.
-            </p>
-          </div>
-          <div>
-            <h4 className="font-medium text-teacher-ink mb-1">Can I downgrade my plan?</h4>
-            <p className="text-sm text-teacher-inkLight">
-              Yes, you can downgrade through the Stripe customer portal. Click "Manage Billing" to access it.
-              Your current plan remains active until the end of your billing period.
-            </p>
-          </div>
-          <div>
-            <h4 className="font-medium text-teacher-ink mb-1">Do purchased credit packs expire?</h4>
-            <p className="text-sm text-teacher-inkLight">
-              No! Credit packs (bonus credits) never expire. They're used after your monthly subscription
-              credits are depleted and carry over indefinitely.
-            </p>
-          </div>
-        </div>
-      </motion.div>
+      </div>
     </TeacherLayout>
-    </>
   );
 };
 

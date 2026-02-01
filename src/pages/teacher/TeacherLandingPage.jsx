@@ -28,7 +28,7 @@ const softwareAppSchema = {
     "@type": "Offer",
     "price": "0",
     "priceCurrency": "USD",
-    "description": "Free tier with 30 credits per month. Pro plans from $9.99/month."
+    "description": "Free to generate and preview. Downloads from $1.99 or unlimited for $14.99/month."
   },
   "aggregateRating": {
     "@type": "AggregateRating",
@@ -205,7 +205,7 @@ const teacherHowToSchema = {
       "@type": "HowToStep",
       "position": 1,
       "name": "Sign Up for Free",
-      "text": "Create your free teacher account at orbitlearn.app/teacher with your email address. No credit card required. You'll receive 30 AI credits per month to keep creating content.",
+      "text": "Create your free teacher account at orbitlearn.app/teacher with your email address. No credit card required. Generate and preview unlimited lessons, quizzes, and flashcards.",
       "url": "https://orbitlearn.app/teacher/signup"
     },
     {
@@ -219,7 +219,7 @@ const teacherHowToSchema = {
       "@type": "HowToStep",
       "position": 3,
       "name": "Generate and Customize",
-      "text": "In under 60 seconds, the AI generates a complete lesson plan, quiz, or flashcard set. Review the content, make any edits in our built-in editor, and export to PDF or Google Docs. Your content is saved to your library for future use.",
+      "text": "In under 60 seconds, the AI generates a complete lesson plan, quiz, or flashcard set. Review the content, make any edits in our built-in editor, and export to PDF, Google Slides, or PowerPoint. Your content is saved to your library for future use.",
       "url": "https://orbitlearn.app/teacher/content"
     }
   ]
@@ -231,165 +231,45 @@ const faqSchema = {
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "What is Orbit Learn for Teachers?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Orbit Learn for Teachers is an AI-powered teaching assistant that helps educators create lesson plans, quizzes, flashcards, IEP goals, and substitute teacher plans in seconds instead of hours. The platform uses advanced AI to generate standards-aligned educational content from any source material you provide. Teachers using Orbit Learn save 10+ hours per week on lesson preparation. It works for all K-12 subjects and grade levels, with a free tier available to get started immediately."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How does the AI lesson plan generator work?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Simply upload your curriculum content (PDF, image, or text) or describe your topic, and our AI will generate a complete, standards-aligned lesson plan in under 60 seconds. Each lesson plan includes learning objectives, warm-up activities, direct instruction content, guided practice, independent practice, assessments, and differentiation strategies for diverse learners. You can customize the output, regenerate sections, and export to PDF or Google Docs. The AI understands grade-level expectations and automatically adjusts complexity."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What subjects does the AI lesson generator support?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Our AI supports all K-12 subjects including Math, Science, English Language Arts, Social Studies, Reading, Writing, and specialized subjects like Art, Music, and Physical Education. Content is automatically aligned to common standards including Common Core State Standards (CCSS), Next Generation Science Standards (NGSS), and state-specific standards. The platform also supports UAE Ministry of Education standards and UK National Curriculum for international educators. You can generate content for any grade level from kindergarten through 12th grade."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can I use Orbit Learn for IEP goal writing?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes! Our IEP Goal Writer is specifically designed for special education teachers. Input a student's present levels of performance, select the disability category and goal area, and the AI generates SMART goals (Specific, Measurable, Achievable, Relevant, Time-bound) with benchmarks and progress monitoring strategies. The tool includes accommodation and modification suggestions tailored to each disability category, including autism, specific learning disabilities, speech/language impairments, and more. Goals can be exported for direct inclusion in IEP documents."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How do AI credits work for teachers?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "AI credits are the currency used for AI-powered features in Orbit Learn. Each operation uses a certain number of credits: lesson generation uses 15-25 credits, quiz generation uses 10-15 credits, flashcard sets use 8-12 credits, and IEP goals use 10-20 credits. Free accounts get 30 credits monthly. Teacher Plus ($9.99/month) includes 500 credits with rollover, and Teacher Pro ($24.99/month) includes 2,000 credits plus premium features like AI grading. You can also purchase credit packs starting at $4.99 for 100 additional credits."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Is there a free plan for teachers?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes! Our free Teacher Starter plan includes 30 credits per month—enough to create approximately 2-3 complete lesson plans or 6 quizzes monthly. The free tier includes basic lesson generation, quiz creation, flashcard generation, and full access to our content editor. No credit card is required to sign up. When you need more credits or want premium features like AI grading, audio class updates, and priority processing, you can upgrade to Teacher Plus or Teacher Pro."
-      }
-    },
-    {
-      "@type": "Question",
       "name": "How much does Orbit Learn for Teachers cost?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Orbit Learn offers three tiers for teachers. Teacher Starter is completely free with 30 credits/month. Teacher Plus costs $9.99/month (or $95.90/year, saving 20%) with 500 credits, credit rollover, email support, and all content types. Teacher Pro costs $24.99/month (or $239.90/year) with 2,000 credits, AI-powered grading, audio class updates for parents, infographic generation, and priority support. You can also buy credit packs: 100 credits for $4.99, 300 for $12.99, or 500 for $19.99."
+        "text": "Orbit Learn is free to generate and preview unlimited lessons. Downloads are paid: $1.99 for a lesson PDF or $2.99 for the full bundle. Unlimited downloads are available for $14.99/month or $99/year."
       }
     },
     {
       "@type": "Question",
-      "name": "What is the AI substitute teacher plan generator?",
+      "name": "What is included in the full bundle?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The Substitute Teacher Plan Generator creates comprehensive sub plans from your existing lessons in seconds. Simply select the lessons you want covered, and the AI generates detailed substitute-friendly plans including classroom procedures, seating charts, student notes, activity instructions with time estimates, early finisher activities, and emergency backup activities. Plans are formatted clearly for substitute teachers who may be unfamiliar with your classroom. Available on Teacher Plus and Teacher Pro plans, this feature is perfect for sick days, professional development, or planned absences."
+        "text": "The bundle includes the lesson PDF, quiz + answer key, flashcards, infographic, Google Slides export, and PowerPoint export."
       }
     },
     {
       "@type": "Question",
-      "name": "What are audio class updates for parents?",
+      "name": "Do I need a subscription to create lessons?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Audio Class Updates is a unique feature that generates podcast-style audio summaries of what students learned in class. Select your recent lessons, and the AI creates a friendly, parent-accessible script explaining key concepts, activities completed, and how parents can support learning at home. The script is then converted to natural-sounding audio using Google's text-to-speech technology. Parents receive a link to listen on any device. This feature helps bridge the home-school connection and is available exclusively on Teacher Pro plans."
+        "text": "No. You can generate and preview unlimited lessons, quizzes, and flashcards for free. You only pay when you download."
       }
     },
     {
       "@type": "Question",
-      "name": "Can I create quizzes and flashcards with AI?",
+      "name": "When should I choose Unlimited downloads?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes! Orbit Learn can generate quizzes and flashcard sets from any content you upload or create. For quizzes, specify the number of questions, question types (multiple choice, true/false, short answer, matching), and difficulty level. The AI generates questions aligned to your learning objectives with answer keys and explanations. For flashcards, the AI extracts key terms, concepts, and definitions, creating study sets students can use in-app or export. Both features work with any subject and grade level, and are available on all plans including the free tier."
+        "text": "If you download five or more lessons in a month, Unlimited downloads is the better value. Five bundles cost $14.95, which is essentially the same as $14.99/month."
       }
     },
     {
       "@type": "Question",
-      "name": "Is my content private and secure?",
+      "name": "Can I cancel Unlimited anytime?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Absolutely. All content you create in Orbit Learn is private to your account and is never shared with other users or used to train AI models. We use bank-level encryption (AES-256) for data storage and secure HTTPS connections for all transfers. Our platform complies with FERPA (Family Educational Rights and Privacy Act) requirements for student data protection. You control your content completely—export, delete, or modify it anytime. We never sell teacher data or display third-party advertisements in the teacher portal."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How do I get started with Orbit Learn for Teachers?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Getting started takes less than 2 minutes. Click 'Start Free' to create your teacher account with your email address. Verify your email, and you'll immediately get 30 free credits per month. From your dashboard, click 'Create Content' to generate your first lesson plan—upload a PDF, paste text, or describe your topic. The AI will generate a complete lesson in under 60 seconds. You can then customize, export, or save to your content library. No credit card required, no commitments. Start saving hours every week with Orbit Learn."
-      }
-    },
-    // IEP Goal Writer specific FAQs for special education searches
-    {
-      "@type": "Question",
-      "name": "How does the AI IEP goal writer work?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Enter your student's present levels of performance, select the disability category (autism, SLD, speech/language, etc.) and goal area (reading, math, behavior, social skills), and our AI generates SMART goals with benchmarks and accommodation suggestions in under 2 minutes. Each goal includes baseline data, measurable criteria, and progress monitoring methods required by IDEA."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What disability categories does the IEP goal writer support?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "The IEP Goal Writer supports all 13 IDEA disability categories: Autism, Deaf-Blindness, Deafness, Emotional Disturbance, Hearing Impairment, Intellectual Disability, Multiple Disabilities, Orthopedic Impairment, Other Health Impairment, Specific Learning Disability, Speech or Language Impairment, Traumatic Brain Injury, and Visual Impairment. Each category includes tailored accommodation and modification suggestions."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Are the generated IEP goals compliant with federal requirements?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes, all generated goals follow SMART criteria (Specific, Measurable, Achievable, Relevant, Time-bound) and include the components required by IDEA: present levels of performance, measurable annual goals, benchmarks or short-term objectives, and methods for measuring progress. Goals are designed to be legally defensible and audit-ready."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can I generate IEP goals for multiple goal areas?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Absolutely. The IEP Goal Writer supports all common goal areas including Reading/Literacy, Written Expression, Mathematics, Speech/Language, Social/Emotional, Behavior, Fine Motor, Gross Motor, Daily Living Skills, and Transition. You can generate multiple goals in a single session and save them to your content library for the IEP meeting."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does the IEP tool suggest accommodations and modifications?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes, for each goal generated, the AI provides research-based accommodation and modification suggestions tailored to the student's disability category. These include classroom accommodations (extended time, preferential seating), instructional modifications (simplified instructions, visual supports), and assessment accommodations (read-aloud, scribe). Suggestions can be customized before export."
+        "text": "Yes. Cancel anytime from the billing portal and keep access until the end of your billing period."
       }
     }
   ]
-};
-
-// VideoObject Schema for teacher explainer video
-const videoSchema = {
-  "@context": "https://schema.org",
-  "@type": "VideoObject",
-  "name": "How Orbit Learn for Teachers Works - AI Lesson Plan Generator",
-  "description": "See how Orbit Learn's AI teaching assistant creates lesson plans, quizzes, flashcards, and IEP goals in under 60 seconds. Save 10+ hours per week on lesson prep. Free for teachers.",
-  "thumbnailUrl": "https://orbitlearn.app/assets/images/teacher-video-poster.jpg",
-  "uploadDate": "2025-01-15",
-  "duration": "PT38S",
-  "contentUrl": "https://cdn.orbitlearn.app/static/marketing/teacher-explainer.mp4",
-  "embedUrl": "https://orbitlearn.app/teacher",
-  "publisher": {
-    "@type": "Organization",
-    "name": "Orbit Learn",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://orbitlearn.app/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png"
-    }
-  },
-  "inLanguage": "en",
-  "isFamilyFriendly": true
 };
 
 const TeacherLandingPage = () => {
@@ -426,7 +306,7 @@ const TeacherLandingPage = () => {
       {/* SEO Meta Tags */}
       <Helmet>
         <title>AI Lesson Plan Generator | Create Lessons in 47 Seconds | Orbit Learn</title>
-        <meta name="description" content="Create lesson plans, quizzes, flashcards, and IEP goals in seconds with AI. Save 10+ hours per week on lesson prep. Free plan available. No credit card required." />
+        <meta name="description" content="Create lesson plans, quizzes, flashcards, and IEP goals in seconds with AI. Generate and preview for free, then download from $1.99 or go Unlimited." />
         <meta name="keywords" content="AI lesson plan generator, teacher tools, lesson planning software, quiz generator, flashcard maker, IEP goal writer, substitute teacher plans, AI teaching assistant, classroom technology, educational AI" />
 
         {/* Open Graph / Facebook */}

@@ -407,17 +407,29 @@ const CreateIEPGoalsModal = ({
                   </AnimatePresence>
                 </div>
 
-                {/* Credit Info */}
+                {/* Info */}
                 <div className="flex items-center gap-3 p-3 bg-teacher-plum/10 rounded-xl">
-                  <Zap className="w-5 h-5 text-teacher-plum flex-shrink-0" />
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-teacher-ink">~50 credits to generate</p>
-                    <p className="text-xs text-teacher-inkLight">
-                      {isTrialActive
-                        ? 'Unlimited credits available'
-                        : `${quota?.credits?.remaining ?? Math.max(0, (quota?.credits?.total || 0) - (quota?.credits?.used || 0))} credits available`}
-                    </p>
-                  </div>
+                  {isDownloadPricing ? (
+                    <>
+                      <Sparkles className="w-5 h-5 text-teacher-plum flex-shrink-0" />
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-teacher-ink">Free to generate</p>
+                        <p className="text-xs text-teacher-inkLight">No credits required.</p>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <Zap className="w-5 h-5 text-teacher-plum flex-shrink-0" />
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-teacher-ink">~50 credits to generate</p>
+                        <p className="text-xs text-teacher-inkLight">
+                          {isTrialActive
+                            ? 'Unlimited credits available'
+                            : `${quota?.credits?.remaining ?? Math.max(0, (quota?.credits?.total || 0) - (quota?.credits?.used || 0))} credits available`}
+                        </p>
+                      </div>
+                    </>
+                  )}
                 </div>
               </motion.div>
             )}
@@ -653,8 +665,10 @@ const IEPGoalsPage = () => {
     percentUsed,
     creditsRemaining,
     isTrialActive,
+    isUnlimited,
     OPERATION_CREDITS,
   } = useTeacherCreditLimit();
+  const isDownloadPricing = quota?.pricingModel === 'DOWNLOADS';
 
   // Reference data
   const [disabilityCategories, setDisabilityCategories] = useState([]);
@@ -771,7 +785,7 @@ const IEPGoalsPage = () => {
     const canProceed = checkCredits('IEP_GOALS', estimatedCreditsNeeded, { showWarningAt90: true });
 
     if (!canProceed) {
-      setError('Not enough credits to generate IEP goals.');
+      setError('Unable to generate IEP goals right now.');
       return;
     }
 
@@ -821,6 +835,10 @@ const IEPGoalsPage = () => {
 
       // Handle quota exceeded - show upgrade modal
       if (isCreditError) {
+        if (isUnlimited || isDownloadPricing) {
+          setError('Unable to generate IEP goals right now. Please try again.');
+          return;
+        }
         const creditsNeededMatch = err.message?.match(/need\s+(\d+)\s+credit/i);
         const creditsNeeded = creditsNeededMatch ? parseInt(creditsNeededMatch[1], 10) : estimatedCreditsNeeded;
         const usagePercent = typeof percentUsed === 'number'
@@ -977,10 +995,17 @@ const IEPGoalsPage = () => {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-teacher-plum/20 text-teacher-plum text-sm font-medium">
-            <Zap className="w-4 h-4" />
-            ~50 credits per session
-          </div>
+          {isDownloadPricing ? (
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-teacher-plum/20 text-teacher-plum text-sm font-medium">
+              <Sparkles className="w-4 h-4" />
+              Free to generate
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-teacher-plum/20 text-teacher-plum text-sm font-medium">
+              <Zap className="w-4 h-4" />
+              ~50 credits per session
+            </div>
+          )}
         </motion.div>
 
         {/* Error Message */}

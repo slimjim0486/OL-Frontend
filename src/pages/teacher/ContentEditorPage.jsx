@@ -1,17 +1,26 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
+import { useTextSelection } from '../../hooks/useTextSelection';
 import ExportLoadingModal from '../../components/teacher/ExportLoadingModal';
+import DownloadPaywallModal from '../../components/teacher/DownloadPaywallModal';
+import DownloadSelectionModal from '../../components/teacher/DownloadSelectionModal';
 import { useDownloadNotificationContext } from '../../components/teacher/downloads';
 import SaveAsTemplateModal from '../../components/teacher/SaveAsTemplateModal';
 import ShareContentModal from '../../components/teacher/sharing/ShareContentModal';
 import RemixAttribution from '../../components/teacher/sharing/RemixAttribution';
-// import SuggestionsPanel from '../../components/teacher/suggestions/SuggestionsPanel';
 import './ContentEditorPage.css';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
-// import { useLessonSuggestions } from '../../hooks/useLessonSuggestions';
+import {
+  TeacherSelectionProvider,
+  useTeacherSelectionContext,
+} from '../../context/TeacherSelectionContext';
+import TeacherSelectionToolbar from '../../components/teacher/selection/TeacherSelectionToolbar';
+import TeacherVoiceInput from '../../components/teacher/voice/TeacherVoiceInput';
+import TeacherCreditLimitModal from '../../components/teacher/TeacherCreditLimitModal';
+import { useTeacherCreditLimit } from '../../hooks/useTeacherCreditLimit';
 import {
   Eye,
   BookOpen,
@@ -232,11 +241,16 @@ const ExportOptionsCard = ({
   contentType,
   exporting,
   exportType,
+  checkingDownloadAccess,
+  checkingDownloadType,
   onExportPDF,
   onExportPPTX,
   onExportDrive,
 }) => {
   const isLesson = contentType === 'LESSON';
+  const isCheckingPdf = checkingDownloadAccess && checkingDownloadType === 'pdf';
+  const isCheckingPptx = checkingDownloadAccess && checkingDownloadType === 'pptx';
+  const isCheckingDrive = checkingDownloadAccess && checkingDownloadType === 'drive';
 
   return (
     <div style={styles.actionCard}>
@@ -255,6 +269,7 @@ const ExportOptionsCard = ({
         <button
           onClick={onExportPDF}
           style={styles.generateButton}
+          disabled={isCheckingPdf}
           onMouseEnter={(e) => {
             e.currentTarget.style.transform = 'translateY(-2px)';
             e.currentTarget.style.borderColor = colors.coral;
@@ -265,7 +280,7 @@ const ExportOptionsCard = ({
           }}
         >
           <span style={{...styles.generateIcon, background: `linear-gradient(135deg, ${colors.coral}, ${colors.coralLight})`}}>
-            {exporting && exportType === 'pdf' ? <SpinnerIcon /> : <PDFIcon />}
+            {(exporting && exportType === 'pdf') || isCheckingPdf ? <SpinnerIcon /> : <PDFIcon />}
           </span>
           <span style={styles.generateText}>
             <span style={styles.generateLabel}>Download PDF</span>
@@ -276,6 +291,7 @@ const ExportOptionsCard = ({
           <button
             onClick={onExportPPTX}
             style={styles.generateButton}
+            disabled={isCheckingPptx}
             onMouseEnter={(e) => {
               e.currentTarget.style.transform = 'translateY(-2px)';
               e.currentTarget.style.borderColor = colors.terracotta;
@@ -286,7 +302,7 @@ const ExportOptionsCard = ({
             }}
           >
             <span style={{...styles.generateIcon, background: `linear-gradient(135deg, ${colors.terracotta}, ${colors.terracottaLight})`}}>
-              {exporting && exportType === 'pptx' ? <SpinnerIcon /> : <PowerPointIcon />}
+              {(exporting && exportType === 'pptx') || isCheckingPptx ? <SpinnerIcon /> : <PowerPointIcon />}
             </span>
             <span style={styles.generateText}>
               <span style={styles.generateLabel}>Download PowerPoint</span>
@@ -297,6 +313,7 @@ const ExportOptionsCard = ({
         <button
           onClick={onExportDrive}
           style={styles.generateButton}
+          disabled={isCheckingDrive}
           onMouseEnter={(e) => {
             e.currentTarget.style.transform = 'translateY(-2px)';
             e.currentTarget.style.borderColor = colors.sage;
@@ -307,7 +324,7 @@ const ExportOptionsCard = ({
           }}
         >
           <span style={{...styles.generateIcon, background: `linear-gradient(135deg, ${colors.sage}, ${colors.sageLight})`}}>
-            {exporting && exportType === 'drive' ? <SpinnerIcon /> : <GoogleDriveIcon />}
+            {(exporting && exportType === 'drive') || isCheckingDrive ? <SpinnerIcon /> : <GoogleDriveIcon />}
           </span>
           <span style={styles.generateText}>
             <span style={styles.generateLabel}>Save to Google Drive</span>
@@ -342,9 +359,15 @@ const subjectColors = {
 };
 
 // Flashcard component with flip animation - Mobile optimized
-const FlashcardItem = ({ card, subjectColor }) => {
+const FlashcardItem = ({ card, subjectColor, index }) => {
   const [isFlipped, setIsFlipped] = useState(false);
   const colorTheme = subjectColor || subjectColors.ENGLISH;
+  const frontPath = card.front
+    ? `flashcardContent.cards.${index}.front`
+    : `flashcardContent.cards.${index}.term`;
+  const backPath = card.back
+    ? `flashcardContent.cards.${index}.back`
+    : `flashcardContent.cards.${index}.definition`;
 
   return (
     <div
@@ -372,7 +395,10 @@ const FlashcardItem = ({ card, subjectColor }) => {
               {card.category}
             </span>
           )}
-          <p className="font-medium text-teacher-ink text-xs sm:text-sm leading-relaxed px-1">
+          <p
+            className="font-medium text-teacher-ink text-xs sm:text-sm leading-relaxed px-1"
+            data-selection-path={frontPath}
+          >
             {card.front || card.term}
           </p>
           <p className="text-[10px] sm:text-xs text-teacher-inkLight mt-2 sm:mt-3">Tap to flip</p>
@@ -388,12 +414,18 @@ const FlashcardItem = ({ card, subjectColor }) => {
           `}
           style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
         >
-          <p className="font-medium text-xs sm:text-sm leading-relaxed px-1">
+          <p
+            className="font-medium text-xs sm:text-sm leading-relaxed px-1"
+            data-selection-path={backPath}
+          >
             {card.back || card.definition}
           </p>
           {card.hint && (
             <p className="text-[10px] sm:text-xs mt-1.5 sm:mt-2 opacity-80">
-              Hint: {card.hint}
+              Hint:{' '}
+              <span data-selection-path={`flashcardContent.cards.${index}.hint`}>
+                {card.hint}
+              </span>
             </p>
           )}
         </div>
@@ -431,7 +463,12 @@ const InteractiveQuizQuestion = ({ question, index, subjectColor }) => {
               {question.points || 1} {(question.points || 1) === 1 ? 'pt' : 'pts'}
             </span>
           </div>
-          <p className="font-medium text-teacher-ink text-sm sm:text-base">{question.question}</p>
+          <p
+            className="font-medium text-teacher-ink text-sm sm:text-base"
+            data-selection-path={`quizContent.questions.${index}.question`}
+          >
+            {question.question}
+          </p>
         </div>
       </div>
 
@@ -475,7 +512,12 @@ const InteractiveQuizQuestion = ({ question, index, subjectColor }) => {
                     {showResult && isCorrectOption && <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" />}
                     {showResult && isSelected && !isCorrect && <X className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" />}
                   </span>
-                  <span className="text-xs sm:text-sm flex-1">{option}</span>
+                  <span
+                    className="text-xs sm:text-sm flex-1"
+                    data-selection-path={`quizContent.questions.${index}.options.${i}`}
+                  >
+                    {option}
+                  </span>
                 </div>
               </button>
             );
@@ -494,7 +536,10 @@ const InteractiveQuizQuestion = ({ question, index, subjectColor }) => {
           />
           {selectedAnswer !== null && (
             <p className="text-xs sm:text-sm text-teacher-ink">
-              <strong>Answer:</strong> {question.correctAnswer}
+              <strong>Answer:</strong>{' '}
+              <span data-selection-path={`quizContent.questions.${index}.correctAnswer`}>
+                {question.correctAnswer}
+              </span>
             </p>
           )}
         </div>
@@ -508,7 +553,10 @@ const InteractiveQuizQuestion = ({ question, index, subjectColor }) => {
           className="mt-3 sm:mt-4 ml-0 sm:ml-11 p-2.5 sm:p-3 rounded-lg bg-teacher-paper/50 border border-teacher-ink/5"
         >
           <p className="text-xs sm:text-sm text-teacher-inkLight">
-            <strong className="text-teacher-ink">Explanation:</strong> {question.explanation}
+            <strong className="text-teacher-ink">Explanation:</strong>{' '}
+            <span data-selection-path={`quizContent.questions.${index}.explanation`}>
+              {question.explanation}
+            </span>
           </p>
         </motion.div>
       )}
@@ -545,7 +593,10 @@ const LessonSectionComponent = ({ section, index, subjectColor, isExpanded, onTo
             {index + 1}
           </div>
           <div className="text-left min-w-0 flex-1">
-            <span className="font-semibold text-teacher-ink block text-sm sm:text-base truncate">
+            <span
+              className="font-semibold text-teacher-ink block text-sm sm:text-base truncate"
+              data-selection-path={`lessonContent.sections.${index}.title`}
+            >
               {section.title}
             </span>
             {section.duration && (
@@ -575,7 +626,10 @@ const LessonSectionComponent = ({ section, index, subjectColor, isExpanded, onTo
             <div className="p-3 sm:p-5 space-y-4 sm:space-y-5">
               {/* Main Content */}
               <div className="prose prose-sm max-w-none">
-                <div className="text-teacher-inkLight whitespace-pre-line leading-relaxed text-sm sm:text-base">
+                <div
+                  className="text-teacher-inkLight whitespace-pre-line leading-relaxed text-sm sm:text-base"
+                  data-selection-path={`lessonContent.sections.${index}.content`}
+                >
                   {section.content}
                 </div>
               </div>
@@ -589,18 +643,32 @@ const LessonSectionComponent = ({ section, index, subjectColor, isExpanded, onTo
                   </h4>
                   {section.activities.map((activity, i) => (
                     <div key={i} className="space-y-2">
-                      <p className="font-medium text-teacher-ink text-sm sm:text-base">
+                      <p
+                        className="font-medium text-teacher-ink text-sm sm:text-base"
+                        data-selection-path={typeof activity === 'string'
+                          ? `lessonContent.sections.${index}.activities.${i}`
+                          : `lessonContent.sections.${index}.activities.${i}.name`}
+                      >
                         {typeof activity === 'string' ? activity : activity.name}
                       </p>
                       {typeof activity !== 'string' && activity.description && (
-                        <p className="text-xs sm:text-sm text-teacher-inkLight">{activity.description}</p>
+                        <p
+                          className="text-xs sm:text-sm text-teacher-inkLight"
+                          data-selection-path={`lessonContent.sections.${index}.activities.${i}.description`}
+                        >
+                          {activity.description}
+                        </p>
                       )}
                       {typeof activity !== 'string' && activity.materials && activity.materials.length > 0 && (
                         <div className="mt-2">
                           <span className="text-[10px] sm:text-xs font-semibold text-teacher-ink">Materials:</span>
                           <div className="flex flex-wrap gap-1 mt-1">
                             {activity.materials.map((material, j) => (
-                              <span key={j} className="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 bg-white/50 rounded-full text-teacher-inkLight">
+                              <span
+                                key={j}
+                                className="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 bg-white/50 rounded-full text-teacher-inkLight"
+                                data-selection-path={`lessonContent.sections.${index}.activities.${i}.materials.${j}`}
+                              >
                                 {material}
                               </span>
                             ))}
@@ -612,7 +680,11 @@ const LessonSectionComponent = ({ section, index, subjectColor, isExpanded, onTo
                           <span className="text-[10px] sm:text-xs font-semibold text-teacher-ink">Discussion Questions:</span>
                           <ul className="mt-1 space-y-1">
                             {activity.discussionQuestions.map((q, j) => (
-                              <li key={j} className="text-[10px] sm:text-xs text-teacher-inkLight flex items-start gap-2">
+                              <li
+                                key={j}
+                                className="text-[10px] sm:text-xs text-teacher-inkLight flex items-start gap-2"
+                                data-selection-path={`lessonContent.sections.${index}.activities.${i}.discussionQuestions.${j}`}
+                              >
                                 <span className={colorTheme.text}>?</span>
                                 <span className="flex-1">{q}</span>
                               </li>
@@ -635,14 +707,23 @@ const LessonSectionComponent = ({ section, index, subjectColor, isExpanded, onTo
                   {Array.isArray(section.teachingTips) ? (
                     <ul className="space-y-1">
                       {section.teachingTips.map((tip, i) => (
-                        <li key={i} className="text-xs sm:text-sm text-teacher-inkLight flex items-start gap-2">
+                        <li
+                          key={i}
+                          className="text-xs sm:text-sm text-teacher-inkLight flex items-start gap-2"
+                          data-selection-path={`lessonContent.sections.${index}.teachingTips.${i}`}
+                        >
                           <CheckCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teacher-gold flex-shrink-0 mt-0.5" />
                           <span className="flex-1">{tip}</span>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-xs sm:text-sm text-teacher-inkLight">{section.teachingTips}</p>
+                    <p
+                      className="text-xs sm:text-sm text-teacher-inkLight"
+                      data-selection-path={`lessonContent.sections.${index}.teachingTips`}
+                    >
+                      {section.teachingTips}
+                    </p>
                   )}
                 </div>
               )}
@@ -656,7 +737,11 @@ const LessonSectionComponent = ({ section, index, subjectColor, isExpanded, onTo
                   </h4>
                   <div className="flex flex-wrap gap-1.5 sm:gap-2">
                     {section.realWorldConnections.map((connection, i) => (
-                      <span key={i} className="text-xs sm:text-sm px-2 sm:px-3 py-0.5 sm:py-1 bg-white/50 rounded-full text-teacher-inkLight">
+                      <span
+                        key={i}
+                        className="text-xs sm:text-sm px-2 sm:px-3 py-0.5 sm:py-1 bg-white/50 rounded-full text-teacher-inkLight"
+                        data-selection-path={`lessonContent.sections.${index}.realWorldConnections.${i}`}
+                      >
                         {connection}
                       </span>
                     ))}
@@ -800,11 +885,264 @@ const downloadFile = async (url, filename) => {
   }
 };
 
+const TeacherSelectionScope = ({ children, contentId }) => {
+  const containerRef = useRef(null);
+  const {
+    setSelection,
+    isProcessing,
+    result,
+  } = useTeacherSelectionContext();
+
+  const getSelectionSource = useCallback((anchorNode) => {
+    if (!anchorNode) return null;
+    let element = anchorNode.nodeType === Node.TEXT_NODE ? anchorNode.parentElement : anchorNode;
+
+    while (element && element !== containerRef.current) {
+      const { selectionPath } = element.dataset || {};
+      if (selectionPath) {
+        return { path: selectionPath };
+      }
+      element = element.parentElement;
+    }
+    return null;
+  }, []);
+
+  const handleSelect = useCallback((selectionData) => {
+    if (!selectionData?.text) return;
+
+    const windowSelection = window.getSelection();
+    let beforeText = '';
+    let afterText = '';
+
+    try {
+      const range = windowSelection.getRangeAt(0);
+      const container = range.commonAncestorContainer;
+      const fullText = container.textContent || '';
+      const startIndex = fullText.indexOf(selectionData.text);
+
+      if (startIndex !== -1) {
+        beforeText = fullText.substring(Math.max(0, startIndex - 60), startIndex);
+        afterText = fullText.substring(
+          startIndex + selectionData.text.length,
+          startIndex + selectionData.text.length + 60
+        );
+      }
+    } catch (error) {
+      console.warn('Could not extract selection context:', error);
+    }
+
+    const source = getSelectionSource(windowSelection?.anchorNode);
+
+    setSelection({
+      ...selectionData,
+      context: { beforeText, afterText },
+      contentId,
+      source,
+      timestamp: new Date(),
+    });
+  }, [contentId, getSelectionSource, setSelection]);
+
+  const handleDeselect = useCallback(() => {
+    if (isProcessing || result) return;
+    setSelection(null);
+  }, [isProcessing, result, setSelection]);
+
+  useTextSelection({
+    minLength: 3,
+    onSelect: handleSelect,
+    onDeselect: handleDeselect,
+    containerRef,
+  });
+
+  return (
+    <div ref={containerRef} className="teacher-selection-scope">
+      {children}
+    </div>
+  );
+};
+
+const getResultText = (selectionResult) => {
+  const content = selectionResult?.content;
+  if (!content) return '';
+  if (typeof content === 'string') return content;
+  return content.resultText || content.translatedText || '';
+};
+
+const getValueAtPath = (root, pathParts) => {
+  let current = root;
+  for (const part of pathParts) {
+    if (current === null || current === undefined) return undefined;
+    const key = Number.isNaN(Number(part)) ? part : Number(part);
+    current = current?.[key];
+  }
+  return current;
+};
+
+const setValueAtPath = (root, pathParts, value) => {
+  if (!root || !pathParts.length) return false;
+  let current = root;
+  for (let i = 0; i < pathParts.length - 1; i += 1) {
+    const part = pathParts[i];
+    const key = Number.isNaN(Number(part)) ? part : Number(part);
+    if (current?.[key] === undefined || current?.[key] === null) {
+      return false;
+    }
+    current = current[key];
+  }
+  const lastPart = pathParts[pathParts.length - 1];
+  const lastKey = Number.isNaN(Number(lastPart)) ? lastPart : Number(lastPart);
+  current[lastKey] = value;
+  return true;
+};
+
+const updateTextWithSelection = (originalText, selectionText, insertText, mode) => {
+  if (!originalText || !selectionText || !insertText) return null;
+  const index = originalText.indexOf(selectionText);
+  if (index === -1) return null;
+  if (mode === 'replace') {
+    return `${originalText.slice(0, index)}${insertText}${originalText.slice(index + selectionText.length)}`;
+  }
+  const afterIndex = index + selectionText.length;
+  const isMultiline = originalText.includes('\n');
+  const separator = isMultiline
+    ? (originalText.slice(afterIndex).startsWith('\n') ? '\n' : '\n\n')
+    : ' ';
+  return `${originalText.slice(0, afterIndex)}${separator}${insertText}${originalText.slice(afterIndex)}`;
+};
+
+const TeacherSelectionControls = ({
+  content,
+  setContent,
+  contentId,
+  showSuccessNotice,
+  showVoiceModal,
+  setShowVoiceModal,
+}) => {
+  const {
+    currentSelection,
+    actionSelection,
+    result,
+    clearResult,
+    setErrorMessage,
+    clearError,
+  } = useTeacherSelectionContext();
+  const [isApplying, setIsApplying] = useState(false);
+
+  const resultText = getResultText(result);
+  const selectionForApply = actionSelection || currentSelection;
+  const selectionSource = selectionForApply?.source || null;
+  const selectionPath = selectionSource?.path || '';
+  const canApply = Boolean(resultText && selectionPath);
+
+  const applyHint = !selectionPath
+    ? 'Select text in the lesson, quiz, or flashcards to apply.'
+    : '';
+
+  const applySelectionResult = useCallback(async (mode) => {
+    if (!resultText) return;
+    if (!selectionPath) {
+      setErrorMessage('Select text inside the lesson, quiz, or flashcards to apply this result.');
+      return;
+    }
+
+    const selectionText = selectionForApply?.text || '';
+
+    const pathParts = selectionPath.split('.');
+    const rootKey = pathParts[0];
+    const originalText = getValueAtPath(content, pathParts);
+
+    if (typeof originalText !== 'string') {
+      setErrorMessage('This selection cannot be edited. Try selecting plain text.');
+      return;
+    }
+
+    const nextText = updateTextWithSelection(originalText, selectionText, resultText, mode);
+    if (!nextText) {
+      setErrorMessage('Could not apply the result to that selection. Try selecting the text again.');
+      return;
+    }
+
+    setIsApplying(true);
+    clearError();
+    try {
+      let updatePayload = null;
+      let updatedLocalContent = null;
+
+      if (rootKey === 'lessonContent' || rootKey === 'quizContent' || rootKey === 'flashcardContent') {
+        const updatedRoot = JSON.parse(JSON.stringify(content[rootKey] || {}));
+        const didSet = setValueAtPath(updatedRoot, pathParts.slice(1), nextText);
+        if (!didSet) {
+          setErrorMessage('Could not apply the result to that selection. Try selecting the text again.');
+          setIsApplying(false);
+          return;
+        }
+        updatePayload = { [rootKey]: updatedRoot };
+        updatedLocalContent = { ...content, [rootKey]: updatedRoot };
+      } else if (rootKey === 'content') {
+        const field = pathParts[1];
+        if (!field) {
+          setErrorMessage('Could not apply the result to that selection.');
+          setIsApplying(false);
+          return;
+        }
+        updatePayload = { [field]: nextText };
+        updatedLocalContent = { ...content, [field]: nextText };
+      } else {
+        setErrorMessage('Could not apply the result to that selection.');
+        setIsApplying(false);
+        return;
+      }
+
+      const response = await teacherAPI.updateContent(contentId, updatePayload);
+      if (response?.success) {
+        setContent((prev) => prev ? {
+          ...prev,
+          ...response.data,
+          ...(updatedLocalContent || {}),
+        } : prev);
+        showSuccessNotice(
+          mode === 'replace' ? 'Replaced the selected text in your content.' : 'Added the new text to your content.',
+          { duration: 3000 }
+        );
+        clearResult();
+      }
+    } catch (error) {
+      setErrorMessage(error?.message || 'Failed to apply changes to the lesson.');
+    } finally {
+      setIsApplying(false);
+    }
+  }, [clearError, clearResult, content, contentId, resultText, selectionForApply?.text, selectionSource, setContent, setErrorMessage, showSuccessNotice]);
+
+  return (
+    <>
+      <TeacherSelectionToolbar
+        onVoiceClick={() => setShowVoiceModal(true)}
+        onApplyReplace={() => applySelectionResult('replace')}
+        onApplyInsert={() => applySelectionResult('insert')}
+        isApplying={isApplying}
+        canApply={canApply}
+        applyHint={applyHint}
+      />
+      <TeacherVoiceInput
+        isOpen={showVoiceModal}
+        onClose={() => setShowVoiceModal(false)}
+      />
+    </>
+  );
+};
+
 export default function ContentEditorPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
   const { teacher } = useTeacherAuth();
+  const {
+    showLimitModal,
+    setShowLimitModal,
+    modalProps: creditModalProps,
+    checkCredits,
+    showModal,
+  } = useTeacherCreditLimit();
 
   const [content, setContent] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -822,6 +1160,9 @@ export default function ContentEditorPage() {
   const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [generateType, setGenerateType] = useState(null);
   const [generating, setGenerating] = useState(false);
+
+  // Voice modal
+  const [showVoiceModal, setShowVoiceModal] = useState(false);
 
   // Delete modal
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -847,8 +1188,20 @@ export default function ContentEditorPage() {
   const [exporting, setExporting] = useState(false);
   const [exportType, setExportType] = useState(null);
   const [showExportModal, setShowExportModal] = useState(false);
+  const [checkingDownloadAccess, setCheckingDownloadAccess] = useState(false);
+  const [checkingDownloadType, setCheckingDownloadType] = useState(null);
   const pptxPreflightRef = useRef(false);
   const successTimeoutRef = useRef(null);
+  const downloadSuccessHandledRef = useRef(false);
+
+  // Download paywall state
+  const [showPaywall, setShowPaywall] = useState(false);
+  const [paywallContext, setPaywallContext] = useState(null);
+  const [paywallLoading, setPaywallLoading] = useState(false);
+  const [showDownloadSelector, setShowDownloadSelector] = useState(false);
+  const [downloadSelectorAccess, setDownloadSelectorAccess] = useState(null);
+  const [downloadSelectorDefaults, setDownloadSelectorDefaults] = useState([]);
+  const [downloadSelectorLoading, setDownloadSelectorLoading] = useState(false);
 
   // Mobile UI state
   const [isMobile, setIsMobile] = useState(false);
@@ -859,11 +1212,6 @@ export default function ContentEditorPage() {
   const [checkingExports, setCheckingExports] = useState(true);
 
   const { notifyDownload } = useDownloadNotificationContext();
-
-  // const lessonSuggestions = useLessonSuggestions(
-  //   content?.contentType === 'LESSON' ? id : null,
-  //   { autoFetch: content?.contentType === 'LESSON' }
-  // );
 
   // Detect mobile viewport
   useEffect(() => {
@@ -892,6 +1240,83 @@ export default function ContentEditorPage() {
   useEffect(() => {
     fetchContent();
   }, [id]);
+
+  useEffect(() => {
+    if (!id) return;
+    if (!content) return;
+    if (downloadSuccessHandledRef.current) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('downloadSuccess') !== '1') return;
+    const paramContentId = params.get('contentId');
+    if (paramContentId && paramContentId !== id) return;
+    const requestedExport = params.get('export');
+    const purchasedProduct = params.get('productType');
+    const checkoutSessionId = params.get('session_id');
+
+    downloadSuccessHandledRef.current = true;
+
+    const cleanUrl = new URL(window.location.href);
+    DOWNLOAD_QUERY_PARAMS.forEach(param => cleanUrl.searchParams.delete(param));
+    window.history.replaceState(null, '', cleanUrl.toString());
+
+    const openSelector = async () => {
+      showSuccessNotice(
+        'Payment received. Finalizing your download - this can take up to a minute.',
+        { duration: 25000 }
+      );
+
+      if (checkoutSessionId) {
+        try {
+          await teacherAPI.confirmDownloadPurchase(checkoutSessionId);
+        } catch (error) {
+          if (isSessionExpiredError(error)) {
+            showSuccessNotice('Your session expired. Please sign in again to start your download.', { duration: 6000 });
+            return;
+          }
+          console.error('Failed to confirm download purchase:', error);
+        }
+      }
+
+      if (purchasedProduct === 'pdf') {
+        const { access, error } = await waitForDownloadAccess('pdf');
+        if (error === 'SESSION_EXPIRED') {
+          showSuccessNotice('Your session expired. Please sign in again to start your download.', { duration: 6000 });
+          return;
+        }
+        if (!access) {
+          return;
+        }
+        clearSuccessNotice();
+        await handleExportPDF({ skipAccessCheck: true });
+        return;
+      }
+
+      const waitType = requestedExport || 'pptx';
+      const { access, error } = await waitForDownloadAccess(waitType);
+      if (error === 'SESSION_EXPIRED') {
+        showSuccessNotice('Your session expired. Please sign in again to start your download.', { duration: 6000 });
+        return;
+      }
+      if (!access) {
+        return;
+      }
+
+      clearSuccessNotice();
+      const options = getDownloadSelectionOptions(access);
+      if (!options.length) return;
+      let defaults = requestedExport
+        ? options.filter(option => option.id === requestedExport).map(option => option.id)
+        : options.map(option => option.id);
+      if (purchasedProduct === 'bundle') {
+        defaults = options.map(option => option.id);
+      }
+      setDownloadSelectorAccess(access);
+      setDownloadSelectorDefaults(defaults.length ? defaults : options.map(option => option.id));
+      setShowDownloadSelector(true);
+    };
+
+    openSelector();
+  }, [id, content]);
 
   // Check if this content has any exports
   useEffect(() => {
@@ -942,6 +1367,17 @@ export default function ContentEditorPage() {
   const handleShareUpdated = (updatedContent) => {
     if (!updatedContent) return;
     setContent((prev) => (prev ? { ...prev, ...updatedContent } : prev));
+  };
+
+  const handleCancelEdit = () => {
+    if (!content) return;
+    setIsEditing(false);
+    setEditedFields({
+      title: content.title,
+      description: content.description || '',
+      subject: content.subject || '',
+      gradeLevel: content.gradeLevel || '',
+    });
   };
 
   const handleSave = async () => {
@@ -1010,44 +1446,6 @@ export default function ContentEditorPage() {
     }
   };
 
-  // Suggestions handlers temporarily disabled
-  // const handleRefreshSuggestions = async () => {
-  //   try {
-  //     await lessonSuggestions.triggerAnalysis();
-  //     await lessonSuggestions.fetchSuggestions();
-  //   } catch (err) {
-  //     console.warn('Failed to refresh suggestions', err);
-  //   }
-  // };
-
-  // const handleApplySuggestion = (suggestion) => {
-  //   if (!suggestion?.id) return;
-  //   lessonSuggestions.recordInteraction(suggestion.id, 'APPLIED');
-  //   setIsEditing(true);
-  //   showSuccessNotice('Suggestion marked as applied. Edit mode is ready for updates.', { duration: 4000 });
-  // };
-
-  // const handleDiscussSuggestion = (suggestion) => {
-  //   if (!suggestion?.id) return;
-  //   lessonSuggestions.recordInteraction(suggestion.id, 'BRAINSTORM_CLICKED');
-  //   const prompt = `I want to improve my lesson \"${content?.title || 'this lesson'}\". Suggestion: ${suggestion.title}. ${suggestion.summary} Can you help me brainstorm concrete steps and examples?`;
-  //   navigate(buildPath('/teacher/brainstorm'), {
-  //     state: {
-  //       prefillPrompt: prompt,
-  //       lessonId: id,
-  //     },
-  //   });
-  // };
-
-  // const handleExpandSuggestion = (suggestion) => {
-  //   if (!suggestion?.id) return;
-  //   lessonSuggestions.recordInteraction(suggestion.id, 'EXPANDED');
-  // };
-
-  // const handleUpgradeSuggestions = () => {
-  //   navigate(buildPath('/teacher/billing?tab=upgrade'));
-  // };
-
   const clearSuccessNotice = () => {
     setSuccessMessage(null);
     setSuccessAction(null);
@@ -1113,6 +1511,22 @@ export default function ContentEditorPage() {
     }
   };
 
+  const getPdfExports = async () => {
+    if (!id) return null;
+    try {
+      const response = await teacherAPI.getDownloads(1, 100);
+      if (!response.success) return null;
+      const exportList = response.data?.exports || response.data?.downloads || [];
+      return exportList.filter((exportItem) => {
+        const format = String(exportItem.format || '').toUpperCase();
+        return exportItem.contentId === id && format === 'PDF';
+      });
+    } catch (err) {
+      console.error('Failed to check PDF export status:', err);
+      return null;
+    }
+  };
+
   const isContentUpdatedSinceExport = (exportItem) => {
     if (!content?.updatedAt) return false;
     const exportTimestamp = new Date(exportItem.completedAt || exportItem.createdAt || 0).getTime();
@@ -1132,6 +1546,47 @@ export default function ContentEditorPage() {
       duration: 7000,
       action: createDownloadsAction(),
     });
+  };
+
+  const showPdfExportBlockedMessage = (exportItem) => {
+    if (!exportItem) return;
+    const fileName = exportItem.filename || `${content?.title || 'Lesson'} - Orbit Learn.pdf`;
+    const isComplete = exportItem.status === 'COMPLETED';
+    const message = isComplete
+      ? `PDF export already complete. "${fileName}" is in your Downloads page. Edit the lesson to export a new version.`
+      : `PDF export is currently being downloaded. We will add "${fileName}" to your Downloads page when it is ready.`;
+    showSuccessNotice(message, {
+      duration: 7000,
+      action: createDownloadsAction(),
+    });
+  };
+
+  const handleBeforePdfExport = async () => {
+    const exports = await getPdfExports();
+    if (!exports || exports.length === 0) return true;
+    const getMostRecent = (items) => items.reduce((latest, item) => {
+      const latestTime = latest ? new Date(latest.completedAt || latest.createdAt || 0).getTime() : 0;
+      const itemTime = new Date(item.completedAt || item.createdAt || 0).getTime();
+      return itemTime > latestTime ? item : latest;
+    }, null);
+
+    const inProgressExport = getMostRecent(
+      exports.filter((exportItem) => exportItem.status === 'QUEUED' || exportItem.status === 'PROCESSING')
+    );
+    if (inProgressExport) {
+      showPdfExportBlockedMessage(inProgressExport);
+      return false;
+    }
+
+    const latestCompletedExport = getMostRecent(
+      exports.filter((exportItem) => exportItem.status === 'COMPLETED')
+    );
+    if (!latestCompletedExport) return true;
+    if (isContentUpdatedSinceExport(latestCompletedExport)) {
+      return true;
+    }
+    showPdfExportBlockedMessage(latestCompletedExport);
+    return false;
   };
 
   const handleBeforePptxExport = async () => {
@@ -1169,10 +1624,199 @@ export default function ContentEditorPage() {
     });
   };
 
+  const DOWNLOAD_QUERY_PARAMS = ['downloadSuccess', 'contentId', 'productType', 'export', 'session_id'];
+
+  const buildCheckoutReturnUrl = ({ success, productType, exportType, includeSessionId = false }) => {
+    const url = new URL(window.location.href);
+    DOWNLOAD_QUERY_PARAMS.forEach(param => url.searchParams.delete(param));
+    if (success) {
+      url.searchParams.set('downloadSuccess', '1');
+      if (id) {
+        url.searchParams.set('contentId', id);
+      }
+      if (productType) {
+        url.searchParams.set('productType', String(productType).toLowerCase());
+      }
+      if (exportType) {
+        url.searchParams.set('export', exportType);
+      }
+    }
+    let urlString = url.toString();
+    if (success && includeSessionId) {
+      const separator = urlString.includes('?') ? '&' : '?';
+      urlString = `${urlString}${separator}session_id={CHECKOUT_SESSION_ID}`;
+    }
+    return urlString;
+  };
+
+  const isSessionExpiredError = (error) => {
+    if (!error) return false;
+    if (error.code === 'SESSION_EXPIRED' || error.status === 401) return true;
+    const message = String(error.message || '').toLowerCase();
+    return message.includes('session expired') || message.includes('sign in again') || message.includes('invalid token');
+  };
+
+  const waitForDownloadAccess = async (type, attempts = 12, delayMs = 2000) => {
+    if (!id) return { access: null, error: null };
+    const requiredProduct = getRequiredProductForExport(type);
+    for (let attempt = 0; attempt < attempts; attempt += 1) {
+      try {
+        const response = await teacherAPI.getDownloadAccess(id);
+        const access = response.data || response;
+        const allowed = access?.isSubscriber || (requiredProduct === 'PDF' ? access?.hasPdf : access?.hasBundle);
+        if (allowed) {
+          return { access, error: null };
+        }
+      } catch (error) {
+        if (isSessionExpiredError(error)) {
+          return { access: null, error: 'SESSION_EXPIRED' };
+        }
+        console.error('Failed to check download access:', error);
+      }
+      if (attempt < attempts - 1) {
+        await new Promise(resolve => setTimeout(resolve, delayMs));
+      }
+    }
+    return { access: null, error: null };
+  };
+
+  const getDownloadSelectionOptions = (access) => {
+    if (!access) return [];
+    const canBundle = access.isSubscriber || access.hasBundle;
+    const canPdf = canBundle || access.hasPdf;
+    const options = [];
+    if (canPdf) {
+      options.push({
+        id: 'pdf',
+        label: 'PDF Download',
+        description: 'Print-ready PDF',
+        icon: FileDown,
+      });
+    }
+    if (canBundle) {
+      options.push({
+        id: 'pptx',
+        label: 'PowerPoint',
+        description: 'Editable .pptx slides',
+        icon: Layout,
+      });
+      options.push({
+        id: 'drive',
+        label: 'Google Slides',
+        description: 'Save to Google Drive',
+        icon: Globe,
+      });
+    }
+    return options;
+  };
+
+  const getRequiredProductForExport = (type) => {
+    if (type === 'pptx') return 'BUNDLE';
+    if (type === 'pdf' || type === 'drive') {
+      const pdfOnlyTypes = ['LESSON', 'WORKSHEET', 'STUDY_GUIDE'];
+      return pdfOnlyTypes.includes(content?.contentType) ? 'PDF' : 'BUNDLE';
+    }
+    return 'BUNDLE';
+  };
+
+  const ensureDownloadAccess = async (type) => {
+    if (!id) return false;
+    if (checkingDownloadAccess) return false;
+    setCheckingDownloadAccess(true);
+    setCheckingDownloadType(type);
+    try {
+      const response = await teacherAPI.getDownloadAccess(id);
+      const access = response.data || response;
+      const requiredProduct = getRequiredProductForExport(type);
+      const allowed = access.isSubscriber || (requiredProduct === 'PDF' ? access.hasPdf : access.hasBundle);
+
+      if (!allowed) {
+        setPaywallContext({
+          requiredProduct,
+          access,
+          prices: access.prices,
+          triggerType: type,
+        });
+        setShowPaywall(true);
+        return false;
+      }
+
+      return true;
+    } catch (error) {
+      console.error('Failed to check download access:', error);
+      // Fail open to avoid blocking exports on access check errors
+      return true;
+    } finally {
+      setCheckingDownloadAccess(false);
+      setCheckingDownloadType(null);
+    }
+  };
+
+  const handlePaywallPurchase = async (productType) => {
+    if (!id) return;
+    setPaywallLoading(true);
+    try {
+      const redirectUrl = buildCheckoutReturnUrl({
+        success: true,
+        productType,
+        exportType: paywallContext?.triggerType,
+        includeSessionId: true,
+      });
+      const cancelUrl = buildCheckoutReturnUrl({ success: false });
+      const response = await teacherAPI.createDownloadPurchase(
+        id,
+        productType,
+        redirectUrl,
+        cancelUrl
+      );
+      const url = response.data?.url || response.url;
+      if (url) {
+        window.location.href = url;
+      }
+    } catch (error) {
+      console.error('Failed to start purchase:', error);
+      setError(error.message || 'Failed to start purchase. Please try again.');
+      setPaywallLoading(false);
+    }
+  };
+
+  const handlePaywallSubscribe = async (plan) => {
+    setPaywallLoading(true);
+    try {
+      const redirectUrl = buildCheckoutReturnUrl({ success: false });
+      const response = await teacherAPI.createUnlimitedCheckout(
+        plan,
+        redirectUrl,
+        redirectUrl
+      );
+      const url = response.data?.url || response.url;
+      if (url) {
+        window.location.href = url;
+      }
+    } catch (error) {
+      console.error('Failed to start subscription checkout:', error);
+      setError(error.message || 'Failed to start subscription. Please try again.');
+      setPaywallLoading(false);
+    }
+  };
+
   // Export handlers
-  const handleExportPDF = async () => {
+  const handleExportPDF = async ({ skipAccessCheck } = {}) => {
     if (exporting) {
       handleExportBackground(exportType);
+      return;
+    }
+    if (checkingDownloadAccess) {
+      return;
+    }
+    if (!skipAccessCheck) {
+      const canDownload = await ensureDownloadAccess('pdf');
+      if (!canDownload) {
+        return;
+      }
+    }
+    const shouldExport = await handleBeforePdfExport();
+    if (!shouldExport) {
       return;
     }
     setExporting(true);
@@ -1250,11 +1894,18 @@ export default function ContentEditorPage() {
       handleExportBackground(exportType);
       return;
     }
+    if (checkingDownloadAccess) {
+      return;
+    }
     if (pptxPreflightRef.current) return;
     pptxPreflightRef.current = true;
     const canProceed = await handleBeforePptxExport();
     pptxPreflightRef.current = false;
     if (!canProceed) return;
+    const canDownload = await ensureDownloadAccess('pptx');
+    if (!canDownload) {
+      return;
+    }
     setExporting(true);
     setExportType('pptx');
     setShowExportModal(true);
@@ -1329,6 +1980,13 @@ export default function ContentEditorPage() {
   const handleSaveToDrive = async () => {
     if (exporting) {
       handleExportBackground(exportType);
+      return;
+    }
+    if (checkingDownloadAccess) {
+      return;
+    }
+    const canDownload = await ensureDownloadAccess('drive');
+    if (!canDownload) {
       return;
     }
     setExporting(true);
@@ -1416,6 +2074,27 @@ export default function ContentEditorPage() {
       setExporting(false);
       setExportType(null);
       setShowExportModal(false);
+    }
+  };
+
+  const handleDownloadSelection = async (selected) => {
+    if (!Array.isArray(selected)) return;
+    const choices = selected.filter(Boolean);
+    setShowDownloadSelector(false);
+    if (!choices.length) return;
+    setDownloadSelectorLoading(true);
+    try {
+      for (const choice of choices) {
+        if (choice === 'pdf') {
+          await handleExportPDF();
+        } else if (choice === 'pptx') {
+          await handleExportPPTX();
+        } else if (choice === 'drive') {
+          await handleSaveToDrive();
+        }
+      }
+    } finally {
+      setDownloadSelectorLoading(false);
     }
   };
 
@@ -1507,50 +2186,65 @@ export default function ContentEditorPage() {
     }
   };
 
+  const downloadSelectionOptions = getDownloadSelectionOptions(downloadSelectorAccess);
+
   if (loading) {
     return (
-      <div style={styles.container} className="content-editor-container">
-        <motion.div
-          style={styles.loadingContainer}
-          className="content-editor-loading"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-        >
-          <div style={styles.loadingSpinner}>
-            <SpinnerIcon />
-          </div>
-          <span style={styles.loadingText}>Loading content...</span>
-        </motion.div>
-      </div>
+      <TeacherSelectionProvider
+        checkCredits={checkCredits}
+        onQuotaExceeded={() => showModal('insufficient', 1)}
+      >
+        <div style={styles.container} className="content-editor-container">
+          <motion.div
+            style={styles.loadingContainer}
+            className="content-editor-loading"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+          >
+            <div style={styles.loadingSpinner}>
+              <SpinnerIcon />
+            </div>
+            <span style={styles.loadingText}>Loading content...</span>
+          </motion.div>
+        </div>
+      </TeacherSelectionProvider>
     );
   }
 
   if (error && !content) {
     return (
-      <div style={styles.container} className="content-editor-container">
-        <motion.div
-          style={styles.errorContainer}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <div style={styles.errorIcon}>!</div>
-          <h2 style={styles.errorTitle}>Something went wrong</h2>
-          <p style={styles.errorText}>{error}</p>
-          <Link to={buildPath('/teacher/content')} style={styles.backLinkButton}>
-            <BackIcon /> Back to Content
-          </Link>
-        </motion.div>
-      </div>
+      <TeacherSelectionProvider
+        checkCredits={checkCredits}
+        onQuotaExceeded={() => showModal('insufficient', 1)}
+      >
+        <div style={styles.container} className="content-editor-container">
+          <motion.div
+            style={styles.errorContainer}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <div style={styles.errorIcon}>!</div>
+            <h2 style={styles.errorTitle}>Something went wrong</h2>
+            <p style={styles.errorText}>{error}</p>
+            <Link to={buildPath('/teacher/content')} style={styles.backLinkButton}>
+              <BackIcon /> Back to Content
+            </Link>
+          </motion.div>
+        </div>
+      </TeacherSelectionProvider>
     );
   }
 
   const TypeIcon = contentTypeConfig[content?.contentType]?.icon || LessonIcon;
   const typeConfig = contentTypeConfig[content?.contentType] || contentTypeConfig.LESSON;
   const statusInfo = statusConfig[content?.status] || statusConfig.DRAFT;
-  // const showSuggestions = content?.contentType === 'LESSON' && !isEditing;
 
   return (
-    <div style={styles.container} className="content-editor-container">
+    <TeacherSelectionProvider
+      checkCredits={checkCredits}
+      onQuotaExceeded={() => showModal('insufficient', 1)}
+    >
+      <div style={styles.container} className="content-editor-container">
       {/* Header Navigation */}
       <motion.div
         style={styles.header}
@@ -1694,15 +2388,7 @@ export default function ContentEditorPage() {
           ) : (
             <>
               <button
-                onClick={() => {
-                  setIsEditing(false);
-                  setEditedFields({
-                    title: content.title,
-                    description: content.description || '',
-                    subject: content.subject || '',
-                    gradeLevel: content.gradeLevel || '',
-                  });
-                }}
+                onClick={handleCancelEdit}
                 style={styles.secondaryButton}
               >
                 Cancel
@@ -1969,7 +2655,7 @@ export default function ContentEditorPage() {
                 onClick={() => setShowMobileExportMenu(!showMobileExportMenu)}
                 aria-label="Export options"
               >
-                <FileDown />
+                {checkingDownloadAccess ? <SpinnerIcon /> : <FileDown />}
               </button>
 
               {/* Export Dropdown */}
@@ -2056,7 +2742,8 @@ export default function ContentEditorPage() {
       )}
 
       {/* Main Content Grid */}
-      <div style={styles.contentGrid} className="content-editor-grid">
+      <TeacherSelectionScope contentId={id}>
+        <div style={styles.contentGrid} className="content-editor-grid">
         {/* Left Column - Details with Tabbed Interface */}
         <motion.div
           style={styles.detailsColumn}
@@ -2118,6 +2805,23 @@ export default function ContentEditorPage() {
                   </div>
                 </div>
               </div>
+
+              <div style={styles.inlineEditActions}>
+                <button
+                  onClick={handleCancelEdit}
+                  style={styles.secondaryButton}
+                  disabled={saving}
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleSave}
+                  style={styles.primaryButton}
+                  disabled={saving}
+                >
+                  {saving ? <SpinnerIcon /> : <SaveIcon />} Save Changes
+                </button>
+              </div>
             </>
           )}
 
@@ -2129,6 +2833,7 @@ export default function ContentEditorPage() {
                 const lessonContent = content?.lessonContent;
                 const quizContent = content?.quizContent;
                 const flashcardContent = content?.flashcardContent;
+                const summaryPath = lessonContent?.summary ? 'lessonContent.summary' : 'content.description';
 
                 const tabs = [
                   { id: 'overview', label: 'Overview', icon: Eye },
@@ -2190,7 +2895,10 @@ export default function ContentEditorPage() {
                             <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink mb-2 sm:mb-3">
                               About This Lesson
                             </h3>
-                            <p className="text-teacher-inkLight leading-relaxed text-sm sm:text-base">
+                            <p
+                              className="text-teacher-inkLight leading-relaxed text-sm sm:text-base"
+                              data-selection-path={summaryPath}
+                            >
                               {lessonContent?.summary || content?.description || 'No description provided.'}
                             </p>
                           </div>
@@ -2206,7 +2914,12 @@ export default function ContentEditorPage() {
                                 {lessonContent.objectives.map((objective, i) => (
                                   <li key={i} className="flex items-start gap-2 sm:gap-3">
                                     <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-teacher-sage flex-shrink-0 mt-0.5" />
-                                    <span className="text-teacher-inkLight text-sm sm:text-base">{objective}</span>
+                                    <span
+                                      className="text-teacher-inkLight text-sm sm:text-base"
+                                      data-selection-path={`lessonContent.objectives.${i}`}
+                                    >
+                                      {objective}
+                                    </span>
                                   </li>
                                 ))}
                               </ul>
@@ -2223,11 +2936,24 @@ export default function ContentEditorPage() {
                               <div className="space-y-2 sm:space-y-3">
                                 {lessonContent.vocabulary.slice(0, 5).map((vocab, i) => (
                                   <div key={i} className="p-2.5 sm:p-3 rounded-lg bg-teacher-paper/50">
-                                    <p className={`font-semibold text-sm sm:text-base ${currentSubjectColor.text}`}>{vocab.term}</p>
-                                    <p className="text-xs sm:text-sm text-teacher-inkLight mt-1">{vocab.definition}</p>
+                                    <p
+                                      className={`font-semibold text-sm sm:text-base ${currentSubjectColor.text}`}
+                                      data-selection-path={`lessonContent.vocabulary.${i}.term`}
+                                    >
+                                      {vocab.term}
+                                    </p>
+                                    <p
+                                      className="text-xs sm:text-sm text-teacher-inkLight mt-1"
+                                      data-selection-path={`lessonContent.vocabulary.${i}.definition`}
+                                    >
+                                      {vocab.definition}
+                                    </p>
                                     {vocab.example && (
                                       <p className="text-[10px] sm:text-xs text-teacher-inkLight mt-1 italic">
-                                        Example: {vocab.example}
+                                        Example:{' '}
+                                        <span data-selection-path={`lessonContent.vocabulary.${i}.example`}>
+                                          {vocab.example}
+                                        </span>
                                       </p>
                                     )}
                                   </div>
@@ -2251,7 +2977,12 @@ export default function ContentEditorPage() {
                                 {lessonContent.prerequisites.map((prereq, i) => (
                                   <li key={i} className="text-xs sm:text-sm text-teacher-inkLight flex items-start gap-2">
                                     <span className={`${currentSubjectColor.text} flex-shrink-0`}>→</span>
-                                    <span className="flex-1">{prereq}</span>
+                                    <span
+                                      className="flex-1"
+                                      data-selection-path={`lessonContent.prerequisites.${i}`}
+                                    >
+                                      {prereq}
+                                    </span>
                                   </li>
                                 ))}
                               </ul>
@@ -2300,7 +3031,10 @@ export default function ContentEditorPage() {
                                 <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-teacher-plum" />
                                 Teacher Notes
                               </h3>
-                              <p className="text-xs sm:text-sm text-teacher-inkLight leading-relaxed">
+                              <p
+                                className="text-xs sm:text-sm text-teacher-inkLight leading-relaxed"
+                                data-selection-path="lessonContent.teacherNotes"
+                              >
                                 {lessonContent.teacherNotes}
                               </p>
                             </div>
@@ -2316,7 +3050,12 @@ export default function ContentEditorPage() {
                                 {lessonContent.summaryPoints.map((point, i) => (
                                   <li key={i} className="flex items-start gap-2 sm:gap-3">
                                     <CheckCircle className={`w-4 h-4 sm:w-5 sm:h-5 ${currentSubjectColor.text} flex-shrink-0 mt-0.5`} />
-                                    <span className="text-teacher-inkLight text-xs sm:text-sm flex-1">{point}</span>
+                                    <span
+                                      className="text-teacher-inkLight text-xs sm:text-sm flex-1"
+                                      data-selection-path={`lessonContent.summaryPoints.${i}`}
+                                    >
+                                      {point}
+                                    </span>
                                   </li>
                                 ))}
                               </ul>
@@ -2337,7 +3076,10 @@ export default function ContentEditorPage() {
                           <div className="teacher-card p-3 sm:p-4">
                             <div className="flex items-start sm:items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
                               <div className="min-w-0 flex-1">
-                                <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink truncate">
+                                <h3
+                                  className="font-display text-base sm:text-lg font-semibold text-teacher-ink truncate"
+                                  data-selection-path="quizContent.title"
+                                >
                                   {quizContent?.title || 'Assessment Quiz'}
                                 </h3>
                                 <p className="text-xs sm:text-sm text-teacher-inkLight">
@@ -2383,7 +3125,10 @@ export default function ContentEditorPage() {
                           <div className="teacher-card p-3 sm:p-4">
                             <div className="flex items-start sm:items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
                               <div className="min-w-0 flex-1">
-                                <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink truncate">
+                                <h3
+                                  className="font-display text-base sm:text-lg font-semibold text-teacher-ink truncate"
+                                  data-selection-path="flashcardContent.title"
+                                >
                                   {flashcardContent?.title || 'Flashcard Deck'}
                                 </h3>
                                 <p className="text-xs sm:text-sm text-teacher-inkLight">
@@ -2402,6 +3147,7 @@ export default function ContentEditorPage() {
                                 <FlashcardItem
                                   key={card.id || i}
                                   card={card}
+                                  index={i}
                                   subjectColor={currentSubjectColor}
                                 />
                               ))}
@@ -2463,6 +3209,8 @@ export default function ContentEditorPage() {
             contentType={content?.contentType}
             exporting={exporting}
             exportType={exportType}
+            checkingDownloadAccess={checkingDownloadAccess}
+            checkingDownloadType={checkingDownloadType}
             onExportPDF={handleExportPDF}
             onExportPPTX={handleExportPPTX}
             onExportDrive={handleSaveToDrive}
@@ -2590,7 +3338,8 @@ export default function ContentEditorPage() {
             </div>
           </div>
         </motion.div>
-      </div>
+        </div>
+      </TeacherSelectionScope>
 
       {/* Generate Modal */}
       <AnimatePresence>
@@ -2754,6 +3503,8 @@ export default function ContentEditorPage() {
                 contentType={content?.contentType}
                 exporting={exporting}
                 exportType={exportType}
+                checkingDownloadAccess={checkingDownloadAccess}
+                checkingDownloadType={checkingDownloadType}
                 onExportPDF={() => {
                   setShowExportOptionsModal(false);
                   handleExportPDF();
@@ -2780,7 +3531,50 @@ export default function ContentEditorPage() {
         onContinueInBackground={() => handleExportBackground(exportType)}
       />
 
-    </div>
+      <DownloadSelectionModal
+        isOpen={showDownloadSelector}
+        onClose={() => {
+          setShowDownloadSelector(false);
+        }}
+        title="Choose your downloads"
+        subtitle={content?.title ? `"${content.title}"` : 'Select the files you want'}
+        options={downloadSelectionOptions}
+        defaultSelected={downloadSelectorDefaults}
+        onConfirm={handleDownloadSelection}
+        loading={downloadSelectorLoading}
+      />
+
+      <DownloadPaywallModal
+        isOpen={showPaywall}
+        onClose={() => {
+          setShowPaywall(false);
+          setPaywallLoading(false);
+        }}
+        contentTitle={content?.title}
+        access={paywallContext?.access}
+        requiredProduct={paywallContext?.requiredProduct}
+        prices={paywallContext?.prices}
+        onPurchase={handlePaywallPurchase}
+        onSubscribe={handlePaywallSubscribe}
+        loading={paywallLoading}
+      />
+
+      <TeacherCreditLimitModal
+        isOpen={showLimitModal}
+        onClose={() => setShowLimitModal(false)}
+        {...creditModalProps}
+      />
+
+      </div>
+      <TeacherSelectionControls
+        content={content}
+        setContent={setContent}
+        contentId={id}
+        showSuccessNotice={showSuccessNotice}
+        showVoiceModal={showVoiceModal}
+        setShowVoiceModal={setShowVoiceModal}
+      />
+    </TeacherSelectionProvider>
   );
 }
 
@@ -3163,6 +3957,13 @@ const styles = {
     display: 'grid',
     gridTemplateColumns: '1fr 1fr',
     gap: '16px',
+  },
+  inlineEditActions: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '12px',
+    marginTop: '8px',
+    paddingTop: '8px',
   },
   formGroup: {
     display: 'flex',

@@ -64,20 +64,24 @@ const FAQ_ITEMS = [
     ],
   },
   {
-    category: 'Credits & Billing',
+    category: 'Downloads & Billing',
     icon: CreditCard,
     questions: [
       {
-        q: 'What are AI credits?',
-        a: 'AI credits (tokens) are used when generating content. Different actions use different amounts: lesson guides (~2-3K), full lessons (~8-12K), quizzes (~1.5-2K), and flashcards (~1-1.5K). Your monthly quota depends on your subscription tier.',
+        q: 'How much do downloads cost?',
+        a: 'Generating and previewing content is free. Downloads are $1.99 for a lesson PDF or $2.99 for the full bundle. Unlimited downloads are $14.99/month or $99/year.',
       },
       {
-        q: 'What happens if I run out of credits?',
-        a: 'When you reach your monthly limit, you can either wait for your quota to reset (monthly) or upgrade to a higher tier. You can also purchase credit packs for one-time additions to your balance.',
+        q: 'What is included in the full bundle?',
+        a: 'The bundle includes the lesson PDF, quiz + answer key, flashcards, infographic, Google Slides export, and PowerPoint export.',
       },
       {
-        q: 'How do I upgrade my plan?',
-        a: 'Go to Settings > Account or the Billing page to view available plans. You can upgrade from Free to Basic ($9.99/mo) or Professional ($24.99/mo) at any time. Upgrades are prorated and take effect immediately.',
+        q: 'When should I choose Unlimited downloads?',
+        a: 'If you download five or more lessons in a month, Unlimited is the better value. Five bundles cost $14.95, which is essentially the same as $14.99/month.',
+      },
+      {
+        q: 'How do I upgrade or manage my plan?',
+        a: 'Go to Settings > Account or the Billing page to view plans and manage your subscription.',
       },
       {
         q: 'Can I cancel my subscription?',
@@ -216,7 +220,7 @@ const TeacherHelpPage = () => {
       {/* SEO Meta Tags */}
       <Helmet>
         <title>Teacher Help & Support | Orbit Learn Teacher Portal</title>
-        <meta name="description" content="Get help with Orbit Learn's AI lesson plan generator. Find answers about creating lessons, quizzes, flashcards, IEP goals, credits, billing, and exporting content." />
+        <meta name="description" content="Get help with Orbit Learn's AI lesson plan generator. Find answers about creating lessons, quizzes, flashcards, IEP goals, downloads, billing, and exporting content." />
         <meta name="keywords" content="Orbit Learn help, teacher support, AI lesson plan help, quiz generator help, flashcard maker tutorial, IEP goal writer guide, teacher portal FAQ" />
 
         {/* Open Graph */}

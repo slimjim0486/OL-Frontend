@@ -226,15 +226,9 @@ const glossaryTerms = [
   },
   {
     term: 'Teacher Portal',
-    definition: 'Orbit Learn\'s dedicated platform for educators to create AI-powered lessons, quizzes, flashcards, IEP goals, substitute plans, and audio class updates. The Teacher Portal uses a credit-based system with plans starting at 100 free credits/month.',
+    definition: 'Orbit Learn\'s dedicated platform for educators to create AI-powered lessons, quizzes, flashcards, IEP goals, substitute plans, and audio class updates. Generate and preview for free, then pay per download or unlock unlimited downloads.',
     category: 'Orbit Learn',
-    related: ['Lesson Plan', 'Content Generation', 'AI Credits'],
-  },
-  {
-    term: 'AI Credits',
-    definition: 'The unit of measurement for AI operations in Orbit Learn\'s Teacher Portal. Different operations consume different amounts of credits—for example, generating a lesson plan uses approximately 20-50 credits. The free tier includes 30 credits per month.',
-    category: 'Orbit Learn',
-    related: ['Teacher Portal', 'Content Generation'],
+    related: ['Lesson Plan', 'Content Generation', 'Downloads'],
   },
   {
     term: 'Weekly Reports',

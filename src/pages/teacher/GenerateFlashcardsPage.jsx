@@ -152,8 +152,10 @@ const GenerateFlashcardsPage = () => {
     percentUsed,
     creditsRemaining,
     isTrialActive,
+    isUnlimited,
     OPERATION_CREDITS,
   } = useTeacherCreditLimit();
+  const isDownloadPricing = quota?.pricingModel === 'DOWNLOADS';
 
   // Input state
   const [inputMode, setInputMode] = useState('text'); // 'text', 'file', 'lesson'
@@ -353,7 +355,7 @@ const GenerateFlashcardsPage = () => {
     const canProceed = checkCredits('FLASHCARD_GENERATION', estimatedCreditsNeeded, { showWarningAt90: true });
 
     if (!canProceed) {
-      setError('Not enough credits to generate flashcards.');
+      setError('Unable to generate flashcards right now.');
       return;
     }
 
@@ -409,6 +411,10 @@ const GenerateFlashcardsPage = () => {
 
       // Handle quota exceeded - show upgrade modal
       if (isCreditError) {
+        if (isUnlimited || isDownloadPricing) {
+          setError('Unable to generate flashcards right now. Please try again.');
+          return;
+        }
         const creditsNeededMatch = err.message?.match(/need\s+(\d+)\s+credit/i);
         const creditsNeeded = creditsNeededMatch ? parseInt(creditsNeededMatch[1], 10) : estimatedCreditsNeeded;
         const usagePercent = typeof percentUsed === 'number'
@@ -697,10 +703,17 @@ const GenerateFlashcardsPage = () => {
             <div className="teacher-card p-5">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-semibold text-teacher-ink">Flashcard Settings</h3>
-                <div className="flex items-center gap-2 px-2 py-1 rounded-full bg-teacher-plum/10 text-teacher-plum text-xs">
-                  <Zap className="w-3 h-3" />
-                  ~{formatCredits(flashcardConfig.cardCount * 100)} credits
-                </div>
+                {isDownloadPricing ? (
+                  <div className="flex items-center gap-2 px-2 py-1 rounded-full bg-teacher-chalk/10 text-teacher-chalk text-xs">
+                    <Sparkles className="w-3 h-3" />
+                    Free to generate
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2 px-2 py-1 rounded-full bg-teacher-plum/10 text-teacher-plum text-xs">
+                    <Zap className="w-3 h-3" />
+                    ~{formatCredits(flashcardConfig.cardCount * 100)} credits
+                  </div>
+                )}
               </div>
 
               {/* Title */}
@@ -1063,16 +1076,25 @@ const GenerateFlashcardsPage = () => {
           </div>
         </div>
 
-        {/* Credits Info */}
+        {/* Info */}
         <div className="mt-6 flex items-center justify-center gap-4 text-sm text-teacher-inkLight">
-          <div className="flex items-center gap-2">
-            <Zap className="w-4 h-4 text-teacher-plum" />
-            <span>
-              Available: {isTrialActive ? 'Unlimited' : formatCredits(quota?.credits?.remaining ?? 0)} credits
-            </span>
-          </div>
-          <span>•</span>
-          <span>Flashcard generation uses approximately 1-1.5K credits</span>
+          {isDownloadPricing ? (
+            <>
+              <Sparkles className="w-4 h-4 text-teacher-chalk" />
+              <span>Generate and preview for free. Downloads start at $1.99.</span>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center gap-2">
+                <Zap className="w-4 h-4 text-teacher-plum" />
+                <span>
+                  Available: {isTrialActive ? 'Unlimited' : formatCredits(quota?.credits?.remaining ?? 0)} credits
+                </span>
+              </div>
+              <span>•</span>
+              <span>Flashcard generation uses approximately 1-1.5K credits</span>
+            </>
+          )}
         </div>
       </div>
 

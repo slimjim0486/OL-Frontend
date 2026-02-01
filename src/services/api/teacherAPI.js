@@ -209,7 +209,7 @@ function getErrorMessageForStatus(status, serverMessage) {
     case 401:
       return 'Your session has expired. Please sign in again to continue.';
     case 402:
-      return serverMessage || 'Credit limit reached. Purchase more credits at Settings → Billing.';
+      return serverMessage || 'Payment required. Choose a download option to continue.';
     case 403:
       return serverMessage || 'You don\'t have permission for this action. Contact support if you think this is an error.';
     case 404:
@@ -293,9 +293,12 @@ async function teacherRequest(endpoint, options = {}, retryCount = 0) {
       userMessage = getErrorMessageForStatus(response.status, userMessage);
       userMessage = sanitizeTimeoutMessage(userMessage);
 
+      const normalizedMessage = String(userMessage || '').toLowerCase();
+
       // Handle session expiry indicators
-      if (userMessage.toLowerCase().includes('invalid token') ||
-          userMessage.toLowerCase().includes('token expired')) {
+      if (response.status === 401 ||
+          normalizedMessage.includes('invalid token') ||
+          normalizedMessage.includes('token expired')) {
         teacherTokenManager.clearTokens();
         if (onSessionExpiredCallback) {
           onSessionExpiredCallback();
@@ -304,6 +307,7 @@ async function teacherRequest(endpoint, options = {}, retryCount = 0) {
         const error = new Error(userMessage);
         error.code = 'SESSION_EXPIRED';
         error.status = 401;
+        error.data = errorData;
         throw error;
       }
 
@@ -681,6 +685,42 @@ export const teacherAPI = {
     return teacherRequest('/subscription', { method: 'GET' });
   },
 
+  // ============================================
+  // DOWNLOAD ACCESS & PAYMENTS
+  // ============================================
+
+  /**
+   * Check download access for a content item
+   */
+  getDownloadAccess: async (contentId) => {
+    return teacherRequest(`/export/access/${contentId}`, { method: 'GET' });
+  },
+
+  /**
+   * Create checkout session for a one-time download purchase
+   */
+  createDownloadPurchase: async (contentId, productType, successUrl, cancelUrl) => {
+    return teacherRequest('/checkout/purchase', {
+      method: 'POST',
+      body: JSON.stringify({
+        contentId,
+        productType,
+        successUrl,
+        cancelUrl,
+      }),
+    });
+  },
+
+  /**
+   * Confirm a one-time download purchase after redirect (webhook fallback)
+   */
+  confirmDownloadPurchase: async (sessionId) => {
+    return teacherRequest('/checkout/purchase/confirm', {
+      method: 'POST',
+      body: JSON.stringify({ sessionId }),
+    });
+  },
+
   /**
    * Create checkout session for subscription upgrade
    * @param {string} promoCode - Optional promo code (e.g., "EARLYBIRD30") to auto-apply discount
@@ -694,6 +734,20 @@ export const teacherAPI = {
         successUrl,
         cancelUrl,
         ...(promoCode && { promoCode }),
+      }),
+    });
+  },
+
+  /**
+   * Create checkout session for Unlimited downloads subscription
+   */
+  createUnlimitedCheckout: async (plan, successUrl, cancelUrl) => {
+    return teacherRequest('/subscription/checkout', {
+      method: 'POST',
+      body: JSON.stringify({
+        plan,
+        successUrl,
+        cancelUrl,
       }),
     });
   },

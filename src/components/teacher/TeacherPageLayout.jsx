@@ -3,7 +3,7 @@
  *
  * A sidebar-free layout for inner pages in the teacher portal.
  * Features:
- * - Same header as bento dashboard (credits, notifications, avatar)
+ * - Same header as bento dashboard (plan, notifications, avatar)
  * - Breadcrumb navigation for context
  * - Optional page title and actions
  * - Full-width content area
@@ -40,7 +40,7 @@ const BREADCRUMB_CONFIG = {
   '/teacher/sub-plans': { label: 'Sub Plans' },
   '/teacher/iep-goals': { label: 'IEP Goals' },
   '/teacher/settings': { label: 'Settings' },
-  '/teacher/usage': { label: 'Usage Stats' },
+  '/teacher/usage': { label: 'Pricing & Downloads' },
   '/teacher/billing': { label: 'Billing' },
   '/teacher/help': { label: 'Help & Support' },
   '/teacher/grading': { label: 'Grading' },

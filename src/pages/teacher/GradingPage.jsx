@@ -221,6 +221,7 @@ export default function GradingPage() {
   const { buildPath } = useLocalizedPath();
   const { quota } = useTeacherAuth();
   const isTrialActive = Boolean(quota?.trial?.isActive);
+  const isDownloadPricing = quota?.pricingModel === 'DOWNLOADS';
 
   // State
   const [rubrics, setRubrics] = useState([]);
@@ -465,7 +466,7 @@ export default function GradingPage() {
                   {tokenEstimate && (
                     <span className="flex items-center gap-1">
                       <Sparkles className="w-4 h-4" />
-                      ~{tokenEstimate.estimatedCredits} credits
+                      {isDownloadPricing ? 'Free to generate' : `~${tokenEstimate.estimatedCredits} credits`}
                     </span>
                   )}
                 </div>
@@ -546,24 +547,40 @@ export default function GradingPage() {
 
             {/* Quick Stats */}
             <div className="bg-gradient-to-br from-teacher-blue/5 to-teacher-gold/5 rounded-xl border border-teacher-blue/10 p-4">
-              <h3 className="font-medium text-gray-900 mb-3">Grading Credits</h3>
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Available</span>
-                  <span className="font-medium text-gray-900">
-                    {isTrialActive
-                      ? 'Unlimited credits'
-                      : `${(quota?.credits?.remaining ?? 0).toLocaleString()} credits`}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Cost per essay</span>
-                  <span className="text-sm text-gray-500">~4-5 credits</span>
-                </div>
-              </div>
-              <p className="text-xs text-gray-500 mt-3">
-                Credits are used for AI analysis. Upgrade for more.
-              </p>
+              <h3 className="font-medium text-gray-900 mb-3">
+                {isDownloadPricing ? 'Grading' : 'Grading Credits'}
+              </h3>
+              {isDownloadPricing ? (
+                <>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-600">Status</span>
+                    <span className="font-medium text-gray-900">Free to generate</span>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-3">
+                    Generate and preview for free. No credits required.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-gray-600">Available</span>
+                      <span className="font-medium text-gray-900">
+                        {isTrialActive
+                          ? 'Unlimited credits'
+                          : `${(quota?.credits?.remaining ?? 0).toLocaleString()} credits`}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-gray-600">Cost per essay</span>
+                      <span className="text-sm text-gray-500">~4-5 credits</span>
+                    </div>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-3">
+                    Credits are used for AI analysis. Upgrade for more.
+                  </p>
+                </>
+              )}
             </div>
 
             {/* Tips */}

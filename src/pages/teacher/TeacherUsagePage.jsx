@@ -15,6 +15,7 @@ import {
   FileQuestion,
   Layers,
   FileText,
+  Package,
   GraduationCap,
   Crown,
   Coffee,
@@ -36,9 +37,15 @@ const TeacherUsagePage = () => {
   const [period, setPeriod] = useState('month');
   const [usageData, setUsageData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const isDownloadPricing = quota?.pricingModel === 'DOWNLOADS';
 
   // Fetch usage data from API
   useEffect(() => {
+    if (isDownloadPricing) {
+      setLoading(false);
+      return;
+    }
+
     const fetchUsageData = async () => {
       setLoading(true);
       try {
@@ -78,7 +85,7 @@ const TeacherUsagePage = () => {
     };
 
     fetchUsageData();
-  }, [period]);
+  }, [period, isDownloadPricing]);
 
   // Get credit info from quota response (uses new credit system)
   const credits = quota?.credits || { subscription: 30, total: 30, used: 0, remaining: 30, rollover: 0, bonus: 0 };
@@ -167,6 +174,93 @@ const TeacherUsagePage = () => {
       default: return 'teacher-ink';
     }
   };
+
+  if (isDownloadPricing) {
+    return (
+      <TeacherLayout
+        title="Pricing & Downloads"
+        subtitle="Create and preview for free. Pay only when you download."
+      >
+        <div className="teacher-card p-6 mb-8">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-10 h-10 rounded-xl bg-teacher-chalk/10 flex items-center justify-center">
+              <Sparkles className="w-5 h-5 text-teacher-chalk" />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-teacher-ink">How pricing works</h3>
+              <p className="text-sm text-teacher-inkLight">Simple, pay only when you download.</p>
+            </div>
+          </div>
+
+          <ul className="text-sm text-teacher-inkLight space-y-2">
+            <li>✅ Generate and preview unlimited content for free</li>
+            <li>📄 PDF download: $1.99 per lesson</li>
+            <li>📦 Full bundle: $2.99 (PDF + quiz + answer key + flashcards + infographic + slides + PowerPoint)</li>
+            <li>⭐ Unlimited downloads: $14.99/month or $99/year</li>
+          </ul>
+
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link
+              to={buildPath('/teacher/billing')}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teacher-chalk text-white font-semibold hover:shadow-md transition"
+            >
+              <CreditCard className="w-4 h-4" />
+              View Plans
+            </Link>
+            <Link
+              to={buildPath('/teacher/downloads')}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-teacher-ink/20 text-teacher-ink font-semibold hover:bg-teacher-paper transition"
+            >
+              <FileText className="w-4 h-4" />
+              View Downloads
+            </Link>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="teacher-card p-5">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-xl bg-teacher-chalk/10 flex items-center justify-center">
+                <FileText className="w-5 h-5 text-teacher-chalk" />
+              </div>
+              <div>
+                <h4 className="font-semibold text-teacher-ink">PDF Only</h4>
+                <p className="text-xs text-teacher-inkLight">Lesson PDF download</p>
+              </div>
+            </div>
+            <div className="text-2xl font-bold text-teacher-ink">$1.99</div>
+          </div>
+
+          <div className="teacher-card p-5 border border-teacher-gold/40 bg-teacher-gold/5">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-xl bg-teacher-gold/10 flex items-center justify-center">
+                <Package className="w-5 h-5 text-teacher-gold" />
+              </div>
+              <div>
+                <h4 className="font-semibold text-teacher-ink">Full Bundle</h4>
+                <p className="text-xs text-teacher-inkLight">All formats included</p>
+              </div>
+            </div>
+            <div className="text-2xl font-bold text-teacher-ink">$2.99</div>
+          </div>
+
+          <div className="teacher-card p-5 border border-teacher-chalk/40">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-xl bg-teacher-chalk/10 flex items-center justify-center">
+                <Sparkles className="w-5 h-5 text-teacher-chalk" />
+              </div>
+              <div>
+                <h4 className="font-semibold text-teacher-ink">Unlimited</h4>
+                <p className="text-xs text-teacher-inkLight">Best for frequent downloads</p>
+              </div>
+            </div>
+            <div className="text-2xl font-bold text-teacher-ink">$14.99/mo</div>
+            <div className="text-xs text-teacher-inkLight">$99/year available</div>
+          </div>
+        </div>
+      </TeacherLayout>
+    );
+  }
 
   return (
     <TeacherLayout

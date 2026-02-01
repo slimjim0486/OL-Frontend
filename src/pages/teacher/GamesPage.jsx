@@ -48,10 +48,10 @@ const QuotaExceededBanner = ({ message, onDismiss }) => {
         </div>
         <div className="flex-1 min-w-0">
           <h4 className="text-sm font-semibold text-teacher-ink mb-1">
-            Out of AI Credits
+            Generation unavailable
           </h4>
           <p className="text-sm text-teacher-inkLight leading-relaxed mb-3">
-            {message || "You've used all your AI credits for this billing period. Upgrade your plan or purchase credits to continue generating content."}
+            {message || "We couldn't generate this right now. Please try again in a moment."}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -60,7 +60,7 @@ const QuotaExceededBanner = ({ message, onDismiss }) => {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-teacher-terracotta text-white text-sm font-medium hover:bg-teacher-terracotta/90 transition-colors shadow-sm"
             >
               <CreditCard className="w-4 h-4" />
-              Upgrade Plan
+              View Plans
             </button>
             {onDismiss && (
               <button
@@ -430,7 +430,7 @@ const ConnectionsGame = () => {
       const quotaExceeded = isQuotaError(error);
       if (quotaExceeded) {
         setIsQuotaExceeded(true);
-        setGenerationError(error.message || 'You are out of credits for AI generation.');
+        setGenerationError(error.message || 'Generation failed. Please try again.');
         return;
       }
       resetPuzzleState(pickLocalConnectionsPuzzle());
@@ -864,7 +864,7 @@ const VocabularyMatchGame = () => {
       const quotaExceeded = isQuotaError(error);
       if (quotaExceeded) {
         setIsQuotaExceeded(true);
-        setGenerationError(error.message || 'You are out of credits for AI generation.');
+        setGenerationError(error.message || 'Generation failed. Please try again.');
       } else {
         setGenerationError('Could not generate vocabulary right now.');
       }
@@ -1123,7 +1123,7 @@ const IcebreakerGenerator = () => {
       const fallbackPrompts = aiPromptsByCategory[categoryId] || ICEBREAKER_PROMPTS[categoryId];
       if (quotaExceeded) {
         setIsQuotaExceeded(true);
-        setPromptError(error.message || 'You are out of credits for AI generation.');
+        setPromptError(error.message || 'Generation failed. Please try again.');
       } else {
         setPromptError('Using built-in prompts for now.');
       }
@@ -1432,7 +1432,7 @@ const TeacherTriviaGame = () => {
       const quotaExceeded = isQuotaError(error);
       if (quotaExceeded) {
         setIsQuotaExceeded(true);
-        setGenerationError(error.message || 'You are out of credits for AI generation.');
+        setGenerationError(error.message || 'Generation failed. Please try again.');
         return;
       }
       resetGame(FALLBACK_TRIVIA);
@@ -1835,7 +1835,7 @@ const QuickCrosswordGame = () => {
       const quotaExceeded = isQuotaError(error);
       if (quotaExceeded) {
         setIsQuotaExceeded(true);
-        setGenerationError(error.message || 'You are out of credits for AI generation.');
+        setGenerationError(error.message || 'Generation failed. Please try again.');
         return;
       }
       resetGame(FALLBACK_CROSSWORD);
@@ -1887,7 +1887,7 @@ const QuickCrosswordGame = () => {
           const quotaExceeded = isQuotaError(error);
           if (quotaExceeded) {
             setIsQuotaExceeded(true);
-            setGenerationError(error.message || 'You are out of credits for AI generation.');
+            setGenerationError(error.message || 'Generation failed. Please try again.');
           } else {
             resetGame(FALLBACK_CROSSWORD);
             setGenerationError('AI is taking a break — here\'s a backup puzzle.');

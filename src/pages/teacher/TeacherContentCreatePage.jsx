@@ -40,6 +40,7 @@ const TeacherContentCreatePage = () => {
   const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
   const { quota, refreshQuota } = useTeacherAuth();
+  const isDownloadPricing = quota?.pricingModel === 'DOWNLOADS';
 
   // State
   const [selectedType, setSelectedType] = useState(searchParams.get('type') || null);
@@ -427,8 +428,17 @@ const TeacherContentCreatePage = () => {
                     </div>
 
                     <div className="mt-4 pt-4 border-t border-teacher-ink/5 flex items-center gap-2 text-xs text-teacher-inkLight">
-                      <Zap className="w-3 h-3" />
-                      Est. {type.estimatedCredits} credits
+                      {isDownloadPricing ? (
+                        <>
+                          <Sparkles className="w-3 h-3" />
+                          Free to generate
+                        </>
+                      ) : (
+                        <>
+                          <Zap className="w-3 h-3" />
+                          Est. {type.estimatedCredits} credits
+                        </>
+                      )}
                     </div>
                   </motion.button>
                 );

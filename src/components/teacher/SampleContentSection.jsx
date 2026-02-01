@@ -814,7 +814,7 @@ const SampleContentSection = ({ onTrySample }) => {
               Try Sample Content
             </h2>
             <p className="text-sm text-teacher-inkLight">
-              Explore what you can create — no credits required
+              Explore what you can create — free to generate
             </p>
           </div>
         </div>

@@ -1,8 +1,8 @@
 /**
  * CreditsPill Component
  *
- * A compact credits indicator for the header with a progress ring.
- * Shows remaining credits and links to the usage/billing page.
+ * A compact plan/credits indicator for the header.
+ * Shows plan status for download pricing, or remaining credits for legacy models.
  */
 
 import React from 'react';
@@ -17,12 +17,53 @@ const CreditsPill = ({
   tier = 'FREE',
   compact = false,
   trial = null,
+  pricingModel = null,
 }) => {
   const { t } = useTranslation('teacher');
   const { buildPath } = useLocalizedPath();
 
+  const isDownloadPricing = pricingModel === 'DOWNLOADS';
+  const tierValue = tier?.toUpperCase?.() || 'FREE';
+  const isUnlimitedPlan = isDownloadPricing && (tierValue === 'BASIC' || tierValue === 'PROFESSIONAL');
+
   const isTrialActive = Boolean(trial?.isActive);
   const trialDaysRemaining = trial?.daysRemaining ?? null;
+
+  if (isDownloadPricing) {
+    return (
+      <Link
+        to={buildPath('/teacher/billing')}
+        className="
+          flex items-center gap-2
+          px-3 py-2
+          rounded-full
+          bg-gradient-to-r from-teacher-plum/10 to-teacher-chalk/10
+          text-teacher-ink
+          border border-teacher-ink/10
+          hover:border-teacher-ink/20
+          hover:shadow-teacher-sm
+          transition-all duration-200
+        "
+        title={t('header.planTooltip', 'View plans & billing')}
+      >
+        <div className="w-7 h-7 rounded-full bg-white flex items-center justify-center border border-teacher-ink/10">
+          {isUnlimitedPlan ? (
+            <Sparkles className="w-4 h-4 text-teacher-gold" />
+          ) : (
+            <Coffee className="w-4 h-4 text-teacher-inkLight" />
+          )}
+        </div>
+        <div className="flex flex-col leading-tight">
+          <span className="text-[11px] font-bold uppercase tracking-wide">
+            {isUnlimitedPlan ? t('header.unlimitedDownloads', 'Unlimited Downloads') : t('header.freeToCreate', 'Free to Create')}
+          </span>
+          <span className="text-[10px] text-teacher-inkLight">
+            {isUnlimitedPlan ? t('header.allExports', 'All exports included') : t('header.payPerDownload', 'Pay per download')}
+          </span>
+        </div>
+      </Link>
+    );
+  }
 
   if (isTrialActive) {
     return (
@@ -70,8 +111,8 @@ const CreditsPill = ({
   const { ring: ringColor, text: textColor } = getStatusColor();
 
   // Get tier icon
-  const TierIcon = tier?.toUpperCase() === 'PROFESSIONAL' ? Crown :
-                   tier?.toUpperCase() === 'BASIC' ? Zap : Coffee;
+  const TierIcon = tierValue === 'PROFESSIONAL' ? Crown :
+                   tierValue === 'BASIC' ? Zap : Coffee;
 
   // SVG circle parameters
   const size = compact ? 28 : 32;

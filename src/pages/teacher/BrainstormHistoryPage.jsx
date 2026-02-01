@@ -207,7 +207,6 @@ const BrainstormHistoryPage = () => {
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
             {sessions.map((session) => {
               const messageCount = session._count?.messages || session.messages?.length || 0;
-              const creditEstimate = Math.ceil((session.totalTokens || 0) / 1000);
               return (
                 <div
                   key={session.id}
@@ -223,7 +222,7 @@ const BrainstormHistoryPage = () => {
                     </p>
                   </div>
                   <div className="text-xs text-teacher-inkLight">
-                    {messageCount} messages | {creditEstimate} credits | Updated {new Date(session.updatedAt).toLocaleDateString()}
+                    {messageCount} messages | Updated {new Date(session.updatedAt).toLocaleDateString()}
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <button

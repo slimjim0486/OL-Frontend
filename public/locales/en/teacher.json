@@ -10,7 +10,7 @@
       "badge": "For Teachers, By Teachers",
       "headline": "Create Engaging",
       "headlineHighlight": "Lessons in Seconds",
-      "subheadline": "Say goodbye to hours of prep work. Ollie, your AI teaching assistant, transforms your ideas into professional lessons, quizzes, flashcards, and more.",
+      "subheadline": "Generate and preview lessons, quizzes, flashcards, and more for free. Download from $1.99 or go Unlimited.",
       "ctaButton": "Try for Free",
       "ctaNote": "No credit card required",
       "seeHowItWorks": "See how it works",
@@ -82,61 +82,48 @@
     },
     "pricing": {
       "badge": "Simple Pricing",
-      "headline": "Start Free,",
-      "headlineHighlight": "Upgrade When Ready",
-      "subheadline": "Try everything for free. Upgrade when you need more power.",
+      "headline": "Simple pricing.",
+      "headlineHighlight": "Pay only when you download.",
+      "subheadline": "Create and preview unlimited content for free. Upgrade when downloads are frequent.",
+      "perMonth": "/mo",
       "free": {
-        "name": "Teacher Starter",
-        "tagline": "Try Ollie Risk-Free",
+        "name": "Free to Create",
+        "tagline": "Generate & preview unlimited content",
         "price": "$0",
-        "period": "/month",
+        "period": "",
         "highlight": "No credit card required",
-        "feature1": "7-day unlimited trial",
-        "feature2": "30 AI credits/month after trial",
-        "feature3": "Lessons, quizzes & flashcards",
+        "feature1": "Unlimited lesson, quiz, and flashcard generation",
+        "feature2": "Full-quality in-app previews",
+        "feature3": "Save everything to your library",
         "features": [
-          "7-day unlimited trial",
-          "30 AI credits/month after trial",
-          "Lessons, quizzes & flashcards",
-          "Basic export options",
-          "Email support"
+          "Unlimited lesson, quiz, and flashcard generation",
+          "Full-quality in-app previews",
+          "Save everything to your library"
         ],
         "cta": "Start Free"
       },
-      "basic": {
-        "name": "Teacher Plus",
-        "tagline": "For Everyday Teaching",
-        "price": "$9.99",
-        "period": "/month",
-        "highlight": "Most popular choice",
-        "features": [
-          "500 AI credits/month",
-          "All content types",
-          "Credit rollover (up to 500)",
-          "Priority email support",
-          "7-day free trial"
-        ],
-        "cta": "Start Free Trial"
+      "payg": {
+        "name": "Pay per Download",
+        "tagline": "Occasional downloads",
+        "price": "$1.99",
+        "period": "/download",
+        "feature1": "Lesson PDF for $1.99",
+        "feature2": "Full bundle for $2.99",
+        "feature3": "No subscription required",
+        "cta": "Start Free"
       },
-      "pro": {
-        "name": "Teacher Pro",
-        "tagline": "Maximum Productivity",
-        "price": "$24.99",
-        "period": "/month",
-        "highlight": "Everything unlimited",
-        "features": [
-          "2,000 AI credits/month",
-          "AI-powered grading",
-          "Infographic generation",
-          "Priority processing",
-          "Credit rollover (up to 2,000)",
-          "7-day free trial"
-        ],
-        "cta": "Start Free Trial"
+      "unlimited": {
+        "name": "Unlimited Downloads",
+        "tagline": "$99/year (save 45%)",
+        "price": "$14.99",
+        "period": "/mo",
+        "feature1": "Unlimited downloads, all formats",
+        "feature2": "Slides + PowerPoint exports",
+        "feature3": "Priority AI generation",
+        "cta": "Start Unlimited"
       },
-      "annualSave": "Save ~20% with annual billing",
-      "footer1": "All plans include a 7-day free trial for paid tiers.",
-      "footer2": "Cancel anytime. No hidden fees."
+      "popularBadge": "Best Value",
+      "footerNote1": "Generate and preview for free • Pay only when you download • Cancel anytime"
     },
     "faq": {
       "badge": "Questions?",
@@ -159,8 +146,8 @@
         "answer": "Ollie supports all K-12 subjects including Math, Science, English, Social Studies, Languages, and more. Content adapts to any grade level from Kindergarten through 12th grade."
       },
       "q5": {
-        "question": "How do credits work?",
-        "answer": "Credits are used when you generate content. A typical lesson uses about 50 credits. Free accounts get a 7-day unlimited trial, then 30 credits per month, and unused credits roll over on paid plans."
+        "question": "How do downloads work?",
+        "answer": "Generating and previewing content is free. Downloads are $1.99 for a lesson PDF or $2.99 for the full bundle. Unlimited downloads are $14.99/month or $99/year."
       },
       "q6": {
         "question": "Can I cancel anytime?",
@@ -199,7 +186,7 @@
       "step3": {
         "title": "Use & Share",
         "description": "Review, customize if needed, then download, print, or share directly with your students.",
-        "detail1": "Export to PPT, PDF or DOCX",
+        "detail1": "Export to PDF, Google Slides, or PowerPoint",
         "detail2": "Print-ready formatting",
         "detail3": "Share with one click"
       },
@@ -683,6 +670,10 @@
           "free": "30 credits/month",
           "basic": "500 credits/month",
           "professional": "2,000 credits/month"
+        },
+        "downloads": {
+          "free": "Free to create • Pay per download",
+          "unlimited": "Unlimited downloads included"
         }
       },
       "export": {
@@ -719,6 +710,12 @@
   "sidebar": {
     "teacherPortal": "Teacher Portal",
     "aiCredits": "AI Credits",
+    "plan": "Plan",
+    "unlimitedDownloads": "Unlimited downloads in all formats.",
+    "payPerDownload": "Create and preview free. Downloads from $1.99.",
+    "active": "Active",
+    "payPer": "Pay per download",
+    "manage": "Manage",
     "used": "{{percent}}% used",
     "viewDetails": "View details",
     "sections": {
@@ -845,6 +842,11 @@
   },
   "header": {
     "searchPlaceholder": "Search content...",
+    "planTooltip": "View plans & billing",
+    "unlimitedDownloads": "Unlimited Downloads",
+    "freeToCreate": "Free to Create",
+    "allExports": "All exports included",
+    "payPerDownload": "Pay per download",
     "credits": "credits",
     "creditsTooltip": "View usage & billing",
     "unlimitedTrial": "Unlimited Trial",

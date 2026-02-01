@@ -56,6 +56,9 @@ const ClassicDashboardContent = ({
   const isTrialActive = Boolean(quota?.trial?.isActive);
   const trialDaysRemaining = quota?.trial?.daysRemaining ?? null;
   const trialEndsAt = quota?.trial?.endsAt ? new Date(quota.trial.endsAt) : null;
+  const isDownloadPricing = quota?.pricingModel === 'DOWNLOADS';
+  const tierValue = teacher?.subscriptionTier?.toUpperCase?.() || 'FREE';
+  const isUnlimitedPlan = isDownloadPricing && (tierValue === 'PROFESSIONAL' || tierValue === 'BASIC');
 
   const usagePercent = isTrialActive
     ? 0
@@ -168,53 +171,84 @@ const ClassicDashboardContent = ({
 
       {/* Simplified Stats - Just 2 Cards */}
       <div ref={statsCardsRef} className="grid grid-cols-2 gap-4 mb-8">
-        {/* Credits Card */}
-        <motion.div
-          ref={creditsDisplayRef}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="teacher-stat-card gold"
-        >
-          <div className="flex items-start justify-between mb-4">
-            <div>
-              <p className="text-base font-medium text-teacher-inkLight">{t('dashboard.aiCredits')}</p>
-              <p className="text-3xl font-display font-bold text-teacher-ink mt-1">
-                {isTrialActive ? 'Unlimited' : (
-                  <>
-                    {creditsUsed}
-                    <span className="text-lg text-teacher-inkLight font-normal"> / {creditsTotal}</span>
-                  </>
-                )}
-              </p>
-            </div>
-            <div className="p-2 rounded-lg bg-teacher-gold/10">
-              <TierIcon className="w-5 h-5 text-teacher-gold" />
-            </div>
-          </div>
-          {isTrialActive ? (
-            <p className="text-sm text-teacher-inkLight">
-              Trial{trialDaysRemaining !== null ? ` - ${trialDaysRemaining} day${trialDaysRemaining !== 1 ? 's' : ''} left` : ''}
-              {trialEndsAt ? ` (ends ${trialEndsAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})` : ''}
-            </p>
-          ) : (
-            <>
-              <div className="teacher-progress mb-2">
-                <div
-                  className={`teacher-progress-bar ${
-                    usagePercent > 90 ? 'danger' : usagePercent > 70 ? 'warning' : ''
-                  }`}
-                  style={{ width: `${usagePercent}%` }}
-                />
+        {/* Plan / Credits Card */}
+        {isDownloadPricing ? (
+          <motion.div
+            ref={creditsDisplayRef}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="teacher-stat-card gold"
+          >
+            <div className="flex items-start justify-between mb-4">
+              <div>
+                <p className="text-base font-medium text-teacher-inkLight">Plan</p>
+                <p className="text-2xl sm:text-3xl font-display font-bold text-teacher-ink mt-1">
+                  {isUnlimitedPlan ? 'Unlimited Downloads' : 'Pay per Download'}
+                </p>
+                <p className="text-sm text-teacher-inkLight mt-1">
+                  {isUnlimitedPlan ? 'All exports included' : 'PDF $1.99 • Bundle $2.99'}
+                </p>
               </div>
+              <div className="p-2 rounded-lg bg-teacher-gold/10">
+                <TierIcon className="w-5 h-5 text-teacher-gold" />
+              </div>
+            </div>
+            <Link
+              to={buildPath('/teacher/billing')}
+              className="inline-flex items-center gap-2 text-sm font-medium text-teacher-chalk hover:text-teacher-ink transition-colors"
+            >
+              View Plans <ChevronRight className="w-4 h-4" />
+            </Link>
+          </motion.div>
+        ) : (
+          <motion.div
+            ref={creditsDisplayRef}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="teacher-stat-card gold"
+          >
+            <div className="flex items-start justify-between mb-4">
+              <div>
+                <p className="text-base font-medium text-teacher-inkLight">{t('dashboard.aiCredits')}</p>
+                <p className="text-3xl font-display font-bold text-teacher-ink mt-1">
+                  {isTrialActive ? 'Unlimited' : (
+                    <>
+                      {creditsUsed}
+                      <span className="text-lg text-teacher-inkLight font-normal"> / {creditsTotal}</span>
+                    </>
+                  )}
+                </p>
+              </div>
+              <div className="p-2 rounded-lg bg-teacher-gold/10">
+                <TierIcon className="w-5 h-5 text-teacher-gold" />
+              </div>
+            </div>
+            {isTrialActive ? (
               <p className="text-sm text-teacher-inkLight">
-                {quotaResetDate
-                  ? t('dashboard.resetsOn', { date: new Date(quotaResetDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) })
-                  : t('dashboard.monthlyQuota')}
+                Trial{trialDaysRemaining !== null ? ` - ${trialDaysRemaining} day${trialDaysRemaining !== 1 ? 's' : ''} left` : ''}
+                {trialEndsAt ? ` (ends ${trialEndsAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})` : ''}
               </p>
-            </>
-          )}
-        </motion.div>
+            ) : (
+              <>
+                <div className="teacher-progress mb-2">
+                  <div
+                    className={`teacher-progress-bar ${
+                      usagePercent > 90 ? 'danger' : usagePercent > 70 ? 'warning' : ''
+                    }`}
+                    style={{ width: `${usagePercent}%` }}
+                  />
+                </div>
+                <p className="text-sm text-teacher-inkLight">
+                  {quotaResetDate
+                    ? t('dashboard.resetsOn', { date: new Date(quotaResetDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) })
+                    : t('dashboard.monthlyQuota')}
+                </p>
+              </>
+            )}
+          </motion.div>
+        )}
 
         {/* Content Created Card */}
         <motion.div

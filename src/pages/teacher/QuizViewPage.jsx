@@ -17,6 +17,8 @@ import { teacherAPI } from '../../services/api/teacherAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import ExportLoadingModal from '../../components/teacher/ExportLoadingModal';
+import DownloadPaywallModal from '../../components/teacher/DownloadPaywallModal';
+import DownloadSelectionModal from '../../components/teacher/DownloadSelectionModal';
 import {
   ArrowLeft,
   ChevronLeft,
@@ -699,7 +701,15 @@ export default function QuizViewPage() {
   const [exporting, setExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState(null);
   const [showExportModal, setShowExportModal] = useState(false);
+  const [checkingDownloadAccess, setCheckingDownloadAccess] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [showPaywall, setShowPaywall] = useState(false);
+  const [paywallContext, setPaywallContext] = useState(null);
+  const [paywallLoading, setPaywallLoading] = useState(false);
+  const [showDownloadSelector, setShowDownloadSelector] = useState(false);
+  const [downloadSelectorDefaults, setDownloadSelectorDefaults] = useState([]);
+  const [downloadSelectorLoading, setDownloadSelectorLoading] = useState(false);
+  const downloadSuccessHandledRef = useRef(false);
 
   // Refs for click outside
   const exportMenuRef = useRef(null);
@@ -776,6 +786,66 @@ export default function QuizViewPage() {
       }
     };
   }, [id]);
+
+  useEffect(() => {
+    if (!id) return;
+    if (!content) return;
+    if (downloadSuccessHandledRef.current) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('downloadSuccess') !== '1') return;
+    const paramContentId = params.get('contentId');
+    if (paramContentId && paramContentId !== id) return;
+    const checkoutSessionId = params.get('session_id');
+
+    downloadSuccessHandledRef.current = true;
+
+    const cleanUrl = new URL(window.location.href);
+    DOWNLOAD_QUERY_PARAMS.forEach(param => cleanUrl.searchParams.delete(param));
+    window.history.replaceState(null, '', cleanUrl.toString());
+
+    const autoDownload = async () => {
+      setExportProgress({ status: 'processing', message: 'Preparing your download...' });
+      setShowExportModal(true);
+      if (checkoutSessionId) {
+        try {
+          await teacherAPI.confirmDownloadPurchase(checkoutSessionId);
+        } catch (error) {
+          if (isSessionExpiredError(error)) {
+            setExportProgress({ status: 'error', message: 'Your session expired. Please sign in again to start your download.' });
+            setTimeout(() => {
+              setShowExportModal(false);
+              setExportProgress(null);
+            }, 3000);
+            return;
+          }
+          console.error('Failed to confirm download purchase:', error);
+        }
+      }
+      const { access, error } = await waitForDownloadAccess();
+      if (error === 'SESSION_EXPIRED') {
+        setExportProgress({ status: 'error', message: 'Your session expired. Please sign in again to start your download.' });
+        setTimeout(() => {
+          setShowExportModal(false);
+          setExportProgress(null);
+        }, 3000);
+        return;
+      }
+      if (!access) {
+        setExportProgress({
+          status: 'error',
+          message: 'Payment received. We are still syncing your purchase. Please try exporting again in a moment.',
+        });
+        setTimeout(() => {
+          setShowExportModal(false);
+          setExportProgress(null);
+        }, 3000);
+        return;
+      }
+      await handleExportPDF({ skipAccessCheck: true });
+    };
+
+    autoDownload();
+  }, [id, content]);
 
   // Timer effect
   useEffect(() => {
@@ -879,9 +949,158 @@ export default function QuizViewPage() {
   // Count answered questions
   const answeredCount = Object.keys(answers).length;
 
+  const DOWNLOAD_QUERY_PARAMS = ['downloadSuccess', 'contentId', 'productType', 'export', 'session_id'];
+
+  const buildCheckoutReturnUrl = ({ success, productType, exportType, includeSessionId = false }) => {
+    const url = new URL(window.location.href);
+    DOWNLOAD_QUERY_PARAMS.forEach(param => url.searchParams.delete(param));
+    if (success) {
+      url.searchParams.set('downloadSuccess', '1');
+      if (id) {
+        url.searchParams.set('contentId', id);
+      }
+      if (productType) {
+        url.searchParams.set('productType', String(productType).toLowerCase());
+      }
+      if (exportType) {
+        url.searchParams.set('export', exportType);
+      }
+    }
+    let urlString = url.toString();
+    if (success && includeSessionId) {
+      const separator = urlString.includes('?') ? '&' : '?';
+      urlString = `${urlString}${separator}session_id={CHECKOUT_SESSION_ID}`;
+    }
+    return urlString;
+  };
+
+  const isSessionExpiredError = (error) => {
+    if (!error) return false;
+    if (error.code === 'SESSION_EXPIRED' || error.status === 401) return true;
+    const message = String(error.message || '').toLowerCase();
+    return message.includes('session expired') || message.includes('sign in again') || message.includes('invalid token');
+  };
+
+  const waitForDownloadAccess = async (attempts = 12, delayMs = 2000) => {
+    if (!id) return { access: null, error: null };
+    for (let attempt = 0; attempt < attempts; attempt += 1) {
+      try {
+        const response = await teacherAPI.getDownloadAccess(id);
+        const access = response.data || response;
+        const allowed = access?.isSubscriber || access?.hasPdf || access?.hasBundle;
+        if (allowed) {
+          return { access, error: null };
+        }
+      } catch (error) {
+        if (isSessionExpiredError(error)) {
+          return { access: null, error: 'SESSION_EXPIRED' };
+        }
+        console.error('Failed to check download access:', error);
+      }
+      if (attempt < attempts - 1) {
+        await new Promise(resolve => setTimeout(resolve, delayMs));
+      }
+    }
+    return { access: null, error: null };
+  };
+
+  const getRequiredProductForExport = (type) => {
+    if (type === 'pptx') return 'BUNDLE';
+    if (type === 'pdf' || type === 'drive') {
+      const pdfOnlyTypes = ['LESSON', 'WORKSHEET', 'STUDY_GUIDE'];
+      return pdfOnlyTypes.includes(content?.contentType) ? 'PDF' : 'BUNDLE';
+    }
+    return 'BUNDLE';
+  };
+
+  const ensureDownloadAccess = async (type) => {
+    if (!id) return false;
+    if (checkingDownloadAccess) return false;
+    setCheckingDownloadAccess(true);
+    try {
+      const response = await teacherAPI.getDownloadAccess(id);
+      const access = response.data || response;
+      const requiredProduct = getRequiredProductForExport(type);
+      const allowed = access.isSubscriber || (requiredProduct === 'PDF' ? access.hasPdf : access.hasBundle);
+
+      if (!allowed) {
+        setPaywallContext({
+          requiredProduct,
+          access,
+          prices: access.prices,
+          triggerType: type,
+        });
+        setShowPaywall(true);
+        return false;
+      }
+
+      return true;
+    } catch (error) {
+      console.error('Failed to check download access:', error);
+      return true;
+    } finally {
+      setCheckingDownloadAccess(false);
+    }
+  };
+
+  const handlePaywallPurchase = async (productType) => {
+    if (!id) return;
+    setPaywallLoading(true);
+    try {
+      const redirectUrl = buildCheckoutReturnUrl({
+        success: true,
+        productType,
+        exportType: paywallContext?.triggerType,
+        includeSessionId: true,
+      });
+      const cancelUrl = buildCheckoutReturnUrl({ success: false });
+      const response = await teacherAPI.createDownloadPurchase(
+        id,
+        productType,
+        redirectUrl,
+        cancelUrl
+      );
+      const url = response.data?.url || response.url;
+      if (url) {
+        window.location.href = url;
+      }
+    } catch (error) {
+      console.error('Failed to start purchase:', error);
+      setError(error.message || 'Failed to start purchase. Please try again.');
+      setPaywallLoading(false);
+    }
+  };
+
+  const handlePaywallSubscribe = async (plan) => {
+    setPaywallLoading(true);
+    try {
+      const redirectUrl = buildCheckoutReturnUrl({ success: false });
+      const response = await teacherAPI.createUnlimitedCheckout(
+        plan,
+        redirectUrl,
+        redirectUrl
+      );
+      const url = response.data?.url || response.url;
+      if (url) {
+        window.location.href = url;
+      }
+    } catch (error) {
+      console.error('Failed to start subscription checkout:', error);
+      setError(error.message || 'Failed to start subscription. Please try again.');
+      setPaywallLoading(false);
+    }
+  };
+
   // Export handlers
-  const handleExportPDF = async () => {
+  const handleExportPDF = async ({ skipAccessCheck } = {}) => {
     setShowExportMenu(false);
+    if (checkingDownloadAccess) return;
+
+    if (!skipAccessCheck) {
+      const canDownload = await ensureDownloadAccess('pdf');
+      if (!canDownload) return;
+    }
+
     setExporting(true);
     setShowExportModal(true);
     setExportProgress({ status: 'processing', message: 'Generating PDF...' });
@@ -916,6 +1135,18 @@ export default function QuizViewPage() {
       }, 3000);
     } finally {
       setExporting(false);
+    }
+  };
+
+  const handleDownloadSelection = async (selected) => {
+    if (!Array.isArray(selected)) return;
+    setShowDownloadSelector(false);
+    if (!selected.includes('pdf')) return;
+    setDownloadSelectorLoading(true);
+    try {
+      await handleExportPDF();
+    } finally {
+      setDownloadSelectorLoading(false);
     }
   };
 
@@ -1029,10 +1260,10 @@ export default function QuizViewPage() {
       <div className="relative" ref={exportMenuRef}>
         <button
           onClick={() => setShowExportMenu(!showExportMenu)}
-          disabled={exporting}
+          disabled={exporting || checkingDownloadAccess}
           className="teacher-btn-secondary flex items-center gap-2"
         >
-          {exporting ? (
+          {exporting || checkingDownloadAccess ? (
             <Loader2 className="w-4 h-4 animate-spin" />
           ) : (
             <Download className="w-4 h-4" />
@@ -1053,11 +1284,15 @@ export default function QuizViewPage() {
                 {/* PDF Export */}
                 <button
                   onClick={handleExportPDF}
-                  disabled={exporting}
+                  disabled={exporting || checkingDownloadAccess}
                   className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-teacher-paper transition-colors text-left disabled:opacity-50"
                 >
                   <div className="w-9 h-9 rounded-lg bg-red-50 flex items-center justify-center flex-shrink-0">
-                    <FileText className="w-4.5 h-4.5 text-red-600" />
+                    {checkingDownloadAccess ? (
+                      <Loader2 className="w-4.5 h-4.5 text-red-600 animate-spin" />
+                    ) : (
+                      <FileText className="w-4.5 h-4.5 text-red-600" />
+                    )}
                   </div>
                   <div>
                     <div className="font-medium text-teacher-ink text-sm">Download PDF</div>
@@ -1140,6 +1375,15 @@ export default function QuizViewPage() {
       </Link>
     </div>
   );
+
+  const downloadSelectionOptions = [
+    {
+      id: 'pdf',
+      label: 'Quiz PDF',
+      description: 'Includes the answer key',
+      icon: FileText,
+    },
+  ];
 
   if (loading) {
     return (
@@ -1524,6 +1768,32 @@ export default function QuizViewPage() {
         isOpen={showExportModal}
         onClose={() => setShowExportModal(false)}
         progress={exportProgress}
+      />
+
+      <DownloadSelectionModal
+        isOpen={showDownloadSelector}
+        onClose={() => setShowDownloadSelector(false)}
+        title="Choose your downloads"
+        subtitle={content?.title ? `"${content.title}"` : 'Select the file you want'}
+        options={downloadSelectionOptions}
+        defaultSelected={downloadSelectorDefaults}
+        onConfirm={handleDownloadSelection}
+        loading={downloadSelectorLoading}
+      />
+
+      <DownloadPaywallModal
+        isOpen={showPaywall}
+        onClose={() => {
+          setShowPaywall(false);
+          setPaywallLoading(false);
+        }}
+        contentTitle={content?.title}
+        access={paywallContext?.access}
+        requiredProduct={paywallContext?.requiredProduct}
+        prices={paywallContext?.prices}
+        onPurchase={handlePaywallPurchase}
+        onSubscribe={handlePaywallSubscribe}
+        loading={paywallLoading}
       />
     </TeacherLayout>
   );

@@ -16,6 +16,7 @@ const TeacherHeader = ({ title, subtitle, actions, onMenuToggle }) => {
 
   const creditsUsed = quota?.credits?.used ?? 0;
   const creditsTotal = quota?.credits?.total ?? 30;
+  const pricingModel = quota?.pricingModel || null;
 
   return (
     <header className="sticky top-0 z-30 bg-teacher-cream/80 backdrop-blur-xl border-b border-teacher-ink/5">
@@ -88,6 +89,7 @@ const TeacherHeader = ({ title, subtitle, actions, onMenuToggle }) => {
               tier={teacher?.subscriptionTier}
               compact={true}
               trial={quota?.trial}
+              pricingModel={pricingModel}
             />
 
             {/* Custom Actions - hidden on mobile, shown as icon on tablet */}

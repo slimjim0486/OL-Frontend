@@ -4424,7 +4424,7 @@ She nodded slowly. "Okay. One lesson."
 
 ---
 
-*Orbit Learn for Teachers helps educators create differentiated lessons, quizzes, and practice materials in minutes instead of hours. Upload your core content and let AI generate leveled practice while you focus on the human parts of teaching. [Try it free](https://orbitlearn.app/teacher) — 100 credits monthly, no credit card required.*
+*Orbit Learn for Teachers helps educators create differentiated lessons, quizzes, and practice materials in minutes instead of hours. Upload your core content and let AI generate leveled practice while you focus on the human parts of teaching. [Try it free](https://orbitlearn.app/teacher) — generate and preview free, then download from $1.99.*
 `,
     relatedPosts: ['confessions-teacher-hated-ai-sundays', 'teacher-isolation-loneliest-profession', 'hidden-cost-grading-weekend-reckoning'],
     schema: {

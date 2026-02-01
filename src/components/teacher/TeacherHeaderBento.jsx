@@ -3,7 +3,7 @@
  *
  * Header for the bento dashboard with:
  * - Logo and brand name
- * - Credits pill with progress ring
+ * - Plan/status pill
  * - Help icon
  * - Notifications bell
  * - Avatar dropdown with Settings, Profile, Billing, Help, and Logout
@@ -20,7 +20,6 @@ import {
   CreditCard,
   LogOut,
   ChevronDown,
-  BarChart3,
 } from 'lucide-react';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
@@ -53,9 +52,10 @@ const TeacherHeaderBento = () => {
     navigate(buildPath('/teacher/login'));
   };
 
-  // Get credit values
+  // Get credit values (used for legacy credit pricing model)
   const creditsUsed = quota?.credits?.used ?? 0;
   const creditsTotal = quota?.credits?.total ?? 30;
+  const pricingModel = quota?.pricingModel || null;
 
   return (
     <header className="sticky top-0 z-30 bg-teacher-cream/80 backdrop-blur-xl border-b border-teacher-ink/5">
@@ -90,6 +90,7 @@ const TeacherHeaderBento = () => {
               tier={teacher?.subscriptionTier}
               compact={false}
               trial={quota?.trial}
+              pricingModel={pricingModel}
             />
 
             {/* Help */}
@@ -183,15 +184,6 @@ const TeacherHeaderBento = () => {
                       >
                         <Settings className="w-4 h-4 text-teacher-inkLight" />
                         {t('nav.settings', 'Settings')}
-                      </Link>
-
-                      <Link
-                        to={buildPath('/teacher/usage')}
-                        onClick={() => setShowUserMenu(false)}
-                        className="flex items-center gap-3 px-4 py-2.5 text-sm text-teacher-ink hover:bg-teacher-paper transition-colors"
-                      >
-                        <BarChart3 className="w-4 h-4 text-teacher-inkLight" />
-                        {t('nav.usageStats', 'Usage Stats')}
                       </Link>
 
                       <Link

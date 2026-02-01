@@ -11,7 +11,7 @@ import {
   FileText,
   GraduationCap,
   ClipboardCheck,
-  BarChart3,
+  CreditCard,
   Settings,
   LogOut,
   ChevronLeft,
@@ -74,6 +74,9 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
       : 0);
   const isTrialActive = Boolean(quota?.trial?.isActive);
   const trialDaysRemaining = quota?.trial?.daysRemaining ?? null;
+  const isDownloadPricing = quota?.pricingModel === 'DOWNLOADS';
+  const tierValue = teacher?.subscriptionTier?.toUpperCase?.() || 'FREE';
+  const isUnlimitedPlan = isDownloadPricing && (tierValue === 'PROFESSIONAL' || tierValue === 'BASIC');
 
   const getTierIcon = (tier) => {
     switch (tier?.toUpperCase()) {
@@ -146,7 +149,7 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
     {
       section: t('sidebar.sections.account'),
       items: [
-        { icon: BarChart3, label: t('quota.title'), path: buildPath('/teacher/usage') },
+        { icon: CreditCard, label: t('nav.billing', 'Billing'), path: buildPath('/teacher/billing') },
         { icon: Download, label: t('nav.downloads', 'Downloads'), path: buildPath('/teacher/downloads') },
         { icon: Share2, label: t('nav.myShared', 'My Shared'), path: buildPath('/teacher/my-shared') },
         { icon: Settings, label: t('nav.settings'), path: buildPath('/teacher/settings') },
@@ -328,7 +331,7 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
         ))}
       </nav>
 
-      {/* Credits/Quota Section */}
+      {/* Plan Section */}
       <AnimatePresence>
         {showExpanded && (
           <motion.div
@@ -337,56 +340,87 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
             exit={{ opacity: 0, y: 20 }}
             className="px-4 py-4 border-t border-teacher-ink/5"
           >
-            <div className="p-4 rounded-xl bg-gradient-to-br from-teacher-chalk/5 to-teacher-gold/5 border border-teacher-ink/5">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-sm font-medium text-teacher-ink">
-                  {t('sidebar.aiCredits')}
-                </span>
-                <span className={getTierBadgeClass(teacher?.subscriptionTier)}>
-                  {getTierIcon(teacher?.subscriptionTier)}
-                  {teacher?.subscriptionTier || 'FREE'}
-                </span>
-              </div>
-
-              {isTrialActive ? (
-                <div className="flex items-center justify-between text-xs">
+            {isDownloadPricing ? (
+              <div className="p-4 rounded-xl bg-gradient-to-br from-teacher-chalk/5 to-teacher-gold/5 border border-teacher-ink/5">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-medium text-teacher-ink">
+                    {t('sidebar.plan', 'Plan')}
+                  </span>
+                  <span className={getTierBadgeClass(isUnlimitedPlan ? 'PROFESSIONAL' : 'FREE')}>
+                    {getTierIcon(isUnlimitedPlan ? 'PROFESSIONAL' : 'FREE')}
+                    {isUnlimitedPlan ? t('billing.unlimited', 'Unlimited') : t('billing.free', 'Free')}
+                  </span>
+                </div>
+                <p className="text-xs text-teacher-inkLight">
+                  {isUnlimitedPlan
+                    ? t('sidebar.unlimitedDownloads', 'Unlimited downloads in all formats.')
+                    : t('sidebar.payPerDownload', 'Create and preview free. Downloads from $1.99.')}
+                </p>
+                <div className="flex items-center justify-between text-xs mt-3">
                   <span className="text-teacher-inkLight">
-                    Trial{trialDaysRemaining !== null ? ` - ${trialDaysRemaining} day${trialDaysRemaining !== 1 ? 's' : ''} left` : ''}
+                    {isUnlimitedPlan ? t('sidebar.active', 'Active') : t('sidebar.payPer', 'Pay per download')}
                   </span>
                   <Link
                     to={buildPath('/teacher/billing')}
                     className="teacher-link text-xs"
                     onClick={isMobile ? onToggle : undefined}
                   >
-                    View Plans
+                    {t('sidebar.manage', 'Manage')}
                   </Link>
                 </div>
-              ) : (
-                <>
-                  <div className="teacher-progress mb-2">
-                    <div
-                      className={`teacher-progress-bar ${
-                        quotaPercent > 90 ? 'danger' : quotaPercent > 70 ? 'warning' : ''
-                      }`}
-                      style={{ width: `${quotaPercent}%` }}
-                    />
-                  </div>
+              </div>
+            ) : (
+              <div className="p-4 rounded-xl bg-gradient-to-br from-teacher-chalk/5 to-teacher-gold/5 border border-teacher-ink/5">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm font-medium text-teacher-ink">
+                    {t('sidebar.aiCredits')}
+                  </span>
+                  <span className={getTierBadgeClass(teacher?.subscriptionTier)}>
+                    {getTierIcon(teacher?.subscriptionTier)}
+                    {teacher?.subscriptionTier || 'FREE'}
+                  </span>
+                </div>
 
+                {isTrialActive ? (
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-teacher-inkLight">
-                      {t('sidebar.used', { percent: Math.round(quotaPercent) })}
+                      Trial{trialDaysRemaining !== null ? ` - ${trialDaysRemaining} day${trialDaysRemaining !== 1 ? 's' : ''} left` : ''}
                     </span>
                     <Link
-                      to={buildPath('/teacher/usage')}
+                      to={buildPath('/teacher/billing')}
                       className="teacher-link text-xs"
                       onClick={isMobile ? onToggle : undefined}
                     >
-                      {t('sidebar.viewDetails')}
+                      View Plans
                     </Link>
                   </div>
-                </>
-              )}
-            </div>
+                ) : (
+                  <>
+                    <div className="teacher-progress mb-2">
+                      <div
+                        className={`teacher-progress-bar ${
+                          quotaPercent > 90 ? 'danger' : quotaPercent > 70 ? 'warning' : ''
+                        }`}
+                        style={{ width: `${quotaPercent}%` }}
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-teacher-inkLight">
+                        {t('sidebar.used', { percent: Math.round(quotaPercent) })}
+                      </span>
+                      <Link
+                        to={buildPath('/teacher/usage')}
+                        className="teacher-link text-xs"
+                        onClick={isMobile ? onToggle : undefined}
+                      >
+                        {t('sidebar.viewDetails')}
+                      </Link>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

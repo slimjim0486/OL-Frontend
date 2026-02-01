@@ -345,9 +345,6 @@ const TeacherLandingPage = () => {
         <script type="application/ld+json">
           {JSON.stringify(teacherHowToSchema)}
         </script>
-        <script type="application/ld+json">
-          {JSON.stringify(videoSchema)}
-        </script>
       </Helmet>
 
       {/* Navigation */}

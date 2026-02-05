@@ -301,6 +301,7 @@ function TeacherLanguageRedirect() {
 }
 
 // Redirect legacy routes (without language prefix) to /:lang/path
+// Only used for authenticated routes (login, onboarding, learn, parent, dashboard)
 function LegacyRouteRedirect() {
     const navigate = useNavigate();
     const location = useLocation();
@@ -322,6 +323,40 @@ function LegacyRouteRedirect() {
     }, [navigate, location, i18n]);
 
     return null;
+}
+
+// Static English layout - serves content at non-prefixed URLs (e.g., /about, /faq)
+// without redirecting. This allows Google to crawl and index these canonical URLs directly.
+// Each page component sets its own <link rel="canonical"> via React Helmet.
+function StaticEnglishLayout() {
+    const { i18n } = useTranslation();
+    const [isReady, setIsReady] = useState(false);
+
+    useEffect(() => {
+        document.documentElement.dir = 'ltr';
+        document.documentElement.lang = 'en';
+
+        const load = async () => {
+            try {
+                await i18n.loadLanguages('en');
+                await i18n.loadNamespaces(['common', 'landing', 'auth', 'parent', 'child', 'teacher']);
+                await i18n.changeLanguage('en');
+            } catch (err) {
+                console.error('Error loading translations:', err);
+            }
+            setIsReady(true);
+        };
+        load();
+    }, [i18n]);
+
+    if (!isReady) return <PageLoader />;
+
+    return (
+        <Suspense fallback={<PageLoader />}>
+            <ScrollRestoration getKey={(location) => location.pathname} />
+            <Outlet />
+        </Suspense>
+    );
 }
 
 // ============================================
@@ -902,31 +937,53 @@ const router = createBrowserRouter([
         ),
         children: teacherRoutes,
     },
-    // Legacy teacher routes at /teacher - redirect to language-prefixed version
+    // Teacher landing page at /teacher - serve directly for SEO (canonical URL)
     {
         path: '/teacher',
-        element: <TeacherLanguageRedirect />,
+        element: (
+            <TeacherAuthProvider>
+                <StaticEnglishLayout />
+            </TeacherAuthProvider>
+        ),
+        children: [
+            { index: true, element: <TeacherLandingPage /> },
+        ],
     },
-    // Specific teacher redirects for SEO (must be before wildcard)
+    // Specific teacher redirects (anchor sections on teacher landing page)
     { path: '/teacher/pricing', element: <Navigate to="/teacher#pricing" replace /> },
     { path: '/teacher/features', element: <Navigate to="/teacher#features" replace /> },
+    // All other /teacher/* routes redirect to /:lang/teacher/* (authenticated paths)
     {
         path: '/teacher/*',
         element: <TeacherLanguageRedirect />,
     },
-    // Legacy routes without language prefix - redirect to /:lang/path
+    // ===== NON-PREFIXED PUBLIC PAGES (SEO canonical URLs) =====
+    // These serve content directly at canonical URLs like /about, /blog, /faq
+    // so Google can crawl and index them without JS redirects.
+    // Each page component sets its own <link rel="canonical"> via React Helmet.
+    {
+        path: '/',
+        element: <StaticEnglishLayout />,
+        children: [
+            { path: 'about', element: <AboutPage /> },
+            { path: 'how-it-works', element: <HowItWorksPage /> },
+            { path: 'contact', element: <ContactPage /> },
+            { path: 'blog', element: <BlogPage /> },
+            { path: 'blog/:slug', element: <BlogPostPage /> },
+            { path: 'faq', element: <FAQPage /> },
+            { path: 'glossary', element: <GlossaryPage /> },
+            { path: 'privacy-policy', element: <PrivacyPolicyPage /> },
+            { path: 'terms', element: <TermsOfServicePage /> },
+            { path: 'coppa', element: <CoppaCompliancePage /> },
+        ],
+    },
+
+    // Legacy redirects for routes that don't have standalone pages
     { path: '/privacy', element: <Navigate to="/privacy-policy" replace /> },
-    { path: '/blog', element: <LegacyRouteRedirect /> },
-    { path: '/blog/*', element: <LegacyRouteRedirect /> },
+
+    // Authenticated routes - still redirect to /:lang/ prefixed versions
     { path: '/login', element: <LegacyRouteRedirect /> },
     { path: '/onboarding', element: <LegacyRouteRedirect /> },
-    { path: '/about', element: <LegacyRouteRedirect /> },
-    { path: '/how-it-works', element: <LegacyRouteRedirect /> },
-    { path: '/contact', element: <LegacyRouteRedirect /> },
-    { path: '/privacy-policy', element: <LegacyRouteRedirect /> },
-    { path: '/terms', element: <LegacyRouteRedirect /> },
-    { path: '/coppa', element: <LegacyRouteRedirect /> },
-    { path: '/faq', element: <LegacyRouteRedirect /> },
     { path: '/learn', element: <LegacyRouteRedirect /> },
     { path: '/learn/*', element: <LegacyRouteRedirect /> },
     { path: '/study/*', element: <LegacyRouteRedirect /> },

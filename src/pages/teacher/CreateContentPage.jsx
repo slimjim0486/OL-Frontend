@@ -601,8 +601,12 @@ const CreateContentPage = () => {
             templateId: selectedTemplate?.id || undefined,
           },
           (progress) => {
-            // Update progress state for UI
-            setGenerationProgress(progress);
+            // Merge progress into existing state to preserve completedSteps
+            setGenerationProgress(prev => ({
+              ...prev,
+              ...progress,
+              completedSteps: progress.completedSteps || prev.completedSteps || [],
+            }));
           }
         );
 
@@ -1301,7 +1305,7 @@ const CreateContentPage = () => {
                     </div>
 
                     {/* Completed steps */}
-                    {generationProgress.completedSteps.length > 0 && (
+                    {generationProgress.completedSteps?.length > 0 && (
                       <div className="mt-3 flex flex-wrap gap-2">
                         {generationProgress.completedSteps.map((step, i) => (
                           <span
@@ -1627,7 +1631,7 @@ const CreateContentPage = () => {
         progress={generationProgress.progress}
         currentStep={generationProgress.step}
         message={generationProgress.message}
-        completedSteps={generationProgress.completedSteps}
+        completedSteps={generationProgress.completedSteps || []}
         contentType={lessonDetails.lessonType === 'full' ? 'full_lesson' : 'study_guide'}
         includeQuiz={lessonDetails.includeQuiz}
         includeFlashcards={lessonDetails.includeFlashcards}

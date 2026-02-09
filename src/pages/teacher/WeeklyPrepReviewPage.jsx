@@ -11,6 +11,8 @@ import {
   Play,
   RefreshCw,
   Volume2,
+  X,
+  Save,
 } from 'lucide-react';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import agentAPI from '../../services/api/agentAPI';
@@ -41,6 +43,11 @@ const WeeklyPrepReviewPage = () => {
   const [isGeneratingAudio, setIsGeneratingAudio] = useState(false);
   const [showAudioScript, setShowAudioScript] = useState(false);
   const [audioProRequired, setAudioProRequired] = useState(false);
+  const [editingMaterial, setEditingMaterial] = useState(null);
+  const [editText, setEditText] = useState('');
+  const [editNotes, setEditNotes] = useState('');
+  const [editError, setEditError] = useState('');
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
 
   // Load full prep
   const loadPrep = useCallback(async () => {
@@ -111,35 +118,82 @@ const WeeklyPrepReviewPage = () => {
   };
 
   const handleEdit = (material) => {
-    // For now, open a simple prompt. A full editor modal could be added later.
-    const note = window.prompt(t('weeklyPrep.editPrompt', 'Add a note for this material (optional):'));
-    if (note !== null) {
-      agentAPI.updateMaterial(id, material.id, { editedContent: material.content, teacherNotes: note })
-        .then(() => {
-          setPrep((prev) => {
-            if (!prev) return prev;
-            return {
-              ...prev,
-              materials: prev.materials.map((m) =>
-                m.id === material.id ? { ...m, status: 'EDITED', teacherNotes: note } : m
-              ),
-            };
-          });
-        })
-        .catch((err) => console.error('Failed to update material', err));
+    setEditError('');
+    setEditingMaterial(material);
+    setEditNotes(material.teacherNotes || '');
+
+    const base = material.editedContent || material.content;
+    if (typeof base === 'string') {
+      setEditText(base);
+    } else {
+      try {
+        setEditText(JSON.stringify(base ?? {}, null, 2));
+      } catch {
+        setEditText(String(base ?? ''));
+      }
     }
   };
 
   const handleRegenerate = async (materialId) => {
     setRegeneratingIds((prev) => new Set([...prev, materialId]));
     try {
-      await agentAPI.regenerateMaterial(id, materialId);
+      const note = window.prompt(t('weeklyPrep.regenPrompt', 'Optional: tell me what to change when regenerating this material:'), '');
+      await agentAPI.regenerateMaterial(id, materialId, { feedbackNote: note || undefined });
       // Reload to get new content
       await loadPrep();
     } catch (err) {
       console.error('Failed to regenerate material', err);
     } finally {
       setRegeneratingIds((prev) => { const s = new Set(prev); s.delete(materialId); return s; });
+    }
+  };
+
+  const closeEditor = () => {
+    setEditingMaterial(null);
+    setEditText('');
+    setEditNotes('');
+    setEditError('');
+    setIsSavingEdit(false);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editingMaterial) return;
+    setIsSavingEdit(true);
+    setEditError('');
+    try {
+      const original = editingMaterial.content;
+      let editedContent = editText;
+
+      // If the original was structured JSON, require valid JSON to preserve structure.
+      if (original && typeof original === 'object') {
+        editedContent = JSON.parse(editText);
+      }
+
+      await agentAPI.updateMaterial(id, editingMaterial.id, {
+        editedContent,
+        teacherNotes: editNotes?.trim() || undefined,
+      });
+
+      setPrep((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          materials: prev.materials.map((m) =>
+            m.id === editingMaterial.id
+              ? { ...m, status: 'EDITED', editedContent, teacherNotes: editNotes?.trim() || undefined }
+              : m
+          ),
+        };
+      });
+      closeEditor();
+    } catch (err) {
+      setEditError(
+        typeof err?.message === 'string'
+          ? err.message
+          : t('weeklyPrep.editError', 'Could not save edits. If this is JSON, make sure it is valid.')
+      );
+    } finally {
+      setIsSavingEdit(false);
     }
   };
 
@@ -195,6 +249,76 @@ const WeeklyPrepReviewPage = () => {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-6">
+      {/* Edit modal */}
+      {editingMaterial && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/40" onClick={closeEditor} />
+          <div className="relative w-full max-w-3xl bg-white rounded-2xl border border-gray-200 shadow-xl overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold text-gray-900 truncate">{editingMaterial.title}</div>
+                <div className="text-xs text-gray-500 truncate">
+                  {editingMaterial.subject} · {editingMaterial.materialType}
+                </div>
+              </div>
+              <button onClick={closeEditor} className="p-2 rounded-lg hover:bg-gray-100 transition-colors">
+                <X className="w-4 h-4 text-gray-500" />
+              </button>
+            </div>
+
+            <div className="p-4 space-y-3">
+              <div className="text-xs text-gray-500">
+                {typeof editingMaterial.content === 'object'
+                  ? t('weeklyPrep.editJsonHint', 'Editing structured content. Keep valid JSON.')
+                  : t('weeklyPrep.editTextHint', 'Edit the text below.')}
+              </div>
+
+              <textarea
+                value={editText}
+                onChange={(e) => setEditText(e.target.value)}
+                rows={14}
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 font-mono text-xs text-gray-800 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+              />
+
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">
+                  {t('weeklyPrep.teacherNotes', 'Teacher notes (optional)')}
+                </label>
+                <input
+                  type="text"
+                  value={editNotes}
+                  onChange={(e) => setEditNotes(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                />
+              </div>
+
+              {editError && (
+                <div className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl p-3">
+                  {editError}
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-gray-100 bg-gray-50">
+              <button
+                onClick={closeEditor}
+                className="px-4 py-2 rounded-xl bg-white border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors"
+              >
+                {t('common.cancel', 'Cancel')}
+              </button>
+              <button
+                onClick={handleSaveEdit}
+                disabled={isSavingEdit}
+                className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50 transition-colors flex items-center gap-2"
+              >
+                {isSavingEdit ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                {t('common.save', 'Save')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Top bar */}
       <div className="flex items-center gap-3 mb-6">
         <button

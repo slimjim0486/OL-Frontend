@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2, Save, Plus, Trash2, Calendar } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { agentAPI } from '../../../services/api/agentAPI';
+import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 const DAYS = [
   { value: 'sunday', label: 'Sunday' },
@@ -29,6 +31,8 @@ function parseLines(value) {
 
 const AgentSettingsPanel = () => {
   const { t } = useTranslation('teacher');
+  const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const [loading, setLoading] = useState(true);
   const [savingIdentity, setSavingIdentity] = useState(false);
   const [savingSchedule, setSavingSchedule] = useState(false);
@@ -267,6 +271,16 @@ const AgentSettingsPanel = () => {
     }
   };
 
+  const startOnboarding = async (fromStep) => {
+    setError(null);
+    try {
+      await agentAPI.resetOnboarding({ fromStep });
+      navigate(buildPath('/teacher/agent/setup'));
+    } catch (e) {
+      setError(e?.message || 'Failed to start onboarding');
+    }
+  };
+
   if (loading) {
     return (
       <div className="teacher-card p-6 flex items-center justify-center">
@@ -295,6 +309,39 @@ const AgentSettingsPanel = () => {
           {error}
         </div>
       )}
+
+      {/* Re-run onboarding */}
+      <div className="teacher-card p-6">
+        <h3 className="text-lg font-semibold text-teacher-ink mb-1">
+          {t('settings.assistantSettings.onboardingReset.title', 'Re-run Onboarding')}
+        </h3>
+        <p className="text-sm text-teacher-inkLight mb-4">
+          {t(
+            'settings.assistantSettings.onboardingReset.subtitle',
+            'Use this if you want Ollie to re-learn your setup through the guided chat. Your existing data is kept unless you change it.'
+          )}
+        </p>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <button
+            onClick={() => startOnboarding('curriculum')}
+            className="px-4 py-2 rounded-xl bg-teacher-chalk text-white text-sm font-medium hover:bg-teacher-chalkLight transition-colors flex items-center justify-center"
+          >
+            {t('settings.assistantSettings.onboardingReset.curriculumOnly', 'Update curriculum topics (Recommended)')}
+          </button>
+          <button
+            onClick={() => startOnboarding('identity')}
+            className="px-4 py-2 rounded-xl bg-white border border-teacher-ink/10 text-teacher-ink text-sm font-medium hover:bg-teacher-paper transition-colors flex items-center justify-center"
+          >
+            {t('settings.assistantSettings.onboardingReset.fullRestart', 'Restart full onboarding')}
+          </button>
+        </div>
+        <div className="text-xs text-teacher-inkLight mt-3">
+          {t(
+            'settings.assistantSettings.onboardingReset.note',
+            'Note: Chat will redirect to onboarding until you confirm the summary.'
+          )}
+        </div>
+      </div>
 
       {/* Weekly planning schedule */}
       <div className="teacher-card p-6">
@@ -688,4 +735,3 @@ const AgentSettingsPanel = () => {
 };
 
 export default AgentSettingsPanel;
-

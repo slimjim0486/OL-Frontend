@@ -16,6 +16,7 @@ export const agentAPI = {
   sendOnboardingMessage: (step, message) =>
     teacherAPI.post('/agent/onboarding/message', { step, message }, { timeout: AGENT_TIMEOUT }),
   getOnboardingStatus: () => teacherAPI.get('/agent/onboarding/status'),
+  resetOnboarding: (data = {}) => teacherAPI.post('/agent/onboarding/reset', data),
 
   // Classrooms
   getClassrooms: () => teacherAPI.get('/agent/classrooms'),

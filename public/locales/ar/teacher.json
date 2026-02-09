@@ -377,7 +377,12 @@
     "games": "الألعاب",
     "grading": "التصحيح",
     "downloads": "التحميلات",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "aiAssistant": "المساعد الذكي",
+    "weeklyPrep": "التحضير الأسبوعي",
+    "communications": "التواصل",
+    "standards": "المعايير",
+    "reviews": "المراجعات"
   },
   "games": {
     "title": "الألعاب",
@@ -597,6 +602,7 @@
     "tabs": {
       "profile": "الملف الشخصي",
       "referral": "الإحالة",
+      "assistant": "المساعد الذكي",
       "security": "الأمان",
       "notifications": "الإشعارات",
       "account": "الحساب"
@@ -838,5 +844,204 @@
       "passwordMismatch": "كلمات المرور غير متطابقة",
       "signUpFailed": "فشل إنشاء الحساب. يرجى المحاولة مرة أخرى."
     }
+  },
+  "agent": {
+    "title": "مساعد التدريس الذكي",
+    "setup": {
+      "title": "إعداد مساعدك الذكي",
+      "subtitle": "سأتعرف على فصلك الدراسي لإنشاء محتوى مخصص",
+      "skipForNow": "تخطي الآن",
+      "steps": {
+        "identity": "عنك",
+        "classroom": "الفصل",
+        "curriculum": "المنهج",
+        "confirmation": "جاهز"
+      },
+      "complete": "اكتمل الإعداد",
+      "completeDescription": "مساعدك الذكي جاهز للمساعدة!"
+    },
+    "chat": {
+      "title": "المساعد الذكي",
+      "newChat": "محادثة جديدة",
+      "placeholder": "اسألني أي شيء أو اطلب محتوى...",
+      "emptyTitle": "مرحباً! أنا مساعدك الذكي للتدريس",
+      "emptyDescription": "يمكنني تخطيط أسبوعك وإنشاء دروس واختبارات وبطاقات تعليمية والمزيد — كلها مصممة خصيصاً لفصلك. ماذا تود العمل عليه؟",
+      "planMyWeek": "خطط أسبوعي",
+      "openWeeklyPrep": "افتح التحضير الأسبوعي",
+      "tryThese": "أو جرّب:",
+      "suggestions": {
+        "lesson": "إنشاء خطة درس",
+        "quiz": "إنشاء اختبار",
+        "flashcards": "إنشاء بطاقات تعليمية",
+        "subPlan": "إنشاء خطة بديل",
+        "iep": "كتابة أهداف IEP",
+        "weeklyPlan": "ساعدني في تخطيط هذا الأسبوع"
+      },
+      "actions": {
+        "approve": "موافقة",
+        "edit": "تعديل",
+        "regenerate": "إعادة إنشاء"
+      },
+      "typing": "جاري التفكير..."
+    },
+    "dashboard": {
+      "greeting": {
+        "morning": "صباح الخير",
+        "afternoon": "مساء الخير",
+        "evening": "مساء الخير"
+      },
+      "quickChat": "محادثة سريعة",
+      "suggestions": "اقتراحات لك",
+      "recentChats": "المحادثات الأخيرة",
+      "noChats": "لا توجد محادثات بعد",
+      "quickTools": "أدوات سريعة"
+    },
+    "quickActions": {
+      "week": "خطط أسبوعي",
+      "lesson": "درس",
+      "quiz": "اختبار",
+      "flashcards": "بطاقات",
+      "subPlan": "خطة بديل",
+      "iep": "أهداف IEP"
+    },
+    "sessions": {
+      "untitled": "محادثة بدون عنوان",
+      "deleteConfirm": "حذف هذه المحادثة؟",
+      "noSessions": "لا توجد محادثات بعد"
+    },
+    "content": {
+      "lesson": "درس",
+      "quiz": "اختبار",
+      "flashcards": "بطاقات تعليمية",
+      "subPlan": "خطة بديل",
+      "iep": "أهداف IEP"
+    },
+    "feedback": {
+      "approved": "تمت الموافقة على المحتوى",
+      "regenerating": "جاري إعادة الإنشاء...",
+      "editMode": "وضع التعديل"
+    }
+  },
+  "weeklyPrep": {
+    "title": "التحضير الأسبوعي",
+    "subtitle": "حزم مواد أسبوعية مُنشأة بالذكاء الاصطناعي لصفوفك",
+    "planMyWeek": "خطط أسبوعي",
+    "materials": "مواد",
+    "approved": "معتمد",
+    "approveAll": "اعتماد الكل",
+    "allApproved": "تم اعتماد الكل",
+    "allDays": "كل الأيام",
+    "notFound": "لم يتم العثور على التحضير الأسبوعي.",
+    "editPrompt": "أضف ملاحظة لهذه المادة (اختياري):",
+    "generatingTitle": "جاري التخطيط لأسبوعك...",
+    "generatingDescription": "يستغرق هذا عادة 2-3 دقائق. ستظهر المواد أثناء إنشائها.",
+    "generatingMaterial": "جاري الإنشاء...",
+    "failedMessage": "فشل إنشاء هذه المادة. جرب إعادة الإنشاء.",
+    "noContent": "لا يوجد محتوى متاح لهذه النسخة.",
+    "empty": {
+      "title": "لا يوجد تحضير أسبوعي بعد",
+      "description": "انقر على \"خطط أسبوعي\" لإنشاء أسبوع كامل من المواد المتمايزة المصممة لصفك."
+    },
+    "progress": {
+      "generating": "جاري إنشاء المواد...",
+      "ready": "المواد جاهزة للمراجعة",
+      "failed": "فشل إنشاء {{count}} مادة"
+    },
+    "statusLabels": {
+      "GENERATING": "جاري الإنشاء...",
+      "READY": "جاهز للمراجعة",
+      "REVIEWING": "قيد المراجعة",
+      "APPROVED": "معتمد",
+      "FAILED": "فشل"
+    },
+    "status": {
+      "PENDING": "قيد الانتظار",
+      "GENERATING": "جاري الإنشاء...",
+      "GENERATED": "جاهز",
+      "APPROVED": "معتمد",
+      "EDITED": "معدل",
+      "REGENERATING": "جاري إعادة الإنشاء...",
+      "FAILED": "فشل"
+    },
+    "days": {
+      "0": "الاثنين",
+      "1": "الثلاثاء",
+      "2": "الأربعاء",
+      "3": "الخميس",
+      "4": "الجمعة"
+    },
+    "dayShort": {
+      "0": "اثن",
+      "1": "ثلا",
+      "2": "أرب",
+      "3": "خمي",
+      "4": "جمع"
+    },
+    "materialTypes": {
+      "WARM_UP": "تمهيد",
+      "LESSON": "درس",
+      "WORKSHEET": "ورقة عمل",
+      "EXIT_TICKET": "تذكرة خروج",
+      "QUIZ": "اختبار قصير",
+      "FLASHCARDS": "بطاقات تعليمية",
+      "ACTIVITY": "نشاط",
+      "HOMEWORK": "واجب منزلي"
+    },
+    "diff": {
+      "base": "أساسي",
+      "above": "فوق المستوى",
+      "onLevel": "في المستوى",
+      "below": "تحت المستوى",
+      "ellScaffolding": "متعلمو اللغة"
+    },
+    "audioUpdate": "تحديث صوتي لأولياء الأمور",
+    "audioDescription": "ملخص صوتي تلقائي لأولياء الأمور",
+    "generateAudio": "إنشاء صوتي",
+    "generatingAudio": "جاري الإنشاء...",
+    "regenerateAudio": "إعادة الإنشاء",
+    "showScript": "عرض النص",
+    "hideScript": "إخفاء النص"
+  },
+  "communications": {
+    "title": "التواصل",
+    "subtitle": "إنشاء رسائل بريد إلكتروني لأولياء الأمور وتعليقات بطاقة التقرير",
+    "new": "جديد",
+    "parentEmails": "رسائل أولياء الأمور",
+    "reportComments": "تعليقات التقرير",
+    "newEmail": "رسالة بريد إلكتروني جديدة",
+    "newComments": "تعليقات تقرير جديدة",
+    "topic": "الموضوع / ما تريد التواصل بشأنه",
+    "topicPlaceholder": "مثال: تحديث تقدم الرياضيات، تذكير رحلة ميدانية...",
+    "tone": "النبرة",
+    "subject": "المادة",
+    "performanceLevel": "مستوى الأداء",
+    "commentCount": "عدد التعليقات",
+    "includeGoals": "تضمين أهداف التحسين",
+    "generating": "جاري الإنشاء...",
+    "generateEmail": "إنشاء البريد الإلكتروني",
+    "generateComments": "إنشاء التعليقات",
+    "noEmails": "لا توجد رسائل بريد إلكتروني بعد",
+    "noComments": "لا توجد تعليقات تقرير بعد",
+    "getStarted": "انقر على \"جديد\" لإنشاء أول واحد.",
+    "copy": "نسخ",
+    "copied": "تم النسخ!",
+    "delete": "حذف",
+    "confirmDelete": "حذف هذا التواصل؟"
+  },
+  "standards": {
+    "title": "تغطية المعايير",
+    "subtitle": "تتبع تقدمك عبر جميع معايير المنهج",
+    "noData": "لا توجد بيانات منهج بعد",
+    "noDataHint": "قم بإعداد المنهج في المساعد الذكي لرؤية تغطية المعايير."
+  },
+  "reviews": {
+    "title": "المراجعات التعليمية",
+    "subtitle": "ملخصات شهرية وسنوية لنشاطك التعليمي",
+    "generateMonthly": "مراجعة شهرية",
+    "generateYearly": "مراجعة سنوية",
+    "generateFirst": "إنشاء مراجعة شهرية",
+    "noReviews": "لا توجد مراجعات بعد",
+    "noReviewsHint": "أنشئ أول مراجعة شهرية لرؤية رؤى حول تدريسك.",
+    "confirmDelete": "حذف هذه المراجعة؟"
   }
 }

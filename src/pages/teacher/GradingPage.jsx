@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
@@ -6,6 +6,7 @@ import { teacherAPI } from '../../services/api/teacherAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import TeacherCreditLimitModal from '../../components/teacher/TeacherCreditLimitModal';
+import TeacherProRequiredCard from '../../components/teacher/TeacherProRequiredCard';
 import { useTeacherCreditLimit } from '../../hooks/useTeacherCreditLimit';
 import {
   FileText,
@@ -58,6 +59,7 @@ const STATUS_CONFIG = {
   PENDING: { label: 'Pending', color: 'bg-gray-100 text-gray-700', icon: Clock },
   PROCESSING: { label: 'Processing', color: 'bg-blue-100 text-blue-700', icon: Loader2 },
   COMPLETED: { label: 'Completed', color: 'bg-green-100 text-green-700', icon: CheckCircle2 },
+  PARTIALLY_COMPLETED: { label: 'Partially Completed', color: 'bg-yellow-100 text-yellow-700', icon: Flag },
   FAILED: { label: 'Failed', color: 'bg-red-100 text-red-700', icon: X },
 };
 
@@ -68,6 +70,174 @@ const SUBMISSION_STATUS_CONFIG = {
   REVIEWED: { label: 'Reviewed', color: 'bg-blue-100 text-blue-700' },
   FINALIZED: { label: 'Finalized', color: 'bg-purple-100 text-purple-700' },
 };
+
+const BATCH_LIMITS = {
+  MAX_SUBMISSIONS: 100,
+  MIN_TEXT_CHARS: 10,
+  MAX_TEXT_CHARS: 100000,
+  MAX_IDENTIFIER_CHARS: 100,
+};
+
+function parseCsvRows(csvText) {
+  if (typeof csvText !== 'string') return [];
+  // Strip UTF-8 BOM if present.
+  let text = csvText;
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+
+  const rows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+
+    if (inQuotes) {
+      if (ch === '"') {
+        // Escaped quote.
+        if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += ch;
+      }
+      continue;
+    }
+
+    if (ch === '"') {
+      inQuotes = true;
+      continue;
+    }
+
+    if (ch === ',') {
+      row.push(field);
+      field = '';
+      continue;
+    }
+
+    if (ch === '\n' || ch === '\r') {
+      // Handle CRLF as a single newline.
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+      continue;
+    }
+
+    field += ch;
+  }
+
+  // Flush last field/row.
+  row.push(field);
+  rows.push(row);
+
+  return rows;
+}
+
+function normalizeCsvHeaderName(cell) {
+  return String(cell || '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '')
+    .replace(/[^a-z0-9_]/g, '');
+}
+
+function detectCsvColumns(firstRow) {
+  const idHeaders = new Set([
+    'studentidentifier',
+    'student_id',
+    'studentid',
+    'student',
+    'studentname',
+    'name',
+    'identifier',
+    'id',
+    'studentnumber',
+  ]);
+  const textHeaders = new Set([
+    'text',
+    'submission',
+    'submissiontext',
+    'essay',
+    'response',
+    'writing',
+    'answer',
+    'content',
+    'work',
+  ]);
+
+  const normalized = (firstRow || []).map(normalizeCsvHeaderName);
+  let idIndex = -1;
+  let textIndex = -1;
+
+  for (let i = 0; i < normalized.length; i++) {
+    if (idIndex === -1 && idHeaders.has(normalized[i])) idIndex = i;
+    if (textIndex === -1 && textHeaders.has(normalized[i])) textIndex = i;
+  }
+
+  const hasHeader = idIndex !== -1 || textIndex !== -1;
+  if (!hasHeader) return { hasHeader: false, idIndex: 0, textIndex: 1 };
+
+  // Fill in missing column indices (best-effort).
+  if (idIndex === -1) idIndex = 0;
+  if (textIndex === -1) textIndex = idIndex === 0 ? 1 : 0;
+
+  return { hasHeader: true, idIndex, textIndex };
+}
+
+function parseCsvToBatchSubmissions(csvText) {
+  const rows = parseCsvRows(csvText);
+  const nonEmptyRows = rows.filter(r => (r || []).some(c => String(c || '').trim().length > 0));
+  if (nonEmptyRows.length === 0) return { submissions: [], hasHeader: false };
+
+  const firstRow = nonEmptyRows[0];
+  const { hasHeader, idIndex, textIndex } = detectCsvColumns(firstRow);
+
+  const start = hasHeader ? 1 : 0;
+  const submissions = [];
+  for (let i = start; i < nonEmptyRows.length; i++) {
+    const r = nonEmptyRows[i] || [];
+    const studentIdentifier = String(r[idIndex] || '').trim();
+    const text = String(r[textIndex] || '').trim();
+    if (!studentIdentifier && !text) continue;
+    submissions.push({ studentIdentifier, text });
+  }
+
+  return { submissions, hasHeader };
+}
+
+function getBatchRowValidation(row) {
+  const studentIdentifier = (row?.studentIdentifier || '').trim();
+  const text = (row?.text || '').trim();
+  const idLen = studentIdentifier.length;
+  const textLen = text.length;
+
+  const isBlank = idLen === 0 && textLen === 0;
+  const idTooLong = idLen > BATCH_LIMITS.MAX_IDENTIFIER_CHARS;
+  const textTooLong = textLen > BATCH_LIMITS.MAX_TEXT_CHARS;
+  const textTooShort = textLen > 0 && textLen < BATCH_LIMITS.MIN_TEXT_CHARS;
+  const isReady =
+    idLen > 0 &&
+    !idTooLong &&
+    textLen >= BATCH_LIMITS.MIN_TEXT_CHARS &&
+    !textTooLong;
+
+  return {
+    studentIdentifier,
+    text,
+    idLen,
+    textLen,
+    isBlank,
+    idTooLong,
+    textTooLong,
+    textTooShort,
+    isReady,
+  };
+}
 
 // ============================================================================
 // RUBRIC SELECTOR
@@ -236,6 +406,17 @@ export default function GradingPage() {
   const [error, setError] = useState(null);
   const [tokenEstimate, setTokenEstimate] = useState(null);
   const [showHistory, setShowHistory] = useState(true);
+  const [mode, setMode] = useState('single'); // 'single' | 'batch'
+  const [proRequired, setProRequired] = useState(false);
+
+  // Batch grading state
+  const [batchName, setBatchName] = useState('');
+  const [batchDescription, setBatchDescription] = useState('');
+  const [batchSubmissions, setBatchSubmissions] = useState([
+    { studentIdentifier: '', text: '' },
+  ]);
+  const csvInputRef = useRef(null);
+  const [csvImportStatus, setCsvImportStatus] = useState(null);
 
   // Credit limit
   const { showCreditModal, closeCreditModal, checkCreditsAndProceed } = useTeacherCreditLimit();
@@ -249,7 +430,11 @@ export default function GradingPage() {
           setRubrics(response.data || []);
         }
       } catch (err) {
-        console.error('Failed to load rubrics:', err);
+        if (err?.code === 'PRO_REQUIRED') {
+          setProRequired(true);
+        } else {
+          console.error('Failed to load rubrics:', err);
+        }
       } finally {
         setLoadingRubrics(false);
       }
@@ -266,7 +451,11 @@ export default function GradingPage() {
         setJobs(response.data || []);
       }
     } catch (err) {
-      console.error('Failed to load jobs:', err);
+      if (err?.code === 'PRO_REQUIRED') {
+        setProRequired(true);
+      } else {
+        console.error('Failed to load jobs:', err);
+      }
     } finally {
       setLoadingJobs(false);
     }
@@ -278,7 +467,17 @@ export default function GradingPage() {
 
   // Estimate tokens when rubric or submission changes
   useEffect(() => {
-    if (!selectedRubricId || !submission) {
+    const submissionTexts = mode === 'single'
+      ? (submission ? [submission] : [])
+      : batchSubmissions
+          .map(s => (s.text || '').trim())
+          .filter(t => t.length >= BATCH_LIMITS.MIN_TEXT_CHARS && t.length <= BATCH_LIMITS.MAX_TEXT_CHARS);
+
+    const avgLength = submissionTexts.length > 0
+      ? Math.round(submissionTexts.reduce((sum, t) => sum + t.length, 0) / submissionTexts.length)
+      : 0;
+
+    if (!selectedRubricId || avgLength <= 0) {
       setTokenEstimate(null);
       return;
     }
@@ -287,7 +486,7 @@ export default function GradingPage() {
       try {
         const response = await teacherAPI.estimateGradingTokens({
           rubricId: selectedRubricId,
-          contentLength: submission.length,
+          contentLength: Math.min(avgLength, BATCH_LIMITS.MAX_TEXT_CHARS),
         });
         if (response.success) {
           setTokenEstimate(response.data);
@@ -299,7 +498,87 @@ export default function GradingPage() {
 
     const debounce = setTimeout(estimateTokens, 500);
     return () => clearTimeout(debounce);
-  }, [selectedRubricId, submission]);
+  }, [selectedRubricId, mode, submission, batchSubmissions]);
+
+  const downloadBatchCsvTemplate = () => {
+    const template =
+      'studentIdentifier,text\n' +
+      'Student 1,"Example submission text (10+ characters)."\n' +
+      'Student 2,"Another example submission, with commas, quotes ""like this"", and new lines.\nSecond line here."';
+    const blob = new Blob([template], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'batch_grading_template.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCsvImportClick = () => {
+    setCsvImportStatus(null);
+    csvInputRef.current?.click();
+  };
+
+  const handleCsvFileSelected = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setCsvImportStatus({ type: 'info', message: 'Importing CSV...' });
+      const text = await file.text();
+      const { submissions, hasHeader } = parseCsvToBatchSubmissions(text);
+
+      if (!submissions || submissions.length === 0) {
+        setCsvImportStatus({ type: 'error', message: 'No valid rows found. Expected columns: studentIdentifier + text.' });
+        return;
+      }
+
+      const imported = submissions
+        .map(s => ({
+          studentIdentifier: (s.studentIdentifier || '').trim(),
+          text: (s.text || '').trim(),
+        }))
+        .filter(s => s.studentIdentifier || s.text);
+
+      if (imported.length === 0) {
+        setCsvImportStatus({ type: 'error', message: 'No non-empty rows found in CSV.' });
+        return;
+      }
+
+      const existingHasData = batchSubmissions.some(r => (r.studentIdentifier || '').trim() || (r.text || '').trim());
+      const replace = !existingHasData || window.confirm('Replace the current batch list with the imported CSV?\n\nOK = replace\nCancel = append');
+
+      let next = replace ? imported : [...batchSubmissions, ...imported];
+      const trimmedCount = Math.max(0, next.length - BATCH_LIMITS.MAX_SUBMISSIONS);
+      if (trimmedCount > 0) next = next.slice(0, BATCH_LIMITS.MAX_SUBMISSIONS);
+      if (next.length === 0) next = [{ studentIdentifier: '', text: '' }];
+
+      setBatchSubmissions(next);
+
+      // Warnings summary
+      const idTooLongCount = imported.filter(r => (r.studentIdentifier || '').length > BATCH_LIMITS.MAX_IDENTIFIER_CHARS).length;
+      const textTooLongCount = imported.filter(r => (r.text || '').length > BATCH_LIMITS.MAX_TEXT_CHARS).length;
+
+      const warnings = [];
+      if (!hasHeader) warnings.push('No header detected (used first two columns).');
+      if (trimmedCount > 0) warnings.push(`Trimmed to ${BATCH_LIMITS.MAX_SUBMISSIONS} rows.`);
+      if (idTooLongCount > 0) warnings.push(`${idTooLongCount} identifier(s) exceed ${BATCH_LIMITS.MAX_IDENTIFIER_CHARS} chars.`);
+      if (textTooLongCount > 0) warnings.push(`${textTooLongCount} submission(s) exceed ${BATCH_LIMITS.MAX_TEXT_CHARS.toLocaleString()} chars.`);
+
+      setCsvImportStatus(
+        warnings.length > 0
+          ? { type: 'warning', message: `Imported ${Math.min(imported.length, BATCH_LIMITS.MAX_SUBMISSIONS)} row(s). ${warnings.join(' ')}` }
+          : { type: 'success', message: `Imported ${imported.length} row(s).` }
+      );
+    } catch (err) {
+      console.error('CSV import failed:', err);
+      setCsvImportStatus({ type: 'error', message: err?.message || 'CSV import failed. Please try again.' });
+    } finally {
+      if (csvInputRef.current) csvInputRef.current.value = '';
+    }
+  };
 
   // Handle single grading
   const handleGrade = async () => {
@@ -308,12 +587,67 @@ export default function GradingPage() {
       return;
     }
 
-    if (!submission.trim()) {
-      setError('Please enter the student submission');
-      return;
+    if (mode === 'single') {
+      const trimmedSubmission = (submission || '').trim();
+      const trimmedIdentifier = (studentIdentifier || '').trim();
+      if (!trimmedSubmission) {
+        setError('Please enter the student submission');
+        return;
+      }
+      if (trimmedSubmission.length < BATCH_LIMITS.MIN_TEXT_CHARS) {
+        setError(`Submission must be at least ${BATCH_LIMITS.MIN_TEXT_CHARS} characters`);
+        return;
+      }
+      if (trimmedSubmission.length > BATCH_LIMITS.MAX_TEXT_CHARS) {
+        setError(`Submission is too long (max ${BATCH_LIMITS.MAX_TEXT_CHARS.toLocaleString()} characters)`);
+        return;
+      }
+      if (trimmedIdentifier.length > BATCH_LIMITS.MAX_IDENTIFIER_CHARS) {
+        setError(`Student identifier is too long (max ${BATCH_LIMITS.MAX_IDENTIFIER_CHARS} characters)`);
+        return;
+      }
+    } else {
+      const rowValidations = batchSubmissions.map(getBatchRowValidation);
+      const oversizeIssues = rowValidations
+        .map((r, idx) => ({ ...r, idx }))
+        .filter(r => !r.isBlank && (r.idTooLong || r.textTooLong));
+
+      if (oversizeIssues.length > 0) {
+        const preview = oversizeIssues.slice(0, 3).map(r => {
+          const parts = [];
+          if (r.idTooLong) parts.push(`identifier > ${BATCH_LIMITS.MAX_IDENTIFIER_CHARS}`);
+          if (r.textTooLong) parts.push(`text > ${BATCH_LIMITS.MAX_TEXT_CHARS.toLocaleString()}`);
+          return `Row ${r.idx + 1}: ${parts.join(' and ')}`;
+        });
+        setError(`Fix these rows before starting batch grading: ${preview.join('; ')}${oversizeIssues.length > 3 ? ` (+${oversizeIssues.length - 3} more)` : ''}`);
+        return;
+      }
+
+      const validBatchSubmissions = rowValidations
+        .filter(r => r.isReady)
+        .map(r => ({ studentIdentifier: r.studentIdentifier, text: r.text }));
+
+      if (validBatchSubmissions.length === 0) {
+        setError('Add at least one student submission (identifier + text)');
+        return;
+      }
+      if (validBatchSubmissions.length > BATCH_LIMITS.MAX_SUBMISSIONS) {
+        setError(`Batch jobs support up to ${BATCH_LIMITS.MAX_SUBMISSIONS} submissions. You have ${validBatchSubmissions.length} ready.`);
+        return;
+      }
     }
 
-    const estimatedCredits = tokenEstimate?.estimatedCredits || 5;
+    const validBatchSubmissions = mode === 'batch'
+      ? batchSubmissions
+          .map(getBatchRowValidation)
+          .filter(r => r.isReady)
+          .map(r => ({ studentIdentifier: r.studentIdentifier, text: r.text }))
+      : [];
+
+    const estimatedCreditsPerSubmission = tokenEstimate?.estimatedCredits || 5;
+    const estimatedCredits = mode === 'single'
+      ? estimatedCreditsPerSubmission
+      : estimatedCreditsPerSubmission * validBatchSubmissions.length;
 
     const proceed = await checkCreditsAndProceed(estimatedCredits);
     if (!proceed) return;
@@ -322,16 +656,31 @@ export default function GradingPage() {
       setGrading(true);
       setError(null);
 
-      const response = await teacherAPI.gradeSingleSubmission({
-        rubricId: selectedRubricId,
-        studentSubmission: submission,
-        studentIdentifier: studentIdentifier || undefined,
-        curriculumType: curriculumType || undefined,
-      });
+      if (mode === 'single') {
+        const response = await teacherAPI.gradeSingleSubmission({
+          rubricId: selectedRubricId,
+          studentSubmission: (submission || '').trim(),
+          studentIdentifier: (studentIdentifier || '').trim() || undefined,
+          curriculumType: curriculumType || undefined,
+        });
 
-      if (response.success) {
-        // Navigate to the submission review page
-        navigate(`/teacher/grading/submissions/${response.data.id}`);
+        if (response.success) {
+          // Navigate to the submission review page
+          navigate(`/teacher/grading/submissions/${response.data.id}`);
+        }
+      } else {
+        const name = batchName.trim() || `Batch Grade - ${new Date().toLocaleDateString()}`;
+        const response = await teacherAPI.createBatchGradingJob({
+          rubricId: selectedRubricId,
+          name,
+          description: batchDescription.trim() ? batchDescription.trim() : undefined,
+          submissions: validBatchSubmissions,
+          curriculumType: curriculumType || undefined,
+        });
+
+        if (response.success) {
+          navigate(`/teacher/grading/jobs/${response.data.id}`);
+        }
       }
     } catch (err) {
       console.error('Grading failed:', err);
@@ -345,6 +694,12 @@ export default function GradingPage() {
   const handleViewJob = (job) => {
     navigate(`/teacher/grading/jobs/${job.id}`);
   };
+
+  const validBatchCount = batchSubmissions.filter(s => getBatchRowValidation(s).isReady).length;
+  const estimatedCreditsPerSubmission = tokenEstimate?.estimatedCredits || 5;
+  const estimatedCreditsTotal = mode === 'single'
+    ? estimatedCreditsPerSubmission
+    : estimatedCreditsPerSubmission * validBatchCount;
 
   return (
     <TeacherLayout>
@@ -360,6 +715,12 @@ export default function GradingPage() {
           </p>
         </div>
 
+        {proRequired ? (
+          <TeacherProRequiredCard
+            title="AI Grading is a Teacher Pro feature"
+            description="Upgrade to Teacher Pro to unlock rubrics, AI grading, and batch processing."
+          />
+        ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Grading Form */}
           <div className="lg:col-span-2 space-y-6">
@@ -379,6 +740,40 @@ export default function GradingPage() {
                 </button>
               </motion.div>
             )}
+
+            {/* Mode */}
+            <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="text-lg font-semibold text-gray-900">Grading Mode</h2>
+                <div className="inline-flex rounded-lg border border-gray-200 overflow-hidden">
+                  <button
+                    onClick={() => setMode('single')}
+                    className={`px-3 py-1.5 text-sm font-medium transition-colors ${
+                      mode === 'single'
+                        ? 'bg-teacher-blue text-white'
+                        : 'bg-white text-gray-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    Single
+                  </button>
+                  <button
+                    onClick={() => setMode('batch')}
+                    className={`px-3 py-1.5 text-sm font-medium transition-colors ${
+                      mode === 'batch'
+                        ? 'bg-teacher-blue text-white'
+                        : 'bg-white text-gray-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    Batch
+                  </button>
+                </div>
+              </div>
+              <p className="text-sm text-gray-600">
+                {mode === 'single'
+                  ? 'Grade one submission and jump straight into review.'
+                  : 'Grade a whole set of student papers in one job (with progress + export).'}
+              </p>
+            </div>
 
             {/* Rubric Selection */}
             <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
@@ -415,80 +810,272 @@ export default function GradingPage() {
             </div>
 
             {/* Submission Input */}
-            <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">Student Submission</h2>
+            {mode === 'single' ? (
+              <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                <h2 className="text-lg font-semibold text-gray-900 mb-4">Student Submission</h2>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Student Identifier (optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={studentIdentifier}
+                      onChange={(e) => setStudentIdentifier(e.target.value)}
+                      placeholder="e.g., Student #1, John D."
+                      className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teacher-blue/20 focus:border-teacher-blue"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Curriculum Style
+                    </label>
+                    <select
+                      value={curriculumType}
+                      onChange={(e) => setCurriculumType(e.target.value)}
+                      className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teacher-blue/20 focus:border-teacher-blue bg-white"
+                    >
+                      {CURRICULUM_OPTIONS.map(opt => (
+                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                      ))}
+                    </select>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Feedback style will match this curriculum
+                    </p>
+                  </div>
+                </div>
+
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Student Identifier (optional)
+                    Essay / Written Work *
+                  </label>
+                  <textarea
+                    value={submission}
+                    onChange={(e) => setSubmission(e.target.value)}
+                    placeholder="Paste the student's essay or written work here..."
+                    rows={12}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teacher-blue/20 focus:border-teacher-blue resize-none font-mono text-sm"
+                  />
+                  <div className="flex items-center justify-between mt-2 text-sm text-gray-500">
+                    <span>{submission.length.toLocaleString()} characters</span>
+                    {tokenEstimate && (
+                      <span className="flex items-center gap-1">
+                        <Sparkles className="w-4 h-4" />
+                        {isDownloadPricing ? 'Free to generate' : `~${tokenEstimate.estimatedCredits} credits`}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                <h2 className="text-lg font-semibold text-gray-900 mb-4">Batch Submissions</h2>
+
+                <input
+                  ref={csvInputRef}
+                  type="file"
+                  accept=".csv,text/csv"
+                  className="hidden"
+                  onChange={handleCsvFileSelected}
+                />
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Job Name
+                    </label>
+                    <input
+                      type="text"
+                      value={batchName}
+                      onChange={(e) => setBatchName(e.target.value)}
+                      placeholder={`e.g., Week 3 Essays`}
+                      className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teacher-blue/20 focus:border-teacher-blue"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      Leave blank and we will name it for you.
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Curriculum Style
+                    </label>
+                    <select
+                      value={curriculumType}
+                      onChange={(e) => setCurriculumType(e.target.value)}
+                      className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teacher-blue/20 focus:border-teacher-blue bg-white"
+                    >
+                      {CURRICULUM_OPTIONS.map(opt => (
+                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                      ))}
+                    </select>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Feedback style will match this curriculum
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Description (optional)
                   </label>
                   <input
                     type="text"
-                    value={studentIdentifier}
-                    onChange={(e) => setStudentIdentifier(e.target.value)}
-                    placeholder="e.g., Student #1, John D."
+                    value={batchDescription}
+                    onChange={(e) => setBatchDescription(e.target.value)}
+                    placeholder="e.g., Persuasive writing prompt about school uniforms"
                     className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teacher-blue/20 focus:border-teacher-blue"
                   />
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Curriculum Style
-                  </label>
-                  <select
-                    value={curriculumType}
-                    onChange={(e) => setCurriculumType(e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teacher-blue/20 focus:border-teacher-blue bg-white"
-                  >
-                    {CURRICULUM_OPTIONS.map(opt => (
-                      <option key={opt.value} value={opt.value}>{opt.label}</option>
-                    ))}
-                  </select>
-                  <p className="text-xs text-gray-500 mt-1">
-                    Feedback style will match this curriculum
-                  </p>
-                </div>
-              </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Essay / Written Work *
-                </label>
-                <textarea
-                  value={submission}
-                  onChange={(e) => setSubmission(e.target.value)}
-                  placeholder="Paste the student's essay or written work here..."
-                  rows={12}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teacher-blue/20 focus:border-teacher-blue resize-none font-mono text-sm"
-                />
-                <div className="flex items-center justify-between mt-2 text-sm text-gray-500">
-                  <span>{submission.length.toLocaleString()} characters</span>
-                  {tokenEstimate && (
-                    <span className="flex items-center gap-1">
-                      <Sparkles className="w-4 h-4" />
-                      {isDownloadPricing ? 'Free to generate' : `~${tokenEstimate.estimatedCredits} credits`}
+                <div className="flex flex-wrap items-center gap-2 mb-4">
+                  <button
+                    type="button"
+                    onClick={handleCsvImportClick}
+                    className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-sm font-medium"
+                  >
+                    <Upload className="w-4 h-4" />
+                    Import CSV
+                  </button>
+                  <button
+                    type="button"
+                    onClick={downloadBatchCsvTemplate}
+                    className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-sm font-medium"
+                  >
+                    <Download className="w-4 h-4" />
+                    Download template
+                  </button>
+
+                  {csvImportStatus?.message && (
+                    <span
+                      className={`text-sm ${
+                        csvImportStatus.type === 'error'
+                          ? 'text-red-700'
+                          : csvImportStatus.type === 'warning'
+                            ? 'text-yellow-800'
+                            : csvImportStatus.type === 'success'
+                              ? 'text-green-700'
+                              : 'text-gray-600'
+                      }`}
+                    >
+                      {csvImportStatus.message}
                     </span>
                   )}
                 </div>
+
+                <div className="space-y-4">
+                  {batchSubmissions.map((row, idx) => {
+                    const v = getBatchRowValidation(row);
+                    return (
+                      <div key={idx} className="p-4 rounded-xl border border-gray-200 bg-gray-50">
+                        <div className="flex items-center justify-between gap-3 mb-3">
+                          <div className="flex items-center gap-2">
+                            <User className="w-4 h-4 text-gray-500" />
+                            <span className="text-sm font-medium text-gray-800">Student {idx + 1}</span>
+                          </div>
+                          <button
+                            onClick={() => setBatchSubmissions(prev => prev.filter((_, i) => i !== idx))}
+                            disabled={batchSubmissions.length <= 1}
+                            className="p-2 text-gray-400 hover:text-red-600 hover:bg-white rounded-lg disabled:opacity-40 disabled:cursor-not-allowed"
+                            title="Remove"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-xs font-medium text-gray-600 mb-1">
+                              Identifier *
+                            </label>
+                            <input
+                              type="text"
+                              value={row.studentIdentifier}
+                              onChange={(e) => setBatchSubmissions(prev => prev.map((r, i) => i === idx ? { ...r, studentIdentifier: e.target.value } : r))}
+                              placeholder="e.g., Student #12"
+                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teacher-blue/20 focus:border-teacher-blue bg-white"
+                            />
+                          </div>
+                          <div className="md:col-span-2">
+                            <label className="block text-xs font-medium text-gray-600 mb-1">
+                              Submission Text *
+                            </label>
+                            <textarea
+                              value={row.text}
+                              onChange={(e) => setBatchSubmissions(prev => prev.map((r, i) => i === idx ? { ...r, text: e.target.value } : r))}
+                              placeholder="Paste the student's writing here..."
+                              rows={5}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teacher-blue/20 focus:border-teacher-blue resize-none font-mono text-sm bg-white"
+                            />
+                            <div className="flex items-center justify-between mt-1 text-xs text-gray-500">
+                              <span>{(row.text || '').length.toLocaleString()} chars</span>
+                              {v.isReady ? (
+                                <span className="text-green-700 flex items-center gap-1">
+                                  <Check className="w-3.5 h-3.5" />
+                                  Ready
+                                </span>
+                              ) : (
+                                <span className="text-gray-500">
+                                  {v.idLen === 0
+                                    ? 'Identifier required'
+                                    : v.idTooLong
+                                      ? `Identifier max ${BATCH_LIMITS.MAX_IDENTIFIER_CHARS} chars`
+                                      : v.textLen === 0
+                                        ? 'Text required'
+                                        : v.textTooShort
+                                          ? `${BATCH_LIMITS.MIN_TEXT_CHARS}+ chars required`
+                                          : v.textTooLong
+                                            ? `Text max ${BATCH_LIMITS.MAX_TEXT_CHARS.toLocaleString()} chars`
+                                            : 'Fix fields to continue'}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  <button
+                    onClick={() => setBatchSubmissions(prev => [...prev, { studentIdentifier: '', text: '' }])}
+                    disabled={batchSubmissions.length >= BATCH_LIMITS.MAX_SUBMISSIONS}
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Add Student {batchSubmissions.length >= BATCH_LIMITS.MAX_SUBMISSIONS ? `(max ${BATCH_LIMITS.MAX_SUBMISSIONS})` : ''}
+                  </button>
+
+                  <div className="flex items-center justify-between text-sm text-gray-600">
+                    <span>{validBatchCount} submission{validBatchCount === 1 ? '' : 's'} ready</span>
+                    {tokenEstimate && validBatchCount > 0 && (
+                      <span className="flex items-center gap-1">
+                        <Sparkles className="w-4 h-4" />
+                        {isDownloadPricing
+                          ? 'Free to generate'
+                          : `~${estimatedCreditsPerSubmission} credits each (${estimatedCreditsTotal} total)`}
+                      </span>
+                    )}
+                  </div>
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Grade Button */}
             <div className="flex items-center justify-end gap-4">
               <button
                 onClick={handleGrade}
-                disabled={grading || !selectedRubricId || !submission.trim()}
+                disabled={grading || !selectedRubricId || (mode === 'single' ? !submission.trim() : validBatchCount === 0)}
                 className="inline-flex items-center gap-2 px-6 py-3 bg-teacher-blue text-white rounded-lg font-medium hover:bg-teacher-blue/90 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
               >
                 {grading ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin" />
-                    Grading...
+                    {mode === 'single' ? 'Grading...' : 'Starting Batch...'}
                   </>
                 ) : (
                   <>
                     <Sparkles className="w-5 h-5" />
-                    Grade Submission
+                    {mode === 'single' ? 'Grade Submission' : 'Start Batch Grading'}
                   </>
                 )}
               </button>
@@ -603,6 +1190,7 @@ export default function GradingPage() {
             </div>
           </div>
         </div>
+        )}
 
         {/* Credit Modal */}
         <TeacherCreditLimitModal

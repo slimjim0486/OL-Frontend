@@ -32,7 +32,6 @@ import ToolkitSection from './ToolkitSection';
 import UtilityCard from './UtilityCard';
 import FeatureAnnouncementBanner from '../FeatureAnnouncementBanner';
 import TeacherTutorial from '../TeacherTutorial';
-
 const BentoDashboard = () => {
   const { t } = useTranslation('teacher');
   const { teacher, needsEmailVerification, resendVerificationLink } = useTeacherAuth();

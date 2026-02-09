@@ -136,19 +136,29 @@ const BrainstormPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-
 const BrainstormHistoryPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/BrainstormHistoryPage'));
 const GamesPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/GamesPage'));
 
+// Teacher Pages - AI Agent
+const AgentSetupPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-agent" */ './pages/teacher/AgentSetupPage'));
+const AgentChatPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-agent" */ './pages/teacher/AgentChatPage'));
+const WeeklyPrepPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-agent" */ './pages/teacher/WeeklyPrepPage'));
+const WeeklyPrepReviewPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-agent" */ './pages/teacher/WeeklyPrepReviewPage'));
+const CommunicationsPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-agent" */ './pages/teacher/CommunicationsPage'));
+const StandardsCoveragePage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-agent" */ './pages/teacher/StandardsCoveragePage'));
+const ReviewSummariesPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-agent" */ './pages/teacher/ReviewSummariesPage'));
+
 // Teacher Pages - Grading (commented out pending UX review)
-// const RubricsPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-grading" */ './pages/teacher/RubricsPage'));
-// const RubricBuilderPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-grading" */ './pages/teacher/RubricBuilderPage'));
-// const GradingPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-grading" */ './pages/teacher/GradingPage'));
-// const SubmissionReviewPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-grading" */ './pages/teacher/SubmissionReviewPage'));
-// const GradingJobPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-grading" */ './pages/teacher/GradingJobPage'));
+const RubricsPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-grading" */ './pages/teacher/RubricsPage'));
+const RubricBuilderPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-grading" */ './pages/teacher/RubricBuilderPage'));
+const GradingPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-grading" */ './pages/teacher/GradingPage'));
+const SubmissionReviewPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-grading" */ './pages/teacher/SubmissionReviewPage'));
+const GradingJobPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-grading" */ './pages/teacher/GradingJobPage'));
 
 // Teacher Pages - Settings & Billing
 const TeacherUsagePage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-settings" */ './pages/teacher/TeacherUsagePage'));
 const TeacherBillingPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-billing" */ './pages/teacher/TeacherBillingPage'));
 const TeacherSettingsPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-settings" */ './pages/teacher/TeacherSettingsPage'));
 const TeacherHelpPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-settings" */ './pages/teacher/TeacherHelpPage'));
-const TeacherGradingPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/TeacherGradingPage'));
+// Note: legacy "coming soon" grading landing page retained but not routed.
+// const TeacherGradingPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/TeacherGradingPage'));
 const GoogleDriveCallbackPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/GoogleDriveCallbackPage'));
 const GoogleAuthCallbackPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-auth" */ './pages/teacher/GoogleAuthCallbackPage'));
 const SamplePreviewPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/SamplePreviewPage'));
@@ -693,6 +703,78 @@ const teacherRoutes = [
         ),
     },
 
+    // AI Agent
+    {
+        path: 'agent/setup',
+        element: (
+            <ProtectedTeacherRoute>
+                <AgentSetupPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'agent/chat',
+        element: (
+            <ProtectedTeacherRoute>
+                <AgentChatPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'agent/chat/:sessionId',
+        element: (
+            <ProtectedTeacherRoute>
+                <AgentChatPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'agent/weekly-prep',
+        element: (
+            <ProtectedTeacherRoute>
+                <WeeklyPrepPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'agent/weekly-prep/:id',
+        element: (
+            <ProtectedTeacherRoute>
+                <WeeklyPrepReviewPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // Communications
+    {
+        path: 'communications',
+        element: (
+            <ProtectedTeacherRoute>
+                <CommunicationsPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // Standards Coverage Dashboard
+    {
+        path: 'agent/standards',
+        element: (
+            <ProtectedTeacherRoute>
+                <StandardsCoveragePage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // Review Summaries
+    {
+        path: 'agent/reviews',
+        element: (
+            <ProtectedTeacherRoute>
+                <ReviewSummariesPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
     // Usage Stats
     {
         path: 'usage',
@@ -713,55 +795,55 @@ const teacherRoutes = [
         ),
     },
 
-    // Grading feature - commented out pending UX review
-    // {
-    //     path: 'rubrics',
-    //     element: (
-    //         <ProtectedTeacherRoute>
-    //             <RubricsPage />
-    //         </ProtectedTeacherRoute>
-    //     ),
-    // },
-    // {
-    //     path: 'rubrics/new',
-    //     element: (
-    //         <ProtectedTeacherRoute>
-    //             <RubricBuilderPage />
-    //         </ProtectedTeacherRoute>
-    //     ),
-    // },
-    // {
-    //     path: 'rubrics/:rubricId',
-    //     element: (
-    //         <ProtectedTeacherRoute>
-    //             <RubricBuilderPage />
-    //         </ProtectedTeacherRoute>
-    //     ),
-    // },
-    // {
-    //     path: 'grading',
-    //     element: (
-    //         <ProtectedTeacherRoute>
-    //             <GradingPage />
-    //         </ProtectedTeacherRoute>
-    //     ),
-    // },
-    // {
-    //     path: 'grading/submissions/:submissionId',
-    //     element: (
-    //         <ProtectedTeacherRoute>
-    //             <SubmissionReviewPage />
-    //         </ProtectedTeacherRoute>
-    //     ),
-    // },
-    // {
-    //     path: 'grading/jobs/:jobId',
-    //     element: (
-    //         <ProtectedTeacherRoute>
-    //             <GradingJobPage />
-    //         </ProtectedTeacherRoute>
-    //     ),
-    // },
+    // Grading (Phase 5)
+    {
+        path: 'rubrics',
+        element: (
+            <ProtectedTeacherRoute>
+                <RubricsPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'rubrics/new',
+        element: (
+            <ProtectedTeacherRoute>
+                <RubricBuilderPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'rubrics/:rubricId',
+        element: (
+            <ProtectedTeacherRoute>
+                <RubricBuilderPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'grading',
+        element: (
+            <ProtectedTeacherRoute>
+                <GradingPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'grading/submissions/:submissionId',
+        element: (
+            <ProtectedTeacherRoute>
+                <SubmissionReviewPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'grading/jobs/:jobId',
+        element: (
+            <ProtectedTeacherRoute>
+                <GradingJobPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
 
     // Settings
     {

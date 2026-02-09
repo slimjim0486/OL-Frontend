@@ -344,7 +344,12 @@
     "subPlans": "Sub Plans",
     "iepGoals": "IEP Goals",
     "grading": "Grading",
-    "settings": "Settings"
+    "settings": "Settings",
+    "aiAssistant": "AI Assistant",
+    "weeklyPrep": "Weekly Prep",
+    "communications": "Communications",
+    "standards": "Standards",
+    "reviews": "Reviews"
   },
   "content": {
     "title": "My Content",
@@ -560,6 +565,7 @@
     "tabs": {
       "profile": "Profile",
       "referral": "Referral",
+      "assistant": "AI Assistant",
       "security": "Security",
       "notifications": "Notifications",
       "account": "Account"
@@ -852,5 +858,204 @@
     "unlimitedTrial": "Unlimited Trial",
     "trialActive": "Active now",
     "trialTooltip": "View plans & billing"
+  },
+  "agent": {
+    "title": "AI Teaching Assistant",
+    "setup": {
+      "title": "Set Up Your AI Assistant",
+      "subtitle": "I'll learn about your classroom to create personalized content",
+      "skipForNow": "Skip for now",
+      "steps": {
+        "identity": "About You",
+        "classroom": "Classroom",
+        "curriculum": "Curriculum",
+        "confirmation": "Ready"
+      },
+      "complete": "Setup Complete",
+      "completeDescription": "Your AI assistant is ready to help!"
+    },
+    "chat": {
+      "title": "AI Assistant",
+      "newChat": "New Chat",
+      "placeholder": "Ask me anything or request content...",
+      "emptyTitle": "Hi! I'm your AI teaching assistant",
+      "emptyDescription": "I can plan your week and create lessons, quizzes, flashcards, and more — all tailored to your classroom. What would you like to work on?",
+      "planMyWeek": "Plan my week",
+      "openWeeklyPrep": "Open Weekly Prep",
+      "tryThese": "Or try:",
+      "suggestions": {
+        "lesson": "Create a lesson plan",
+        "quiz": "Generate a quiz",
+        "flashcards": "Make flashcards",
+        "subPlan": "Create a sub plan",
+        "iep": "Write IEP goals",
+        "weeklyPlan": "Help me plan this week"
+      },
+      "actions": {
+        "approve": "Approve",
+        "edit": "Edit",
+        "regenerate": "Regenerate"
+      },
+      "typing": "Thinking..."
+    },
+    "dashboard": {
+      "greeting": {
+        "morning": "Good morning",
+        "afternoon": "Good afternoon",
+        "evening": "Good evening"
+      },
+      "quickChat": "Quick Chat",
+      "suggestions": "Suggestions for You",
+      "recentChats": "Recent Conversations",
+      "noChats": "No conversations yet",
+      "quickTools": "Quick Tools"
+    },
+    "quickActions": {
+      "week": "Plan My Week",
+      "lesson": "Lesson",
+      "quiz": "Quiz",
+      "flashcards": "Flashcards",
+      "subPlan": "Sub Plan",
+      "iep": "IEP Goals"
+    },
+    "sessions": {
+      "untitled": "Untitled chat",
+      "deleteConfirm": "Delete this conversation?",
+      "noSessions": "No conversations yet"
+    },
+    "content": {
+      "lesson": "Lesson",
+      "quiz": "Quiz",
+      "flashcards": "Flashcards",
+      "subPlan": "Sub Plan",
+      "iep": "IEP Goals"
+    },
+    "feedback": {
+      "approved": "Content approved",
+      "regenerating": "Regenerating...",
+      "editMode": "Edit mode"
+    }
+  },
+  "weeklyPrep": {
+    "title": "Weekly Prep",
+    "subtitle": "AI-generated weekly material packages for your classes",
+    "planMyWeek": "Plan My Week",
+    "materials": "materials",
+    "approved": "approved",
+    "approveAll": "Approve All",
+    "allApproved": "All Approved",
+    "allDays": "All Days",
+    "notFound": "Weekly prep not found.",
+    "editPrompt": "Add a note for this material (optional):",
+    "generatingTitle": "Planning your week...",
+    "generatingDescription": "This usually takes 2-3 minutes. Materials will appear as they are generated.",
+    "generatingMaterial": "Generating...",
+    "failedMessage": "This material failed to generate. Try regenerating it.",
+    "noContent": "No content available for this version.",
+    "empty": {
+      "title": "No weekly preps yet",
+      "description": "Click \"Plan My Week\" to generate a full week of differentiated materials tailored to your classroom."
+    },
+    "progress": {
+      "generating": "Generating materials...",
+      "ready": "Materials ready for review",
+      "failed": "{{count}} material(s) failed to generate"
+    },
+    "statusLabels": {
+      "GENERATING": "Generating...",
+      "READY": "Ready for Review",
+      "REVIEWING": "In Review",
+      "APPROVED": "Approved",
+      "FAILED": "Failed"
+    },
+    "status": {
+      "PENDING": "Pending",
+      "GENERATING": "Generating...",
+      "GENERATED": "Ready",
+      "APPROVED": "Approved",
+      "EDITED": "Edited",
+      "REGENERATING": "Regenerating...",
+      "FAILED": "Failed"
+    },
+    "days": {
+      "0": "Monday",
+      "1": "Tuesday",
+      "2": "Wednesday",
+      "3": "Thursday",
+      "4": "Friday"
+    },
+    "dayShort": {
+      "0": "Mon",
+      "1": "Tue",
+      "2": "Wed",
+      "3": "Thu",
+      "4": "Fri"
+    },
+    "materialTypes": {
+      "WARM_UP": "Warm-Up",
+      "LESSON": "Lesson",
+      "WORKSHEET": "Worksheet",
+      "EXIT_TICKET": "Exit Ticket",
+      "QUIZ": "Quiz",
+      "FLASHCARDS": "Flashcards",
+      "ACTIVITY": "Activity",
+      "HOMEWORK": "Homework"
+    },
+    "diff": {
+      "base": "Base",
+      "above": "Above Grade",
+      "onLevel": "On Level",
+      "below": "Below Grade",
+      "ellScaffolding": "ELL"
+    },
+    "audioUpdate": "Parent Audio Update",
+    "audioDescription": "Auto-generated audio summary for parents",
+    "generateAudio": "Generate Audio",
+    "generatingAudio": "Generating...",
+    "regenerateAudio": "Regenerate",
+    "showScript": "Show script",
+    "hideScript": "Hide script"
+  },
+  "communications": {
+    "title": "Communications",
+    "subtitle": "Generate parent emails and report card comments",
+    "new": "New",
+    "parentEmails": "Parent Emails",
+    "reportComments": "Report Comments",
+    "newEmail": "New Parent Email",
+    "newComments": "New Report Card Comments",
+    "topic": "Topic / What to communicate",
+    "topicPlaceholder": "e.g., Math progress update, field trip reminder, behavior concern...",
+    "tone": "Tone",
+    "subject": "Subject",
+    "performanceLevel": "Performance Level",
+    "commentCount": "Number of Comments",
+    "includeGoals": "Include improvement goals",
+    "generating": "Generating...",
+    "generateEmail": "Generate Email",
+    "generateComments": "Generate Comments",
+    "noEmails": "No parent emails yet",
+    "noComments": "No report comments yet",
+    "getStarted": "Click \"New\" to generate your first one.",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "delete": "Delete",
+    "confirmDelete": "Delete this communication?"
+  },
+  "standards": {
+    "title": "Standards Coverage",
+    "subtitle": "Track your progress across all curriculum standards",
+    "noData": "No curriculum data yet",
+    "noDataHint": "Set up your curriculum in the AI Assistant to see standards coverage."
+  },
+  "reviews": {
+    "title": "Teaching Reviews",
+    "subtitle": "Monthly and yearly summaries of your teaching activity",
+    "generateMonthly": "Monthly Review",
+    "generateYearly": "Yearly Review",
+    "generateFirst": "Generate Monthly Review",
+    "noReviews": "No reviews yet",
+    "noReviewsHint": "Generate your first monthly review to see insights about your teaching.",
+    "confirmDelete": "Delete this review?"
   }
 }

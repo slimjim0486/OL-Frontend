@@ -32,6 +32,11 @@ import {
   Gamepad2,
   Compass,
   Share2,
+  Bot,
+  Calendar,
+  Mail,
+  BarChart3,
+  FileBarChart,
 } from 'lucide-react';
 
 const getCurriculumBadge = (curriculum) => {
@@ -123,17 +128,28 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
         { icon: Layers, label: t('create.options.flashcards.title'), path: buildPath('/teacher/flashcards') },
       ],
     },
-    // Grading feature - commented out pending UX review
-    // {
-    //   section: t('sidebar.sections.grading', 'Grading'),
-    //   items: [
-    //     { icon: Sparkles, label: t('nav.aiGrader', 'AI Grader'), path: buildPath('/teacher/grading'), badge: t('sidebar.badges.new') },
-    //     { icon: GraduationCap, label: t('nav.rubrics', 'Rubrics'), path: buildPath('/teacher/rubrics') },
-    //   ],
-    // },
+    {
+      section: t('sidebar.sections.grading', 'Grading'),
+      items: [
+        { icon: Sparkles, label: t('nav.aiGrader', 'AI Grader'), path: buildPath('/teacher/grading'), badge: t('sidebar.badges.new') },
+        { icon: GraduationCap, label: t('nav.rubrics', 'Rubrics'), path: buildPath('/teacher/rubrics') },
+      ],
+    },
     {
       section: t('sidebar.sections.teacherTools'),
       items: [
+        {
+          icon: Bot,
+          label: t('nav.aiAssistant', 'AI Assistant'),
+          path: buildPath('/teacher/agent/chat'),
+          badge: t('sidebar.badges.new'),
+        },
+        {
+          icon: Calendar,
+          label: t('nav.weeklyPrep', 'Weekly Prep'),
+          path: buildPath('/teacher/agent/weekly-prep'),
+          badge: t('sidebar.badges.new'),
+        },
         {
           icon: Sparkles,
           label: t('nav.brainstorm', 'Brainstorm'),
@@ -141,6 +157,17 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
           badge: getCurriculumBadge(teacher?.preferredCurriculum) || t('sidebar.badges.new'),
         },
         { icon: Gamepad2, label: t('nav.games', 'Games'), path: buildPath('/teacher/games'), badge: t('sidebar.badges.new') },
+        { icon: Mail, label: t('nav.communications', 'Communications'), path: buildPath('/teacher/communications') },
+        {
+          icon: BarChart3,
+          label: t('nav.standards', 'Standards'),
+          path: buildPath('/teacher/agent/standards'),
+        },
+        {
+          icon: FileBarChart,
+          label: t('nav.reviews', 'Reviews'),
+          path: buildPath('/teacher/agent/reviews'),
+        },
         { icon: Mic, label: t('nav.audioUpdates'), path: buildPath('/teacher/audio-updates') },
         { icon: ClipboardList, label: t('nav.subPlans'), path: buildPath('/teacher/sub-plans') },
         { icon: Target, label: t('nav.iepGoals'), path: buildPath('/teacher/iep-goals') },

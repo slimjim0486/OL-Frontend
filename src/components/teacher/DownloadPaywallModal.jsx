@@ -26,10 +26,24 @@ const DownloadPaywallModal = ({
   loading = false,
 }) => {
   const [plan, setPlan] = useState('annual');
+  const [subscriptionTier, setSubscriptionTier] = useState('BASIC'); // 'BASIC' | 'PROFESSIONAL'
   const pdfPrice = prices?.pdf ?? 199;
   const bundlePrice = prices?.bundle ?? 299;
-  const monthlyPrice = prices?.subscription_monthly ?? 1499;
-  const annualPrice = prices?.subscription_annual ?? 9900;
+
+  const isPro = subscriptionTier === 'PROFESSIONAL';
+  const monthlyPrice = isPro
+    ? (prices?.pro_subscription_monthly ?? 2999)
+    : (prices?.subscription_monthly ?? 1499);
+  const annualPrice = isPro
+    ? (prices?.pro_subscription_annual ?? 23988)
+    : (prices?.subscription_annual ?? 11988);
+
+  const savingsPct =
+    typeof monthlyPrice === 'number' && typeof annualPrice === 'number' && monthlyPrice > 0
+      ? Math.max(0, Math.round((1 - annualPrice / (monthlyPrice * 12)) * 100))
+      : null;
+  const annualEquivalentMonthly =
+    typeof annualPrice === 'number' ? Math.round(annualPrice / 12) : null;
 
   const pdfDisabled = requiredProduct === 'BUNDLE';
   const pdfOwned = access?.hasPdf;
@@ -147,16 +161,46 @@ const DownloadPaywallModal = ({
                   <div>
                     <h3 className="font-semibold text-teacher-ink flex items-center gap-2">
                       <Sparkles className="w-4 h-4 text-teacher-chalk" />
-                      Unlimited downloads
+                      Subscription
                     </h3>
-                    <p className="text-xs text-teacher-inkLight mt-1">Download everything, anytime.</p>
+                    <p className="text-xs text-teacher-inkLight mt-1">
+                      Download everything, anytime. Upgrade to Pro for grading + audio updates.
+                    </p>
                   </div>
                   <div className="text-xs text-teacher-sage font-semibold">Cancel anytime</div>
                 </div>
 
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => setSubscriptionTier('BASIC')}
+                    className={`rounded-xl border-2 px-3 py-2 text-left transition ${
+                      subscriptionTier === 'BASIC'
+                        ? 'border-teacher-chalk bg-white shadow-sm'
+                        : 'border-teacher-ink/10 hover:border-teacher-ink/30'
+                    }`}
+                    disabled={loading}
+                  >
+                    <div className="text-xs text-teacher-inkLight">Teacher</div>
+                    <div className="text-sm font-semibold text-teacher-ink">Unlimited downloads</div>
+                  </button>
+
+                  <button
+                    onClick={() => setSubscriptionTier('PROFESSIONAL')}
+                    className={`rounded-xl border-2 px-3 py-2 text-left transition ${
+                      subscriptionTier === 'PROFESSIONAL'
+                        ? 'border-teacher-gold bg-white shadow-sm'
+                        : 'border-teacher-ink/10 hover:border-teacher-ink/30'
+                    }`}
+                    disabled={loading}
+                  >
+                    <div className="text-xs text-teacher-inkLight">Teacher Pro</div>
+                    <div className="text-sm font-semibold text-teacher-ink">Grading + audio</div>
+                  </button>
+                </div>
+
                 <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
-                    onClick={() => { setPlan('monthly'); onSubscribe?.('monthly'); }}
+                    onClick={() => { setPlan('monthly'); onSubscribe?.(subscriptionTier, 'monthly'); }}
                     className={`rounded-xl border-2 px-4 py-3 text-left transition ${
                       plan === 'monthly'
                         ? 'border-teacher-chalk bg-white shadow-sm'
@@ -169,7 +213,7 @@ const DownloadPaywallModal = ({
                   </button>
 
                   <button
-                    onClick={() => { setPlan('annual'); onSubscribe?.('annual'); }}
+                    onClick={() => { setPlan('annual'); onSubscribe?.(subscriptionTier, 'annual'); }}
                     className={`rounded-xl border-2 px-4 py-3 text-left transition relative ${
                       plan === 'annual'
                         ? 'border-teacher-chalk bg-white shadow-sm'
@@ -177,17 +221,27 @@ const DownloadPaywallModal = ({
                     }`}
                     disabled={loading}
                   >
-                    <span className="absolute -top-2 right-3 text-[10px] font-bold bg-teacher-chalk text-white px-2 py-0.5 rounded-full">
-                      Save 45%
-                    </span>
+                    {typeof savingsPct === 'number' && savingsPct > 0 && (
+                      <span className="absolute -top-2 right-3 text-[10px] font-bold bg-teacher-chalk text-white px-2 py-0.5 rounded-full">
+                        Save {savingsPct}%
+                      </span>
+                    )}
                     <div className="text-xs text-teacher-inkLight">Annual</div>
                     <div className="font-semibold text-teacher-ink">{formatPrice(annualPrice)}/yr</div>
-                    <div className="text-[11px] text-teacher-inkLight">$8.25/mo equivalent</div>
+                    {typeof annualEquivalentMonthly === 'number' && (
+                      <div className="text-[11px] text-teacher-inkLight">
+                        {formatPrice(annualEquivalentMonthly)}/mo equivalent
+                      </div>
+                    )}
                   </button>
                 </div>
 
                 <ul className="mt-4 space-y-1 text-xs text-teacher-ink">
-                  {['Unlimited downloads (all formats)', 'All answer keys + infographics', 'Slides + PowerPoint exports'].map((item) => (
+                  {(
+                    subscriptionTier === 'PROFESSIONAL'
+                      ? ['Unlimited downloads (all formats)', 'AI grading + batch processing', 'Audio class updates', 'Advanced analytics + handover PDF']
+                      : ['Unlimited downloads (all formats)', 'All answer keys + infographics', 'Google Slides + PowerPoint exports']
+                  ).map((item) => (
                     <li key={item} className="flex items-center gap-2">
                       <Check className="w-3.5 h-3.5 text-teacher-sage" />
                       <span>{item}</span>

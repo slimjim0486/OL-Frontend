@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
+import { agentAPI } from '../../services/api/agentAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { Plus } from 'lucide-react';
 import { SuggestionBox } from '../../components/SuggestionBox';
@@ -18,6 +19,10 @@ import { SuggestionBox } from '../../components/SuggestionBox';
 // Bento Dashboard Components
 import TeacherLayoutBento from '../../components/teacher/TeacherLayoutBento';
 import { BentoDashboard } from '../../components/teacher/bento';
+
+// Agent Dashboard (behind feature flag)
+import AgentDashboard from '../../components/teacher/agent/AgentDashboard';
+import { useFeatureFlags } from '../../hooks/useFeatureFlags';
 
 // Classic Dashboard Components (for fallback/toggle)
 import TeacherLayout from '../../components/teacher/TeacherLayout';
@@ -51,6 +56,24 @@ const TeacherDashboardPage = () => {
   };
 
   const [useBentoDashboard, setUseBentoDashboard] = useState(getInitialDashboardStyle);
+  const { isEnabled: isFeatureEnabled } = useFeatureFlags();
+
+  // Check if agent is enabled and teacher has completed onboarding
+  const [showAgentDashboard, setShowAgentDashboard] = useState(false);
+  useEffect(() => {
+    if (!isFeatureEnabled('TEACHER_AGENT_ENABLED')) return;
+    const checkAgent = async () => {
+      try {
+        const res = await agentAPI.getAgent();
+        if (res.agent?.onboardingComplete) {
+          setShowAgentDashboard(true);
+        }
+      } catch {
+        // Agent not set up — use classic dashboard
+      }
+    };
+    checkAgent();
+  }, [isFeatureEnabled]);
 
   // Toggle dashboard style (for future use with a toggle button)
   const toggleDashboardStyle = () => {
@@ -62,6 +85,16 @@ const TeacherDashboardPage = () => {
       // localStorage not available
     }
   };
+
+  // Render Agent Dashboard (feature flagged)
+  if (showAgentDashboard) {
+    return (
+      <TeacherLayoutBento>
+        <AgentDashboard teacher={teacher} />
+        <SuggestionBox variant="teacher" />
+      </TeacherLayoutBento>
+    );
+  }
 
   // Render Bento Dashboard
   if (useBentoDashboard) {

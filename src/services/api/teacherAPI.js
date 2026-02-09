@@ -313,7 +313,8 @@ async function teacherRequest(endpoint, options = {}, retryCount = 0) {
 
       const error = new Error(userMessage);
       error.status = response.status;
-      error.code = response.status === 402 ? 'QUOTA_EXCEEDED' : undefined;
+      const apiCode = typeof errorData.code === 'string' ? errorData.code : undefined;
+      error.code = apiCode || (response.status === 402 ? 'QUOTA_EXCEEDED' : undefined);
       error.data = errorData;
       throw error;
     }
@@ -745,6 +746,22 @@ export const teacherAPI = {
     return teacherRequest('/subscription/checkout', {
       method: 'POST',
       body: JSON.stringify({
+        tier: 'BASIC',
+        plan,
+        successUrl,
+        cancelUrl,
+      }),
+    });
+  },
+
+  /**
+   * Create checkout session for Teacher Pro subscription
+   */
+  createTeacherProCheckout: async (plan, successUrl, cancelUrl) => {
+    return teacherRequest('/subscription/checkout', {
+      method: 'POST',
+      body: JSON.stringify({
+        tier: 'PROFESSIONAL',
         plan,
         successUrl,
         cancelUrl,
@@ -1360,8 +1377,11 @@ export const teacherAPI = {
 
         const error = new Error(userMessage);
         error.status = response.status;
-        // Set QUOTA_EXCEEDED code for 402 responses
-        if (response.status === 402) {
+        const apiCode = typeof errorData.code === 'string' ? errorData.code : undefined;
+        // Preserve server-provided codes (e.g., PRO_REQUIRED), otherwise fall back to quota semantics.
+        if (apiCode) {
+          error.code = apiCode;
+        } else if (response.status === 402) {
           error.code = 'QUOTA_EXCEEDED';
         }
         throw error;
@@ -2332,13 +2352,14 @@ export const teacherAPI = {
    * @param {Object} options - { format: 'csv' | 'json', includeOriginalText, includeTeacherNotes }
    */
   exportGradingResults: async (jobId, options) => {
+    const token = teacherTokenManager.getAccessToken();
     const response = await fetch(
       `${API_BASE_URL}/api/teacher/grading/jobs/${jobId}/export`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${teacherTokenManager.getAccessToken()}`,
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         credentials: 'include',
         body: JSON.stringify(options),

@@ -247,7 +247,7 @@ const ExportOptionsCard = ({
   onExportPPTX,
   onExportDrive,
 }) => {
-  const isLesson = contentType === 'LESSON';
+  const canExportPptx = contentType === 'LESSON' || contentType === 'FLASHCARD_DECK';
   const isCheckingPdf = checkingDownloadAccess && checkingDownloadType === 'pdf';
   const isCheckingPptx = checkingDownloadAccess && checkingDownloadType === 'pptx';
   const isCheckingDrive = checkingDownloadAccess && checkingDownloadType === 'drive';
@@ -287,7 +287,7 @@ const ExportOptionsCard = ({
             <span style={styles.generateHint}>Print-ready document</span>
           </span>
         </button>
-        {isLesson && (
+        {canExportPptx && (
           <button
             onClick={onExportPPTX}
             style={styles.generateButton}
@@ -1777,15 +1777,16 @@ export default function ContentEditorPage() {
     }
   };
 
-  const handlePaywallSubscribe = async (plan) => {
+  const handlePaywallSubscribe = async (tierOrPlan, maybePlan) => {
     setPaywallLoading(true);
     try {
       const redirectUrl = buildCheckoutReturnUrl({ success: false });
-      const response = await teacherAPI.createUnlimitedCheckout(
-        plan,
-        redirectUrl,
-        redirectUrl
-      );
+      const resolvedTier = typeof maybePlan === 'string' ? tierOrPlan : 'BASIC';
+      const resolvedPlan = typeof maybePlan === 'string' ? maybePlan : tierOrPlan;
+
+      const response = resolvedTier === 'PROFESSIONAL'
+        ? await teacherAPI.createTeacherProCheckout(resolvedPlan, redirectUrl, redirectUrl)
+        : await teacherAPI.createUnlimitedCheckout(resolvedPlan, redirectUrl, redirectUrl);
       const url = response.data?.url || response.url;
       if (url) {
         window.location.href = url;

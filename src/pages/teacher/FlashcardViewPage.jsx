@@ -811,15 +811,16 @@ const FlashcardViewPage = () => {
     }
   };
 
-  const handlePaywallSubscribe = async (plan) => {
+  const handlePaywallSubscribe = async (tierOrPlan, maybePlan) => {
     setPaywallLoading(true);
     try {
       const redirectUrl = buildCheckoutReturnUrl({ success: false });
-      const response = await teacherAPI.createUnlimitedCheckout(
-        plan,
-        redirectUrl,
-        redirectUrl
-      );
+      const resolvedTier = typeof maybePlan === 'string' ? tierOrPlan : 'BASIC';
+      const resolvedPlan = typeof maybePlan === 'string' ? maybePlan : tierOrPlan;
+
+      const response = resolvedTier === 'PROFESSIONAL'
+        ? await teacherAPI.createTeacherProCheckout(resolvedPlan, redirectUrl, redirectUrl)
+        : await teacherAPI.createUnlimitedCheckout(resolvedPlan, redirectUrl, redirectUrl);
       const url = response.data?.url || response.url;
       if (url) {
         window.location.href = url;

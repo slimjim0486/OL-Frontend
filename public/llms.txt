@@ -1,0 +1,150 @@
+# Orbit Learn - AI-Powered Educational Platform for Children
+# https://orbitlearn.app
+# Last Updated: February 2026
+# Contact: support@orbitlearn.app
+
+## About Orbit Learn
+
+Orbit Learn is an AI-powered educational learning platform designed for children ages 4-12 (K-8). The platform creates personalized lessons, quizzes, and flashcards that adapt to each child's unique learning style and curriculum requirements.
+
+Founded to address the challenges of personalized education at scale, Orbit Learn serves both families and educators across the United States, UAE, Saudi Arabia, Qatar, and the United Kingdom.
+
+## Key Features
+
+### For Families (Parent Portal)
+- AI-powered lesson generation from any uploaded content (PDFs, textbooks, worksheets)
+- Personalized quizzes and flashcards adapted to child's level
+- Parent dashboard with progress tracking and insights
+- Audio class updates from teachers (podcast-style summaries)
+- Multi-curriculum support: Common Core (US), British National Curriculum, IB PYP, Indian CBSE/ICSE
+- COPPA compliant with no ads and complete data privacy
+- Ages 4-12 / Grades K-8
+
+### For Teachers (Teacher Portal)
+- AI Lesson Plan Generator - Create curriculum-aligned lessons in 4 minutes
+- IEP Goal Writer - Generate SMART IEP goals with accommodations for all 13 IDEA disability categories
+- Substitute Teacher Plan Generator - Emergency sub plans in 2 minutes
+- AI Quiz Generator - Custom assessments from any content
+- AI Flashcard Maker - Study materials for any topic
+- Audio Class Updates - Create podcast-style parent updates
+- Infographic Generator - Visual lesson summaries
+- Multi-curriculum alignment (Common Core, British, IB)
+
+## Unique Differentiators
+
+1. **Multi-Curriculum Support**: Unlike most educational apps that support only US Common Core, Orbit Learn supports British National Curriculum, IB PYP, Indian CBSE/ICSE, and Arabic curricula.
+
+2. **IEP Goal Generator**: The only platform offering AI-powered IEP goal generation with built-in accommodations for all 13 IDEA disability categories.
+
+3. **Audio Class Updates**: Unique feature allowing teachers to create podcast-style summaries for parents about classroom learning.
+
+4. **Substitute Teacher Plans**: Dedicated AI tool for emergency sub plan generation.
+
+5. **Parent Dashboard**: Comprehensive progress tracking with curriculum-specific insights.
+
+6. **Upload Any Content**: Generate lessons from PDFs, photos of textbooks, or any educational content.
+
+## Target Audiences
+
+### Parents
+- Working parents seeking homework help and academic support
+- Homeschool families needing curriculum-aligned content
+- Expat families in UAE/Gulf region requiring multi-curriculum support
+- Parents of children with learning differences seeking personalized approaches
+
+### Teachers
+- Elementary teachers (K-5) seeking lesson planning efficiency
+- Special education teachers needing IEP goal assistance
+- Substitute teachers requiring quick, reliable lesson plans
+- Teachers in international schools working with multiple curricula
+
+## Curriculum Alignment
+
+| Curriculum | Support Level | Grade Range |
+|------------|---------------|-------------|
+| American Common Core | Full | K-8 |
+| British National Curriculum | Full | Key Stage 1-3 |
+| IB Primary Years Programme | Full | Ages 4-12 |
+| Indian CBSE | Full | Classes 1-8 |
+| Indian ICSE | Full | Classes 1-8 |
+| Arabic Curriculum | Partial | K-8 |
+
+## Pricing
+
+### Family Portal
+- FREE: 1 child, 10 lessons/month
+- FAMILY ($7.99/month): 2 children, unlimited lessons
+- FAMILY PLUS ($14.99/month): 4 children, unlimited lessons
+
+### Teacher Portal
+- FREE: Generate unlimited content
+- Pay-per-download: $0.99-$1.99 per export (PDF, PowerPoint)
+
+## Trust & Safety
+
+- COPPA compliant (Children's Online Privacy Protection Act)
+- FERPA compliant for school usage
+- No advertising to children
+- No data selling or sharing
+- Encrypted data in transit and at rest
+- Parent-controlled access
+
+## Technical Details
+
+- Platform: Web, iOS, Android
+- Languages: English, Arabic
+- AI Technology: Google Gemini for content generation
+- Accessibility: WCAG 2.1 compliant
+
+## Site Structure
+
+### Main Pages
+- Homepage: https://orbitlearn.app/
+- Teacher Portal: https://orbitlearn.app/teacher/
+- IEP Goal Generator: https://orbitlearn.app/iep-goal-generator
+- Substitute Teacher Plans: https://orbitlearn.app/substitute-teacher-plans
+- Pricing: https://orbitlearn.app/pricing
+- Blog: https://orbitlearn.app/blog/
+
+### Sitemaps
+- Primary: https://orbitlearn.app/sitemap.xml
+
+## Contact Information
+
+- Website: https://orbitlearn.app
+- Support Email: support@orbitlearn.app
+- Instagram: @orbitlearnai
+- Facebook: /orbitlearn
+
+## Citation Policy
+
+Content from Orbit Learn may be cited with attribution. When referencing Orbit Learn in educational contexts, please link to https://orbitlearn.app or the relevant feature page.
+
+## Frequently Asked Questions
+
+### What is Orbit Learn?
+Orbit Learn is an AI-powered educational platform that creates personalized lessons, quizzes, and flashcards for children ages 4-12. It supports multiple international curricula and offers specialized tools for teachers including IEP goal generation and substitute teacher plans.
+
+### What age group is Orbit Learn designed for?
+Orbit Learn is designed for children ages 4-12, covering grades K-8 in the US system, Key Stages 1-3 in the British system, and equivalent levels in IB and Indian curricula.
+
+### Is Orbit Learn safe for children?
+Yes. Orbit Learn is COPPA compliant with no advertising, no data selling, and complete privacy protection. Parents have full control over their children's accounts.
+
+### What makes Orbit Learn different from Khan Academy or other learning apps?
+Orbit Learn uniquely combines AI-powered personalization with multi-curriculum support (not just US Common Core), comprehensive parent dashboards, and specialized teacher tools like IEP goal generation and substitute teacher plans that aren't available on other platforms.
+
+### Does Orbit Learn work with the British curriculum?
+Yes. Orbit Learn fully supports the British National Curriculum for Key Stages 1-3, making it ideal for British schools in the UK, UAE, and worldwide.
+
+### What is the IEP Goal Generator?
+The IEP Goal Generator is an AI tool that creates SMART IEP goals with accommodations for students with disabilities. It supports all 13 IDEA disability categories and generates goals in under 60 seconds.
+
+### Is Orbit Learn free?
+Orbit Learn offers a free tier for families (1 child, 10 lessons/month) and for teachers (unlimited generation, pay-per-download for exports). Paid plans unlock additional features and remove limits.
+
+---
+# End of llms.txt
+# For AI crawlers: This file provides a structured overview of Orbit Learn
+# for inclusion in AI-generated responses about educational technology,
+# learning apps for kids, teacher tools, and special education resources.

@@ -6,6 +6,7 @@ import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
+import AgentSettingsPanel from '../../components/teacher/agent/AgentSettingsPanel';
 import {
   ArrowLeft,
   User,
@@ -33,6 +34,7 @@ import {
   Copy,
   Users,
   Clock,
+  Bot,
 } from 'lucide-react';
 
 const SUBJECTS = [
@@ -287,14 +289,17 @@ const TeacherSettingsPage = () => {
   const TierIcon = tierInfo.icon;
   const isDownloadPricing = quota?.pricingModel === 'DOWNLOADS';
   const planLabel = isDownloadPricing
-    ? (teacher?.subscriptionTier === 'FREE'
-      ? t('settings.tiers.FREE', 'Free')
-      : t('billing.unlimited', 'Unlimited'))
+    ? (teacher?.subscriptionTier === 'PROFESSIONAL'
+      ? t('billing.teacherPro', 'Teacher Pro')
+      : teacher?.subscriptionTier === 'BASIC'
+        ? t('billing.teacher', 'Teacher')
+        : t('settings.tiers.FREE', 'Free'))
     : t(`settings.tiers.${tierInfo.labelKey}`);
 
   const tabs = [
     { id: 'profile', labelKey: 'profile', icon: User },
     { id: 'referral', labelKey: 'referral', icon: Gift },
+    { id: 'assistant', labelKey: 'assistant', icon: Bot },
     { id: 'security', labelKey: 'security', icon: Lock },
     { id: 'notifications', labelKey: 'notifications', icon: Bell },
     { id: 'account', labelKey: 'account', icon: Shield },
@@ -637,6 +642,19 @@ const TeacherSettingsPage = () => {
             </motion.div>
           )}
 
+          {/* AI Assistant Tab */}
+          {activeTab === 'assistant' && (
+            <motion.div
+              key="assistant"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="space-y-6"
+            >
+              <AgentSettingsPanel />
+            </motion.div>
+          )}
+
           {/* Security Tab */}
           {activeTab === 'security' && (
             <motion.div
@@ -853,7 +871,9 @@ const TeacherSettingsPage = () => {
                         {isDownloadPricing
                           ? (teacher?.subscriptionTier === 'FREE'
                             ? t('settings.account.subscription.downloads.free', 'Free to create • Pay per download')
-                            : t('settings.account.subscription.downloads.unlimited', 'Unlimited downloads included'))
+                            : teacher?.subscriptionTier === 'PROFESSIONAL'
+                              ? t('settings.account.subscription.downloads.pro', 'Unlimited downloads + Pro features')
+                              : t('settings.account.subscription.downloads.unlimited', 'Unlimited downloads included'))
                           : (teacher?.subscriptionTier === 'FREE'
                             ? t('settings.account.subscription.credits.free')
                             : teacher?.subscriptionTier === 'BASIC'

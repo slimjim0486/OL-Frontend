@@ -5,6 +5,7 @@ import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import TeacherCreditLimitModal from '../../components/teacher/TeacherCreditLimitModal';
+import TeacherProRequiredCard from '../../components/teacher/TeacherProRequiredCard';
 import { useTeacherCreditLimit } from '../../hooks/useTeacherCreditLimit';
 import { extractText, validateFile, getFileTypeCategory, formatFileSize } from '../../utils/fileProcessors';
 import {
@@ -960,6 +961,7 @@ const AudioUpdatesPage = () => {
   const [audioUpdates, setAudioUpdates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [proRequired, setProRequired] = useState(false);
 
   // Create/Edit modal state
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -1025,7 +1027,12 @@ const AudioUpdatesPage = () => {
         setAudioUpdates(result.data || []);
       }
     } catch (err) {
-      setError(err.message || 'Failed to load audio updates');
+      if (err?.code === 'PRO_REQUIRED') {
+        setProRequired(true);
+        setError(null);
+      } else {
+        setError(err.message || 'Failed to load audio updates');
+      }
     } finally {
       setLoading(false);
     }
@@ -1241,6 +1248,12 @@ const AudioUpdatesPage = () => {
         loadAudioUpdates();
       }
     } catch (err) {
+      if (err?.code === 'PRO_REQUIRED') {
+        setProRequired(true);
+        setShowCreateModal(false);
+        return;
+      }
+
       const message = err.message?.toLowerCase?.() || '';
       const code = typeof err.code === 'string' ? err.code.toLowerCase() : '';
       const isCreditError =
@@ -1469,12 +1482,13 @@ const AudioUpdatesPage = () => {
       <span className="hidden sm:inline">Create Update</span>
     </button>
   );
+  const effectiveHeaderActions = proRequired ? null : headerActions;
 
   return (
     <TeacherLayout
       title="Audio Updates"
       subtitle="Create podcast-style updates for parents"
-      headerActions={headerActions}
+      headerActions={effectiveHeaderActions}
       backTo="/teacher/dashboard"
       backLabel="Back to Dashboard"
     >
@@ -1509,23 +1523,30 @@ const AudioUpdatesPage = () => {
           )}
         </motion.div>
 
-        {/* Error Message */}
-        <AnimatePresence>
-          {error && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="mb-6 p-4 bg-teacher-coral/10 border border-teacher-coral/20 rounded-xl flex items-center gap-3 text-teacher-coral"
-            >
+        {proRequired ? (
+          <TeacherProRequiredCard
+            title="Audio Updates are a Teacher Pro feature"
+            description="Upgrade to Teacher Pro to create podcast-style parent updates and weekly audio summaries."
+          />
+        ) : (
+          <>
+          {/* Error Message */}
+          <AnimatePresence>
+            {error && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="mb-6 p-4 bg-teacher-coral/10 border border-teacher-coral/20 rounded-xl flex items-center gap-3 text-teacher-coral"
+              >
               <AlertCircle className="w-5 h-5 flex-shrink-0" />
               <span className="flex-1">{error}</span>
               <button onClick={() => setError(null)} className="p-1 hover:bg-teacher-coral/20 rounded-lg transition-colors">
                 <X className="w-4 h-4" />
               </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
         {/* Loading State */}
         {loading ? (
@@ -1891,6 +1912,8 @@ const AudioUpdatesPage = () => {
             </motion.div>
           )}
         </AnimatePresence>
+          </>
+        )}
       </div>
 
       {/* Credit Limit Modal */}

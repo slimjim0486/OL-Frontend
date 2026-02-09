@@ -291,16 +291,13 @@ export default function SubmissionReviewPage() {
     try {
       setSaving(true);
 
-      // Build the full override data
-      const currentScores = submission.criteriaScores || [];
-      const updatedScores = currentScores.map(s =>
-        s.criterionId === criterionId
-          ? { ...s, score: override.score, feedback: override.feedback }
-          : s
-      );
-
       const response = await teacherAPI.overrideSubmission(submissionId, {
-        criteriaScores: updatedScores,
+        criteriaScores: {
+          [criterionId]: {
+            score: override.score,
+            feedback: override.feedback,
+          },
+        },
       });
 
       if (response.success) {
@@ -353,9 +350,10 @@ export default function SubmissionReviewPage() {
 
   // Calculate overall score
   const calculateTotalScore = () => {
-    if (!submission?.criteriaScores || !submission?.rubric?.criteria) return { score: 0, max: 0 };
+    const rubric = submission?.rubric || submission?.gradingJob?.rubric;
+    if (!submission?.criteriaScores || !rubric?.criteria) return { score: 0, max: 0 };
 
-    const criteria = submission.rubric.criteria;
+    const criteria = rubric.criteria;
     let totalScore = 0;
     let maxScore = 0;
 
@@ -408,6 +406,7 @@ export default function SubmissionReviewPage() {
 
   const isFinalized = submission.status === 'FINALIZED';
   const StatusIcon = STATUS_CONFIG[submission.status]?.icon || Clock;
+  const rubric = submission?.rubric || submission?.gradingJob?.rubric;
 
   return (
     <TeacherLayout>
@@ -512,7 +511,7 @@ export default function SubmissionReviewPage() {
               <div className="mt-4 pt-4 border-t border-white/20">
                 <div className="flex items-center gap-2 text-sm text-white/80">
                   <ClipboardList className="w-4 h-4" />
-                  <span>Rubric: {submission.rubric?.name}</span>
+                  <span>Rubric: {rubric?.name}</span>
                 </div>
               </div>
             </div>
@@ -536,7 +535,7 @@ export default function SubmissionReviewPage() {
               </h2>
 
               <div className="space-y-4">
-                {submission.rubric?.criteria?.map((criterion) => {
+                {rubric?.criteria?.map((criterion) => {
                   const scoreData = submission.criteriaScores?.find(s => s.criterionId === criterion.id) || {
                     criterionId: criterion.id,
                     score: 0,

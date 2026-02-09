@@ -55,11 +55,12 @@ const SUBMISSION_STATUS_CONFIG = {
 // ============================================================================
 // SUBMISSION ROW
 // ============================================================================
-const SubmissionRow = ({ submission, onClick }) => {
+const SubmissionRow = ({ submission, maxScore = 100, onClick }) => {
   const StatusIcon = SUBMISSION_STATUS_CONFIG[submission.status]?.icon || Clock;
-  const score = submission.aiScore || 0;
-  const maxScore = submission.rubric?.maxScore || submission.gradingJob?.rubric?.maxScore || 100;
-  const percentage = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
+  const score = typeof submission.totalScore === 'number' ? submission.totalScore : null;
+  const percentage = typeof submission.percentageScore === 'number'
+    ? Math.round(submission.percentageScore)
+    : (score !== null && maxScore > 0 ? Math.round((score / maxScore) * 100) : null);
 
   return (
     <motion.tr
@@ -85,17 +86,19 @@ const SubmissionRow = ({ submission, onClick }) => {
         </span>
       </td>
       <td className="px-4 py-3">
-        {submission.status !== 'PENDING' ? (
+        {submission.status !== 'PENDING' && score !== null ? (
           <div className="flex items-center gap-2">
             <span className="font-medium text-gray-900">{score}</span>
             <span className="text-gray-500">/ {maxScore}</span>
-            <span className={`text-xs px-1.5 py-0.5 rounded ${
-              percentage >= 80 ? 'bg-green-100 text-green-700' :
-              percentage >= 60 ? 'bg-yellow-100 text-yellow-700' :
-              'bg-red-100 text-red-700'
-            }`}>
-              {percentage}%
-            </span>
+            {percentage !== null && (
+              <span className={`text-xs px-1.5 py-0.5 rounded ${
+                percentage >= 80 ? 'bg-green-100 text-green-700' :
+                percentage >= 60 ? 'bg-yellow-100 text-yellow-700' :
+                'bg-red-100 text-red-700'
+              }`}>
+                {percentage}%
+              </span>
+            )}
           </div>
         ) : (
           <span className="text-gray-400">-</span>
@@ -154,7 +157,7 @@ export default function GradingJobPage() {
       if (!polling) setLoading(true);
       const response = await teacherAPI.getGradingJob(jobId);
       if (response.success) {
-        setJob(response.data.job || response.data);
+        setJob(response.data.job || null);
         setSubmissions(response.data.submissions || []);
 
         // Continue polling if still processing
@@ -190,10 +193,16 @@ export default function GradingJobPage() {
   const handleExport = async () => {
     try {
       setExporting(true);
-      const response = await teacherAPI.exportGradingResults(jobId, { format: 'csv' });
-      if (response.success && response.data.downloadUrl) {
-        window.open(response.data.downloadUrl, '_blank');
-      }
+      const { blob, filename } = await teacherAPI.exportGradingResults(jobId, { format: 'csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename || 'grading-results.csv';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Export failed:', err);
       setError(err.message || 'Failed to export results');
@@ -492,6 +501,7 @@ export default function GradingJobPage() {
                   <SubmissionRow
                     key={sub.id}
                     submission={sub}
+                    maxScore={job?.rubric?.maxScore || 100}
                     onClick={() => navigate(`/teacher/grading/submissions/${sub.id}`)}
                   />
                 ))

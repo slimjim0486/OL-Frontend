@@ -1,84 +1,81 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { motion } from 'framer-motion';
+import React, { useState, useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Clock, Target, Zap, GraduationCap, BookOpen, ClipboardCheck, Layers, Sparkles } from 'lucide-react';
+import { Brain, Sparkles, GraduationCap, TrendingUp } from 'lucide-react';
 import Ollie from '../../Avatar/Ollie';
 
 const TeacherMeetOllieSection = () => {
   const { t } = useTranslation('teacher');
-  const [typedText, setTypedText] = useState('');
-  const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
-  const [isTyping, setIsTyping] = useState(true);
+  const [activeRing, setActiveRing] = useState(null);
 
-  const demoMessages = useMemo(() => [
-    t('landing.meetOllie.demo.message1', 'Create a 5th grade lesson about fractions with visual examples'),
-    t('landing.meetOllie.demo.message2', 'Generate a 10-question quiz on the American Revolution'),
-    t('landing.meetOllie.demo.message3', 'Make flashcards for Spanish vocabulary - weather terms'),
-    t('landing.meetOllie.demo.message4', 'Create an infographic explaining photosynthesis'),
+  const memoryLayers = useMemo(() => [
+    {
+      id: 'identity',
+      label: t('landing.meetOllie.ring1.label', 'Teacher Identity'),
+      example: t('landing.meetOllie.ring1.example', 'Ms. Chen, 4th Grade, IB'),
+      color: '#2D5A4A',
+      radius: 70,
+    },
+    {
+      id: 'classroom',
+      label: t('landing.meetOllie.ring2.label', 'Classroom Context'),
+      example: t('landing.meetOllie.ring2.example', '3 groups: Advanced, On-Level, ELL'),
+      color: '#7BAE7F',
+      radius: 100,
+    },
+    {
+      id: 'curriculum',
+      label: t('landing.meetOllie.ring3.label', 'Curriculum State'),
+      example: t('landing.meetOllie.ring3.example', 'Fractions: 3/5 standards covered'),
+      color: '#D4A853',
+      radius: 130,
+    },
+    {
+      id: 'style',
+      label: t('landing.meetOllie.ring4.label', 'Style Preferences'),
+      example: t('landing.meetOllie.ring4.example', 'Visual warm-ups, formal tone'),
+      color: '#C75B39',
+      radius: 160,
+    },
+    {
+      id: 'history',
+      label: t('landing.meetOllie.ring5.label', 'Interaction History'),
+      example: t('landing.meetOllie.ring5.example', '12 approved, 3 edited last week'),
+      color: '#7B5EA7',
+      radius: 190,
+    },
   ], [t]);
 
-  const features = useMemo(() => [
+  const capabilities = useMemo(() => [
     {
-      icon: Clock,
-      title: t('landing.meetOllie.feature1.title', 'Saves Hours'),
-      description: t('landing.meetOllie.feature1.description', 'Reduce prep time by up to 80%'),
-      color: '#2D5A4A', // chalk
+      icon: Brain,
+      title: t('landing.meetOllie.cap1.title', 'Remembers Everything'),
+      description: t('landing.meetOllie.cap1.description', 'Your identity, classroom setup, curriculum progress, and teaching style -- all stored between sessions.'),
+      color: '#2D5A4A',
     },
     {
-      icon: Target,
-      title: t('landing.meetOllie.feature2.title', 'Standards Aligned'),
-      description: t('landing.meetOllie.feature2.description', 'Content aligned to curriculum'),
-      color: '#C75B39', // terracotta
-    },
-    {
-      icon: Zap,
-      title: t('landing.meetOllie.feature3.title', 'Always Ready'),
-      description: t('landing.meetOllie.feature3.description', 'Available 24/7 when you need it'),
-      color: '#D4A853', // gold
+      icon: Sparkles,
+      title: t('landing.meetOllie.cap2.title', 'Learns Your Style'),
+      description: t('landing.meetOllie.cap2.description', 'Every time you approve, edit, or regenerate, Ollie adjusts across 7 style dimensions to match you.'),
+      color: '#D4A853',
     },
     {
       icon: GraduationCap,
-      title: t('landing.meetOllie.feature4.title', 'Grade-Appropriate'),
-      description: t('landing.meetOllie.feature4.description', 'Auto-adjusts to student level'),
-      color: '#7BAE7F', // sage
+      title: t('landing.meetOllie.cap3.title', 'Speaks Your Curriculum'),
+      description: t('landing.meetOllie.cap3.description', '6 frameworks with native question styles, feedback patterns, and assessment approaches.'),
+      color: '#C75B39',
+    },
+    {
+      icon: TrendingUp,
+      title: t('landing.meetOllie.cap4.title', 'Gets Smarter Over Time'),
+      description: t('landing.meetOllie.cap4.description', 'Materials become more "you" with each interaction. Week 4 feels nothing like week 1.'),
+      color: '#7BAE7F',
     },
   ], [t]);
 
-  const quickActions = useMemo(() => [
-    { icon: BookOpen, label: t('landing.meetOllie.quickAction.lesson', 'Lesson'), color: '#2D5A4A' },
-    { icon: ClipboardCheck, label: t('landing.meetOllie.quickAction.quiz', 'Quiz'), color: '#7BAE7F' },
-    { icon: Layers, label: t('landing.meetOllie.quickAction.flashcards', 'Flashcards'), color: '#D4A853' },
-  ], [t]);
-
-  // Typing animation effect
-  useEffect(() => {
-    const currentMessage = demoMessages[currentMessageIndex];
-    let charIndex = 0;
-
-    setTypedText('');
-    setIsTyping(true);
-
-    const typingInterval = setInterval(() => {
-      if (charIndex < currentMessage.length) {
-        setTypedText(currentMessage.slice(0, charIndex + 1));
-        charIndex++;
-      } else {
-        clearInterval(typingInterval);
-        setIsTyping(false);
-
-        // Move to next message after delay
-        setTimeout(() => {
-          setCurrentMessageIndex((prev) => (prev + 1) % demoMessages.length);
-        }, 3000);
-      }
-    }, 40);
-
-    return () => clearInterval(typingInterval);
-  }, [currentMessageIndex]);
-
   return (
-    <section className="py-16 lg:py-20 bg-gradient-to-b from-teacher-cream via-white to-teacher-paper relative overflow-hidden">
-      {/* Background decorations */}
+    <section id="meet-ollie" className="py-16 lg:py-24 bg-gradient-to-b from-teacher-cream via-white to-teacher-paper relative overflow-hidden">
+      {/* Background */}
       <div className="absolute top-0 left-0 w-96 h-96 bg-teacher-gold/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
       <div className="absolute bottom-0 right-0 w-80 h-80 bg-teacher-chalk/10 rounded-full blur-3xl translate-x-1/3 translate-y-1/3" />
 
@@ -90,210 +87,138 @@ const TeacherMeetOllieSection = () => {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <span className="inline-flex items-center gap-2 bg-teacher-gold/15 text-teacher-gold px-4 py-2 rounded-full font-bold text-sm border border-teacher-gold/25 mb-6">
-            <Sparkles className="w-4 h-4" />
-            {t('landing.meetOllie.badge', 'Your AI Teaching Assistant')}
+          <span className="inline-flex items-center gap-2 bg-teacher-chalk/10 text-teacher-chalk px-4 py-2 rounded-full font-bold text-sm border border-teacher-chalk/20 mb-6">
+            <Brain className="w-4 h-4" />
+            {t('landing.meetOllie.badge', 'Not Just Another AI Tool')}
           </span>
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black font-display mb-4">
-            <span className="text-teacher-ink">{t('landing.meetOllie.headline1', 'Meet')} </span>
+            <span className="text-teacher-ink">{t('landing.meetOllie.headline1', 'Meet ')} </span>
             <span className="text-teacher-gold">{t('landing.meetOllie.headlineHighlight', 'Ollie')}</span>
-            <span className="text-teacher-ink">{t('landing.meetOllie.headline2', ', Your')}</span>
+            <span className="text-teacher-ink">{t('landing.meetOllie.headline2', '. The First AI Assistant')}</span>
             <br className="hidden sm:block" />
-            <span className="text-teacher-chalk"> {t('landing.meetOllie.headline3', 'Co-Teacher')}</span>
+            <span className="text-teacher-ink"> {t('landing.meetOllie.headline3', 'That ')}</span>
+            <span className="text-teacher-chalk">{t('landing.meetOllie.headline4', 'Remembers Your Classroom')}</span>
           </h2>
 
-          <p className="text-base md:text-lg lg:text-xl text-teacher-inkLight max-w-2xl mx-auto">
-            {t('landing.meetOllie.subheadline', 'Ollie handles the heavy lifting of content creation, so you can focus on what you love—teaching.')}
+          <p className="text-base md:text-lg lg:text-xl text-teacher-inkLight max-w-3xl mx-auto">
+            {t('landing.meetOllie.subheadline', 'Other AI tools start from zero every time. Ollie remembers your teaching style, your student groups, your curriculum progress, and what worked last week.')}
           </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 gap-8 md:gap-12 lg:gap-20 items-center">
-          {/* Left - Ollie & Features */}
+        <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+          {/* Left - Memory Visualization */}
           <motion.div
             initial={{ opacity: 0, x: -40 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
+            className="flex justify-center"
           >
-            {/* Ollie Image with Speech Bubble */}
-            <div className="relative mb-8 md:mb-10">
-              <motion.div
-                animate={{ y: [-5, 5, -5] }}
-                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-              >
-                <div className="bg-teacher-gold p-3 md:p-4 rounded-[1.5rem] md:rounded-[2rem] border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] md:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] max-w-[280px] md:max-w-sm mx-auto lg:mx-0">
-                  <div className="bg-white rounded-[1rem] md:rounded-[1.5rem] border-4 border-black p-6 md:p-8 flex items-center justify-center">
-                    <Ollie size="xlarge" isTyping={isTyping} />
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Speech Bubble */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.3 }}
-                className="absolute -top-3 md:-top-4 right-4 md:right-0 lg:-right-8 bg-white px-3 md:px-5 py-2 md:py-3 rounded-xl md:rounded-2xl border-3 md:border-4 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] md:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] max-w-[160px] md:max-w-[200px]"
-              >
-                <p className="font-comic font-bold text-xs md:text-sm text-teacher-ink">
-                  {t('landing.meetOllie.speechBubble1', 'Ready to help you')}{' '}
-                  <span className="text-teacher-chalk">{t('landing.meetOllie.speechBubble2', 'create!')}</span>
-                </p>
-                {/* Speech bubble tail */}
-                <div className="absolute bottom-0 left-6 md:left-8 translate-y-full">
-                  <div className="w-3 h-3 md:w-4 md:h-4 bg-white border-l-3 md:border-l-4 border-b-3 md:border-b-4 border-black transform rotate-[-45deg] -translate-y-1.5 md:-translate-y-2" />
-                </div>
-              </motion.div>
-            </div>
-
-            {/* Features Grid */}
-            <div className="grid grid-cols-2 gap-3 md:gap-4">
-              {features.map((feature, index) => (
-                <motion.div
-                  key={feature.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  whileHover={{ scale: 1.02, y: -4 }}
-                  className="bg-white p-3 md:p-4 rounded-xl md:rounded-2xl border-3 md:border-4 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] md:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] md:hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transition-all"
-                >
-                  <div
-                    className="w-10 h-10 md:w-12 md:h-12 rounded-lg md:rounded-xl border-2 md:border-3 border-black flex items-center justify-center mb-2 md:mb-3"
-                    style={{ backgroundColor: feature.color }}
+            <div className="relative w-[340px] h-[340px] md:w-[420px] md:h-[420px]">
+              {/* Concentric rings */}
+              {memoryLayers.map((layer, i) => {
+                const isActive = activeRing === layer.id;
+                const size = (layer.radius * 2) + 20;
+                return (
+                  <motion.div
+                    key={layer.id}
+                    initial={{ opacity: 0, scale: 0.5 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.1 * i, type: 'spring', damping: 20 }}
+                    className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full cursor-pointer transition-all duration-300"
+                    style={{
+                      width: `${size}px`,
+                      height: `${size}px`,
+                      border: `2px ${isActive ? 'solid' : 'dashed'} ${layer.color}${isActive ? 'ff' : '40'}`,
+                      backgroundColor: isActive ? `${layer.color}08` : 'transparent',
+                    }}
+                    onClick={() => setActiveRing(isActive ? null : layer.id)}
+                    onMouseEnter={() => setActiveRing(layer.id)}
+                    onMouseLeave={() => setActiveRing(null)}
                   >
-                    <feature.icon className="w-5 h-5 md:w-6 md:h-6 text-white" />
-                  </div>
-                  <h3 className="font-bold font-display text-teacher-ink text-sm md:text-base mb-0.5 md:mb-1">{feature.title}</h3>
-                  <p className="text-xs md:text-sm text-teacher-inkLight">{feature.description}</p>
-                </motion.div>
-              ))}
+                    {/* Ring label - positioned at top */}
+                    <div
+                      className="absolute left-1/2 -translate-x-1/2 -top-3 px-2 py-0.5 rounded-full text-[10px] md:text-xs font-bold whitespace-nowrap transition-all duration-200"
+                      style={{
+                        backgroundColor: isActive ? layer.color : `${layer.color}20`,
+                        color: isActive ? 'white' : layer.color,
+                      }}
+                    >
+                      {layer.label}
+                    </div>
+                  </motion.div>
+                );
+              })}
+
+              {/* Center - Ollie */}
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 md:w-24 md:h-24 bg-teacher-gold rounded-full border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex items-center justify-center z-10">
+                <Ollie size="large" />
+              </div>
+
+              {/* Active ring tooltip */}
+              <AnimatePresence>
+                {activeRing && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 10 }}
+                    className="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-white px-4 py-3 rounded-xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] text-center z-20 whitespace-nowrap"
+                  >
+                    <p className="text-xs font-bold text-teacher-ink">
+                      {memoryLayers.find((l) => l.id === activeRing)?.label}
+                    </p>
+                    <p className="text-xs text-teacher-inkLight">
+                      {memoryLayers.find((l) => l.id === activeRing)?.example}
+                    </p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Ambient pulse animation */}
+              <motion.div
+                animate={{ scale: [1, 1.05, 1], opacity: [0.3, 0.1, 0.3] }}
+                transition={{ duration: 3, repeat: Infinity }}
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full rounded-full border border-teacher-gold/20"
+              />
             </div>
           </motion.div>
 
-          {/* Right - Interactive Demo */}
+          {/* Right - 4 Capabilities */}
           <motion.div
             initial={{ opacity: 0, x: 40 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="relative"
+            className="space-y-4"
           >
-            <div className="bg-teacher-chalk p-3 md:p-4 rounded-[1.5rem] md:rounded-[2rem] border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] md:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
-              <div className="bg-white rounded-[1rem] md:rounded-[1.5rem] border-4 border-black overflow-hidden">
-                {/* Demo Header */}
-                <div className="bg-teacher-paper px-4 md:px-6 py-3 md:py-4 border-b-4 border-black flex items-center gap-2 md:gap-3">
-                  <div className="w-8 h-8 md:w-10 md:h-10 rounded-full overflow-hidden border-2 md:border-3 border-black flex-shrink-0">
-                    <img
-                      src="/assets/images/ollie-avatar.png"
-                      alt="Ollie"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="font-bold text-teacher-ink text-sm md:text-base truncate">{t('landing.meetOllie.demoHeader', 'Create with Ollie')}</p>
-                    <p className="text-[10px] md:text-xs text-teacher-inkLight">{t('landing.meetOllie.demoSubheader', 'What would you like to create?')}</p>
-                  </div>
+            {capabilities.map((cap, index) => (
+              <motion.div
+                key={cap.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                whileHover={{ x: 4 }}
+                className="flex gap-4 p-4 md:p-5 bg-white rounded-xl md:rounded-2xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] transition-all"
+              >
+                <div
+                  className="w-12 h-12 md:w-14 md:h-14 rounded-xl border-3 border-black flex items-center justify-center flex-shrink-0"
+                  style={{ backgroundColor: cap.color }}
+                >
+                  <cap.icon className="w-6 h-6 md:w-7 md:h-7 text-white" />
                 </div>
-
-                {/* Quick Actions */}
-                <div className="p-4 md:p-6 border-b-4 border-black/10">
-                  <div className="grid grid-cols-3 gap-2 md:gap-3">
-                    {quickActions.map((action) => (
-                      <motion.div
-                        key={action.label}
-                        whileHover={{ scale: 1.05 }}
-                        className="flex flex-col items-center gap-1.5 md:gap-2 p-2 md:p-4 rounded-lg md:rounded-xl border-2 md:border-3 border-black bg-gray-50 hover:bg-white cursor-pointer transition-colors"
-                        style={{ boxShadow: `2px 2px 0px 0px ${action.color}40` }}
-                      >
-                        <div
-                          className="w-8 h-8 md:w-10 md:h-10 rounded-md md:rounded-lg flex items-center justify-center border-2 border-black"
-                          style={{ backgroundColor: `${action.color}20` }}
-                        >
-                          <action.icon className="w-4 h-4 md:w-5 md:h-5" style={{ color: action.color }} />
-                        </div>
-                        <span className="text-xs md:text-sm font-bold text-teacher-ink">{action.label}</span>
-                      </motion.div>
-                    ))}
-                  </div>
+                <div>
+                  <h3 className="font-bold font-display text-teacher-ink text-base md:text-lg mb-1">
+                    {cap.title}
+                  </h3>
+                  <p className="text-sm text-teacher-inkLight leading-relaxed">
+                    {cap.description}
+                  </p>
                 </div>
-
-                {/* Typing Demo */}
-                <div className="p-4 md:p-6">
-                  <div className="bg-teacher-cream rounded-lg md:rounded-xl border-2 border-teacher-ink/10 p-3 md:p-4 mb-3 md:mb-4">
-                    <p className="text-teacher-ink font-medium text-sm md:text-base min-h-[40px] md:min-h-[48px]">
-                      {typedText}
-                      {isTyping && (
-                        <span className="inline-block w-0.5 h-4 md:h-5 bg-teacher-chalk ml-0.5 animate-pulse" />
-                      )}
-                    </p>
-                  </div>
-
-                  {/* Generated Preview */}
-                  <motion.div
-                    key={currentMessageIndex}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: isTyping ? 0.5 : 1, y: 0 }}
-                    className="bg-gradient-to-br from-teacher-chalk/5 to-teacher-gold/5 rounded-lg md:rounded-xl p-3 md:p-4 border-2 border-teacher-chalk/20"
-                  >
-                    <div className="flex items-center gap-1.5 md:gap-2 mb-1.5 md:mb-2">
-                      <Sparkles className="w-3 h-3 md:w-4 md:h-4 text-teacher-gold" />
-                      <span className="text-[10px] md:text-xs font-bold text-teacher-chalk">
-                        {isTyping ? t('landing.meetOllie.generating', 'Generating...') : t('landing.meetOllie.readyToCreate', 'Ready to create!')}
-                      </span>
-                    </div>
-                    {!isTyping && (
-                      <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.2 }}
-                      >
-                        <p className="text-xs md:text-sm font-semibold text-teacher-ink mb-0.5 md:mb-1">
-                          {currentMessageIndex === 0 && t('landing.meetOllie.result1', 'Introduction to Fractions')}
-                          {currentMessageIndex === 1 && t('landing.meetOllie.result2', 'American Revolution Quiz')}
-                          {currentMessageIndex === 2 && t('landing.meetOllie.result3', 'Spanish Weather Flashcards')}
-                          {currentMessageIndex === 3 && t('landing.meetOllie.result4', 'Photosynthesis Infographic')}
-                        </p>
-                        <p className="text-[10px] md:text-xs text-teacher-inkLight line-clamp-2">
-                          {t('landing.meetOllie.resultDescription', 'Complete content ready for classroom use...')}
-                        </p>
-                      </motion.div>
-                    )}
-                    {isTyping && (
-                      <div className="flex gap-1 md:gap-1.5">
-                        <motion.div
-                          animate={{ scale: [1, 1.2, 1] }}
-                          transition={{ duration: 0.6, repeat: Infinity, delay: 0 }}
-                          className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-teacher-chalk"
-                        />
-                        <motion.div
-                          animate={{ scale: [1, 1.2, 1] }}
-                          transition={{ duration: 0.6, repeat: Infinity, delay: 0.2 }}
-                          className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-teacher-chalk"
-                        />
-                        <motion.div
-                          animate={{ scale: [1, 1.2, 1] }}
-                          transition={{ duration: 0.6, repeat: Infinity, delay: 0.4 }}
-                          className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-teacher-chalk"
-                        />
-                      </div>
-                    )}
-                  </motion.div>
-                </div>
-              </div>
-            </div>
-
-            {/* Floating label */}
-            <motion.div
-              animate={{ rotate: [-2, 2, -2] }}
-              transition={{ duration: 2, repeat: Infinity }}
-              className="absolute -top-3 md:-top-4 left-1/2 -translate-x-1/2 bg-teacher-terracotta text-white px-3 md:px-4 py-1.5 md:py-2 rounded-full border-2 md:border-3 border-black font-bold text-xs md:text-sm flex items-center gap-1.5 md:gap-2 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] md:shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
-            >
-              <Sparkles className="w-3 h-3 md:w-4 md:h-4" />
-              {t('landing.meetOllie.tryItOut', 'Try it out!')}
-            </motion.div>
+              </motion.div>
+            ))}
           </motion.div>
         </div>
       </div>

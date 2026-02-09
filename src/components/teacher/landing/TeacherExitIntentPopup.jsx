@@ -279,12 +279,12 @@ const TeacherExitIntentPopup = () => {
                       transition={{ delay: 0.1 }}
                     >
                       <h2 className="text-2xl sm:text-3xl font-black font-display text-white mb-2 leading-tight tracking-tight">
-                        {t('landing.exitPopup.headline', 'Wait! Grab Your Free')}
+                        {t('landing.exitPopup.headline', 'Wait! Meet Your')}
                         <br />
-                        <span className="text-teacher-gold">{t('landing.exitPopup.headlineHighlight', 'AI Teaching Toolkit')}</span>
+                        <span className="text-teacher-gold">{t('landing.exitPopup.headlineHighlight', 'AI Teaching Assistant')}</span>
                       </h2>
                       <p className="text-teacher-sage/90 text-sm font-medium">
-                        {t('landing.exitPopup.subheadline', 'Save hours on lesson prep every week')}
+                        {t('landing.exitPopup.subheadline', 'Ollie remembers your classroom and plans your week')}
                       </p>
                     </motion.div>
                   </div>

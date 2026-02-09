@@ -10,19 +10,26 @@ const TeacherFAQSection = () => {
   const { buildPath } = useLocalizedPath();
   const [openIndex, setOpenIndex] = useState(null);
 
-  // Only 3 most essential FAQs
   const faqs = [
     {
-      question: t('landing.faq.q1.question', 'What can I create with Orbit Learn?'),
-      answer: t('landing.faq.q1.answer', 'You can create four types of content: complete lesson plans with objectives and activities, quizzes with auto-generated answer keys, flashcard study decks, and visual infographics. All content is standards-aligned and grade-appropriate.'),
+      question: t('landing.faq.q1.question', 'What makes Ollie different from ChatGPT?'),
+      answer: t('landing.faq.q1.answer', 'ChatGPT starts from zero every conversation. Ollie remembers your grade level, subjects, curriculum framework, student groups, and teaching style. It learns from every interaction -- when you approve, edit, or regenerate materials, Ollie adapts. Plus, features like "Plan My Week" generate a full week of differentiated materials in one click, something generic AI tools can\'t do.'),
     },
     {
-      question: t('landing.faq.q2.question', 'Is creation free?'),
-      answer: t('landing.faq.q2.answer', 'Yes. Generate and preview unlimited lessons, quizzes, and flashcards for free. You only pay when you download.'),
+      question: t('landing.faq.q2.question', 'Is weekly planning really free?'),
+      answer: t('landing.faq.q2.answer', 'Yes. All AI features are completely free -- agent memory, weekly prep, differentiation, all 13+ content types. You can generate and preview unlimited materials at no cost. You only pay when you download or export (PDF, PowerPoint). Single downloads start at $1.99, or go Unlimited for $14.99/month.'),
     },
     {
-      question: t('landing.faq.q3.question', 'How do downloads work?'),
-      answer: t('landing.faq.q3.answer', 'Download a lesson PDF for $1.99 or the full bundle for $2.99. If you download regularly, Unlimited downloads are $14.99/month or $99/year.'),
+      question: t('landing.faq.q3.question', 'How does Ollie learn my teaching style?'),
+      answer: t('landing.faq.q3.answer', 'Ollie uses reinforcement learning from your feedback. Every time you approve a material, it learns what works. When you edit something, it learns your preferences. When you regenerate, it learns what to avoid. Over time, Ollie adapts across 7 style dimensions -- tone, scaffolding level, question format, visual preferences, and more. Most teachers notice a significant improvement by week 3-4.'),
+    },
+    {
+      question: t('landing.faq.q4.question', 'What curricula does Ollie support?'),
+      answer: t('landing.faq.q4.answer', 'Ollie supports 6 curriculum frameworks with deep, native understanding -- not just alignment. American (Common Core), British (National Curriculum), IB (PYP), CBSE, ICSE, and Arabic (MOE). Each curriculum gets the right question format, feedback style, and assessment approach. A British teacher gets descriptive levels, while a CBSE teacher gets percentage marks.'),
+    },
+    {
+      question: t('landing.faq.q5.question', 'How does auto-differentiation work?'),
+      answer: t('landing.faq.q5.answer', 'During onboarding, you tell Ollie about your student groups (e.g., advanced, on-level, below-level, ELL). After that, every material Ollie generates automatically includes differentiated versions for each group. Worksheets get scaffolding adjustments, quizzes get complexity changes, and lessons get modified pacing -- all without extra work from you.'),
     },
   ];
 
@@ -41,8 +48,8 @@ const TeacherFAQSection = () => {
           className="text-center mb-10"
         >
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-black font-display mb-3">
-            <span className="text-teacher-ink">{t('landing.faq.headline', 'Quick')} </span>
-            <span className="text-teacher-chalk">{t('landing.faq.headlineHighlight', 'answers')}</span>
+            <span className="text-teacher-ink">{t('landing.faq.headline', 'Common')} </span>
+            <span className="text-teacher-chalk">{t('landing.faq.headlineHighlight', 'Questions')}</span>
           </h2>
         </motion.div>
 

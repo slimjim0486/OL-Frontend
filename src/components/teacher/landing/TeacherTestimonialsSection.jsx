@@ -9,48 +9,30 @@ const TeacherTestimonialsSection = () => {
 
   const testimonials = [
     {
-      quote: "This has completely changed how I prepare for class. What used to take me 2-3 hours on Sunday nights now takes 15 minutes. My students love the quizzes and flashcards!",
+      quote: "Ollie remembers that my ELL group needs extra scaffolding and my advanced kids need challenge extensions. I said 'Plan My Week' on Sunday night and had everything ready in 3 minutes. This isn't just AI -- it's a colleague.",
+      name: 'Priya Sharma',
+      role: 'IB PYP Teacher',
+      school: 'International Academy, Dubai',
+      avatar: 'PS',
+      avatarBg: '#D4A853',
+      rating: 5,
+    },
+    {
+      quote: "I was skeptical that AI could actually differentiate well. But Ollie learned after just two weeks that I prefer visual warm-ups and formal worksheets. The auto-differentiation for my three reading groups saves me 2 hours every single day.",
       name: 'Sarah Mitchell',
-      role: '5th Grade Teacher',
+      role: 'Grade 3 Teacher',
       school: 'Lincoln Elementary, Austin TX',
       avatar: 'SM',
       avatarBg: '#2D5A4A',
       rating: 5,
     },
     {
-      quote: "The quiz generator is a game-changer for formative assessment. I can create targeted quizzes for every unit in minutes. The auto-generated answer keys save me hours every week.",
-      name: 'Michael Rodriguez',
-      role: 'Middle School Science',
-      school: 'Jefferson Middle School, Denver CO',
-      avatar: 'MR',
-      avatarBg: '#D4A853',
-      rating: 5,
-    },
-    {
-      quote: "I was skeptical about AI tools, but Ollie feels like having a teaching assistant. The lessons are actually good—aligned to standards and engaging. My prep time dropped by 70%.",
-      name: 'Jennifer Lee',
-      role: 'Special Education Teacher',
-      school: 'Oak Park Academy, Chicago IL',
-      avatar: 'JL',
+      quote: "What sets Ollie apart is that it gets better over time. Week 1 was good. By week 4, the materials felt like I wrote them myself. It learned my tone, my style, even the way I like exit tickets formatted. Nothing else does this.",
+      name: 'James Wright',
+      role: 'Grade 5 Teacher',
+      school: 'Kensington Primary, London',
+      avatar: 'JW',
       avatarBg: '#C75B39',
-      rating: 5,
-    },
-    {
-      quote: "My students are more engaged than ever with the infographics and visual materials. I used to spend hours making them in Canva. Now Ollie does it in 30 seconds.",
-      name: 'David Kim',
-      role: 'High School History',
-      school: 'Central High School, Seattle WA',
-      avatar: 'DK',
-      avatarBg: '#7BAE7F',
-      rating: 5,
-    },
-    {
-      quote: "As a first-year teacher, this has been a lifesaver. I can create professional-quality materials that veteran teachers are impressed by. It's leveled the playing field.",
-      name: 'Amanda Torres',
-      role: '3rd Grade Teacher',
-      school: 'Riverside Elementary, Miami FL',
-      avatar: 'AT',
-      avatarBg: '#7B5EA7',
       rating: 5,
     },
   ];
@@ -65,11 +47,10 @@ const TeacherTestimonialsSection = () => {
 
   return (
     <section className="py-24 bg-teacher-paper relative overflow-hidden">
-      {/* Background decorations */}
+      {/* Background */}
       <div className="absolute top-0 right-0 w-72 h-72 bg-teacher-gold/10 rounded-full blur-3xl" />
       <div className="absolute bottom-0 left-0 w-80 h-80 bg-teacher-chalk/10 rounded-full blur-3xl" />
 
-      {/* Decorative quote marks */}
       <div className="absolute top-20 left-[10%] opacity-5">
         <Quote className="w-32 h-32 text-teacher-ink" />
       </div>
@@ -78,7 +59,7 @@ const TeacherTestimonialsSection = () => {
       </div>
 
       <div className="max-w-5xl mx-auto px-6 md:px-8 relative z-10">
-        {/* Section Header */}
+        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -91,34 +72,27 @@ const TeacherTestimonialsSection = () => {
           </span>
 
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-black font-display mb-4">
-            <span className="text-teacher-ink">{t('landing.testimonials.headline1', 'Teachers')} </span>
-            <span className="text-teacher-chalk">{t('landing.testimonials.headlineHighlight', 'Love')}</span>
-            <span className="text-teacher-ink"> {t('landing.testimonials.headline2', 'Orbit Learn')}</span>
+            <span className="text-teacher-ink">{t('landing.testimonials.headline1', 'Teachers Who Work')} </span>
+            <span className="text-teacher-chalk">{t('landing.testimonials.headlineHighlight', 'With Ollie')}</span>
           </h2>
-
-          <p className="text-lg md:text-xl text-teacher-inkLight max-w-xl mx-auto">
-            {t('landing.testimonials.subheadline', "Join thousands of educators who've transformed their teaching workflow.")}
-          </p>
         </motion.div>
 
-        {/* Testimonial Carousel */}
+        {/* Carousel */}
         <div className="relative">
-          {/* Navigation Buttons */}
           <button
             onClick={prevTestimonial}
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 lg:-translate-x-16 z-10 w-12 h-12 bg-white rounded-full border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-calc(50%+2px)] active:translate-y-[-calc(50%-2px)] active:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] transition-all flex items-center justify-center"
+            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 lg:-translate-x-16 z-10 w-12 h-12 bg-white rounded-full border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all flex items-center justify-center"
           >
             <ChevronLeft className="w-6 h-6 text-teacher-ink" />
           </button>
 
           <button
             onClick={nextTestimonial}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 lg:translate-x-16 z-10 w-12 h-12 bg-white rounded-full border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-calc(50%+2px)] active:translate-y-[-calc(50%-2px)] active:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] transition-all flex items-center justify-center"
+            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 lg:translate-x-16 z-10 w-12 h-12 bg-white rounded-full border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all flex items-center justify-center"
           >
             <ChevronRight className="w-6 h-6 text-teacher-ink" />
           </button>
 
-          {/* Testimonial Card */}
           <div className="overflow-hidden">
             <AnimatePresence mode="wait">
               <motion.div
@@ -129,60 +103,43 @@ const TeacherTestimonialsSection = () => {
                 transition={{ duration: 0.3 }}
                 className="bg-white rounded-3xl border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] p-8 md:p-12"
               >
-                {/* Rating Stars */}
                 <div className="flex justify-center gap-1 mb-6">
                   {[...Array(testimonials[currentIndex].rating)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className="w-6 h-6 text-teacher-gold fill-teacher-gold"
-                    />
+                    <Star key={i} className="w-6 h-6 text-teacher-gold fill-teacher-gold" />
                   ))}
                 </div>
 
-                {/* Quote */}
                 <blockquote className="text-xl md:text-2xl text-teacher-ink text-center font-medium leading-relaxed mb-8 max-w-3xl mx-auto">
-                  "{testimonials[currentIndex].quote}"
+                  &ldquo;{testimonials[currentIndex].quote}&rdquo;
                 </blockquote>
 
-                {/* Author */}
                 <div className="flex flex-col items-center">
-                  {/* Avatar */}
                   <div
                     className="w-16 h-16 rounded-full border-4 border-black flex items-center justify-center text-white font-bold text-xl mb-4 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
                     style={{ backgroundColor: testimonials[currentIndex].avatarBg }}
                   >
                     {testimonials[currentIndex].avatar}
                   </div>
-
-                  {/* Name & Role */}
-                  <h4 className="font-bold text-lg text-teacher-ink">
-                    {testimonials[currentIndex].name}
-                  </h4>
+                  <h4 className="font-bold text-lg text-teacher-ink">{testimonials[currentIndex].name}</h4>
                   <p className="text-teacher-inkLight">{testimonials[currentIndex].role}</p>
-                  <p className="text-sm text-teacher-inkLight/70">
-                    {testimonials[currentIndex].school}
-                  </p>
+                  <p className="text-sm text-teacher-inkLight/70">{testimonials[currentIndex].school}</p>
                 </div>
               </motion.div>
             </AnimatePresence>
           </div>
 
-          {/* Dots Indicator */}
           <div className="flex justify-center gap-2 mt-8">
             {testimonials.map((_, index) => (
               <button
                 key={index}
                 onClick={() => setCurrentIndex(index)}
                 className={`w-3 h-3 rounded-full border-2 border-black transition-all ${
-                  index === currentIndex
-                    ? 'bg-teacher-chalk w-8'
-                    : 'bg-white hover:bg-teacher-chalk/20'
+                  index === currentIndex ? 'bg-teacher-chalk w-8' : 'bg-white hover:bg-teacher-chalk/20'
                 }`}
               />
             ))}
           </div>
         </div>
-
       </div>
     </section>
   );

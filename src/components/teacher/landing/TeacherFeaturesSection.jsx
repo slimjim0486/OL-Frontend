@@ -1,51 +1,80 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, ClipboardCheck, Layers, Image, Sparkles, ArrowRight } from 'lucide-react';
+import {
+  BookOpen, ClipboardCheck, Layers, Calendar,
+  FileText, Target, Mic, Image,
+  Zap, PenTool, GraduationCap, Users, Sparkles
+} from 'lucide-react';
 import Ollie from '../../Avatar/Ollie';
-import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 const TeacherFeaturesSection = () => {
   const { t } = useTranslation('teacher');
-  const { buildPath } = useLocalizedPath();
   const [typedText, setTypedText] = useState('');
   const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
   const [isTyping, setIsTyping] = useState(true);
 
-  const demoMessages = [
-    t('landing.features.demo.message1', 'Create a 5th grade lesson about fractions'),
-    t('landing.features.demo.message2', 'Generate a quiz on the American Revolution'),
-    t('landing.features.demo.message3', 'Make flashcards for Spanish vocabulary'),
-    t('landing.features.demo.message4', 'Create an infographic on photosynthesis'),
-  ];
+  const demoMessages = useMemo(() => [
+    t('landing.features.demo.message1', 'Plan my week for 4th grade math and ELA'),
+    t('landing.features.demo.message2', "Create a sub plan for tomorrow -- I have the flu"),
+    t('landing.features.demo.message3', 'Write IEP goals for a student with dyslexia'),
+    t('landing.features.demo.message4', "Generate Monday's warm-up about fractions"),
+  ], [t]);
 
-  const features = [
+  // Large cards (2-col span on grid)
+  const largeFeatures = useMemo(() => [
     {
       icon: BookOpen,
-      title: t('landing.features.lessons.title', 'Lessons'),
-      description: t('landing.features.lessons.description', 'Complete lesson plans in under 60 seconds'),
-      color: '#2D5A4A', // chalk
+      title: t('landing.features.lessons.title', 'Lesson Plans'),
+      description: t('landing.features.lessons.description', 'Complete, standards-aligned lesson plans with objectives, activities, and assessments.'),
+      color: '#2D5A4A',
     },
+    {
+      icon: Calendar,
+      title: t('landing.features.weeklyPrep.title', 'Weekly Prep'),
+      description: t('landing.features.weeklyPrep.description', 'Full week of differentiated materials across all subjects with one click.'),
+      color: '#3B82F6',
+    },
+  ], [t]);
+
+  // Medium cards
+  const mediumFeatures = useMemo(() => [
     {
       icon: ClipboardCheck,
       title: t('landing.features.quizzes.title', 'Quizzes'),
-      description: t('landing.features.quizzes.description', '5-20 questions with auto-generated answer keys'),
-      color: '#7BAE7F', // sage
+      description: t('landing.features.quizzes.description', 'Auto-generated answer keys included'),
+      color: '#7BAE7F',
     },
     {
       icon: Layers,
       title: t('landing.features.flashcards.title', 'Flashcards'),
-      description: t('landing.features.flashcards.description', '10-30 card study decks from any content'),
-      color: '#D4A853', // gold
+      description: t('landing.features.flashcards.description', 'Study decks from any content'),
+      color: '#D4A853',
     },
     {
-      icon: Image,
-      title: t('landing.features.infographics.title', 'Infographics'),
-      description: t('landing.features.infographics.description', 'Visual materials for K-12 subjects'),
-      color: '#C75B39', // terracotta
+      icon: FileText,
+      title: t('landing.features.subPlans.title', 'Sub Plans'),
+      description: t('landing.features.subPlans.description', 'Emergency-ready in 30 seconds'),
+      color: '#C75B39',
     },
-  ];
+    {
+      icon: Target,
+      title: t('landing.features.iepGoals.title', 'IEP Goals'),
+      description: t('landing.features.iepGoals.description', 'SMART goals with accommodations'),
+      color: '#7B5EA7',
+    },
+  ], [t]);
+
+  // Small compact cards
+  const smallFeatures = useMemo(() => [
+    { icon: Zap, title: t('landing.features.warmups.title', 'Warm-Ups'), color: '#C75B39' },
+    { icon: PenTool, title: t('landing.features.exitTickets.title', 'Exit Tickets'), color: '#9333EA' },
+    { icon: GraduationCap, title: t('landing.features.worksheets.title', 'Worksheets'), color: '#D4A853' },
+    { icon: Users, title: t('landing.features.activities.title', 'Activities'), color: '#7BAE7F' },
+    { icon: BookOpen, title: t('landing.features.homework.title', 'Homework'), color: '#2D5A4A' },
+    { icon: Mic, title: t('landing.features.audioUpdates.title', 'Audio Updates'), color: '#3B82F6' },
+    { icon: Image, title: t('landing.features.infographics.title', 'Infographics'), color: '#C75B39' },
+  ], [t]);
 
   // Typing animation effect
   useEffect(() => {
@@ -63,7 +92,6 @@ const TeacherFeaturesSection = () => {
         clearInterval(typingInterval);
         setIsTyping(false);
 
-        // Move to next message after delay
         setTimeout(() => {
           setCurrentMessageIndex((prev) => (prev + 1) % demoMessages.length);
         }, 2500);
@@ -74,20 +102,19 @@ const TeacherFeaturesSection = () => {
   }, [currentMessageIndex]);
 
   return (
-    <section id="features" className="py-16 lg:py-20 bg-gradient-to-b from-teacher-cream to-teacher-paper relative overflow-hidden">
-      {/* Background decorations - subtle */}
+    <section id="features" className="py-16 lg:py-24 bg-gradient-to-b from-teacher-cream to-teacher-paper relative overflow-hidden">
       <div className="absolute top-20 right-10 w-48 h-48 bg-teacher-gold/5 rounded-full blur-3xl" />
       <div className="absolute bottom-20 left-10 w-56 h-56 bg-teacher-chalk/5 rounded-full blur-3xl" />
 
-      <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-          {/* Left - Interactive Demo */}
+      <div className="max-w-7xl mx-auto px-6 md:px-8 relative z-10">
+        <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
+          {/* Left - Chat Demo */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="order-2 lg:order-1"
+            className="order-2 lg:order-1 lg:sticky lg:top-32"
           >
             <div className="bg-teacher-chalk p-3 rounded-2xl border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
               <div className="bg-white rounded-xl border-4 border-black overflow-hidden">
@@ -126,41 +153,20 @@ const TeacherFeaturesSection = () => {
                         {isTyping ? t('landing.features.demo.creating', 'Creating...') : t('landing.features.demo.ready', 'Ready!')}
                       </span>
                     </div>
-                    {!isTyping && (
-                      <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.2 }}
-                      >
-                        <p className="text-sm font-semibold text-teacher-ink mb-1">
-                          {currentMessageIndex === 0 && t('landing.features.demo.result1', 'Introduction to Fractions')}
-                          {currentMessageIndex === 1 && t('landing.features.demo.result2', 'American Revolution Quiz')}
-                          {currentMessageIndex === 2 && t('landing.features.demo.result3', 'Spanish Vocabulary Cards')}
-                          {currentMessageIndex === 3 && t('landing.features.demo.result4', 'Photosynthesis Diagram')}
-                        </p>
-                        <p className="text-xs text-teacher-inkLight">
-                          {t('landing.features.demo.contentReady', 'Complete content ready for your classroom')}
-                        </p>
-                      </motion.div>
-                    )}
                     {isTyping && (
                       <div className="flex gap-1.5">
-                        <motion.div
-                          animate={{ scale: [1, 1.2, 1] }}
-                          transition={{ duration: 0.6, repeat: Infinity, delay: 0 }}
-                          className="w-2 h-2 rounded-full bg-teacher-chalk"
-                        />
-                        <motion.div
-                          animate={{ scale: [1, 1.2, 1] }}
-                          transition={{ duration: 0.6, repeat: Infinity, delay: 0.2 }}
-                          className="w-2 h-2 rounded-full bg-teacher-chalk"
-                        />
-                        <motion.div
-                          animate={{ scale: [1, 1.2, 1] }}
-                          transition={{ duration: 0.6, repeat: Infinity, delay: 0.4 }}
-                          className="w-2 h-2 rounded-full bg-teacher-chalk"
-                        />
+                        <motion.div animate={{ scale: [1, 1.2, 1] }} transition={{ duration: 0.6, repeat: Infinity, delay: 0 }} className="w-2 h-2 rounded-full bg-teacher-chalk" />
+                        <motion.div animate={{ scale: [1, 1.2, 1] }} transition={{ duration: 0.6, repeat: Infinity, delay: 0.2 }} className="w-2 h-2 rounded-full bg-teacher-chalk" />
+                        <motion.div animate={{ scale: [1, 1.2, 1] }} transition={{ duration: 0.6, repeat: Infinity, delay: 0.4 }} className="w-2 h-2 rounded-full bg-teacher-chalk" />
                       </div>
+                    )}
+                    {!isTyping && (
+                      <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-sm font-semibold text-teacher-ink">
+                        {currentMessageIndex === 0 && t('landing.features.demo.result1', '40 materials generated for Mon-Fri')}
+                        {currentMessageIndex === 1 && t('landing.features.demo.result2', 'Emergency sub plan ready to print')}
+                        {currentMessageIndex === 2 && t('landing.features.demo.result3', '5 SMART goals with accommodations')}
+                        {currentMessageIndex === 3 && t('landing.features.demo.result4', 'Fraction warm-up with visual models')}
+                      </motion.p>
                     )}
                   </motion.div>
                 </div>
@@ -168,7 +174,7 @@ const TeacherFeaturesSection = () => {
             </div>
           </motion.div>
 
-          {/* Right - Features Grid */}
+          {/* Right - Bento Grid */}
           <motion.div
             initial={{ opacity: 0, x: 30 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -176,14 +182,24 @@ const TeacherFeaturesSection = () => {
             transition={{ duration: 0.5 }}
             className="order-1 lg:order-2"
           >
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black font-display mb-6">
-              <span className="text-teacher-ink">{t('landing.features.headline', 'Four tools.')} </span>
-              <span className="text-teacher-chalk">{t('landing.features.headlineHighlight', 'Zero prep time.')}</span>
+            {/* Section header */}
+            <span className="inline-flex items-center gap-2 bg-teacher-gold/15 text-teacher-gold px-4 py-2 rounded-full font-bold text-sm border border-teacher-gold/25 mb-4">
+              <Layers className="w-4 h-4" />
+              {t('landing.features.badge', '13+ Content Types')}
+            </span>
+
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black font-display mb-2">
+              <span className="text-teacher-ink">{t('landing.features.headline', 'Everything You Need.')} </span>
+              <span className="text-teacher-chalk">{t('landing.features.headlineHighlight', 'Just Ask.')}</span>
             </h2>
 
-            {/* 2x2 Feature Grid - compact */}
-            <div className="grid grid-cols-2 gap-3">
-              {features.map((feature, index) => (
+            <p className="text-sm md:text-base text-teacher-inkLight mb-6 max-w-lg">
+              {t('landing.features.subheadline', 'From lesson plans to IEP goals, Ollie generates professional content through natural conversation.')}
+            </p>
+
+            {/* Large feature cards */}
+            <div className="grid grid-cols-2 gap-3 mb-3">
+              {largeFeatures.map((feature, index) => (
                 <motion.div
                   key={feature.title}
                   initial={{ opacity: 0, y: 20 }}
@@ -191,7 +207,7 @@ const TeacherFeaturesSection = () => {
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.1 }}
                   whileHover={{ scale: 1.02, y: -4 }}
-                  className="bg-white p-4 rounded-xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] transition-all cursor-pointer"
+                  className="bg-white p-4 rounded-xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] transition-all"
                 >
                   <div
                     className="w-10 h-10 rounded-lg border-2 border-black flex items-center justify-center mb-3"
@@ -199,73 +215,60 @@ const TeacherFeaturesSection = () => {
                   >
                     <feature.icon className="w-5 h-5 text-white" />
                   </div>
-                  <h3 className="font-bold font-display text-teacher-ink text-base mb-1">
-                    {feature.title}
-                  </h3>
-                  <p className="text-xs text-teacher-inkLight leading-relaxed">
-                    {feature.description}
-                  </p>
+                  <h3 className="font-bold font-display text-teacher-ink text-base mb-1">{feature.title}</h3>
+                  <p className="text-xs text-teacher-inkLight leading-relaxed">{feature.description}</p>
                 </motion.div>
               ))}
             </div>
 
-            {/* Simple stats */}
-            <div className="mt-6 flex items-center gap-6">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-teacher-sage animate-pulse" />
-                <span className="text-sm text-teacher-inkLight">
-                  <span className="font-bold text-teacher-ink">{t('landing.features.stat1Value', '80%')}</span> {t('landing.features.stat1Label', 'less prep time')}
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-teacher-gold animate-pulse" />
-                <span className="text-sm text-teacher-inkLight">
-                  <span className="font-bold text-teacher-ink">{t('landing.features.stat2Value', 'Standards')}</span> {t('landing.features.stat2Label', 'aligned')}
-                </span>
-              </div>
+            {/* Medium feature cards */}
+            <div className="grid grid-cols-2 gap-3 mb-3">
+              {mediumFeatures.map((feature, index) => (
+                <motion.div
+                  key={feature.title}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.2 + index * 0.05 }}
+                  whileHover={{ scale: 1.02, y: -3 }}
+                  className="bg-white p-3 rounded-lg border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-all"
+                >
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <div
+                      className="w-7 h-7 rounded-md border border-black flex items-center justify-center flex-shrink-0"
+                      style={{ backgroundColor: feature.color }}
+                    >
+                      <feature.icon className="w-3.5 h-3.5 text-white" />
+                    </div>
+                    <h3 className="font-bold text-teacher-ink text-sm">{feature.title}</h3>
+                  </div>
+                  <p className="text-[11px] text-teacher-inkLight">{feature.description}</p>
+                </motion.div>
+              ))}
             </div>
 
-            {/* CTA - Sticky Note Style */}
-            <motion.div
-              initial={{ opacity: 0, y: 15, rotate: -2 }}
-              whileInView={{ opacity: 1, y: 0, rotate: -1 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-              className="mt-8 inline-block"
-            >
-              <Link
-                to={buildPath('/teacher/signup')}
-                className="group relative block"
-              >
-                {/* Sticky note shape */}
-                <div className="relative bg-teacher-gold/90 px-6 py-4 rounded-sm border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,0.8)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,0.8)] hover:-translate-y-1 hover:rotate-0 transition-all duration-200">
-                  {/* Tape effect at top */}
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-5 bg-teacher-cream/80 border border-black/20 rounded-sm" />
-
-                  {/* Content */}
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">✨</span>
-                    <div className="text-left">
-                      <span className="block text-teacher-ink font-black text-sm tracking-wide">
-                        {t('landing.features.ctaTitle', 'Try it yourself')}
-                      </span>
-                      <span className="block text-teacher-ink/80 font-bold text-xs">
-                        {t('landing.features.ctaSubtitle', 'Create a lesson in 60 seconds')}
-                      </span>
-                    </div>
-                    <ArrowRight className="w-5 h-5 text-teacher-ink group-hover:translate-x-1 transition-transform rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+            {/* Small compact cards */}
+            <div className="flex flex-wrap gap-2">
+              {smallFeatures.map((feature, index) => (
+                <motion.div
+                  key={feature.title}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.3 + index * 0.03 }}
+                  whileHover={{ scale: 1.05 }}
+                  className="flex items-center gap-1.5 bg-white px-3 py-2 rounded-lg border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all"
+                >
+                  <div
+                    className="w-5 h-5 rounded flex items-center justify-center flex-shrink-0"
+                    style={{ backgroundColor: `${feature.color}20` }}
+                  >
+                    <feature.icon className="w-3 h-3" style={{ color: feature.color }} />
                   </div>
-
-                  {/* Handwritten style underline */}
-                  <svg className="absolute -bottom-1 left-4 right-4 h-2" viewBox="0 0 100 8" preserveAspectRatio="none">
-                    <path d="M0 4 Q25 0, 50 4 T100 4" stroke="#1a1a1a" strokeWidth="1.5" fill="none" strokeLinecap="round" opacity="0.3" />
-                  </svg>
-                </div>
-              </Link>
-              <p className="text-xs text-teacher-inkLight mt-3 ml-1 rtl:mr-1 rtl:ml-0 italic">
-                {t('landing.features.noCreditCard', 'No credit card needed')}
-              </p>
-            </motion.div>
+                  <span className="text-xs font-bold text-teacher-ink">{feature.title}</span>
+                </motion.div>
+              ))}
+            </div>
           </motion.div>
         </div>
       </div>

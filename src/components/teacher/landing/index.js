@@ -1,14 +1,19 @@
 export { default as TeacherLandingNav } from './TeacherLandingNav';
 export { default as TeacherHeroSection } from './TeacherHeroSection';
+export { default as TeacherSocialProofBar } from './TeacherSocialProofBar';
+export { default as TeacherProblemSection } from './TeacherProblemSection';
 export { default as TeacherMeetOllieSection } from './TeacherMeetOllieSection';
-export { default as TeacherMeetJeffreySection } from './TeacherMeetJeffreySection'; // Legacy - Use TeacherMeetOllieSection
+export { default as TeacherWeeklyPrepSection } from './TeacherWeeklyPrepSection';
 export { default as TeacherFeaturesSection } from './TeacherFeaturesSection';
 export { default as TeacherHowItWorksSection } from './TeacherHowItWorksSection';
-export { default as TeacherPricingSection } from './TeacherPricingSection';
+export { default as TeacherCurriculumSection } from './TeacherCurriculumSection';
 export { default as TeacherTestimonialsSection } from './TeacherTestimonialsSection';
-export { default as TeacherAudioUpdatesSection } from './TeacherAudioUpdatesSection';
+export { default as TeacherPricingSection } from './TeacherPricingSection';
 export { default as TeacherFAQSection } from './TeacherFAQSection';
 export { default as TeacherFinalCTASection } from './TeacherFinalCTASection';
-export { default as TeacherToolkitSection } from './TeacherToolkitSection';
 export { default as TeacherExitIntentPopup } from './TeacherExitIntentPopup';
 export { default as TeacherMobileStickyCTA } from './TeacherMobileStickyCTA';
+// Legacy exports (kept for backward compatibility)
+export { default as TeacherMeetJeffreySection } from './TeacherMeetJeffreySection';
+export { default as TeacherAudioUpdatesSection } from './TeacherAudioUpdatesSection';
+export { default as TeacherToolkitSection } from './TeacherToolkitSection';

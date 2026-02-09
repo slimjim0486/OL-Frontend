@@ -570,6 +570,15 @@
       "notifications": "Notifications",
       "account": "Account"
     },
+    "assistantSettings": {
+      "onboardingReset": {
+        "title": "Re-run Onboarding",
+        "subtitle": "Use this if you want Ollie to re-learn your setup through the guided chat. Your existing data is kept unless you change it.",
+        "curriculumOnly": "Update curriculum topics (Recommended)",
+        "fullRestart": "Restart full onboarding",
+        "note": "Note: Chat will redirect to onboarding until you confirm the summary."
+      }
+    },
     "profile": {
       "firstName": "First Name",
       "lastName": "Last Name",
@@ -947,6 +956,11 @@
     "allDays": "All Days",
     "notFound": "Weekly prep not found.",
     "editPrompt": "Add a note for this material (optional):",
+    "regenPrompt": "Optional: tell me what to change when regenerating this material:",
+    "editTextHint": "Edit the text below.",
+    "editJsonHint": "Editing structured content. Keep valid JSON.",
+    "teacherNotes": "Teacher notes (optional)",
+    "editError": "Could not save edits. If this is JSON, make sure it is valid.",
     "generatingTitle": "Planning your week...",
     "generatingDescription": "This usually takes 2-3 minutes. Materials will appear as they are generated.",
     "generatingMaterial": "Generating...",

@@ -17,9 +17,9 @@ const TeacherPricingSection = () => {
       color: '#7BAE7F',
       shadowColor: 'rgba(123,174,127,0.5)',
       features: [
-        t('landing.pricing.free.feature1', 'Unlimited lesson, quiz, and flashcard generation'),
-        t('landing.pricing.free.feature2', 'Full-quality in-app previews'),
-        t('landing.pricing.free.feature3', 'Save everything to your library'),
+        t('landing.pricing.free.feature1', 'Unlimited generation, all 13+ content types'),
+        t('landing.pricing.free.feature2', 'Agent memory, weekly prep, differentiation'),
+        t('landing.pricing.free.feature3', 'Full-quality previews + save to library'),
       ],
       cta: t('landing.pricing.free.cta', 'Start Free'),
       ctaLink: '/teacher/signup',
@@ -74,12 +74,12 @@ const TeacherPricingSection = () => {
           className="text-center mb-12"
         >
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-black font-display mb-3">
-            <span className="text-teacher-ink">{t('landing.pricing.headline', 'Simple pricing.')} </span>
-            <span className="text-teacher-chalk">{t('landing.pricing.headlineHighlight', 'Pay only when you download.')}</span>
+            <span className="text-teacher-ink">{t('landing.pricing.headline', 'Create Everything Free.')} </span>
+            <span className="text-teacher-chalk">{t('landing.pricing.headlineHighlight', 'Pay Only When You Download.')}</span>
           </h2>
 
           <p className="text-base text-teacher-inkLight max-w-lg mx-auto">
-            {t('landing.pricing.subheadline', 'Create and preview unlimited content for free. Upgrade when downloads are frequent.')}
+            {t('landing.pricing.subheadline', 'All agent features are free -- memory, weekly prep, 13+ content types. Payment is only for PDF/PPTX exports.')}
           </p>
         </motion.div>
 

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Send, Sparkles, Loader2, Check, Plus, X } from 'lucide-react';
+import { Send, Loader2, Check, Plus, X } from 'lucide-react';
 import { agentAPI } from '../../../services/api/agentAPI';
 import SetupProgressBar from './SetupProgressBar';
 
@@ -23,7 +23,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
 
   // Step prompts for initial greeting
   const STEP_PROMPTS = {
-    identity: "Hi! I'm your AI teaching assistant. I'd love to get to know you so I can help you create better content for your students.\n\nTell me about yourself — what school do you teach at, what grades and subjects do you teach, and which curriculum framework do you follow (American, British, IB, etc.)? Feel free to share as much or as little as you'd like!",
+    identity: "Hi! I'm Ollie, your teaching assistant. I'd love to get to know you so I can help you create better content for your students.\n\nTell me about yourself — what school do you teach at, what grades and subjects do you teach, and which curriculum framework do you follow (American, British, IB, etc.)? Feel free to share as much or as little as you'd like!",
     classroom: "Great, thanks for sharing that! Now let me learn about your classroom.\n\nHow many students do you have? Do you use any grouping system (like leveled groups, table groups, etc.)? Any important things I should know about your classroom setup?",
     curriculum: "Perfect! One last thing — where are you in your curriculum right now?\n\nThis is about what you're teaching right now (units/topics), not the curriculum framework.\n\nWhat topics or standards have you covered so far this year? What are you working on this week? What's coming up next?",
     confirmation: "Here's a summary of what I've learned about you. Does everything look right? You can say \"looks good\" to finish, or tell me what needs to be changed.",
@@ -317,14 +317,14 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
                 value={identityDraft.firstName}
                 onChange={(e) => setIdentityDraft((p) => ({ ...p, firstName: e.target.value }))}
                 placeholder="First name (optional)"
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
               />
               <input
                 type="text"
                 value={identityDraft.lastName}
                 onChange={(e) => setIdentityDraft((p) => ({ ...p, lastName: e.target.value }))}
                 placeholder="Last name (optional)"
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
               />
             </div>
 
@@ -334,12 +334,12 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
                 value={identityDraft.schoolName}
                 onChange={(e) => setIdentityDraft((p) => ({ ...p, schoolName: e.target.value }))}
                 placeholder="School name (optional)"
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
               />
               <select
                 value={identityDraft.schoolType}
                 onChange={(e) => setIdentityDraft((p) => ({ ...p, schoolType: e.target.value }))}
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
               >
                 <option value="">School type (optional)</option>
                 {SCHOOL_TYPES.map((st) => (
@@ -358,7 +358,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
                     onClick={() => setIdentityDraft((p) => ({ ...p, gradesTaught: toggleChip(p.gradesTaught, g.value) }))}
                     className={`px-3 py-1.5 rounded-full border text-xs font-medium transition-colors ${
                       identityDraft.gradesTaught.includes(g.value)
-                        ? 'bg-indigo-50 border-indigo-200 text-indigo-700'
+                        ? 'bg-teacher-chalk/10 border-teacher-chalk/20 text-teacher-chalk'
                         : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
                     }`}
                   >
@@ -392,7 +392,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
               <select
                 value={identityDraft.curriculumType}
                 onChange={(e) => setIdentityDraft((p) => ({ ...p, curriculumType: e.target.value }))}
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
               >
                 <option value="">Curriculum framework (optional)</option>
                 {CURRICULA.map((c) => (
@@ -406,7 +406,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
                 value={identityDraft.yearsExperience}
                 onChange={(e) => setIdentityDraft((p) => ({ ...p, yearsExperience: e.target.value }))}
                 placeholder="Years experience (optional)"
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
               />
             </div>
 
@@ -415,14 +415,14 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
               value={identityDraft.teachingPhilosophy}
               onChange={(e) => setIdentityDraft((p) => ({ ...p, teachingPhilosophy: e.target.value }))}
               placeholder="Teaching preferences (optional). Example: gradual release, minimal homework, more scaffolding."
-              className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+              className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
             />
 
             <button
               type="button"
               onClick={() => sendText(buildIdentityMessage())}
               disabled={isLoading}
-              className="w-full px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+              className="w-full px-4 py-2.5 rounded-xl bg-teacher-chalk text-white text-sm font-semibold hover:bg-teacher-chalkLight disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
             >
               <Check className="w-4 h-4" />
               Use these answers
@@ -438,7 +438,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
                 value={classroomDraft.name}
                 onChange={(e) => setClassroomDraft((p) => ({ ...p, name: e.target.value }))}
                 placeholder="Classroom name"
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
               />
               <input
                 type="number"
@@ -447,7 +447,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
                 value={classroomDraft.studentCount}
                 onChange={(e) => setClassroomDraft((p) => ({ ...p, studentCount: e.target.value }))}
                 placeholder="Student count"
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
               />
             </div>
 
@@ -457,12 +457,12 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
                 value={classroomDraft.gradeLevel}
                 onChange={(e) => setClassroomDraft((p) => ({ ...p, gradeLevel: e.target.value }))}
                 placeholder="Grade level (optional)"
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
               />
               <select
                 value={classroomDraft.subject}
                 onChange={(e) => setClassroomDraft((p) => ({ ...p, subject: e.target.value }))}
-                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
               >
                 <option value="">Subject (optional)</option>
                 {SUBJECTS.map((s) => (
@@ -477,7 +477,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
                 <button
                   type="button"
                   onClick={() => setClassroomDraft((p) => ({ ...p, groups: [...p.groups, { name: '', level: 'mixed', count: '', notes: '' }] }))}
-                  className="text-xs text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
+                  className="text-xs text-teacher-chalk hover:text-teacher-chalkLight flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Add group
@@ -496,7 +496,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
                         return { ...p, groups: next };
                       })}
                       placeholder="Group name"
-                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300 sm:col-span-2"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40 sm:col-span-2"
                     />
                     <select
                       value={g.level}
@@ -505,7 +505,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
                         next[idx] = { ...next[idx], level: e.target.value };
                         return { ...p, groups: next };
                       })}
-                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
                     >
                       <option value="advanced">advanced</option>
                       <option value="on-level">on-level</option>
@@ -524,7 +524,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
                           return { ...p, groups: next };
                         })}
                         placeholder="#"
-                        className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                        className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
                       />
                       <button
                         type="button"
@@ -545,14 +545,14 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
               value={classroomDraft.notes}
               onChange={(e) => setClassroomDraft((p) => ({ ...p, notes: e.target.value }))}
               placeholder="Anything important to know about your classroom setup? (optional)"
-              className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+              className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
             />
 
             <button
               type="button"
               onClick={() => sendText(buildClassroomMessage())}
               disabled={isLoading}
-              className="w-full px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+              className="w-full px-4 py-2.5 rounded-xl bg-teacher-chalk text-white text-sm font-semibold hover:bg-teacher-chalkLight disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
             >
               <Check className="w-4 h-4" />
               Use these answers
@@ -577,7 +577,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
                         next[idx] = { ...next[idx], subject: e.target.value };
                         return next;
                       })}
-                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
                     >
                       <option value="">Subject</option>
                       {SUBJECTS.map((s) => (
@@ -607,7 +607,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
                         return next;
                       })}
                       placeholder="Current week (optional)"
-                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
                     />
                     <input
                       type="text"
@@ -618,7 +618,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
                         return next;
                       })}
                       placeholder="Current unit/topic (e.g., fractions)"
-                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300 sm:col-span-2"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40 sm:col-span-2"
                     />
                   </div>
 
@@ -632,7 +632,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
                         return next;
                       })}
                       placeholder="Covered topics (optional, one per line)"
-                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
                     />
                     <textarea
                       rows={3}
@@ -643,7 +643,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
                         return next;
                       })}
                       placeholder="Up next (optional, one per line)"
-                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
                     />
                   </div>
 
@@ -656,7 +656,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
                       return next;
                     })}
                     placeholder="Standards taught (optional, one per line)"
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 font-mono text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 font-mono text-xs bg-white focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
                   />
                 </div>
               ))}
@@ -675,7 +675,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
               type="button"
               onClick={() => sendText(buildCurriculumMessage())}
               disabled={isLoading}
-              className="w-full px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+              className="w-full px-4 py-2.5 rounded-xl bg-teacher-chalk text-white text-sm font-semibold hover:bg-teacher-chalkLight disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
             >
               <Check className="w-4 h-4" />
               Use these answers
@@ -704,9 +704,11 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
               className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               {msg.role === 'assistant' && (
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center mr-2 flex-shrink-0 mt-1">
-                  <Sparkles className="w-4 h-4 text-white" />
-                </div>
+                <img
+                  src="/assets/images/ollie-avatar.png"
+                  alt="Ollie"
+                  className="w-8 h-8 rounded-full mr-2 flex-shrink-0 mt-1 object-cover"
+                />
               )}
               <div
                 className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
@@ -737,15 +739,17 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
             animate={{ opacity: 1 }}
             className="flex items-center gap-2"
           >
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center mr-2 flex-shrink-0">
-              <Sparkles className="w-4 h-4 text-white" />
-            </div>
+            <img
+              src="/assets/images/ollie-avatar.png"
+              alt="Ollie"
+              className="w-8 h-8 rounded-full mr-2 flex-shrink-0 object-cover"
+            />
             <div className="bg-white border border-gray-200 rounded-2xl rounded-bl-md px-4 py-3 shadow-sm">
               <div className="flex gap-1">
                 {[0, 1, 2].map((i) => (
                   <motion.div
                     key={i}
-                    className="w-2 h-2 rounded-full bg-indigo-400"
+                    className="w-2 h-2 rounded-full bg-teacher-chalk"
                     animate={{ y: [0, -6, 0] }}
                     transition={{ duration: 0.6, delay: i * 0.15, repeat: Infinity }}
                   />
@@ -792,7 +796,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
             <button
               type="button"
               onClick={() => setGuidedMode(true)}
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+              className="text-xs font-semibold text-teacher-chalk hover:text-teacher-chalkLight"
             >
               {t('agent.onboarding.switchToGuided', 'Use guided answers')}
             </button>
@@ -808,12 +812,12 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
             onKeyDown={handleKeyDown}
             placeholder={t('agent.onboarding.placeholder', 'Type your answer...')}
             disabled={isLoading || (guidedMode && step !== 'confirmation')}
-            className="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-400 disabled:opacity-50 transition-all"
+            className="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40 disabled:opacity-50 transition-all"
           />
           <button
             onClick={handleSend}
             disabled={!inputValue.trim() || isLoading || (guidedMode && step !== 'confirmation')}
-            className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 text-white flex items-center justify-center hover:shadow-lg hover:shadow-indigo-200 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+            className="w-10 h-10 rounded-xl bg-gradient-to-br from-teacher-chalk to-teacher-chalkLight text-white flex items-center justify-center hover:shadow-lg hover:shadow-teacher-chalk/20 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
           >
             {isLoading ? (
               <Loader2 className="w-5 h-5 animate-spin" />

@@ -2,7 +2,6 @@ import { useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
-  Sparkles,
   BookOpen,
   ClipboardCheck,
   Layers,
@@ -68,13 +67,15 @@ const AgentChatInterface = ({
             transition={{ duration: 0.4 }}
             className="flex flex-col items-center justify-center h-full text-center px-4"
           >
-            {/* Avatar */}
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-teacher-chalk to-teacher-chalkLight flex items-center justify-center mb-4 shadow-lg shadow-teacher-chalk/15">
-              <Sparkles className="w-8 h-8 text-white" />
-            </div>
+            {/* Ollie avatar */}
+            <img
+              src="/assets/images/ollie-avatar.png"
+              alt="Ollie"
+              className="w-16 h-16 rounded-2xl mb-4 shadow-lg shadow-teacher-chalk/15 object-cover"
+            />
 
             <h3 className="text-lg font-semibold text-teacher-ink mb-1">
-              {t('agent.chat.emptyTitle', "Hi! I'm your AI teaching assistant")}
+              {t('agent.chat.emptyTitle', "Hi! I'm Ollie, your teaching assistant")}
             </h3>
             <p className="text-sm text-teacher-inkLight mb-6 max-w-sm">
               {t(
@@ -192,9 +193,11 @@ const AgentChatInterface = ({
             animate={{ opacity: 1 }}
             className="flex items-center gap-2"
           >
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-teacher-chalk to-teacher-chalkLight flex items-center justify-center flex-shrink-0">
-              <Sparkles className="w-4 h-4 text-white" />
-            </div>
+            <img
+              src="/assets/images/ollie-avatar.png"
+              alt="Ollie"
+              className="w-8 h-8 rounded-full flex-shrink-0 object-cover"
+            />
             <div className="bg-white border border-teacher-ink/8 rounded-2xl rounded-bl-md px-4 py-3 shadow-sm">
               <div className="flex gap-1">
                 {[0, 1, 2].map((i) => (

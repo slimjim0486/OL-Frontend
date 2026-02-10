@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
 import ActionResultCard from './ActionResultCard';
 import AgentMarkdown from './AgentMarkdown';
 
@@ -33,11 +32,13 @@ const AgentMessageBubble = ({ message, onApprove, onEdit, onRegenerate }) => {
       transition={{ duration: 0.25 }}
       className={`flex ${isUser ? 'justify-end' : 'justify-start'} group`}
     >
-      {/* Assistant avatar */}
+      {/* Ollie avatar */}
       {!isUser && (
-        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center mr-2 flex-shrink-0 mt-1">
-          <Sparkles className="w-4 h-4 text-white" />
-        </div>
+        <img
+          src="/assets/images/ollie-avatar.png"
+          alt="Ollie"
+          className="w-8 h-8 rounded-full mr-2 flex-shrink-0 mt-1 object-cover"
+        />
       )}
 
       <div className={`max-w-[80%] ${isUser ? '' : ''}`}>

@@ -19,6 +19,7 @@ import {
   Loader2,
   Users,
 } from 'lucide-react';
+import WeeklyPrepMaterialContent from './WeeklyPrepMaterialContent';
 
 const TYPE_CONFIG = {
   WARM_UP: { icon: Sunrise, label: 'Warm-Up', color: 'bg-orange-50 text-orange-700 border-orange-200' },
@@ -142,11 +143,14 @@ const MaterialCard = ({ material, onApprove, onEdit, onRegenerate, isApproving, 
                   {t('weeklyPrep.failedMessage', 'This material failed to generate. Try regenerating it.')}
                 </p>
               ) : displayContent ? (
-                <pre className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap font-sans max-h-64 overflow-y-auto">
-                  {typeof displayContent === 'string'
-                    ? displayContent
-                    : JSON.stringify(displayContent, null, 2)}
-                </pre>
+                <div className="text-sm text-gray-800 leading-relaxed max-h-64 overflow-y-auto">
+                  <WeeklyPrepMaterialContent
+                    materialType={material.materialType}
+                    content={displayContent}
+                    compact={true}
+                    showRawFallback={true}
+                  />
+                </div>
               ) : (
                 <p className="text-sm text-gray-400 italic">
                   {t('weeklyPrep.noContent', 'No content available for this version.')}

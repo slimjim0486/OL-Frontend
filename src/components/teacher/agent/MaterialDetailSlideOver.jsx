@@ -20,6 +20,7 @@ import {
   Home,
   Check,
 } from 'lucide-react';
+import WeeklyPrepMaterialContent from './WeeklyPrepMaterialContent';
 
 // Keep aligned with MaterialCard.jsx TYPE_CONFIG (colors/icons/labels).
 const TYPE_CONFIG = {
@@ -275,11 +276,14 @@ const MaterialDetailSlideOver = ({
                   {t('weeklyPrep.failedMessage', 'This material failed to generate. Try regenerating it.')}
                 </p>
               ) : displayContent ? (
-                <pre className="text-sm text-gray-800 leading-relaxed whitespace-pre-wrap font-sans">
-                  {typeof displayContent === 'string'
-                    ? displayContent
-                    : JSON.stringify(displayContent, null, 2)}
-                </pre>
+                <div className="text-sm text-gray-800 leading-relaxed">
+                  <WeeklyPrepMaterialContent
+                    materialType={material.materialType}
+                    content={displayContent}
+                    compact={false}
+                    showRawFallback={true}
+                  />
+                </div>
               ) : (
                 <p className="text-sm text-gray-400 italic">
                   {t('weeklyPrep.noContent', 'No content available for this version.')}
@@ -329,4 +333,3 @@ const MaterialDetailSlideOver = ({
 };
 
 export default MaterialDetailSlideOver;
-

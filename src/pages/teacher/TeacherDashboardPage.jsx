@@ -22,7 +22,6 @@ import { BentoDashboard } from '../../components/teacher/bento';
 
 // Agent Dashboard (behind feature flag)
 import AgentDashboard from '../../components/teacher/agent/AgentDashboard';
-import { useFeatureFlags } from '../../hooks/useFeatureFlags';
 
 // Classic Dashboard Components (for fallback/toggle)
 import TeacherLayout from '../../components/teacher/TeacherLayout';
@@ -56,12 +55,9 @@ const TeacherDashboardPage = () => {
   };
 
   const [useBentoDashboard, setUseBentoDashboard] = useState(getInitialDashboardStyle);
-  const { isEnabled: isFeatureEnabled } = useFeatureFlags();
-
-  // Check if agent is enabled and teacher has completed onboarding
+  // Check if teacher has completed agent onboarding
   const [showAgentDashboard, setShowAgentDashboard] = useState(false);
   useEffect(() => {
-    if (!isFeatureEnabled('TEACHER_AGENT_ENABLED')) return;
     const checkAgent = async () => {
       try {
         const res = await agentAPI.getAgent();
@@ -73,7 +69,7 @@ const TeacherDashboardPage = () => {
       }
     };
     checkAgent();
-  }, [isFeatureEnabled]);
+  }, []);
 
   // Toggle dashboard style (for future use with a toggle button)
   const toggleDashboardStyle = () => {

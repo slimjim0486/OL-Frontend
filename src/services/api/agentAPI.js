@@ -49,9 +49,6 @@ export const agentAPI = {
   // Suggestions
   getSuggestions: () => teacherAPI.get('/agent/suggestions'),
 
-  // Features
-  getFeatures: () => teacherAPI.get('/agent/features'),
-
   // Scheduling
   getScheduling: () => teacherAPI.get('/agent/scheduling'),
   updateScheduling: (data) => teacherAPI.patch('/agent/scheduling', data),

@@ -61,9 +61,11 @@ const CommunicationsPage = () => {
 
   const loadCommunications = useCallback(async () => {
     try {
-      const { data } = await agentAPI.getCommunications({
+      // teacherAPI returns JSON directly; some older endpoints may wrap in { data }
+      const res = await agentAPI.getCommunications({
         type: activeTab === 'emails' ? 'PARENT_EMAIL' : 'REPORT_CARD_COMMENT',
       });
+      const data = res?.data ?? res;
       setCommunications(data.communications || []);
     } catch (err) {
       console.error('Failed to load communications', err);

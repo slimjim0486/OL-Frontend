@@ -61,7 +61,9 @@ const WeeklyPrepReviewPage = () => {
   // Load full prep
   const loadPrep = useCallback(async () => {
     try {
-      const { data } = await agentAPI.getWeeklyPrep(id);
+      // teacherAPI returns JSON directly; some older endpoints may wrap in { data }
+      const res = await agentAPI.getWeeklyPrep(id);
+      const data = res?.data ?? res;
       setPrep(data.prep);
     } catch (err) {
       console.error('Failed to load weekly prep', err);
@@ -79,7 +81,9 @@ const WeeklyPrepReviewPage = () => {
     if (prep?.status === 'GENERATING') {
       pollRef.current = setInterval(async () => {
         try {
-          const { data } = await agentAPI.getWeeklyPrepProgress(id);
+          // teacherAPI returns JSON directly; some older endpoints may wrap in { data }
+          const res = await agentAPI.getWeeklyPrepProgress(id);
+          const data = res?.data ?? res;
           setPrep((prev) => (prev ? { ...prev, ...data } : prev));
           if (data.status !== 'GENERATING') {
             clearInterval(pollRef.current);
@@ -209,7 +213,7 @@ const WeeklyPrepReviewPage = () => {
   const handleApproveAll = async () => {
     setIsApprovingAll(true);
     try {
-      const { data } = await agentAPI.approveAllMaterials(id);
+      await agentAPI.approveAllMaterials(id);
       await loadPrep();
     } catch (err) {
       console.error('Failed to approve all', err);

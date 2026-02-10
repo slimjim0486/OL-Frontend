@@ -284,7 +284,9 @@ const ReviewSummariesPage = () => {
 
   const loadReviews = useCallback(async () => {
     try {
-      const { data } = await agentAPI.getReviews();
+      // teacherAPI returns JSON directly; some older endpoints may wrap in { data }
+      const res = await agentAPI.getReviews();
+      const data = res?.data ?? res;
       setReviews(data.reviews || []);
     } catch (err) {
       if (err?.code === 'PRO_REQUIRED') {

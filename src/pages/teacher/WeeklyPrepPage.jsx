@@ -39,7 +39,9 @@ const WeeklyPrepPage = () => {
 
   const loadPreps = async () => {
     try {
-      const { data } = await agentAPI.getWeeklyPreps({ page: 1, limit: 20 });
+      // teacherAPI returns JSON directly; some older endpoints may wrap in { data }
+      const res = await agentAPI.getWeeklyPreps({ page: 1, limit: 20 });
+      const data = res?.data ?? res;
       setPreps(data.preps || []);
       setTotal(data.total || 0);
     } catch (err) {
@@ -53,7 +55,9 @@ const WeeklyPrepPage = () => {
     if (isCreating) return;
     setIsCreating(true);
     try {
-      const { data } = await agentAPI.createWeeklyPrep();
+      // teacherAPI returns JSON directly; some older endpoints may wrap in { data }
+      const res = await agentAPI.createWeeklyPrep();
+      const data = res?.data ?? res;
       navigate(buildPath(`/teacher/agent/weekly-prep/${data.prepId}`));
     } catch (err) {
       console.error('Failed to create weekly prep', err);

@@ -289,7 +289,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
     return lines.join('\n').trim();
   };
 
-  const GuidedPanel = () => {
+  const renderGuidedPanel = () => {
     if (!guidedMode) return null;
     if (step === 'confirmation') return null;
 
@@ -761,7 +761,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
       {/* Input bar */}
       <div className="border-t border-gray-200 bg-white px-4 py-3">
         {/* Guided panel */}
-        <GuidedPanel />
+        {renderGuidedPanel()}
 
         {step === 'confirmation' && (
           <div className="mb-3 flex flex-wrap gap-2">

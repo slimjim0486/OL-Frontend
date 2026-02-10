@@ -399,17 +399,17 @@ const AgentChatPage = () => {
 
   if (checkingOnboarding) {
     return (
-      <TeacherLayout hideBreadcrumbs noPadding>
+      <TeacherLayout hideBreadcrumbs noPadding hideFooter>
         <div className="flex items-center justify-center min-h-[60vh]">
-          <Loader2 className="w-8 h-8 text-indigo-500 animate-spin" />
+          <Loader2 className="w-8 h-8 text-teacher-chalk animate-spin" />
         </div>
       </TeacherLayout>
     );
   }
 
   return (
-    <TeacherLayout hideBreadcrumbs noPadding maxWidth="full">
-      <div className="flex h-[calc(100vh-80px)] overflow-hidden">
+    <TeacherLayout hideBreadcrumbs noPadding maxWidth="full" hideFooter>
+      <div className="flex h-[calc(100dvh-57px)] overflow-hidden">
         {/* Desktop sidebar */}
         <div className="hidden lg:block flex-shrink-0">
           <SessionSidebar
@@ -456,15 +456,15 @@ const AgentChatPage = () => {
         {/* Main chat area */}
         <div className="flex-1 flex flex-col min-w-0">
           {/* Header bar (mobile + desktop) */}
-          <div className="flex items-center justify-between gap-3 px-4 py-2 border-b border-gray-200 bg-white">
+          <div className="flex items-center justify-between gap-3 px-4 py-2 border-b border-teacher-ink/8 bg-white/90 backdrop-blur-sm">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors lg:hidden"
+                className="p-1.5 rounded-lg text-teacher-inkLight hover:bg-teacher-paper transition-colors lg:hidden"
               >
                 <Menu className="w-5 h-5" />
               </button>
-              <span className="text-sm font-medium text-gray-700 truncate">
+              <span className="text-sm font-medium text-teacher-ink truncate">
                 {session?.title || t('agent.sessions.untitled', 'Untitled chat')}
               </span>
             </div>
@@ -474,15 +474,15 @@ const AgentChatPage = () => {
               <div className="relative">
                 <button
                   onClick={() => setAutonomyMenuOpen((v) => !v)}
-                  className="inline-flex items-center gap-2 w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-lg border border-gray-200 bg-white text-xs font-semibold text-gray-700 hover:border-indigo-300 hover:shadow-sm transition-all"
+                  className="inline-flex items-center justify-center gap-2 w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-lg border border-teacher-ink/10 bg-white text-xs font-semibold text-teacher-ink hover:border-teacher-chalk/30 hover:shadow-sm transition-all"
                   aria-label={t('agent.chat.autonomy', 'Planning autonomy')}
                 >
-                  <Shield className="w-4 h-4 text-indigo-600" />
+                  <Shield className="w-4 h-4 text-teacher-chalk" />
                   <span className="hidden sm:inline">{currentAutonomyLabel}</span>
                   {!agent?.planningAutonomyAcknowledged && (
-                    <span className="inline-block w-2 h-2 rounded-full bg-amber-400" />
+                    <span className="inline-block w-2 h-2 rounded-full bg-teacher-gold" />
                   )}
-                  <ChevronDown className="hidden sm:block w-4 h-4 text-gray-400" />
+                  <ChevronDown className="hidden sm:block w-4 h-4 text-teacher-inkLight/50" />
                 </button>
 
                 <AnimatePresence>
@@ -501,13 +501,13 @@ const AgentChatPage = () => {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -6, scale: 0.98 }}
                         transition={{ duration: 0.15 }}
-                        className="absolute right-0 mt-2 w-80 rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden z-20"
+                        className="absolute right-0 mt-2 w-80 rounded-xl border border-teacher-ink/10 bg-white shadow-teacher-lg overflow-hidden z-20"
                       >
-                        <div className="px-4 py-3 border-b border-gray-100 bg-gray-50">
-                          <div className="text-xs font-semibold text-gray-800">
+                        <div className="px-4 py-3 border-b border-teacher-ink/5 bg-teacher-paper/50">
+                          <div className="text-xs font-semibold text-teacher-ink">
                             {t('agent.chat.autonomyTitle', 'Planning autonomy')}
                           </div>
-                          <div className="text-[11px] text-gray-500 mt-0.5">
+                          <div className="text-[11px] text-teacher-inkLight mt-0.5">
                             {t('agent.chat.autonomySubtitle', 'Change how hands-off Ollie should be for planning.')}
                           </div>
                         </div>
@@ -518,19 +518,19 @@ const AgentChatPage = () => {
                               key={opt.value}
                               onClick={() => setAutonomyMode(opt.value)}
                               disabled={savingAutonomy}
-                              className={`w-full text-left px-3 py-2.5 rounded-lg hover:bg-indigo-50 transition-colors disabled:opacity-60 ${
-                                currentAutonomy === opt.value ? 'bg-indigo-50' : ''
+                              className={`w-full text-left px-3 py-2.5 rounded-lg hover:bg-teacher-chalk/5 transition-colors disabled:opacity-60 ${
+                                currentAutonomy === opt.value ? 'bg-teacher-chalk/8' : ''
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <div className="text-sm font-semibold text-gray-800">{opt.label}</div>
+                                <div className="text-sm font-semibold text-teacher-ink">{opt.label}</div>
                                 {currentAutonomy === opt.value && (
-                                  <span className="text-[10px] font-semibold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">
+                                  <span className="text-[10px] font-semibold text-teacher-chalk bg-teacher-chalk/10 px-2 py-0.5 rounded-full">
                                     {t('agent.chat.current', 'Current')}
                                   </span>
                                 )}
                               </div>
-                              <div className="text-xs text-gray-500 mt-0.5">{opt.description}</div>
+                              <div className="text-xs text-teacher-inkLight mt-0.5">{opt.description}</div>
                             </button>
                           ))}
                         </div>
@@ -542,22 +542,22 @@ const AgentChatPage = () => {
 
               <button
                 onClick={() => navigate(buildPath('/teacher/agent/weekly-prep'))}
-                className="sm:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-gray-200 bg-white text-gray-700 hover:border-indigo-300 hover:shadow-sm transition-all"
+                className="sm:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-teacher-ink/10 bg-white text-teacher-ink hover:border-teacher-chalk/30 hover:shadow-sm transition-all"
                 aria-label={t('nav.weeklyPrep', 'Weekly Prep')}
               >
-                <Calendar className="w-4 h-4 text-indigo-600" />
+                <Calendar className="w-4 h-4 text-teacher-chalk" />
               </button>
               <button
                 onClick={() => navigate(buildPath('/teacher/agent/weekly-prep'))}
-                className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-gray-200 bg-white text-xs font-semibold text-gray-700 hover:border-indigo-300 hover:shadow-sm transition-all"
+                className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-teacher-ink/10 bg-white text-xs font-semibold text-teacher-ink hover:border-teacher-chalk/30 hover:shadow-sm transition-all"
               >
-                <Calendar className="w-4 h-4 text-indigo-600" />
+                <Calendar className="w-4 h-4 text-teacher-chalk" />
                 {t('nav.weeklyPrep', 'Weekly Prep')}
               </button>
               <button
                 onClick={() => handleSendMessage('Plan my week')}
                 disabled={!session?.id || isSending}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-500 text-white text-xs font-semibold shadow-sm hover:shadow-md hover:shadow-indigo-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gradient-to-br from-teacher-chalk to-teacher-chalkLight text-white text-xs font-semibold shadow-sm hover:shadow-md hover:shadow-teacher-chalk/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
               >
                 <Calendar className="w-4 h-4" />
                 {t('agent.chat.planMyWeek', 'Plan my week')}
@@ -568,7 +568,7 @@ const AgentChatPage = () => {
           {/* Chat interface */}
           {isLoading ? (
             <div className="flex-1 flex items-center justify-center">
-              <Loader2 className="w-8 h-8 text-indigo-500 animate-spin" />
+              <Loader2 className="w-8 h-8 text-teacher-chalk animate-spin" />
             </div>
           ) : (
             <AgentChatInterface
@@ -606,16 +606,16 @@ const AgentChatPage = () => {
               animate={{ scale: 1, y: 0, opacity: 1 }}
               exit={{ scale: 0.98, y: 10, opacity: 0 }}
               transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-              className="relative w-full max-w-lg rounded-2xl bg-white border border-gray-200 shadow-xl overflow-hidden"
+              className="relative w-full max-w-lg rounded-2xl bg-white border border-teacher-ink/10 shadow-xl overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="px-5 py-4 border-b border-gray-100 bg-gradient-to-br from-indigo-50 to-purple-50">
+              <div className="px-5 py-4 border-b border-teacher-ink/5 bg-gradient-to-br from-teacher-chalk/5 to-teacher-sage/5">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <div className="text-sm font-bold text-gray-900">
+                    <div className="text-sm font-bold text-teacher-ink">
                       {t('agent.autopilot.title', 'Enable Autopilot')}
                     </div>
-                    <p className="text-xs text-gray-600 mt-1">
+                    <p className="text-xs text-teacher-inkLight mt-1">
                       {t(
                         'agent.autopilot.subtitle',
                         'Autopilot can generate Weekly Prep automatically on your schedule. You still review and approve materials before using them.'
@@ -627,23 +627,23 @@ const AgentChatPage = () => {
                     className="p-2 rounded-lg hover:bg-white/60 transition-colors"
                     aria-label={t('common.close', 'Close')}
                   >
-                    <span className="text-gray-500 text-xl leading-none">×</span>
+                    <span className="text-teacher-inkLight text-xl leading-none">×</span>
                   </button>
                 </div>
               </div>
 
               <div className="px-5 py-4 space-y-4">
-                <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3">
+                <div className="rounded-xl border border-teacher-chalk/15 bg-teacher-chalk/5 p-3">
                   <div className="flex items-start gap-2">
-                    <Shield className="w-4 h-4 text-indigo-600 mt-0.5" />
-                    <div className="text-xs text-gray-700">
-                      <div className="font-semibold text-gray-900">
+                    <Shield className="w-4 h-4 text-teacher-chalk mt-0.5" />
+                    <div className="text-xs text-teacher-ink">
+                      <div className="font-semibold">
                         {t('agent.autopilot.safetyTitle', 'Bounded scope')}
                       </div>
-                      <div className="mt-0.5">
+                      <div className="mt-0.5 text-teacher-inkLight">
                         {t(
                           'agent.autopilot.safetyBody',
-                          "Autopilot won’t send emails or create external commitments without your confirmation."
+                          "Autopilot won't send emails or create external commitments without your confirmation."
                         )}
                       </div>
                     </div>
@@ -652,13 +652,13 @@ const AgentChatPage = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label className="block">
-                    <div className="text-xs font-semibold text-gray-700 mb-1">
+                    <div className="text-xs font-semibold text-teacher-ink mb-1">
                       {t('agent.autopilot.day', 'Planning day')}
                     </div>
                     <select
                       value={autopilotForm.preferredPlanningDay}
                       onChange={(e) => setAutopilotForm((p) => ({ ...p, preferredPlanningDay: e.target.value }))}
-                      className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                      className="w-full px-3 py-2 rounded-lg border border-teacher-ink/10 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teacher-chalk/20"
                     >
                       {DAY_OPTIONS.map((d) => (
                         <option key={d.value} value={d.value}>{d.label}</option>
@@ -667,7 +667,7 @@ const AgentChatPage = () => {
                   </label>
 
                   <label className="block">
-                    <div className="text-xs font-semibold text-gray-700 mb-1">
+                    <div className="text-xs font-semibold text-teacher-ink mb-1">
                       {t('agent.autopilot.time', 'Time')}
                     </div>
                     <div className="relative">
@@ -675,15 +675,15 @@ const AgentChatPage = () => {
                         type="time"
                         value={autopilotForm.preferredDeliveryTime}
                         onChange={(e) => setAutopilotForm((p) => ({ ...p, preferredDeliveryTime: e.target.value }))}
-                        className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                        className="w-full px-3 py-2 rounded-lg border border-teacher-ink/10 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teacher-chalk/20"
                       />
-                      <Clock className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                      <Clock className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-teacher-inkLight/40 pointer-events-none" />
                     </div>
                   </label>
                 </div>
 
                 <label className="block">
-                  <div className="text-xs font-semibold text-gray-700 mb-1">
+                  <div className="text-xs font-semibold text-teacher-ink mb-1">
                     {t('agent.autopilot.timezone', 'Timezone')}
                   </div>
                   <input
@@ -691,26 +691,26 @@ const AgentChatPage = () => {
                     value={autopilotForm.timezone}
                     onChange={(e) => setAutopilotForm((p) => ({ ...p, timezone: e.target.value }))}
                     placeholder="America/New_York"
-                    className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                    className="w-full px-3 py-2 rounded-lg border border-teacher-ink/10 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teacher-chalk/20"
                   />
-                  <div className="text-[11px] text-gray-500 mt-1">
+                  <div className="text-[11px] text-teacher-inkLight mt-1">
                     {t('agent.autopilot.timezoneHint', 'Tip: your browser timezone is pre-filled.')}
                   </div>
                 </label>
               </div>
 
-              <div className="px-5 py-4 border-t border-gray-100 bg-gray-50 flex items-center justify-end gap-2">
+              <div className="px-5 py-4 border-t border-teacher-ink/5 bg-teacher-paper/30 flex items-center justify-end gap-2">
                 <button
                   onClick={() => setAutopilotModalOpen(false)}
                   disabled={savingAutonomy}
-                  className="px-4 py-2 rounded-lg border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:border-gray-300 transition-colors disabled:opacity-60"
+                  className="px-4 py-2 rounded-lg border border-teacher-ink/10 bg-white text-sm font-semibold text-teacher-ink hover:border-teacher-ink/20 transition-colors disabled:opacity-60"
                 >
                   {t('common.cancel', 'Cancel')}
                 </button>
                 <button
                   onClick={confirmEnableAutopilot}
                   disabled={savingAutonomy || !autopilotForm.preferredPlanningDay || !autopilotForm.preferredDeliveryTime || !autopilotForm.timezone}
-                  className="px-4 py-2 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-500 text-white text-sm font-semibold shadow-sm hover:shadow-md hover:shadow-indigo-200 disabled:opacity-60 disabled:cursor-not-allowed transition-all"
+                  className="px-4 py-2 rounded-lg bg-gradient-to-br from-teacher-chalk to-teacher-chalkLight text-white text-sm font-semibold shadow-sm hover:shadow-md hover:shadow-teacher-chalk/20 disabled:opacity-60 disabled:cursor-not-allowed transition-all"
                 >
                   {t('agent.autopilot.enable', 'Enable Autopilot')}
                 </button>

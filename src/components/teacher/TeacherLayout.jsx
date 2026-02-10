@@ -65,6 +65,7 @@ const TeacherLayout = ({
   maxWidth = '7xl',
   noPadding = false,
   hideBreadcrumbs = false,
+  hideFooter = false,
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -301,8 +302,8 @@ const TeacherLayout = ({
           <TeacherHeaderBento onMenuToggle={() => setMobileMenuOpen(true)} />
 
           {/* Main Content Area */}
-          <main className="flex-1 overflow-x-hidden overflow-y-auto">
-            <BackgroundDecorations />
+          <main className={`flex-1 overflow-x-hidden ${hideFooter ? 'overflow-hidden' : 'overflow-y-auto'}`}>
+            {!hideFooter && <BackgroundDecorations />}
 
             {/* Content */}
             <div className={`relative z-10 ${noPadding ? '' : 'px-4 sm:px-6 lg:px-8 py-4 sm:py-6'} ${maxWidthClasses[maxWidth]} mx-auto w-full`}>
@@ -386,9 +387,11 @@ const TeacherLayout = ({
           </main>
 
           {/* Footer */}
-          <div className="relative z-10">
-            <DashboardFooter variant="minimal" />
-          </div>
+          {!hideFooter && (
+            <div className="relative z-10">
+              <DashboardFooter variant="minimal" />
+            </div>
+          )}
         </div>
 
         <SessionExpiredModal />
@@ -465,9 +468,11 @@ const TeacherLayout = ({
         </main>
 
         {/* Footer */}
-        <div className="relative z-10">
-          <DashboardFooter variant="minimal" />
-        </div>
+        {!hideFooter && (
+          <div className="relative z-10">
+            <DashboardFooter variant="minimal" />
+          </div>
+        )}
       </div>
 
       <SessionExpiredModal />

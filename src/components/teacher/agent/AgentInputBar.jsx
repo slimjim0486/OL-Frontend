@@ -13,12 +13,12 @@ import {
 } from 'lucide-react';
 
 const QUICK_ACTIONS = [
-  { key: 'week', icon: Calendar, template: 'Plan my week', color: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
-  { key: 'lesson', icon: BookOpen, template: 'Create a lesson about ', color: 'bg-blue-50 text-blue-700 border-blue-200' },
-  { key: 'quiz', icon: ClipboardCheck, template: 'Generate a quiz on ', color: 'bg-amber-50 text-amber-700 border-amber-200' },
-  { key: 'flashcards', icon: Layers, template: 'Make flashcards for ', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  { key: 'subPlan', icon: ClipboardList, template: 'Create a sub plan for ', color: 'bg-purple-50 text-purple-700 border-purple-200' },
-  { key: 'iep', icon: Target, template: 'Write IEP goals for a student who ', color: 'bg-rose-50 text-rose-700 border-rose-200' },
+  { key: 'week', icon: Calendar, template: 'Plan my week', color: 'bg-teacher-chalk/10 text-teacher-chalk border-teacher-chalk/20 hover:bg-teacher-chalk/15' },
+  { key: 'lesson', icon: BookOpen, template: 'Create a lesson about ', color: 'bg-teacher-ink/5 text-teacher-ink border-teacher-ink/10 hover:bg-teacher-ink/10' },
+  { key: 'quiz', icon: ClipboardCheck, template: 'Generate a quiz on ', color: 'bg-teacher-gold/10 text-teacher-gold border-teacher-gold/20 hover:bg-teacher-gold/15' },
+  { key: 'flashcards', icon: Layers, template: 'Make flashcards for ', color: 'bg-teacher-sage/10 text-teacher-sage border-teacher-sage/20 hover:bg-teacher-sage/15' },
+  { key: 'subPlan', icon: ClipboardList, template: 'Create a sub plan for ', color: 'bg-teacher-terracotta/10 text-teacher-terracotta border-teacher-terracotta/20 hover:bg-teacher-terracotta/15' },
+  { key: 'iep', icon: Target, template: 'Write IEP goals for a student who ', color: 'bg-teacher-plum/10 text-teacher-plum border-teacher-plum/20 hover:bg-teacher-plum/15' },
 ];
 
 const AgentInputBar = ({ onSend, isLoading = false, disabled = false }) => {
@@ -46,7 +46,7 @@ const AgentInputBar = ({ onSend, isLoading = false, disabled = false }) => {
   };
 
   return (
-    <div className="border-t border-gray-200 bg-white px-4 pt-3 pb-4">
+    <div className="bg-white/95 backdrop-blur-sm px-4 pt-3 pb-4 border-t border-teacher-ink/8">
       {/* Quick action chips */}
       <div className="flex gap-2 mb-3 overflow-x-auto pb-1 no-scrollbar">
         {QUICK_ACTIONS.map((action) => {
@@ -77,12 +77,12 @@ const AgentInputBar = ({ onSend, isLoading = false, disabled = false }) => {
           onKeyDown={handleKeyDown}
           placeholder={t('agent.chat.placeholder', 'Ask Ollie anything...')}
           disabled={isLoading || disabled}
-          className="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-400 disabled:opacity-50 transition-all"
+          className="flex-1 px-4 py-2.5 rounded-xl border border-teacher-ink/10 bg-teacher-paper/50 text-sm text-teacher-ink placeholder:text-teacher-inkLight/50 focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40 disabled:opacity-50 transition-all"
         />
         <button
           onClick={handleSubmit}
           disabled={!inputValue.trim() || isLoading || disabled}
-          className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 text-white flex items-center justify-center hover:shadow-lg hover:shadow-indigo-200 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex-shrink-0"
+          className="w-10 h-10 rounded-xl bg-gradient-to-br from-teacher-chalk to-teacher-chalkLight text-white flex items-center justify-center hover:shadow-lg hover:shadow-teacher-chalk/20 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex-shrink-0"
         >
           {isLoading ? (
             <Loader2 className="w-5 h-5 animate-spin" />

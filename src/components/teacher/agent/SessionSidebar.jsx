@@ -36,13 +36,13 @@ const SessionSidebar = ({
   const [hoveredId, setHoveredId] = useState(null);
 
   return (
-    <div className="flex flex-col h-full bg-white border-r border-gray-200 w-72">
+    <div className="flex flex-col h-full bg-white border-r border-teacher-ink/8 w-72">
       {/* Header + New Chat */}
-      <div className="p-3 border-b border-gray-100">
+      <div className="p-3 border-b border-teacher-ink/5">
         <button
           onClick={onNewSession}
           disabled={isLoading}
-          className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-sm font-medium hover:shadow-lg hover:shadow-indigo-200 disabled:opacity-50 transition-all"
+          className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-teacher-chalk to-teacher-chalkLight text-white text-sm font-medium hover:shadow-lg hover:shadow-teacher-chalk/20 disabled:opacity-50 transition-all"
         >
           <Plus className="w-4 h-4" />
           {t('agent.sessions.newChat', 'New Chat')}
@@ -53,14 +53,14 @@ const SessionSidebar = ({
       <div className="flex-1 overflow-y-auto py-2">
         {isLoading && sessions.length === 0 && (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-5 h-5 text-gray-400 animate-spin" />
+            <Loader2 className="w-5 h-5 text-teacher-inkLight/40 animate-spin" />
           </div>
         )}
 
         {!isLoading && sessions.length === 0 && (
           <div className="px-4 py-8 text-center">
-            <MessageSquare className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-            <p className="text-sm text-gray-400">
+            <MessageSquare className="w-8 h-8 text-teacher-inkLight/20 mx-auto mb-2" />
+            <p className="text-sm text-teacher-inkLight/50">
               {t('agent.sessions.empty', 'No conversations yet')}
             </p>
           </div>
@@ -86,31 +86,31 @@ const SessionSidebar = ({
                 onClick={() => onSelectSession?.(session.id)}
                 className={`relative mx-2 mb-1 px-3 py-2.5 rounded-lg cursor-pointer transition-colors ${
                   isActive
-                    ? 'bg-indigo-50 border border-indigo-200'
-                    : 'hover:bg-gray-50'
+                    ? 'bg-teacher-chalk/8 border border-teacher-chalk/20'
+                    : 'hover:bg-teacher-paper'
                 }`}
               >
                 <div className="flex items-start gap-2.5">
                   <MessageSquare
                     className={`w-4 h-4 mt-0.5 flex-shrink-0 ${
-                      isActive ? 'text-indigo-500' : 'text-gray-400'
+                      isActive ? 'text-teacher-chalk' : 'text-teacher-inkLight/40'
                     }`}
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <h4
                         className={`text-sm font-medium truncate ${
-                          isActive ? 'text-indigo-700' : 'text-gray-700'
+                          isActive ? 'text-teacher-chalk' : 'text-teacher-ink'
                         }`}
                       >
                         {title}
                       </h4>
-                      <span className="text-[10px] text-gray-400 whitespace-nowrap flex-shrink-0">
+                      <span className="text-[10px] text-teacher-inkLight/50 whitespace-nowrap flex-shrink-0">
                         {time}
                       </span>
                     </div>
                     {preview && (
-                      <p className="text-xs text-gray-400 truncate mt-0.5">{preview}</p>
+                      <p className="text-xs text-teacher-inkLight/50 truncate mt-0.5">{preview}</p>
                     )}
                   </div>
                 </div>
@@ -124,7 +124,7 @@ const SessionSidebar = ({
                       e.stopPropagation();
                       onDeleteSession(session.id);
                     }}
-                    className="absolute top-2 right-2 p-1 rounded-md text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                    className="absolute top-2 right-2 p-1 rounded-md text-teacher-inkLight/40 hover:text-teacher-coral hover:bg-red-50 transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </motion.button>

@@ -6,9 +6,7 @@ import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import LanguageSwitcher from '../LanguageSwitcher';
 import {
-  LayoutDashboard,
   BookOpen,
-  FileText,
   GraduationCap,
   ClipboardCheck,
   CreditCard,
@@ -18,7 +16,6 @@ import {
   ChevronRight,
   Zap,
   Crown,
-  PenTool,
   Layers,
   Coffee,
   HelpCircle,
@@ -27,10 +24,8 @@ import {
   ClipboardList,
   Target,
   Download,
-  Layout,
   Sparkles,
   Gamepad2,
-  Compass,
   Share2,
   Bot,
   Calendar,
@@ -116,20 +111,6 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
           path: buildPath('/teacher/agent/weekly-prep'),
         },
         { icon: BookOpen, label: t('nav.content'), path: buildPath('/teacher/content') },
-        {
-          icon: Compass,
-          label: t('nav.discover', 'Discover'),
-          path: buildPath('/teacher/discover'),
-        },
-      ],
-    },
-    {
-      section: t('sidebar.sections.create'),
-      items: [
-        { icon: PenTool, label: t('nav.createContent'), path: buildPath('/teacher/content/create') },
-        { icon: ClipboardCheck, label: t('create.options.quiz.title'), path: buildPath('/teacher/quiz') },
-        { icon: Layers, label: t('create.options.flashcards.title'), path: buildPath('/teacher/flashcards') },
-        { icon: Layout, label: t('nav.templates', 'Templates'), path: buildPath('/teacher/templates') },
       ],
     },
     {

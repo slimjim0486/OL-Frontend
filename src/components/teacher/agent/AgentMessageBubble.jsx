@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { useTranslation } from 'react-i18next';
 import { Sparkles } from 'lucide-react';
 import ActionResultCard from './ActionResultCard';
+import AgentMarkdown from './AgentMarkdown';
 
 /**
  * Format a timestamp into relative time (e.g., "2m ago", "1h ago").
@@ -23,7 +23,6 @@ const formatRelativeTime = (dateStr) => {
 };
 
 const AgentMessageBubble = ({ message, onApprove, onEdit, onRegenerate }) => {
-  const { t } = useTranslation('teacher');
   const isUser = message.role === 'user';
   const timeLabel = useMemo(() => formatRelativeTime(message.createdAt), [message.createdAt]);
 
@@ -50,7 +49,11 @@ const AgentMessageBubble = ({ message, onApprove, onEdit, onRegenerate }) => {
               : 'bg-white border border-gray-200 text-gray-800 rounded-bl-md shadow-sm'
           }`}
         >
-          {message.content}
+          {isUser ? (
+            <div className="whitespace-pre-wrap">{message.content}</div>
+          ) : (
+            <AgentMarkdown content={message.content} />
+          )}
         </div>
 
         {/* Action result card (for content generation) */}

@@ -109,14 +109,17 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
     {
       section: t('sidebar.sections.main'),
       items: [
-        { icon: LayoutDashboard, label: t('nav.dashboard'), path: buildPath('/teacher/dashboard') },
+        { icon: Bot, label: t('nav.aiAssistant', 'Ollie'), path: buildPath('/teacher/agent/chat') },
+        {
+          icon: Calendar,
+          label: t('nav.weeklyPrep', 'Weekly Prep'),
+          path: buildPath('/teacher/agent/weekly-prep'),
+        },
         { icon: BookOpen, label: t('nav.content'), path: buildPath('/teacher/content') },
-        { icon: Layout, label: t('nav.templates', 'Templates'), path: buildPath('/teacher/templates') },
         {
           icon: Compass,
           label: t('nav.discover', 'Discover'),
           path: buildPath('/teacher/discover'),
-          badge: t('sidebar.badges.new'),
         },
       ],
     },
@@ -126,6 +129,7 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
         { icon: PenTool, label: t('nav.createContent'), path: buildPath('/teacher/content/create') },
         { icon: ClipboardCheck, label: t('create.options.quiz.title'), path: buildPath('/teacher/quiz') },
         { icon: Layers, label: t('create.options.flashcards.title'), path: buildPath('/teacher/flashcards') },
+        { icon: Layout, label: t('nav.templates', 'Templates'), path: buildPath('/teacher/templates') },
       ],
     },
     {
@@ -138,18 +142,6 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
     {
       section: t('sidebar.sections.teacherTools'),
       items: [
-        {
-          icon: Bot,
-          label: t('nav.aiAssistant', 'AI Assistant'),
-          path: buildPath('/teacher/agent/chat'),
-          badge: t('sidebar.badges.new'),
-        },
-        {
-          icon: Calendar,
-          label: t('nav.weeklyPrep', 'Weekly Prep'),
-          path: buildPath('/teacher/agent/weekly-prep'),
-          badge: t('sidebar.badges.new'),
-        },
         {
           icon: Sparkles,
           label: t('nav.brainstorm', 'Brainstorm'),
@@ -199,7 +191,7 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
       {/* Logo Section */}
       <div className="p-4 border-b border-teacher-ink/5">
         <div className="flex items-center justify-between">
-          <Link to={buildPath('/teacher/dashboard')} onClick={isMobile ? onToggle : undefined} className="flex items-center gap-3">
+          <Link to={buildPath('/teacher/agent/chat')} onClick={isMobile ? onToggle : undefined} className="flex items-center gap-3">
             <img
               src="/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png"
               alt="Orbit Learn"

@@ -26,6 +26,7 @@ const ActionResultCard = ({ actionResult, onApprove, onEdit, onRegenerate }) => 
 
   if (!actionResult) return null;
 
+  const isWeeklyPrep = actionResult.type === 'weekly_prep';
   const config = TYPE_CONFIG[actionResult.type] || TYPE_CONFIG.lesson;
   const TypeIcon = config.icon;
 
@@ -58,27 +59,39 @@ const ActionResultCard = ({ actionResult, onApprove, onEdit, onRegenerate }) => 
 
       {/* Action buttons */}
       <div className="flex items-center gap-2 px-4 py-3 border-t border-gray-100 bg-gray-50/30">
-        <button
-          onClick={() => onApprove?.(actionResult)}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium hover:bg-emerald-100 transition-colors"
-        >
-          <ThumbsUp className="w-3.5 h-3.5" />
-          {t('agent.actions.approve', 'Approve')}
-        </button>
-        <button
-          onClick={() => onEdit?.(actionResult)}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-medium hover:bg-blue-100 transition-colors"
-        >
-          <Pencil className="w-3.5 h-3.5" />
-          {t('agent.actions.edit', 'Edit')}
-        </button>
-        <button
-          onClick={() => onRegenerate?.(actionResult)}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-medium hover:bg-amber-100 transition-colors"
-        >
-          <RefreshCw className="w-3.5 h-3.5" />
-          {t('agent.actions.regenerate', 'Regenerate')}
-        </button>
+        {isWeeklyPrep ? (
+          <button
+            onClick={() => onApprove?.(actionResult)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-medium hover:bg-indigo-100 transition-colors"
+          >
+            <Calendar className="w-3.5 h-3.5" />
+            {t('agent.actions.openWeeklyPrep', 'Open Weekly Prep')}
+          </button>
+        ) : (
+          <>
+            <button
+              onClick={() => onApprove?.(actionResult)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium hover:bg-emerald-100 transition-colors"
+            >
+              <ThumbsUp className="w-3.5 h-3.5" />
+              {t('agent.actions.approve', 'Approve')}
+            </button>
+            <button
+              onClick={() => onEdit?.(actionResult)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-medium hover:bg-blue-100 transition-colors"
+            >
+              <Pencil className="w-3.5 h-3.5" />
+              {t('agent.actions.edit', 'Edit')}
+            </button>
+            <button
+              onClick={() => onRegenerate?.(actionResult)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-medium hover:bg-amber-100 transition-colors"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              {t('agent.actions.regenerate', 'Regenerate')}
+            </button>
+          </>
+        )}
       </div>
     </motion.div>
   );

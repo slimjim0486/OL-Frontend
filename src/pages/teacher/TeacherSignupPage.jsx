@@ -54,7 +54,7 @@ const TeacherSignupPage = () => {
 
       // For new users, redirect to dashboard (email is already verified via Google)
       // For existing users, also redirect to dashboard
-      window.location.href = buildPath('/teacher/dashboard');
+      window.location.href = buildPath('/teacher/agent/chat');
     } catch (err) {
       justSignedUp.current = false;
       setApiError(err.message || t('login.errors.googleSignInFailed'));
@@ -71,7 +71,7 @@ const TeacherSignupPage = () => {
   // Redirect if already authenticated
   useEffect(() => {
     if (isReady && isAuthenticated) {
-      navigate(buildPath('/teacher/dashboard'), { replace: true });
+      navigate(buildPath('/teacher/agent/chat'), { replace: true });
     }
   }, [isAuthenticated, isReady, navigate, buildPath]);
 
@@ -146,7 +146,7 @@ const TeacherSignupPage = () => {
         window.ttq.track('CompleteRegistration');
       }
       // Navigate directly to dashboard - no email verification required for teachers
-      window.location.href = buildPath('/teacher/dashboard');
+      window.location.href = buildPath('/teacher/agent/chat');
     } catch (err) {
       setApiError(err.message || t('signup.errors.signUpFailed'));
     }

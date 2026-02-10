@@ -56,7 +56,7 @@ export default function GoogleAuthCallbackPage() {
           await refreshAuth();
           // Redirect to dashboard after a brief delay
           setTimeout(() => {
-            navigate(buildPath('/teacher/dashboard'), { replace: true });
+            navigate(buildPath('/teacher/agent/chat'), { replace: true });
           }, 1500);
         } else {
           throw new Error(response.error || 'Sign-in failed');

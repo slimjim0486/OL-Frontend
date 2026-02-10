@@ -23,10 +23,15 @@ const EMPTY_SUGGESTIONS = [
 ];
 
 const AgentChatInterface = ({
+  agent,
   session,
   onSendMessage,
   onOpenWeeklyPrep,
   isLoading = false,
+  showAutonomyPrompt = false,
+  autonomyOptions = [],
+  onDismissAutonomyPrompt,
+  onSelectAutonomy,
   onApprove,
   onEdit,
   onRegenerate,
@@ -77,6 +82,52 @@ const AgentChatInterface = ({
                 "I can plan your week and create lessons, quizzes, flashcards, and more — all tailored to your classroom."
               )}
             </p>
+
+            {/* One-time autonomy prompt */}
+            {showAutonomyPrompt && (
+              <div className="w-full max-w-md mb-5 text-left">
+                <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-purple-50 p-4">
+                  <div className="text-xs font-semibold text-gray-800">
+                    {t('agent.chat.autonomyPromptTitle', 'How hands-off should I be for planning?')}
+                  </div>
+                  <div className="text-[11px] text-gray-600 mt-1">
+                    {t(
+                      'agent.chat.autonomyPromptBody',
+                      'You can change this anytime from the chat header or with /mode.'
+                    )}
+                  </div>
+
+                  <div className="mt-3 grid grid-cols-1 gap-2">
+                    {(autonomyOptions || []).map((opt) => (
+                      <button
+                        key={opt.value}
+                        onClick={() => onSelectAutonomy?.(opt.value)}
+                        className="w-full text-left px-3 py-2 rounded-xl bg-white border border-gray-200 hover:border-indigo-200 hover:shadow-sm transition-all"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="text-sm font-semibold text-gray-800">{opt.label}</div>
+                          {agent?.planningAutonomy === opt.value && (
+                            <span className="text-[10px] font-semibold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">
+                              {t('agent.chat.current', 'Current')}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-xs text-gray-500 mt-0.5">{opt.description}</div>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-end">
+                    <button
+                      onClick={() => onDismissAutonomyPrompt?.()}
+                      className="text-xs font-semibold text-gray-500 hover:text-gray-700 underline underline-offset-2"
+                    >
+                      {t('agent.chat.autonomyNotNow', 'Not now')}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Weekly planning primary path */}
             <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 justify-center mb-5 w-full max-w-md">

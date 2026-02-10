@@ -31,7 +31,7 @@ const TeacherEmailVerificationPage = () => {
         navigate(buildPath('/teacher/login'), { replace: true });
       } else if (!needsEmailVerification) {
         // Already verified - redirect to intended destination or dashboard
-        const targetPath = from && from.startsWith('/') ? from : buildPath('/teacher/dashboard');
+        const targetPath = from && from.startsWith('/') ? from : buildPath('/teacher/agent/chat');
         navigate(targetPath, { replace: true });
       }
     }
@@ -105,8 +105,8 @@ const TeacherEmailVerificationPage = () => {
 
     try {
       await verifyEmail(email, verificationCode);
-      // Redirect to intended destination or dashboard
-      const targetPath = from && from.startsWith('/') ? from : buildPath('/teacher/dashboard');
+      // Redirect to intended destination or agent chat
+      const targetPath = from && from.startsWith('/') ? from : buildPath('/teacher/agent/chat');
       navigate(targetPath, { replace: true });
     } catch (err) {
       setError(err.message || 'Invalid or expired code. Please try again.');

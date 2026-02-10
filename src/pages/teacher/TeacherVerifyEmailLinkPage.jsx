@@ -64,7 +64,7 @@ const TeacherVerifyEmailLinkPage = () => {
 
   const handleGoToDashboard = () => {
     if (isAuthenticated) {
-      navigate(buildPath('/teacher/dashboard'), { replace: true });
+      navigate(buildPath('/teacher/agent/chat'), { replace: true });
     } else {
       navigate(buildPath('/teacher/login'), { replace: true });
     }

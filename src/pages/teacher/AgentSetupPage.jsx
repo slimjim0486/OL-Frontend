@@ -64,7 +64,7 @@ const AgentSetupPage = () => {
           className="text-center py-4"
         >
           <button
-            onClick={() => navigate(buildPath('/teacher/dashboard'))}
+            onClick={() => navigate(buildPath('/teacher/agent/chat'))}
             className="text-sm text-gray-400 hover:text-gray-600 underline underline-offset-2 transition-colors"
           >
             {t('agent.setup.skip', 'Skip for now')}

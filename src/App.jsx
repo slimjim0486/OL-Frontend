@@ -499,14 +499,10 @@ const teacherRoutes = [
     { path: 'verify-email', element: <TeacherEmailVerificationPage /> },
     { path: 'verify-email-link', element: <TeacherVerifyEmailLinkPage /> },
 
-    // Protected teacher routes
+    // Agent-first: /teacher/dashboard redirects to /teacher/agent/chat
     {
         path: 'dashboard',
-        element: (
-            <ProtectedTeacherRoute>
-                <TeacherDashboardPage />
-            </ProtectedTeacherRoute>
-        ),
+        element: <Navigate to="../agent/chat" replace />,
     },
 
     // Sample content preview

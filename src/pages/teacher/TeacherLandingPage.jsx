@@ -253,10 +253,10 @@ const TeacherLandingPage = () => {
   const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
 
-  // Redirect authenticated teachers to dashboard
+  // Redirect authenticated teachers to agent chat (agent-first experience)
   useEffect(() => {
     if (isReady && isAuthenticated) {
-      navigate(buildPath('/teacher/dashboard'), { replace: true });
+      navigate(buildPath('/teacher/agent/chat'), { replace: true });
     }
   }, [isAuthenticated, isReady, navigate, buildPath]);
 

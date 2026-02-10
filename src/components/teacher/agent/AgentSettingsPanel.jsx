@@ -6,13 +6,13 @@ import { agentAPI } from '../../../services/api/agentAPI';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 const DAYS = [
-  { value: 'sunday', label: 'Sunday' },
-  { value: 'monday', label: 'Monday' },
-  { value: 'tuesday', label: 'Tuesday' },
-  { value: 'wednesday', label: 'Wednesday' },
-  { value: 'thursday', label: 'Thursday' },
-  { value: 'friday', label: 'Friday' },
-  { value: 'saturday', label: 'Saturday' },
+  { value: 'SUNDAY', label: 'Sunday' },
+  { value: 'MONDAY', label: 'Monday' },
+  { value: 'TUESDAY', label: 'Tuesday' },
+  { value: 'WEDNESDAY', label: 'Wednesday' },
+  { value: 'THURSDAY', label: 'Thursday' },
+  { value: 'FRIDAY', label: 'Friday' },
+  { value: 'SATURDAY', label: 'Saturday' },
 ];
 
 function toLines(value) {
@@ -90,8 +90,10 @@ const AgentSettingsPanel = () => {
 
         const sched = schedRes.status === 'fulfilled' ? schedRes.value : null;
         const tz = sched?.timezone || nextAgent?.timezone || 'America/New_York';
+        const dayRaw = sched?.preferredPlanningDay || nextAgent?.preferredPlanningDay || '';
+        const day = dayRaw ? String(dayRaw).toUpperCase() : '';
         setScheduleForm({
-          preferredPlanningDay: sched?.preferredPlanningDay || nextAgent?.preferredPlanningDay || '',
+          preferredPlanningDay: day,
           preferredDeliveryTime: sched?.preferredDeliveryTime || nextAgent?.preferredDeliveryTime || '',
           timezone: tz,
         });

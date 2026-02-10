@@ -1,14 +1,42 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Menu, X, Loader2, Calendar } from 'lucide-react';
+import { Menu, Loader2, Calendar, ChevronDown, Shield, Clock } from 'lucide-react';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import AgentChatInterface from '../../components/teacher/agent/AgentChatInterface';
 import SessionSidebar from '../../components/teacher/agent/SessionSidebar';
 import { agentAPI } from '../../services/api/agentAPI';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
+
+const AUTONOMY_OPTIONS = [
+  {
+    value: 'COACH',
+    label: 'Coach',
+    description: 'Suggestions only. You decide what to apply.',
+  },
+  {
+    value: 'PLANNER',
+    label: 'Planner',
+    description: 'I draft daily/weekly plans for you to approve.',
+  },
+  {
+    value: 'AUTOPILOT',
+    label: 'Autopilot',
+    description: 'Auto-generate Weekly Prep on your schedule. You still review and approve.',
+  },
+];
+
+const DAY_OPTIONS = [
+  { value: 'SUNDAY', label: 'Sunday' },
+  { value: 'MONDAY', label: 'Monday' },
+  { value: 'TUESDAY', label: 'Tuesday' },
+  { value: 'WEDNESDAY', label: 'Wednesday' },
+  { value: 'THURSDAY', label: 'Thursday' },
+  { value: 'FRIDAY', label: 'Friday' },
+  { value: 'SATURDAY', label: 'Saturday' },
+];
 
 const AgentChatPage = () => {
   const { t } = useTranslation('teacher');
@@ -18,6 +46,7 @@ const AgentChatPage = () => {
   const { buildPath } = useLocalizedPath();
   const { teacher } = useTeacherAuth();
 
+  const [agent, setAgent] = useState(null);
   const [session, setSession] = useState(null);
   const [sessions, setSessions] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -25,6 +54,18 @@ const AgentChatPage = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sessionsLoading, setSessionsLoading] = useState(true);
   const [checkingOnboarding, setCheckingOnboarding] = useState(true);
+  const [autonomyMenuOpen, setAutonomyMenuOpen] = useState(false);
+  const [autopilotModalOpen, setAutopilotModalOpen] = useState(false);
+  const [savingAutonomy, setSavingAutonomy] = useState(false);
+  const [autopilotForm, setAutopilotForm] = useState(() => {
+    let tz = 'America/New_York';
+    try {
+      tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz;
+    } catch {
+      // ignore
+    }
+    return { preferredPlanningDay: 'SUNDAY', preferredDeliveryTime: '07:00', timezone: tz };
+  });
 
   // Redirect to setup if onboarding not complete
   useEffect(() => {
@@ -32,6 +73,7 @@ const AgentChatPage = () => {
       try {
         const res = await agentAPI.getAgent();
         const data = res?.data ?? res;
+        setAgent(data?.agent || null);
         if (data.setupRequired || data.agent?.setupStatus !== 'FULLY_SETUP') {
           navigate(buildPath('/teacher/agent/setup'), { replace: true });
           return;
@@ -46,6 +88,16 @@ const AgentChatPage = () => {
     checkOnboarding();
   }, [navigate, buildPath]);
 
+  const refreshAgent = useCallback(async () => {
+    try {
+      const res = await agentAPI.getAgent();
+      const data = res?.data ?? res;
+      setAgent(data?.agent || null);
+    } catch {
+      // ignore
+    }
+  }, []);
+
   // Load sessions list
   const loadSessions = useCallback(async () => {
     try {
@@ -59,6 +111,95 @@ const AgentChatPage = () => {
       setSessionsLoading(false);
     }
   }, []);
+
+  const currentAutonomy = (agent?.planningAutonomy || 'COACH');
+  const currentAutonomyLabel = useMemo(() => {
+    const match = AUTONOMY_OPTIONS.find((o) => o.value === currentAutonomy);
+    return match?.label || 'Coach';
+  }, [currentAutonomy]);
+
+  const shouldShowAutonomyPrompt =
+    !!agent &&
+    !agent.planningAutonomyAcknowledged &&
+    ((session?.messages || []).length === 0) &&
+    !isLoading &&
+    !isSending;
+
+  const dismissAutonomyPrompt = useCallback(async () => {
+    if (!agent || savingAutonomy) return;
+    setSavingAutonomy(true);
+    try {
+      const res = await agentAPI.updateIdentity({ planningAutonomyAcknowledged: true });
+      const data = res?.data ?? res;
+      setAgent(data?.agent || agent);
+    } catch {
+      // ignore
+    } finally {
+      setSavingAutonomy(false);
+    }
+  }, [agent, savingAutonomy]);
+
+  const setAutonomyMode = useCallback(async (mode) => {
+    if (!agent || savingAutonomy) return;
+    if (mode === 'AUTOPILOT') {
+      // Require explicit consent + schedule details before enabling
+      setAutopilotForm((prev) => {
+        const rawDay = agent.preferredPlanningDay || prev.preferredPlanningDay || 'SUNDAY';
+        const rawTime = agent.preferredDeliveryTime || prev.preferredDeliveryTime || '07:00';
+        const rawTz = agent.timezone || prev.timezone || 'America/New_York';
+        return {
+          preferredPlanningDay: String(rawDay).toUpperCase(),
+          preferredDeliveryTime: String(rawTime),
+          timezone: String(rawTz),
+        };
+      });
+      setAutopilotModalOpen(true);
+      setAutonomyMenuOpen(false);
+      return;
+    }
+
+    setSavingAutonomy(true);
+    try {
+      const res = await agentAPI.updateIdentity({
+        planningAutonomy: mode,
+        planningAutonomyAcknowledged: true,
+      });
+      const data = res?.data ?? res;
+      setAgent(data?.agent || agent);
+    } catch {
+      // ignore
+    } finally {
+      setSavingAutonomy(false);
+      setAutonomyMenuOpen(false);
+    }
+  }, [agent, savingAutonomy]);
+
+  const confirmEnableAutopilot = useCallback(async () => {
+    if (!agent || savingAutonomy) return;
+    const day = String(autopilotForm.preferredPlanningDay || '').trim().toUpperCase();
+    const time = String(autopilotForm.preferredDeliveryTime || '').trim();
+    const tz = String(autopilotForm.timezone || '').trim();
+    if (!day || !time || !tz) return;
+
+    setSavingAutonomy(true);
+    try {
+      const res = await agentAPI.updateIdentity({
+        planningAutonomy: 'AUTOPILOT',
+        planningAutonomyAcknowledged: true,
+        preferredPlanningDay: day,
+        preferredDeliveryTime: time,
+        timezone: tz,
+      });
+      const data = res?.data ?? res;
+      setAgent(data?.agent || agent);
+      setAutopilotModalOpen(false);
+      setAutonomyMenuOpen(false);
+    } catch {
+      // ignore
+    } finally {
+      setSavingAutonomy(false);
+    }
+  }, [agent, autopilotForm, savingAutonomy]);
 
   // Load or create session (only after onboarding check passes)
   useEffect(() => {
@@ -122,6 +263,7 @@ const AgentChatPage = () => {
         id: data.messageId || `assistant-${Date.now()}`,
         role: 'assistant',
         content: data.message || 'Got it!',
+        actionResult: data.actionResult,
         createdAt: new Date().toISOString(),
       };
       setSession((prev) => ({
@@ -137,6 +279,9 @@ const AgentChatPage = () => {
         );
       }
       loadSessions();
+      if (String(content || '').trim().toLowerCase().startsWith('/mode')) {
+        refreshAgent();
+      }
     } catch {
       const errMsg = {
         id: `err-${Date.now()}`,
@@ -153,12 +298,82 @@ const AgentChatPage = () => {
     }
   };
 
+  const handleApproveAction = async (actionResult) => {
+    if (!actionResult) return;
+
+    // Weekly prep: primary action is "open"
+    if (actionResult.type === 'weekly_prep') {
+      const prepId = actionResult.contentId || actionResult.content?.prepId;
+      if (prepId) {
+        navigate(buildPath(`/teacher/agent/weekly-prep/${prepId}`));
+      } else {
+        navigate(buildPath('/teacher/agent/weekly-prep'));
+      }
+      return;
+    }
+
+    const interactionId = actionResult.interactionId;
+    if (interactionId) {
+      try {
+        await agentAPI.sendFeedback({
+          interactionId,
+          contentId: actionResult.contentId,
+          type: 'approval',
+          contentType: actionResult.type,
+        });
+      } catch {
+        // ignore feedback failures (should not block chat)
+      }
+    }
+  };
+
+  const handleEditAction = async (actionResult) => {
+    if (!actionResult) return;
+    const note = window.prompt(
+      t('agent.actions.editPrompt', 'What would you like to change?'),
+      ''
+    );
+    if (!note) return;
+    await handleSendMessage(`Please revise the ${actionResult.type} with: ${note}`);
+  };
+
+  const handleRegenerateAction = async (actionResult) => {
+    if (!actionResult) return;
+    const note = window.prompt(
+      t('agent.actions.regenPrompt', 'Optional: what should I change when regenerating?'),
+      ''
+    );
+
+    const interactionId = actionResult.interactionId;
+    if (interactionId) {
+      try {
+        await agentAPI.sendFeedback({
+          interactionId,
+          contentId: actionResult.contentId,
+          type: 'regeneration',
+          feedbackNote: note || undefined,
+          contentType: actionResult.type,
+        });
+      } catch {
+        // ignore
+      }
+    }
+
+    const suffix = note ? ` (change: ${note})` : '';
+    await handleSendMessage(`Regenerate the ${actionResult.type}${suffix}.`);
+  };
+
   const handleNewSession = async () => {
     try {
       const res = await agentAPI.createSession();
-      setSession(res?.session);
+      const data = res?.data ?? res;
+      setSession(data?.session);
       setSidebarOpen(false);
-      navigate(buildPath(`/teacher/agent/chat/${res?.session?.id}`));
+      if (data?.session?.id) {
+        navigate(buildPath(`/teacher/agent/chat/${data.session.id}`));
+      } else {
+        navigate(buildPath('/teacher/agent/chat'));
+      }
       loadSessions();
     } catch {
       // fail silently
@@ -255,6 +470,76 @@ const AgentChatPage = () => {
             </div>
 
             <div className="flex items-center gap-2 flex-shrink-0">
+              {/* Autonomy pill */}
+              <div className="relative">
+                <button
+                  onClick={() => setAutonomyMenuOpen((v) => !v)}
+                  className="inline-flex items-center gap-2 w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-lg border border-gray-200 bg-white text-xs font-semibold text-gray-700 hover:border-indigo-300 hover:shadow-sm transition-all"
+                  aria-label={t('agent.chat.autonomy', 'Planning autonomy')}
+                >
+                  <Shield className="w-4 h-4 text-indigo-600" />
+                  <span className="hidden sm:inline">{currentAutonomyLabel}</span>
+                  {!agent?.planningAutonomyAcknowledged && (
+                    <span className="inline-block w-2 h-2 rounded-full bg-amber-400" />
+                  )}
+                  <ChevronDown className="hidden sm:block w-4 h-4 text-gray-400" />
+                </button>
+
+                <AnimatePresence>
+                  {autonomyMenuOpen && (
+                    <>
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 z-10"
+                        onClick={() => setAutonomyMenuOpen(false)}
+                      />
+
+                      <motion.div
+                        initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                        transition={{ duration: 0.15 }}
+                        className="absolute right-0 mt-2 w-80 rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden z-20"
+                      >
+                        <div className="px-4 py-3 border-b border-gray-100 bg-gray-50">
+                          <div className="text-xs font-semibold text-gray-800">
+                            {t('agent.chat.autonomyTitle', 'Planning autonomy')}
+                          </div>
+                          <div className="text-[11px] text-gray-500 mt-0.5">
+                            {t('agent.chat.autonomySubtitle', 'Change how hands-off Ollie should be for planning.')}
+                          </div>
+                        </div>
+
+                        <div className="p-2">
+                          {AUTONOMY_OPTIONS.map((opt) => (
+                            <button
+                              key={opt.value}
+                              onClick={() => setAutonomyMode(opt.value)}
+                              disabled={savingAutonomy}
+                              className={`w-full text-left px-3 py-2.5 rounded-lg hover:bg-indigo-50 transition-colors disabled:opacity-60 ${
+                                currentAutonomy === opt.value ? 'bg-indigo-50' : ''
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="text-sm font-semibold text-gray-800">{opt.label}</div>
+                                {currentAutonomy === opt.value && (
+                                  <span className="text-[10px] font-semibold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">
+                                    {t('agent.chat.current', 'Current')}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-xs text-gray-500 mt-0.5">{opt.description}</div>
+                            </button>
+                          ))}
+                        </div>
+                      </motion.div>
+                    </>
+                  )}
+                </AnimatePresence>
+              </div>
+
               <button
                 onClick={() => navigate(buildPath('/teacher/agent/weekly-prep'))}
                 className="sm:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-gray-200 bg-white text-gray-700 hover:border-indigo-300 hover:shadow-sm transition-all"
@@ -287,14 +572,153 @@ const AgentChatPage = () => {
             </div>
           ) : (
             <AgentChatInterface
+              agent={agent}
               session={session}
               onSendMessage={handleSendMessage}
               onOpenWeeklyPrep={() => navigate(buildPath('/teacher/agent/weekly-prep'))}
               isLoading={isSending}
+              showAutonomyPrompt={shouldShowAutonomyPrompt}
+              autonomyOptions={AUTONOMY_OPTIONS}
+              onDismissAutonomyPrompt={dismissAutonomyPrompt}
+              onSelectAutonomy={setAutonomyMode}
+              onApprove={handleApproveAction}
+              onEdit={handleEditAction}
+              onRegenerate={handleRegenerateAction}
             />
           )}
         </div>
       </div>
+
+      {/* Autopilot consent + schedule modal */}
+      <AnimatePresence>
+        {autopilotModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            onClick={() => !savingAutonomy && setAutopilotModalOpen(false)}
+          >
+            <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+
+            <motion.div
+              initial={{ scale: 0.96, y: 10, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              exit={{ scale: 0.98, y: 10, opacity: 0 }}
+              transition={{ type: 'spring', damping: 28, stiffness: 320 }}
+              className="relative w-full max-w-lg rounded-2xl bg-white border border-gray-200 shadow-xl overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="px-5 py-4 border-b border-gray-100 bg-gradient-to-br from-indigo-50 to-purple-50">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="text-sm font-bold text-gray-900">
+                      {t('agent.autopilot.title', 'Enable Autopilot')}
+                    </div>
+                    <p className="text-xs text-gray-600 mt-1">
+                      {t(
+                        'agent.autopilot.subtitle',
+                        'Autopilot can generate Weekly Prep automatically on your schedule. You still review and approve materials before using them.'
+                      )}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => !savingAutonomy && setAutopilotModalOpen(false)}
+                    className="p-2 rounded-lg hover:bg-white/60 transition-colors"
+                    aria-label={t('common.close', 'Close')}
+                  >
+                    <span className="text-gray-500 text-xl leading-none">×</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="px-5 py-4 space-y-4">
+                <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3">
+                  <div className="flex items-start gap-2">
+                    <Shield className="w-4 h-4 text-indigo-600 mt-0.5" />
+                    <div className="text-xs text-gray-700">
+                      <div className="font-semibold text-gray-900">
+                        {t('agent.autopilot.safetyTitle', 'Bounded scope')}
+                      </div>
+                      <div className="mt-0.5">
+                        {t(
+                          'agent.autopilot.safetyBody',
+                          "Autopilot won’t send emails or create external commitments without your confirmation."
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label className="block">
+                    <div className="text-xs font-semibold text-gray-700 mb-1">
+                      {t('agent.autopilot.day', 'Planning day')}
+                    </div>
+                    <select
+                      value={autopilotForm.preferredPlanningDay}
+                      onChange={(e) => setAutopilotForm((p) => ({ ...p, preferredPlanningDay: e.target.value }))}
+                      className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                    >
+                      {DAY_OPTIONS.map((d) => (
+                        <option key={d.value} value={d.value}>{d.label}</option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="block">
+                    <div className="text-xs font-semibold text-gray-700 mb-1">
+                      {t('agent.autopilot.time', 'Time')}
+                    </div>
+                    <div className="relative">
+                      <input
+                        type="time"
+                        value={autopilotForm.preferredDeliveryTime}
+                        onChange={(e) => setAutopilotForm((p) => ({ ...p, preferredDeliveryTime: e.target.value }))}
+                        className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                      />
+                      <Clock className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                    </div>
+                  </label>
+                </div>
+
+                <label className="block">
+                  <div className="text-xs font-semibold text-gray-700 mb-1">
+                    {t('agent.autopilot.timezone', 'Timezone')}
+                  </div>
+                  <input
+                    type="text"
+                    value={autopilotForm.timezone}
+                    onChange={(e) => setAutopilotForm((p) => ({ ...p, timezone: e.target.value }))}
+                    placeholder="America/New_York"
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  />
+                  <div className="text-[11px] text-gray-500 mt-1">
+                    {t('agent.autopilot.timezoneHint', 'Tip: your browser timezone is pre-filled.')}
+                  </div>
+                </label>
+              </div>
+
+              <div className="px-5 py-4 border-t border-gray-100 bg-gray-50 flex items-center justify-end gap-2">
+                <button
+                  onClick={() => setAutopilotModalOpen(false)}
+                  disabled={savingAutonomy}
+                  className="px-4 py-2 rounded-lg border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:border-gray-300 transition-colors disabled:opacity-60"
+                >
+                  {t('common.cancel', 'Cancel')}
+                </button>
+                <button
+                  onClick={confirmEnableAutopilot}
+                  disabled={savingAutonomy || !autopilotForm.preferredPlanningDay || !autopilotForm.preferredDeliveryTime || !autopilotForm.timezone}
+                  className="px-4 py-2 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-500 text-white text-sm font-semibold shadow-sm hover:shadow-md hover:shadow-indigo-200 disabled:opacity-60 disabled:cursor-not-allowed transition-all"
+                >
+                  {t('agent.autopilot.enable', 'Enable Autopilot')}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </TeacherLayout>
   );
 };

@@ -74,8 +74,8 @@ const TeacherLoginPage = () => {
         // Make sure it's a valid path starting with /
         targetPath = from;
       } else {
-        // Default to dashboard
-        targetPath = buildPath('/teacher/dashboard');
+        // Default to agent chat (agent-first experience)
+        targetPath = buildPath('/teacher/agent/chat');
       }
 
       if (justSignedIn.current) {

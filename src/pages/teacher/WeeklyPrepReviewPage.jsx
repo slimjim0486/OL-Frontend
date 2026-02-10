@@ -18,6 +18,8 @@ import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import agentAPI from '../../services/api/agentAPI';
 import WeeklyPrepProgressBar from '../../components/teacher/agent/WeeklyPrepProgressBar';
 import DayAccordion from '../../components/teacher/agent/DayAccordion';
+import ViewModeToggle from '../../components/teacher/agent/ViewModeToggle';
+import WeeklyPrepCalendarView from '../../components/teacher/agent/WeeklyPrepCalendarView';
 
 const DAY_TABS = [
   { key: 0, label: 'Mon' },
@@ -37,6 +39,13 @@ const WeeklyPrepReviewPage = () => {
   const [prep, setPrep] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [activeDay, setActiveDay] = useState(null); // null = show all days
+  const [viewMode, setViewMode] = useState(() => {
+    try {
+      return localStorage.getItem('weeklyPrepViewMode') || 'calendar';
+    } catch {
+      return 'calendar';
+    }
+  });
   const [approvingIds, setApprovingIds] = useState(new Set());
   const [regeneratingIds, setRegeneratingIds] = useState(new Set());
   const [isApprovingAll, setIsApprovingAll] = useState(false);
@@ -248,7 +257,7 @@ const WeeklyPrepReviewPage = () => {
     : materialsByDay;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6">
+    <div className={`${viewMode === 'calendar' ? 'max-w-7xl' : 'max-w-4xl'} mx-auto px-4 py-6`}>
       {/* Edit modal */}
       {editingMaterial && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -357,6 +366,8 @@ const WeeklyPrepReviewPage = () => {
             {t('weeklyPrep.allApproved', 'All Approved')}
           </div>
         )}
+
+        <ViewModeToggle value={viewMode} onChange={setViewMode} />
       </div>
 
       {/* Progress bar */}
@@ -472,58 +483,71 @@ const WeeklyPrepReviewPage = () => {
         </div>
       )}
 
-      {/* Day tabs */}
-      <div className="flex items-center gap-1 mb-6 bg-gray-100 rounded-xl p-1">
-        <button
-          onClick={() => setActiveDay(null)}
-          className={`flex-1 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
-            activeDay === null
-              ? 'bg-white text-gray-800 shadow-sm'
-              : 'text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          {t('weeklyPrep.allDays', 'All Days')}
-        </button>
-        {DAY_TABS.map((tab) => {
-          const dayMats = materialsByDay[tab.key] || [];
-          const dayApproved = dayMats.filter((m) => m.status === 'APPROVED').length;
-          return (
+      {viewMode === 'calendar' ? (
+        <WeeklyPrepCalendarView
+          materialsByDay={materialsByDay}
+          onApprove={handleApprove}
+          onEdit={handleEdit}
+          onRegenerate={handleRegenerate}
+          approvingIds={approvingIds}
+          regeneratingIds={regeneratingIds}
+        />
+      ) : (
+        <>
+          {/* Day tabs */}
+          <div className="flex items-center gap-1 mb-6 bg-gray-100 rounded-xl p-1">
             <button
-              key={tab.key}
-              onClick={() => setActiveDay(tab.key)}
-              className={`flex-1 px-3 py-2 rounded-lg text-xs font-medium transition-colors relative ${
-                activeDay === tab.key
+              onClick={() => setActiveDay(null)}
+              className={`flex-1 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                activeDay === null
                   ? 'bg-white text-gray-800 shadow-sm'
                   : 'text-gray-500 hover:text-gray-700'
               }`}
             >
-              {t(`weeklyPrep.dayShort.${tab.key}`, tab.label)}
-              {dayMats.length > 0 && dayApproved === dayMats.length && (
-                <span className="absolute -top-1 -right-1 w-2 h-2 bg-emerald-400 rounded-full" />
-              )}
+              {t('weeklyPrep.allDays', 'All Days')}
             </button>
-          );
-        })}
-      </div>
+            {DAY_TABS.map((tab) => {
+              const dayMats = materialsByDay[tab.key] || [];
+              const dayApproved = dayMats.filter((m) => m.status === 'APPROVED').length;
+              return (
+                <button
+                  key={tab.key}
+                  onClick={() => setActiveDay(tab.key)}
+                  className={`flex-1 px-3 py-2 rounded-lg text-xs font-medium transition-colors relative ${
+                    activeDay === tab.key
+                      ? 'bg-white text-gray-800 shadow-sm'
+                      : 'text-gray-500 hover:text-gray-700'
+                  }`}
+                >
+                  {t(`weeklyPrep.dayShort.${tab.key}`, tab.label)}
+                  {dayMats.length > 0 && dayApproved === dayMats.length && (
+                    <span className="absolute -top-1 -right-1 w-2 h-2 bg-emerald-400 rounded-full" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
 
-      {/* Day accordions */}
-      <motion.div className="space-y-4" layout>
-        {Object.entries(visibleDays)
-          .sort(([a], [b]) => Number(a) - Number(b))
-          .map(([dayOfWeek, materials]) => (
-            <DayAccordion
-              key={dayOfWeek}
-              dayOfWeek={Number(dayOfWeek)}
-              dayDate={materials[0]?.dayDate}
-              materials={materials}
-              onApprove={handleApprove}
-              onEdit={handleEdit}
-              onRegenerate={handleRegenerate}
-              approvingIds={approvingIds}
-              regeneratingIds={regeneratingIds}
-            />
-          ))}
-      </motion.div>
+          {/* Day accordions */}
+          <motion.div className="space-y-4" layout>
+            {Object.entries(visibleDays)
+              .sort(([a], [b]) => Number(a) - Number(b))
+              .map(([dayOfWeek, materials]) => (
+                <DayAccordion
+                  key={dayOfWeek}
+                  dayOfWeek={Number(dayOfWeek)}
+                  dayDate={materials[0]?.dayDate}
+                  materials={materials}
+                  onApprove={handleApprove}
+                  onEdit={handleEdit}
+                  onRegenerate={handleRegenerate}
+                  approvingIds={approvingIds}
+                  regeneratingIds={regeneratingIds}
+                />
+              ))}
+          </motion.div>
+        </>
+      )}
 
       {/* Empty state for generating */}
       {prep.status === 'GENERATING' && (!prep.materials || prep.materials.length === 0) && (

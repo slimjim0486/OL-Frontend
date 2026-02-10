@@ -883,6 +883,10 @@
       "complete": "Setup Complete",
       "completeDescription": "Your AI assistant is ready to help!"
     },
+    "onboarding": {
+      "confirmLooksGood": "Looks good",
+      "confirmEdit": "I want to change something"
+    },
     "chat": {
       "title": "AI Assistant",
       "newChat": "New Chat",

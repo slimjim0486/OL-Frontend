@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Send, Sparkles, Loader2 } from 'lucide-react';
+import { Send, Sparkles, Loader2, Check, Plus, X } from 'lucide-react';
 import { agentAPI } from '../../../services/api/agentAPI';
 import SetupProgressBar from './SetupProgressBar';
 
@@ -12,6 +12,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
   const [inputValue, setInputValue] = useState('');
   const [step, setStep] = useState(currentStep);
   const [pct, setPct] = useState(progress);
+  const [guidedMode, setGuidedMode] = useState(true);
   const bottomRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -64,6 +65,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
         const currentStep = status.currentStep || 'identity';
         if (status.currentStep) setStep(currentStep);
         if (status.progress != null) setPct(status.progress);
+        setGuidedMode(currentStep !== 'confirmation');
 
         // For confirmation step, fetch agent data and build real summary
         if (currentStep === 'confirmation') {
@@ -91,6 +93,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
         }
       } catch {
         // First visit — show identity prompt
+        setGuidedMode(true);
         setMessages([{
           id: 'initial-prompt',
           role: 'assistant',
@@ -101,8 +104,8 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
     resume();
   }, []);
 
-  const handleSend = useCallback(async () => {
-    const text = inputValue.trim();
+  const sendText = useCallback(async (rawText) => {
+    const text = String(rawText || '').trim();
     if (!text || isLoading) return;
 
     const userMsg = { id: Date.now(), role: 'user', content: text };
@@ -121,6 +124,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
 
       if (res.nextStep?.step) setStep(res.nextStep.step);
       if (res.nextStep?.progress != null) setPct(res.nextStep.progress);
+      if (res.nextStep?.step) setGuidedMode(res.nextStep.step !== 'confirmation');
       if (res.isComplete || !res.nextStep) {
         setTimeout(() => onComplete?.(), 800);
       }
@@ -133,13 +137,553 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
       setIsLoading(false);
       inputRef.current?.focus();
     }
-  }, [inputValue, isLoading, step, t, onComplete]);
+  }, [isLoading, step, t, onComplete]);
+
+  const handleSend = useCallback(async () => {
+    await sendText(inputValue);
+  }, [sendText, inputValue]);
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();
     }
+  };
+
+  const SUBJECTS = useMemo(() => ([
+    'MATH',
+    'ENGLISH',
+    'SCIENCE',
+    'READING',
+    'SOCIAL_STUDIES',
+    'ARABIC',
+    'ISLAMIC_STUDIES',
+    'HISTORY',
+    'GEOGRAPHY',
+    'COMPUTER_SCIENCE',
+    'ART',
+    'MUSIC',
+    'OTHER',
+  ]), []);
+
+  const CURRICULA = useMemo(() => ([
+    { value: 'AMERICAN', label: 'American' },
+    { value: 'BRITISH', label: 'British' },
+    { value: 'IB', label: 'IB' },
+    { value: 'INDIAN_CBSE', label: 'CBSE' },
+    { value: 'INDIAN_ICSE', label: 'ICSE' },
+    { value: 'ARABIC', label: 'Arabic' },
+  ]), []);
+
+  const SCHOOL_TYPES = useMemo(() => ([
+    { value: 'public', label: 'Public' },
+    { value: 'private', label: 'Private' },
+    { value: 'charter', label: 'Charter' },
+    { value: 'homeschool', label: 'Homeschool' },
+  ]), []);
+
+  const GRADE_BANDS = useMemo(() => ([
+    { value: 'K-2', label: 'K-2' },
+    { value: '3-5', label: '3-5' },
+    { value: '6-8', label: '6-8' },
+    { value: '9-12', label: '9-12' },
+    { value: 'Mixed', label: 'Mixed' },
+  ]), []);
+
+  const [identityDraft, setIdentityDraft] = useState({
+    firstName: '',
+    lastName: '',
+    schoolName: '',
+    schoolType: '',
+    gradesTaught: [],
+    subjectsTaught: [],
+    curriculumType: '',
+    yearsExperience: '',
+    teachingPhilosophy: '',
+  });
+
+  const [classroomDraft, setClassroomDraft] = useState({
+    name: 'My Classroom',
+    studentCount: '',
+    gradeLevel: '',
+    subject: '',
+    notes: '',
+    groups: [],
+  });
+
+  const [curriculumDrafts, setCurriculumDrafts] = useState([
+    { subject: '', currentWeek: '', currentTopic: '', coveredTopics: '', upNextTopics: '', standardsTaught: '' },
+  ]);
+
+  // Reset drafts when step changes (keeps the UI predictable and avoids stale fields)
+  useEffect(() => {
+    if (step === 'identity') {
+      setIdentityDraft((p) => ({ ...p }));
+    } else if (step === 'classroom') {
+      setClassroomDraft((p) => ({ ...p }));
+    } else if (step === 'curriculum') {
+      setCurriculumDrafts([{ subject: '', currentWeek: '', currentTopic: '', coveredTopics: '', upNextTopics: '', standardsTaught: '' }]);
+    }
+  }, [step]);
+
+  const toggleChip = (arr, value) => (arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value]);
+
+  const buildIdentityMessage = () => {
+    const lines = [];
+    const fullName = `${identityDraft.firstName} ${identityDraft.lastName}`.trim();
+    if (fullName) lines.push(`Name: ${fullName}`);
+    if (identityDraft.schoolName.trim()) lines.push(`School: ${identityDraft.schoolName.trim()}`);
+    if (identityDraft.schoolType) lines.push(`School type: ${identityDraft.schoolType}`);
+    if (identityDraft.gradesTaught.length) lines.push(`Grades taught: ${identityDraft.gradesTaught.join(', ')}`);
+    if (identityDraft.subjectsTaught.length) lines.push(`Subjects taught: ${identityDraft.subjectsTaught.join(', ')}`);
+    if (identityDraft.curriculumType) lines.push(`Curriculum framework: ${identityDraft.curriculumType}`);
+    if (identityDraft.yearsExperience.trim()) lines.push(`Years experience: ${identityDraft.yearsExperience.trim()}`);
+    if (identityDraft.teachingPhilosophy.trim()) lines.push(`Teaching preferences: ${identityDraft.teachingPhilosophy.trim()}`);
+    return lines.join('\n');
+  };
+
+  const buildClassroomMessage = () => {
+    const lines = [];
+    lines.push(`Classroom name: ${classroomDraft.name || 'My Classroom'}`);
+    if (classroomDraft.studentCount !== '') lines.push(`Student count: ${classroomDraft.studentCount}`);
+    if (classroomDraft.gradeLevel.trim()) lines.push(`Grade level: ${classroomDraft.gradeLevel.trim()}`);
+    if (classroomDraft.subject) lines.push(`Subject: ${classroomDraft.subject}`);
+    if (classroomDraft.groups.length) {
+      lines.push('Student groups:');
+      for (const g of classroomDraft.groups) {
+        const parts = [];
+        if (g.name) parts.push(g.name);
+        if (g.level) parts.push(`level=${g.level}`);
+        if (g.count !== '') parts.push(`count=${g.count}`);
+        if (g.notes) parts.push(`notes=${g.notes}`);
+        lines.push(`- ${parts.join(' | ')}`);
+      }
+    }
+    if (classroomDraft.notes.trim()) lines.push(`Notes: ${classroomDraft.notes.trim()}`);
+    return lines.join('\n');
+  };
+
+  const buildCurriculumMessage = () => {
+    const blocks = curriculumDrafts
+      .map((d) => ({
+        ...d,
+        subject: d.subject,
+        currentWeek: d.currentWeek,
+        currentTopic: d.currentTopic.trim(),
+        coveredTopics: d.coveredTopics,
+        upNextTopics: d.upNextTopics,
+        standardsTaught: d.standardsTaught,
+      }))
+      .filter((d) => d.subject && (d.currentTopic || d.coveredTopics.trim() || d.upNextTopics.trim() || d.standardsTaught.trim() || d.currentWeek));
+
+    const lines = [];
+    for (const b of blocks) {
+      lines.push(`Subject: ${b.subject}`);
+      if (b.currentWeek) lines.push(`Current week: ${b.currentWeek}`);
+      if (b.currentTopic) lines.push(`Current topic: ${b.currentTopic}`);
+      if (b.coveredTopics.trim()) lines.push(`Covered topics:\n${b.coveredTopics.trim()}`);
+      if (b.upNextTopics.trim()) lines.push(`Up next:\n${b.upNextTopics.trim()}`);
+      if (b.standardsTaught.trim()) lines.push(`Standards taught:\n${b.standardsTaught.trim()}`);
+      lines.push(''); // spacer
+    }
+    return lines.join('\n').trim();
+  };
+
+  const GuidedPanel = () => {
+    if (!guidedMode) return null;
+    if (step === 'confirmation') return null;
+
+    return (
+      <div className="mb-3 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm">
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <div className="text-xs font-semibold text-gray-700">
+            {t('agent.onboarding.guidedTitle', 'Guided answers (recommended)')}
+          </div>
+          <button
+            onClick={() => setGuidedMode(false)}
+            className="text-xs text-gray-500 hover:text-gray-700 flex items-center gap-1"
+            type="button"
+          >
+            <X className="w-3.5 h-3.5" />
+            {t('agent.onboarding.switchToFree', 'Use free text')}
+          </button>
+        </div>
+
+        {step === 'identity' && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input
+                type="text"
+                value={identityDraft.firstName}
+                onChange={(e) => setIdentityDraft((p) => ({ ...p, firstName: e.target.value }))}
+                placeholder="First name (optional)"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+              />
+              <input
+                type="text"
+                value={identityDraft.lastName}
+                onChange={(e) => setIdentityDraft((p) => ({ ...p, lastName: e.target.value }))}
+                placeholder="Last name (optional)"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input
+                type="text"
+                value={identityDraft.schoolName}
+                onChange={(e) => setIdentityDraft((p) => ({ ...p, schoolName: e.target.value }))}
+                placeholder="School name (optional)"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+              />
+              <select
+                value={identityDraft.schoolType}
+                onChange={(e) => setIdentityDraft((p) => ({ ...p, schoolType: e.target.value }))}
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+              >
+                <option value="">School type (optional)</option>
+                {SCHOOL_TYPES.map((st) => (
+                  <option key={st.value} value={st.value}>{st.label}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <div className="text-xs font-medium text-gray-600 mb-1">Grades (pick one or more)</div>
+              <div className="flex flex-wrap gap-2">
+                {GRADE_BANDS.map((g) => (
+                  <button
+                    key={g.value}
+                    type="button"
+                    onClick={() => setIdentityDraft((p) => ({ ...p, gradesTaught: toggleChip(p.gradesTaught, g.value) }))}
+                    className={`px-3 py-1.5 rounded-full border text-xs font-medium transition-colors ${
+                      identityDraft.gradesTaught.includes(g.value)
+                        ? 'bg-indigo-50 border-indigo-200 text-indigo-700'
+                        : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
+                    }`}
+                  >
+                    {g.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <div className="text-xs font-medium text-gray-600 mb-1">Subjects (pick one or more)</div>
+              <div className="flex flex-wrap gap-2">
+                {SUBJECTS.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setIdentityDraft((p) => ({ ...p, subjectsTaught: toggleChip(p.subjectsTaught, s) }))}
+                    className={`px-3 py-1.5 rounded-full border text-xs font-medium transition-colors ${
+                      identityDraft.subjectsTaught.includes(s)
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                        : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
+                    }`}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <select
+                value={identityDraft.curriculumType}
+                onChange={(e) => setIdentityDraft((p) => ({ ...p, curriculumType: e.target.value }))}
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+              >
+                <option value="">Curriculum framework (optional)</option>
+                {CURRICULA.map((c) => (
+                  <option key={c.value} value={c.value}>{c.label}</option>
+                ))}
+              </select>
+              <input
+                type="number"
+                min="0"
+                max="50"
+                value={identityDraft.yearsExperience}
+                onChange={(e) => setIdentityDraft((p) => ({ ...p, yearsExperience: e.target.value }))}
+                placeholder="Years experience (optional)"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+              />
+            </div>
+
+            <textarea
+              rows={3}
+              value={identityDraft.teachingPhilosophy}
+              onChange={(e) => setIdentityDraft((p) => ({ ...p, teachingPhilosophy: e.target.value }))}
+              placeholder="Teaching preferences (optional). Example: gradual release, minimal homework, more scaffolding."
+              className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+            />
+
+            <button
+              type="button"
+              onClick={() => sendText(buildIdentityMessage())}
+              disabled={isLoading}
+              className="w-full px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+            >
+              <Check className="w-4 h-4" />
+              Use these answers
+            </button>
+          </div>
+        )}
+
+        {step === 'classroom' && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input
+                type="text"
+                value={classroomDraft.name}
+                onChange={(e) => setClassroomDraft((p) => ({ ...p, name: e.target.value }))}
+                placeholder="Classroom name"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+              />
+              <input
+                type="number"
+                min="0"
+                max="200"
+                value={classroomDraft.studentCount}
+                onChange={(e) => setClassroomDraft((p) => ({ ...p, studentCount: e.target.value }))}
+                placeholder="Student count"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input
+                type="text"
+                value={classroomDraft.gradeLevel}
+                onChange={(e) => setClassroomDraft((p) => ({ ...p, gradeLevel: e.target.value }))}
+                placeholder="Grade level (optional)"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+              />
+              <select
+                value={classroomDraft.subject}
+                onChange={(e) => setClassroomDraft((p) => ({ ...p, subject: e.target.value }))}
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+              >
+                <option value="">Subject (optional)</option>
+                {SUBJECTS.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <div className="text-xs font-medium text-gray-600">Student groups (optional)</div>
+                <button
+                  type="button"
+                  onClick={() => setClassroomDraft((p) => ({ ...p, groups: [...p.groups, { name: '', level: 'mixed', count: '', notes: '' }] }))}
+                  className="text-xs text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Add group
+                </button>
+              </div>
+
+              <div className="space-y-2">
+                {classroomDraft.groups.map((g, idx) => (
+                  <div key={idx} className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                    <input
+                      type="text"
+                      value={g.name}
+                      onChange={(e) => setClassroomDraft((p) => {
+                        const next = [...p.groups];
+                        next[idx] = { ...next[idx], name: e.target.value };
+                        return { ...p, groups: next };
+                      })}
+                      placeholder="Group name"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300 sm:col-span-2"
+                    />
+                    <select
+                      value={g.level}
+                      onChange={(e) => setClassroomDraft((p) => {
+                        const next = [...p.groups];
+                        next[idx] = { ...next[idx], level: e.target.value };
+                        return { ...p, groups: next };
+                      })}
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                    >
+                      <option value="advanced">advanced</option>
+                      <option value="on-level">on-level</option>
+                      <option value="below-level">below-level</option>
+                      <option value="mixed">mixed</option>
+                    </select>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="number"
+                        min="0"
+                        max="200"
+                        value={g.count}
+                        onChange={(e) => setClassroomDraft((p) => {
+                          const next = [...p.groups];
+                          next[idx] = { ...next[idx], count: e.target.value };
+                          return { ...p, groups: next };
+                        })}
+                        placeholder="#"
+                        className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setClassroomDraft((p) => ({ ...p, groups: p.groups.filter((_, i) => i !== idx) }))}
+                        className="p-2 rounded-xl border border-gray-200 text-gray-500 hover:bg-gray-50"
+                        aria-label="Remove group"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <textarea
+              rows={2}
+              value={classroomDraft.notes}
+              onChange={(e) => setClassroomDraft((p) => ({ ...p, notes: e.target.value }))}
+              placeholder="Anything important to know about your classroom setup? (optional)"
+              className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+            />
+
+            <button
+              type="button"
+              onClick={() => sendText(buildClassroomMessage())}
+              disabled={isLoading}
+              className="w-full px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+            >
+              <Check className="w-4 h-4" />
+              Use these answers
+            </button>
+          </div>
+        )}
+
+        {step === 'curriculum' && (
+          <div className="space-y-3">
+            <div className="text-xs text-gray-600">
+              Pick the subject(s), then fill in current topic and what’s next. This prevents typos and avoids the “curriculum framework vs topics” confusion.
+            </div>
+
+            <div className="space-y-3">
+              {curriculumDrafts.map((d, idx) => (
+                <div key={idx} className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <select
+                      value={d.subject}
+                      onChange={(e) => setCurriculumDrafts((prev) => {
+                        const next = [...prev];
+                        next[idx] = { ...next[idx], subject: e.target.value };
+                        return next;
+                      })}
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                    >
+                      <option value="">Subject</option>
+                      {SUBJECTS.map((s) => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
+                    {curriculumDrafts.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => setCurriculumDrafts((prev) => prev.filter((_, i) => i !== idx))}
+                        className="p-2 rounded-xl border border-gray-200 bg-white text-gray-500 hover:bg-gray-50"
+                        aria-label="Remove subject"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input
+                      type="number"
+                      min="1"
+                      value={d.currentWeek}
+                      onChange={(e) => setCurriculumDrafts((prev) => {
+                        const next = [...prev];
+                        next[idx] = { ...next[idx], currentWeek: e.target.value };
+                        return next;
+                      })}
+                      placeholder="Current week (optional)"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                    />
+                    <input
+                      type="text"
+                      value={d.currentTopic}
+                      onChange={(e) => setCurriculumDrafts((prev) => {
+                        const next = [...prev];
+                        next[idx] = { ...next[idx], currentTopic: e.target.value };
+                        return next;
+                      })}
+                      placeholder="Current unit/topic (e.g., fractions)"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300 sm:col-span-2"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <textarea
+                      rows={3}
+                      value={d.coveredTopics}
+                      onChange={(e) => setCurriculumDrafts((prev) => {
+                        const next = [...prev];
+                        next[idx] = { ...next[idx], coveredTopics: e.target.value };
+                        return next;
+                      })}
+                      placeholder="Covered topics (optional, one per line)"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                    />
+                    <textarea
+                      rows={3}
+                      value={d.upNextTopics}
+                      onChange={(e) => setCurriculumDrafts((prev) => {
+                        const next = [...prev];
+                        next[idx] = { ...next[idx], upNextTopics: e.target.value };
+                        return next;
+                      })}
+                      placeholder="Up next (optional, one per line)"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                    />
+                  </div>
+
+                  <textarea
+                    rows={2}
+                    value={d.standardsTaught}
+                    onChange={(e) => setCurriculumDrafts((prev) => {
+                      const next = [...prev];
+                      next[idx] = { ...next[idx], standardsTaught: e.target.value };
+                      return next;
+                    })}
+                    placeholder="Standards taught (optional, one per line)"
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 font-mono text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300"
+                  />
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setCurriculumDrafts((prev) => ([...prev, { subject: '', currentWeek: '', currentTopic: '', coveredTopics: '', upNextTopics: '', standardsTaught: '' }]))}
+              className="w-full px-4 py-2 rounded-xl bg-white border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Add another subject
+            </button>
+
+            <button
+              type="button"
+              onClick={() => sendText(buildCurriculumMessage())}
+              disabled={isLoading}
+              className="w-full px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+            >
+              <Check className="w-4 h-4" />
+              Use these answers
+            </button>
+          </div>
+        )}
+      </div>
+    );
   };
 
   return (
@@ -216,6 +760,45 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
 
       {/* Input bar */}
       <div className="border-t border-gray-200 bg-white px-4 py-3">
+        {/* Guided panel */}
+        <GuidedPanel />
+
+        {step === 'confirmation' && (
+          <div className="mb-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => sendText('looks good')}
+              disabled={isLoading}
+              className="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 disabled:opacity-50"
+            >
+              {t('agent.onboarding.confirmLooksGood', 'Looks good')}
+            </button>
+            <button
+              type="button"
+              onClick={() => inputRef.current?.focus()}
+              disabled={isLoading}
+              className="px-3 py-1.5 rounded-full bg-white border border-gray-200 text-gray-700 text-xs font-semibold hover:bg-gray-50 disabled:opacity-50"
+            >
+              {t('agent.onboarding.confirmEdit', 'I want to change something')}
+            </button>
+          </div>
+        )}
+
+        {!guidedMode && step !== 'confirmation' && (
+          <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2">
+            <div className="text-xs text-gray-600">
+              {t('agent.onboarding.freeTextHint', 'Free text mode. You can switch back to guided answers anytime.')}
+            </div>
+            <button
+              type="button"
+              onClick={() => setGuidedMode(true)}
+              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+            >
+              {t('agent.onboarding.switchToGuided', 'Use guided answers')}
+            </button>
+          </div>
+        )}
+
         <div className="flex items-center gap-2">
           <input
             ref={inputRef}
@@ -224,12 +807,12 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={t('agent.onboarding.placeholder', 'Type your answer...')}
-            disabled={isLoading}
+            disabled={isLoading || (guidedMode && step !== 'confirmation')}
             className="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-400 disabled:opacity-50 transition-all"
           />
           <button
             onClick={handleSend}
-            disabled={!inputValue.trim() || isLoading}
+            disabled={!inputValue.trim() || isLoading || (guidedMode && step !== 'confirmation')}
             className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 text-white flex items-center justify-center hover:shadow-lg hover:shadow-indigo-200 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
           >
             {isLoading ? (

@@ -869,6 +869,10 @@
       "complete": "اكتمل الإعداد",
       "completeDescription": "مساعدك الذكي جاهز للمساعدة!"
     },
+    "onboarding": {
+      "confirmLooksGood": "يبدو جيداً",
+      "confirmEdit": "أريد تعديل شيء"
+    },
     "chat": {
       "title": "المساعد الذكي",
       "newChat": "محادثة جديدة",

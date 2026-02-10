@@ -15,6 +15,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
   HelpCircle,
+  Menu,
   Settings,
   User,
   CreditCard,
@@ -27,7 +28,7 @@ import CreditsPill from './CreditsPill';
 import ActivityDropdown from './ActivityDropdown';
 import LanguageSwitcher from '../LanguageSwitcher';
 
-const TeacherHeaderBento = () => {
+const TeacherHeaderBento = ({ onMenuToggle }) => {
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
@@ -61,25 +62,35 @@ const TeacherHeaderBento = () => {
     <header className="sticky top-0 z-30 bg-teacher-cream/80 backdrop-blur-xl border-b border-teacher-ink/5">
       <div className="px-4 sm:px-6 lg:px-8 py-3">
         <div className="flex items-center justify-between gap-4">
-          {/* Logo and Brand */}
-          <Link
-            to={buildPath('/teacher/dashboard')}
-            className="flex items-center gap-3 group"
-          >
-            <img
-              src="/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png"
-              alt="Orbit Learn"
-              className="w-10 h-10 flex-shrink-0 group-hover:scale-105 transition-transform"
-            />
-            <div className="hidden sm:block">
-              <h1 className="font-display font-semibold text-lg text-teacher-ink leading-tight">
-                Orbit Learn
-              </h1>
-              <span className="text-xs font-medium text-teacher-chalk">
-                {t('sidebar.teacherPortal', 'for Teachers')}
-              </span>
-            </div>
-          </Link>
+          {/* Left: Mobile menu + Logo */}
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              onClick={onMenuToggle}
+              className="lg:hidden p-2 -ml-2 rounded-xl text-teacher-inkLight hover:text-teacher-ink hover:bg-white transition-all"
+              aria-label={t('common:nav.menu', 'Menu')}
+            >
+              <Menu className="w-6 h-6" />
+            </button>
+
+            <Link
+              to={buildPath('/teacher/dashboard')}
+              className="flex items-center gap-3 group min-w-0"
+            >
+              <img
+                src="/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png"
+                alt="Orbit Learn"
+                className="w-10 h-10 flex-shrink-0 group-hover:scale-105 transition-transform"
+              />
+              <div className="hidden sm:block min-w-0">
+                <h1 className="font-display font-semibold text-lg text-teacher-ink leading-tight truncate">
+                  Orbit Learn
+                </h1>
+                <span className="text-xs font-medium text-teacher-chalk">
+                  {t('sidebar.teacherPortal', 'for Teachers')}
+                </span>
+              </div>
+            </Link>
+          </div>
 
           {/* Right side actions */}
           <div className="flex items-center gap-2 sm:gap-3">

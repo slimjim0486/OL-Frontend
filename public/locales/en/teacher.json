@@ -2,111 +2,275 @@
   "landing": {
     "nav": {
       "features": "Features",
-      "pricing": "Pricing",
       "howItWorks": "How It Works",
-      "getStarted": "Get Started"
+      "pricing": "Pricing",
+      "forParents": "For Parents",
+      "forParentsStudents": "For Parents & Students",
+      "signIn": "Sign In",
+      "getStarted": "Get Started",
+      "getStartedFree": "Get Started Free"
     },
     "hero": {
-      "badge": "For Teachers, By Teachers",
-      "headline": "Create Engaging",
-      "headlineHighlight": "Lessons in Seconds",
-      "subheadline": "Create lessons, quizzes, flashcards, sub plans, IEP goals, and more in seconds. Save hours of prep time every week.",
-      "ctaButton": "Try for Free",
-      "ctaNote": "No credit card required",
-      "seeHowItWorks": "See how it works",
-      "videoLabel": "Watch: Create a full lesson in 60 seconds",
-      "ollieSays": "Hi! I'm Ollie, your AI assistant.",
-      "recentBadge": "⚡ Recently created:",
-      "trustedBy": "Trusted by",
-      "teachers": "teachers worldwide"
+      "badge": "Meet Ollie — Your AI Co-Teacher",
+      "headline": "Your AI Teaching Assistant That ",
+      "headlineHighlight": "Actually Knows You",
+      "subheadline": "Ollie remembers your students, learns your style, and plans your entire week — so you can focus on what made you become a teacher.",
+      "ctaButton": "Meet Ollie — It's Free",
+      "trustBadge1": "Save 10+ hours/week",
+      "trustBadge2": "Works with any curriculum",
+      "trustBadge3": "Free to start",
+      "chat": {
+        "ollie1": "Good morning, Ms. Chen! I see you're teaching fractions this week. Want me to plan the whole week?",
+        "teacher": "Yes, but make the worksheets easier for Group B",
+        "ollie2": "Done! I created 5 days of materials with Group B scaffolding. Your Monday warm-up is ready to preview.",
+        "preview1": "Warm-Up",
+        "preview2": "Lesson",
+        "preview3": "Worksheet",
+        "preview4": "Exit Ticket"
+      }
+    },
+    "socialProof": {
+      "stat1Value": "10+",
+      "stat1Label": "hours saved/week",
+      "stat2Value": "13+",
+      "stat2Label": "content types",
+      "stat3Value": "6",
+      "stat3Label": "curricula supported",
+      "stat4Value": "8+",
+      "stat4Label": "countries"
+    },
+    "problem": {
+      "headline": "You Didn't Become a Teacher to",
+      "headlineHighlight": "Spend Sundays on Lesson Plans",
+      "subheadline": "Yet here you are — planning, differentiating, reporting, documenting. Every AI tool promises to help, but none of them actually remember your classroom.",
+      "card1": {
+        "title": "Sunday Night Prep",
+        "description": "Hours spent building materials from scratch every single week"
+      },
+      "card2": {
+        "title": "Copy-Paste AI",
+        "description": "Generic tools that forget everything about you every session"
+      },
+      "card3": {
+        "title": "Differentiation Overwhelm",
+        "description": "Creating 3-4 versions of everything for different learners"
+      },
+      "transition": "What if your AI assistant actually knew your classroom?"
+    },
+    "meetOllie": {
+      "badge": "Not Just Another AI Tool",
+      "headline": "Meet Ollie. The First AI That",
+      "headlineHighlight": "Remembers Your Classroom.",
+      "subheadline": "Other AI tools start from zero every time. Ollie remembers your teaching style, your student groups, your curriculum progress, and what worked last week.",
+      "ring1": {
+        "label": "Teacher Identity",
+        "example": "Ms. Chen, 4th Grade, IB"
+      },
+      "ring2": {
+        "label": "Classroom Context",
+        "example": "3 groups: Advanced, On-Level, ELL"
+      },
+      "ring3": {
+        "label": "Curriculum State",
+        "example": "Fractions: 3/5 standards covered"
+      },
+      "ring4": {
+        "label": "Style Preferences",
+        "example": "Visual warm-ups, formal tone"
+      },
+      "ring5": {
+        "label": "Interaction History",
+        "example": "12 approved, 3 edited last week"
+      },
+      "capability1": {
+        "title": "Remembers Everything",
+        "description": "Your identity, classroom setup, curriculum progress, and teaching preferences"
+      },
+      "capability2": {
+        "title": "Learns Your Style",
+        "description": "7-dimension reinforcement learning from every approve, edit, and regenerate"
+      },
+      "capability3": {
+        "title": "Speaks Your Curriculum",
+        "description": "6 frameworks with native question formats, feedback styles, and assessment"
+      },
+      "capability4": {
+        "title": "Gets Smarter Over Time",
+        "description": "Materials become more \"you\" with each interaction"
+      }
+    },
+    "weeklyPrep": {
+      "badge": "Signature Feature",
+      "headline": "Say 'Plan My Week' and",
+      "headlineHighlight": "Go Home Early",
+      "subheadline": "One button. Five days of differentiated materials across every subject. Warm-ups, lessons, worksheets, exit tickets — all tailored to your students.",
+      "stat1Value": "~20",
+      "stat1Label": "materials/day",
+      "stat2Value": "Auto",
+      "stat2Label": "differentiated",
+      "stat3Value": "1-click",
+      "stat3Label": "approve or edit",
+      "ctaButton": "Plan Your First Week Free",
+      "weekPlanned": "Week planned!",
+      "mondayShort": "Mon",
+      "tuesdayShort": "Tue",
+      "wednesdayShort": "Wed",
+      "thursdayShort": "Thu",
+      "fridayShort": "Fri"
     },
     "features": {
-      "badge": "What Ollie Can Create",
-      "headline": "Create",
-      "headlineHighlight": "Anything",
-      "headline2": "for Your Classroom",
-      "subheadline": "From full lesson plans to quick quizzes—Ollie generates professional, engaging content in seconds.",
+      "badge": "13+ Content Types",
+      "headline": "Everything You Need.",
+      "headlineHighlight": "Just Ask.",
+      "subheadline": "From lesson plans to IEP goals, Ollie generates professional content through natural conversation.",
       "demo": {
-        "message1": "Create a 5th grade lesson about fractions with visual examples",
-        "message2": "Generate a 10-question quiz on the American Revolution",
-        "message3": "Make flashcards for Spanish vocabulary - weather terms",
-        "message4": "Design an infographic about the water cycle"
+        "message1": "Plan my week for 4th grade math and ELA",
+        "message2": "Create a sub plan for tomorrow — I have the flu",
+        "message3": "Write IEP goals for a student with dyslexia",
+        "message4": "Generate Monday's warm-up about fractions"
       },
-      "lessons": {
-        "label": "Lessons",
-        "title": "Full Lesson Plans",
-        "description": "Complete, structured lessons with learning objectives, activities, and assessments—all aligned to your curriculum."
+      "large": {
+        "lessons": {
+          "title": "Lesson Plans",
+          "description": "Complete, structured lessons with objectives, activities, and assessments"
+        },
+        "weeklyPrep": {
+          "title": "Weekly Prep",
+          "description": "Full week of materials across all subjects with one click"
+        }
       },
-      "quizzes": {
-        "label": "Quizzes",
-        "title": "Engaging Quizzes",
-        "description": "Multiple choice, true/false, short answer—mix question types for comprehensive assessment."
+      "medium": {
+        "quizzes": {
+          "title": "Quizzes",
+          "description": "Multiple choice, true/false, short answer with answer keys"
+        },
+        "flashcards": {
+          "title": "Flashcards",
+          "description": "Vocabulary, key concepts, and review decks"
+        },
+        "subPlans": {
+          "title": "Sub Plans",
+          "description": "Emergency-ready substitute teacher plans"
+        },
+        "iepGoals": {
+          "title": "IEP Goals",
+          "description": "SMART goals with accommodations"
+        }
       },
-      "flashcards": {
-        "label": "Flashcards",
-        "title": "Study Flashcards",
-        "description": "Perfect for vocabulary, key concepts, and review. Export to print or share digitally."
+      "small": {
+        "warmUps": "Warm-Ups",
+        "exitTickets": "Exit Tickets",
+        "worksheets": "Worksheets",
+        "activities": "Activities",
+        "homework": "Homework",
+        "audioUpdates": "Audio Updates",
+        "infographics": "Infographics"
       },
-      "infographics": {
-        "label": "Infographics",
-        "title": "Visual Infographics",
-        "description": "Beautiful, educational graphics that explain complex topics in a visual, engaging way."
-      },
-      "stat": {
-        "hours": "hours saved/week by teachers using Ollie",
-        "educators": "educators trust Orbit Learn"
-      },
-      "ctaButton": "Start Creating for Free"
+      "demoHeader": "Chat with Ollie",
+      "demoSubheader": "What would you like to create?",
+      "ctaButton": "Start Creating Free"
     },
-    "toolkit": {
-      "badge": "Teacher Toolkit",
-      "headline": "Tools Built for",
-      "headlineHighlight": "Real Teachers",
-      "subheadline": "Beyond content creation—Ollie helps with the tasks that eat into your personal time.",
-      "audioUpdates": {
-        "title": "Audio Class Updates",
-        "description": "Create podcast-style summaries of what your class is learning. Parents can listen on their commute!",
-        "badge": "New"
+    "howItWorks": {
+      "badge": "Quick Setup",
+      "headline": "From Sign-Up to '",
+      "headlineHighlight": "Plan My Week",
+      "headline2": "' in 5 Minutes",
+      "step1": {
+        "title": "Tell Ollie About You",
+        "description": "3-minute conversational onboarding. Tell Ollie your grade, subjects, curriculum, and student groups.",
+        "detail1": "Grade level and subjects",
+        "detail2": "Curriculum framework",
+        "detail3": "Student groups and needs"
       },
-      "subPlans": {
-        "title": "Sub Plan Generator",
-        "description": "Generate comprehensive substitute teacher plans from your existing lessons in seconds.",
-        "badge": "Popular"
+      "step2": {
+        "title": "Create or Plan",
+        "description": "Chat naturally or hit \"Plan My Week\" for a full week of differentiated materials.",
+        "detail1": "Natural chat or one-click planning",
+        "detail2": "Auto-differentiated for your groups",
+        "detail3": "13+ content types available"
       },
-      "iepGoals": {
-        "title": "IEP Goal Writer",
-        "description": "Generate SMART IEP goals with accommodations suggestions based on student needs.",
-        "badge": "Helpful"
+      "step3": {
+        "title": "Approve, Edit, Download",
+        "description": "Review materials. Every approve, edit, or regenerate teaches Ollie your preferences.",
+        "detail1": "One-click approve or regenerate",
+        "detail2": "Export to PDF, PPTX, or print",
+        "detail3": "Ollie learns from every interaction"
       },
-      "ctaButton": "Explore All Tools"
+      "ctaButton": "Start Your 5-Minute Setup"
+    },
+    "curriculum": {
+      "badge": "6 Curricula",
+      "headline": "Speaks Your Curriculum ",
+      "headlineHighlight": "Fluently",
+      "subheadline": "Not just aligned — deeply aware. Ollie understands how British teachers assess, how IB encourages inquiry, and how CBSE structures marks.",
+      "questionLabel": "Question Format",
+      "feedbackLabel": "Feedback Style",
+      "assessmentLabel": "Assessment Approach",
+      "american": {
+        "name": "American",
+        "philosophy": "Standards-based learning with emphasis on critical thinking and real-world connections.",
+        "question": "\"Maria has 3/4 of a pizza. She gives 1/8 to her friend. Explain your thinking: How much does she have left?\"",
+        "feedback": "\"Excellent! I notice you used a great strategy!\"",
+        "assessment": "Star ratings (1-5) with growth mindset feedback"
+      },
+      "british": {
+        "name": "British",
+        "philosophy": "Structured mastery approach with clear progression through key stages.",
+        "question": "\"Calculate 3/4 + 1/8. Show your working and explain how you found a common denominator.\"",
+        "feedback": "\"Well done! You've mastered this step. Can you think of another way?\"",
+        "assessment": "Descriptive levels: Working towards / At expected / Greater depth"
+      },
+      "ib": {
+        "name": "IB",
+        "philosophy": "Inquiry-based learning that develops internationally-minded students.",
+        "question": "\"What do you notice about the fractions 3/4 and 1/8? What connections can you make?\"",
+        "feedback": "\"What an interesting way to think about this! What else could you explore?\"",
+        "assessment": "No scores shown — conceptual understanding levels with learner profile"
+      },
+      "cbse": {
+        "name": "CBSE",
+        "philosophy": "Comprehensive and rigorous academic program with structured mark-based assessment.",
+        "question": "\"Q1. Simplify: 3/4 + 1/8 [2 marks]. Show your working.\"",
+        "feedback": "\"Very good! That's the correct answer. Score: 2/2 marks\"",
+        "assessment": "Percentage scores with marks-based tracking"
+      },
+      "icse": {
+        "name": "ICSE",
+        "philosophy": "Balanced curriculum with emphasis on analytical skills and application.",
+        "question": "\"Solve the following showing all steps: 3/4 + 1/8. Express in lowest terms.\"",
+        "feedback": "\"Excellent work! Your presentation is clear and methodical.\"",
+        "assessment": "Percentage with detailed working marks"
+      },
+      "arabic": {
+        "name": "Arabic",
+        "philosophy": "Culturally rooted education blending modern pedagogy with Arabic traditions.",
+        "question": "\"Solve: 3/4 + 1/8 with clear steps, showing the common denominator method.\"",
+        "feedback": "\"Excellent effort! You demonstrated strong mathematical understanding.\"",
+        "assessment": "Percentage-based with teacher comments"
+      }
+    },
+    "testimonials": {
+      "badge": "Loved by Teachers",
+      "headline1": "Teachers Who Work",
+      "headlineHighlight": "With Ollie"
     },
     "pricing": {
-      "badge": "Simple Pricing",
-      "headline": "Simple pricing.",
-      "headlineHighlight": "Pay only when you download.",
-      "subheadline": "Create and preview unlimited content for free. Upgrade when downloads are frequent.",
+      "headline": "Create Everything Free.",
+      "headlineHighlight": "Pay Only When You Download.",
+      "subheadline": "All agent features are free — memory, weekly prep, 13+ content types. Payment is only for PDF/PPTX exports.",
       "perMonth": "/mo",
       "free": {
         "name": "Free to Create",
         "tagline": "Generate & preview unlimited content",
-        "price": "$0",
-        "period": "",
-        "highlight": "No credit card required",
-        "feature1": "Unlimited lesson, quiz, and flashcard generation",
-        "feature2": "Full-quality in-app previews",
-        "feature3": "Save everything to your library",
-        "features": [
-          "Unlimited lesson, quiz, and flashcard generation",
-          "Full-quality in-app previews",
-          "Save everything to your library"
-        ],
+        "feature1": "Unlimited generation, all 13+ content types",
+        "feature2": "Agent memory, weekly prep, differentiation",
+        "feature3": "Full-quality previews + save to library",
         "cta": "Start Free"
       },
       "payg": {
         "name": "Pay per Download",
-        "tagline": "Occasional downloads",
-        "price": "$1.99",
         "period": "/download",
+        "tagline": "Occasional downloads",
         "feature1": "Lesson PDF for $1.99",
         "feature2": "Full bundle for $2.99",
         "feature3": "No subscription required",
@@ -115,8 +279,6 @@
       "unlimited": {
         "name": "Unlimited Downloads",
         "tagline": "$99/year (save 45%)",
-        "price": "$14.99",
-        "period": "/mo",
         "feature1": "Unlimited downloads, all formats",
         "feature2": "Slides + PowerPoint exports",
         "feature3": "Priority AI generation",
@@ -126,177 +288,66 @@
       "footerNote1": "Generate and preview for free • Pay only when you download • Cancel anytime"
     },
     "faq": {
-      "badge": "Questions?",
-      "headline": "Frequently",
-      "headlineHighlight": "Asked Questions",
+      "headline": "Common",
+      "headlineHighlight": "Questions",
       "q1": {
-        "question": "How does Ollie create content?",
-        "answer": "Ollie uses advanced AI to understand your topic and grade level, then generates educational content following pedagogical best practices. You can customize everything before using it in class."
+        "question": "What makes Ollie different from ChatGPT?",
+        "answer": "ChatGPT starts from zero every conversation. Ollie remembers your grade level, subjects, curriculum framework, student groups, and teaching style. It learns from every interaction — when you approve, edit, or regenerate materials, Ollie adapts. Plus, features like \"Plan My Week\" generate a full week of differentiated materials in one click, something generic AI tools can't do."
       },
       "q2": {
-        "question": "Is the content aligned to standards?",
-        "answer": "Yes! Ollie generates content aligned to Common Core, state standards, and international curricula. You can specify your curriculum when creating content."
+        "question": "Is weekly planning really free?",
+        "answer": "Yes. All AI features are completely free — agent memory, weekly prep, differentiation, all 13+ content types. You can generate and preview unlimited materials at no cost. You only pay when you download or export (PDF, PowerPoint). Single downloads start at $1.99, or go Unlimited for $14.99/month."
       },
       "q3": {
-        "question": "Can I edit the generated content?",
-        "answer": "Absolutely! All content is fully editable. Add, remove, or modify anything to match your teaching style and classroom needs."
+        "question": "How does Ollie learn my teaching style?",
+        "answer": "Ollie uses reinforcement learning from your feedback. Every time you approve a material, it learns what works. When you edit something, it learns your preferences. When you regenerate, it learns what to avoid. Over time, Ollie adapts across 7 style dimensions — tone, scaffolding level, question format, visual preferences, and more. Most teachers notice a significant improvement by week 3-4."
       },
       "q4": {
-        "question": "What subjects and grade levels are supported?",
-        "answer": "Ollie supports all K-12 subjects including Math, Science, English, Social Studies, Languages, and more. Content adapts to any grade level from Kindergarten through 12th grade."
+        "question": "What curricula does Ollie support?",
+        "answer": "Ollie supports 6 curriculum frameworks with deep, native understanding — not just alignment. American (Common Core), British (National Curriculum), IB (PYP), CBSE, ICSE, and Arabic (MOE). Each curriculum gets the right question format, feedback style, and assessment approach. A British teacher gets descriptive levels, while a CBSE teacher gets percentage marks."
       },
       "q5": {
-        "question": "How do downloads work?",
-        "answer": "Generating and previewing content is free. Downloads are $1.99 for a lesson PDF or $2.99 for the full bundle. Unlimited downloads are $14.99/month or $99/year."
+        "question": "How does auto-differentiation work?",
+        "answer": "During onboarding, you tell Ollie about your student groups (e.g., advanced, on-level, below-level, ELL). After that, every material Ollie generates automatically includes differentiated versions for each group. Worksheets get scaffolding adjustments, quizzes get complexity changes, and lessons get modified pacing — all without extra work from you."
       },
-      "q6": {
-        "question": "Can I cancel anytime?",
-        "answer": "Yes! You can cancel your subscription at any time. You'll keep access until the end of your billing period. No questions asked, no hidden fees."
-      },
-      "ctaTitle": "Still have questions?",
-      "ctaDescription": "We're here to help! Reach out to our support team.",
-      "ctaButton": "Contact Support"
+      "moreQuestions": "More questions?",
+      "emailUs": "Email us",
+      "ctaTitle": "Ready to level up?",
+      "ctaSubtitle": "Join thousands of teachers saving 10+ hours every week",
+      "ctaButton": "Start Free Today",
+      "badge1": "No credit card",
+      "badge2": "Cancel anytime"
     },
     "finalCta": {
-      "headline": "Ready to Save",
-      "headlineHighlight": "Hours Every Week?",
-      "subheadline": "Join thousands of teachers who've already transformed their workflow with Ollie.",
-      "ctaButton": "Get Started Free",
-      "ctaNote": "No credit card required • Cancel anytime"
-    },
-    "howItWorks": {
-      "badge": "Simple 3-Step Process",
-      "headline": "How It",
-      "headlineHighlight": "Works",
-      "subheadline": "From idea to classroom-ready content in under 2 minutes.",
-      "step1": {
-        "title": "Choose Your Topic",
-        "description": "Select subject, grade level, and content type. Tell Ollie what you need—be as specific or general as you like.",
-        "detail1": "Pick from any subject area",
-        "detail2": "Set appropriate grade level",
-        "detail3": "Choose content format"
-      },
-      "step2": {
-        "title": "AI Creates Content",
-        "description": "Ollie instantly generates professional, standards-aligned content tailored to your specifications.",
-        "detail1": "Generated in seconds",
-        "detail2": "Aligned to standards",
-        "detail3": "Fully customizable output"
-      },
-      "step3": {
-        "title": "Use & Share",
-        "description": "Review, customize if needed, then download, print, or share directly with your students.",
-        "detail1": "Export to PDF, Google Slides, or PowerPoint",
-        "detail2": "Print-ready formatting",
-        "detail3": "Share with one click"
-      },
-      "averageTime": "Average time:",
-      "timeValue": "47 seconds",
-      "ctaButton": "Try for Free"
-    },
-    "testimonials": {
-      "badge": "Loved by Teachers",
-      "headline1": "Teachers",
-      "headlineHighlight": "Love",
-      "headline2": "Orbit Learn",
-      "subheadline": "Join thousands of educators who've transformed their teaching workflow."
-    },
-    "audioUpdates": {
-      "badge": "NEW FEATURE",
-      "headline": "Turn Lesson Plans Into",
-      "headlineHighlight": "Parent Conversations",
-      "subheadline": "Create warm, podcast-style class summaries in minutes—so parents can finally hear what their child is learning, even on their busiest days.",
-      "benefit1": {
-        "title": "From 30 Minutes to 3",
-        "description": "Select your lessons, and AI crafts a conversational script that sounds like you—no recording, no editing, no stress."
-      },
-      "benefit2": {
-        "title": "Parents Listen While Life Happens",
-        "description": "Commutes, dinner prep, morning routines—your updates fit into the moments parents already have."
-      },
-      "benefit3": {
-        "title": "Every Family Feels Included",
-        "description": "Reach parents in English, Arabic, Spanish, or French with professional-quality audio."
-      },
-      "demo": {
-        "title": "Week of December 23rd",
-        "subtitle": "Fractions & Solar System",
-        "listeners": "24 parents listened"
-      },
-      "quote1": "You became a teacher to make a difference—not to spend Sunday nights drafting newsletters.",
-      "quote2": "Audio Updates gives parents a front-row seat to their child's classroom",
-      "quote3": " and gives you back your time.",
-      "ctaButton": "Create Your First Audio Update",
-      "ctaNote": "Free to try • No credit card required"
-    },
-    "meetOllie": {
-      "badge": "Your AI Teaching Assistant",
-      "headline1": "Meet",
-      "headlineHighlight": "Ollie",
-      "headline2": ", Your",
-      "headline3": "Co-Teacher",
-      "subheadline": "Ollie handles the heavy lifting of content creation, so you can focus on what you love—teaching.",
-      "speechBubble1": "Ready to help you",
-      "speechBubble2": "create!",
-      "feature1": {
-        "title": "Saves Hours",
-        "description": "Reduce prep time by up to 80%"
-      },
-      "feature2": {
-        "title": "Standards Aligned",
-        "description": "Content aligned to curriculum"
-      },
-      "feature3": {
-        "title": "Always Ready",
-        "description": "Available 24/7 when you need it"
-      },
-      "feature4": {
-        "title": "Grade-Appropriate",
-        "description": "Auto-adjusts to student level"
-      },
-      "quickAction": {
-        "lesson": "Lesson",
-        "quiz": "Quiz",
-        "flashcards": "Flashcards"
-      },
-      "demo": {
-        "message1": "Create a 5th grade lesson about fractions with visual examples",
-        "message2": "Generate a 10-question quiz on the American Revolution",
-        "message3": "Make flashcards for Spanish vocabulary - weather terms",
-        "message4": "Create an infographic explaining photosynthesis"
-      },
-      "demoHeader": "Create with Ollie",
-      "demoSubheader": "What would you like to create?",
-      "generating": "Generating...",
-      "readyToCreate": "Ready to create!",
-      "result1": "Introduction to Fractions",
-      "result2": "American Revolution Quiz",
-      "result3": "Spanish Weather Flashcards",
-      "result4": "Photosynthesis Infographic",
-      "resultDescription": "Complete content ready for classroom use...",
-      "tryItOut": "Try it out!"
+      "headline": "Your Students Deserve a Teacher Who Isn't Exhausted",
+      "subheadline": "Let Ollie handle the prep. You handle the magic.",
+      "ctaButton": "Meet Ollie — Start Free",
+      "footerNote": "All AI features free • Pay only for downloads • No credit card required"
     },
     "mobileCta": {
-      "headline": "Create lessons in 60 seconds",
-      "subheadline": "Free to start • No credit card",
+      "headline": "Meet your AI co-teacher",
+      "subheadline": "Free to use • No credit card",
       "ctaButton": "Try Free"
     },
     "exitPopup": {
-      "badge": "Before you go...",
-      "headline": "Get Your Free",
-      "headlineHighlight": "Teacher Toolkit",
-      "subheadline": "Join 10,000+ educators who get our weekly tips, templates, and teaching strategies.",
-      "feature1": "Weekly lesson planning tips",
-      "feature2": "Free downloadable templates",
-      "feature3": "AI teaching strategies",
-      "feature4": "Exclusive early access",
-      "emailPlaceholder": "your.email@school.edu",
-      "submitButton": "Get Free Resources",
-      "submitting": "Joining...",
-      "privacyNote": "No spam, ever. Unsubscribe anytime.",
-      "noThanks": "No thanks, I'll skip",
-      "successTitle": "You're in!",
-      "successMessage": "Check your email for your free Teacher Toolkit. Welcome to the Orbit Learn community!"
+      "badge": "FREE TOOLKIT",
+      "headline": "Wait! Meet Your",
+      "headlineHighlight": "AI Teaching Assistant",
+      "subheadline": "Ollie remembers your classroom and plans your week",
+      "feature1": "Lesson plan templates",
+      "feature2": "Time-saving strategies",
+      "feature3": "AI prompt guides",
+      "feature4": "Assessment frameworks",
+      "emailPlaceholder": "Enter your email",
+      "submitButton": "Get Free Toolkit",
+      "sending": "Sending...",
+      "disclaimer": "Join 2,000+ teachers. No spam, unsubscribe anytime.",
+      "successTitle": "You're All Set!",
+      "successSubtitle": "Your toolkit is ready to download.",
+      "downloadButton": "Download Toolkit",
+      "downloadLater": "I'll download later",
+      "resourceTitle": "The AI Teaching Toolkit",
+      "resourceDescription": "Templates, prompts, and strategies to supercharge your teaching with AI."
     }
   },
   "dashboard": {
@@ -481,17 +532,6 @@
   "audioUpdates": {
     "title": "Audio Class Updates",
     "subtitle": "Create podcast-style updates for parents",
-    "create": "Create Update",
-    "empty": "No audio updates yet",
-    "card": {
-      "duration": "{{minutes}} min",
-      "draft": "Draft",
-      "ready": "Ready",
-      "published": "Published",
-      "play": "Play",
-      "edit": "Edit",
-      "publish": "Publish"
-    },
     "create": {
       "title": "Create Audio Update",
       "selectLessons": "Select lessons to summarize",
@@ -505,19 +545,21 @@
       "generateAudio": "Generate Audio",
       "preview": "Preview",
       "publish": "Publish"
+    },
+    "empty": "No audio updates yet",
+    "card": {
+      "duration": "{{minutes}} min",
+      "draft": "Draft",
+      "ready": "Ready",
+      "published": "Published",
+      "play": "Play",
+      "edit": "Edit",
+      "publish": "Publish"
     }
   },
   "subPlans": {
     "title": "Substitute Teacher Plans",
     "subtitle": "Generate comprehensive plans for substitute teachers",
-    "create": "Create Sub Plan",
-    "empty": "No sub plans yet",
-    "card": {
-      "forDate": "For {{date}}",
-      "classes": "{{count}} classes",
-      "download": "Download PDF",
-      "edit": "Edit"
-    },
     "create": {
       "title": "Create Sub Plan",
       "date": "Date",
@@ -525,20 +567,18 @@
       "selectLessons": "Select Lessons",
       "additionalNotes": "Additional Notes",
       "generate": "Generate Plan"
+    },
+    "empty": "No sub plans yet",
+    "card": {
+      "forDate": "For {{date}}",
+      "classes": "{{count}} classes",
+      "download": "Download PDF",
+      "edit": "Edit"
     }
   },
   "iepGoals": {
     "title": "IEP Goal Writer",
     "subtitle": "Generate SMART goals with accommodations",
-    "create": "Create IEP Goals",
-    "empty": "No IEP sessions yet",
-    "card": {
-      "student": "Student: {{name}}",
-      "goals": "{{count}} goals",
-      "created": "Created {{date}}",
-      "view": "View",
-      "edit": "Edit"
-    },
     "create": {
       "title": "Create IEP Goals",
       "studentInfo": "Student Information",
@@ -546,6 +586,14 @@
       "disabilityCategory": "Disability Category",
       "areas": "Goal Areas",
       "generate": "Generate Goals"
+    },
+    "empty": "No IEP sessions yet",
+    "card": {
+      "student": "Student: {{name}}",
+      "goals": "{{count}} goals",
+      "created": "Created {{date}}",
+      "view": "View",
+      "edit": "Edit"
     }
   },
   "quota": {
@@ -745,7 +793,17 @@
     }
   },
   "header": {
-    "searchPlaceholder": "Search content..."
+    "searchPlaceholder": "Search content...",
+    "planTooltip": "View plans & billing",
+    "unlimitedDownloads": "Unlimited Downloads",
+    "freeToCreate": "Free to Create",
+    "allExports": "All exports included",
+    "payPerDownload": "Pay per download",
+    "credits": "credits",
+    "creditsTooltip": "View usage & billing",
+    "unlimitedTrial": "Unlimited Trial",
+    "trialActive": "Active now",
+    "trialTooltip": "View plans & billing"
   },
   "login": {
     "title": "Teacher Portal",
@@ -854,19 +912,6 @@
     "myShared": {
       "subtitle": "Shared content"
     }
-  },
-  "header": {
-    "searchPlaceholder": "Search content...",
-    "planTooltip": "View plans & billing",
-    "unlimitedDownloads": "Unlimited Downloads",
-    "freeToCreate": "Free to Create",
-    "allExports": "All exports included",
-    "payPerDownload": "Pay per download",
-    "credits": "credits",
-    "creditsTooltip": "View usage & billing",
-    "unlimitedTrial": "Unlimited Trial",
-    "trialActive": "Active now",
-    "trialTooltip": "View plans & billing"
   },
   "agent": {
     "title": "AI Teaching Assistant",

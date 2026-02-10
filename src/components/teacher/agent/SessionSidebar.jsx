@@ -70,7 +70,8 @@ const SessionSidebar = ({
           {sessions.map((session) => {
             const isActive = session.id === currentSessionId;
             const title = session.title || t('agent.sessions.untitled', 'Untitled chat');
-            const preview = session.lastMessagePreview || '';
+            const rawPreview = session.lastMessagePreview || session.messages?.[0]?.content || '';
+            const preview = rawPreview && rawPreview.length > 120 ? `${rawPreview.slice(0, 117)}...` : rawPreview;
             const time = formatRelativeTime(session.updatedAt || session.createdAt);
 
             return (

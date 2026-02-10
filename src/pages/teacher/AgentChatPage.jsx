@@ -31,7 +31,8 @@ const AgentChatPage = () => {
     const checkOnboarding = async () => {
       try {
         const res = await agentAPI.getAgent();
-        if (res.setupRequired || res.agent?.setupStatus !== 'FULLY_SETUP') {
+        const data = res?.data ?? res;
+        if (data.setupRequired || data.agent?.setupStatus !== 'FULLY_SETUP') {
           navigate(buildPath('/teacher/agent/setup'), { replace: true });
           return;
         }
@@ -50,7 +51,8 @@ const AgentChatPage = () => {
     try {
       setSessionsLoading(true);
       const res = await agentAPI.getSessions({ limit: 50 });
-      setSessions(res?.sessions || []);
+      const data = res?.data ?? res;
+      setSessions(data?.sessions || []);
     } catch {
       // fail silently
     } finally {
@@ -66,18 +68,21 @@ const AgentChatPage = () => {
       try {
         if (sessionId) {
           const res = await agentAPI.getSession(sessionId);
-          setSession(res?.session);
+          const data = res?.data ?? res;
+          setSession(data?.session);
         } else {
           const created = await agentAPI.createSession();
-          setSession(created?.session);
-          navigate(buildPath(`/teacher/agent/chat/${created?.session?.id}`), { replace: true });
+          const data = created?.data ?? created;
+          setSession(data?.session);
+          navigate(buildPath(`/teacher/agent/chat/${data?.session?.id}`), { replace: true });
         }
       } catch {
         // If session load fails, create a new one
         try {
           const created = await agentAPI.createSession();
-          setSession(created?.session);
-          navigate(buildPath(`/teacher/agent/chat/${created?.session?.id}`), { replace: true });
+          const data = created?.data ?? created;
+          setSession(data?.session);
+          navigate(buildPath(`/teacher/agent/chat/${data?.session?.id}`), { replace: true });
         } catch {
           // fail silently
         }
@@ -112,17 +117,25 @@ const AgentChatPage = () => {
 
     try {
       const res = await agentAPI.sendMessage(session.id, content);
+      const data = res?.data ?? res;
       const assistantMsg = {
-        id: res.messageId || `assistant-${Date.now()}`,
+        id: data.messageId || `assistant-${Date.now()}`,
         role: 'assistant',
-        content: res.message || 'Got it!',
+        content: data.message || 'Got it!',
         createdAt: new Date().toISOString(),
       };
       setSession((prev) => ({
         ...prev,
         messages: [...(prev?.messages || []).filter((m) => m.id !== userMsg.id), userMsg, assistantMsg],
-        title: res.sessionTitle || prev?.title,
+        title: data.sessionTitle || prev?.title,
       }));
+
+      // Update sidebar list immediately (loadSessions will also refresh from server)
+      if (data.sessionTitle) {
+        setSessions((prev) =>
+          (prev || []).map((s) => (s.id === session.id ? { ...s, title: data.sessionTitle } : s))
+        );
+      }
       loadSessions();
     } catch {
       const errMsg = {

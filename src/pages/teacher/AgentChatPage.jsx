@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -57,6 +57,8 @@ const AgentChatPage = () => {
   const [autonomyMenuOpen, setAutonomyMenuOpen] = useState(false);
   const [autopilotModalOpen, setAutopilotModalOpen] = useState(false);
   const [savingAutonomy, setSavingAutonomy] = useState(false);
+  const [inputPrefillDraft, setInputPrefillDraft] = useState(null);
+  const ensureSessionPromiseRef = useRef(null);
   const [autopilotForm, setAutopilotForm] = useState(() => {
     let tz = 'America/New_York';
     try {
@@ -114,6 +116,34 @@ const AgentChatPage = () => {
       setSessionsLoading(false);
     }
   }, []);
+
+  const ensureSession = useCallback(async () => {
+    if (session?.id) return session;
+    if (ensureSessionPromiseRef.current) {
+      return ensureSessionPromiseRef.current;
+    }
+    ensureSessionPromiseRef.current = (async () => {
+      try {
+        const res = await agentAPI.createSession();
+        const data = res?.data ?? res;
+        const createdSession = data?.session || null;
+        if (!createdSession?.id) return null;
+        setSession(createdSession);
+        setSessions((prev) => {
+          const current = Array.isArray(prev) ? prev : [];
+          return [createdSession, ...current.filter((item) => item.id !== createdSession.id)];
+        });
+        navigate(buildPath(`/teacher/agent/chat/${createdSession.id}`), { replace: true });
+        return createdSession;
+      } catch {
+        return null;
+      } finally {
+        ensureSessionPromiseRef.current = null;
+      }
+    })();
+
+    return ensureSessionPromiseRef.current;
+  }, [session, navigate, buildPath]);
 
   const currentAutonomy = (agent?.planningAutonomy || 'COACH');
   const currentAutonomyLabel = useMemo(() => {
@@ -263,7 +293,7 @@ const AgentChatPage = () => {
   // Send initial message from dashboard navigation
   useEffect(() => {
     const msg = location.state?.initialMessage;
-    if (msg && session?.id && !isSending) {
+    if (msg && !isSending) {
       handleSendMessage(msg);
       // Clear the state so it doesn't resend
       navigate(location.pathname, { replace: true, state: {} });
@@ -271,18 +301,23 @@ const AgentChatPage = () => {
   }, [session?.id, location.state?.initialMessage]);
 
   const handleSendMessage = async (content) => {
-    if (!session?.id || isSending) return;
+    if (isSending) return;
+    const activeSession = await ensureSession();
+    if (!activeSession?.id) return;
 
     // Optimistic user message
     const userMsg = { id: `tmp-${Date.now()}`, role: 'user', content, createdAt: new Date().toISOString() };
-    setSession((prev) => ({
-      ...prev,
-      messages: [...(prev?.messages || []), userMsg],
-    }));
+    setSession((prev) => {
+      const base = prev?.id === activeSession.id ? prev : activeSession;
+      return {
+        ...base,
+        messages: [...(base?.messages || []), userMsg],
+      };
+    });
     setIsSending(true);
 
     try {
-      const res = await agentAPI.sendMessage(session.id, content);
+      const res = await agentAPI.sendMessage(activeSession.id, content);
       const data = res?.data ?? res;
       const assistantMsg = {
         id: data.messageId || `assistant-${Date.now()}`,
@@ -291,16 +326,19 @@ const AgentChatPage = () => {
         actionResult: data.actionResult,
         createdAt: new Date().toISOString(),
       };
-      setSession((prev) => ({
-        ...prev,
-        messages: [...(prev?.messages || []).filter((m) => m.id !== userMsg.id), userMsg, assistantMsg],
-        title: data.sessionTitle || prev?.title,
-      }));
+      setSession((prev) => {
+        const base = prev?.id === activeSession.id ? prev : activeSession;
+        return {
+          ...base,
+          messages: [...(base?.messages || []).filter((m) => m.id !== userMsg.id), userMsg, assistantMsg],
+          title: data.sessionTitle || base?.title,
+        };
+      });
 
       // Update sidebar list immediately (loadSessions will also refresh from server)
       if (data.sessionTitle) {
         setSessions((prev) =>
-          (prev || []).map((s) => (s.id === session.id ? { ...s, title: data.sessionTitle } : s))
+          (prev || []).map((s) => (s.id === activeSession.id ? { ...s, title: data.sessionTitle } : s))
         );
       }
       loadSessions();
@@ -314,14 +352,27 @@ const AgentChatPage = () => {
         content: t('agent.chat.error', 'Something went wrong. Please try again.'),
         createdAt: new Date().toISOString(),
       };
-      setSession((prev) => ({
-        ...prev,
-        messages: [...(prev?.messages || []), errMsg],
-      }));
+      setSession((prev) => {
+        const base = prev?.id === activeSession.id ? prev : activeSession;
+        return {
+          ...base,
+          messages: [...(base?.messages || []), errMsg],
+        };
+      });
     } finally {
       setIsSending(false);
     }
   };
+
+  const handlePrefillMessage = useCallback((template) => {
+    const text = String(template || '');
+    if (!text) return;
+    setInputPrefillDraft((prev) => ({
+      text,
+      token: (prev?.token || 0) + 1,
+    }));
+    void ensureSession();
+  }, [ensureSession]);
 
   const handleApproveAction = async (actionResult) => {
     if (!actionResult) return;
@@ -588,7 +639,7 @@ const AgentChatPage = () => {
               </button>
               <button
                 onClick={() => handleSendMessage('Plan my week')}
-                disabled={!session?.id || isSending}
+                disabled={isSending}
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gradient-to-br from-teacher-chalk to-teacher-chalkLight text-white text-xs font-semibold shadow-sm hover:shadow-md hover:shadow-teacher-chalk/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
               >
                 <Calendar className="w-4 h-4" />
@@ -608,6 +659,8 @@ const AgentChatPage = () => {
                 agent={agent}
                 session={session}
                 onSendMessage={handleSendMessage}
+                onPrefillMessage={handlePrefillMessage}
+                prefillDraft={inputPrefillDraft}
                 onOpenWeeklyPrep={() => navigate(buildPath('/teacher/agent/weekly-prep'))}
                 isLoading={isSending}
                 showAutonomyPrompt={shouldShowAutonomyPrompt}

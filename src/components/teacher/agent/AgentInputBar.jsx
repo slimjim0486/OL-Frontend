@@ -1,14 +1,23 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowUp,
   Loader2,
 } from 'lucide-react';
 
-const AgentInputBar = ({ onSend, isLoading = false, disabled = false }) => {
+const AgentInputBar = ({ onSend, isLoading = false, disabled = false, prefillDraft = null }) => {
   const { t } = useTranslation('teacher');
   const [inputValue, setInputValue] = useState('');
   const inputRef = useRef(null);
+
+  useEffect(() => {
+    const prefillText = prefillDraft?.text;
+    if (!prefillText) return;
+    setInputValue(prefillText);
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+    });
+  }, [prefillDraft]);
 
   const handleSubmit = useCallback(() => {
     const text = inputValue.trim();

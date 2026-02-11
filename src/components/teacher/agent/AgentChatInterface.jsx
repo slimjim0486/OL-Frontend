@@ -25,6 +25,8 @@ const AgentChatInterface = ({
   agent,
   session,
   onSendMessage,
+  onPrefillMessage,
+  prefillDraft,
   onOpenWeeklyPrep,
   isLoading = false,
   showAutonomyPrompt = false,
@@ -133,7 +135,13 @@ const AgentChatInterface = ({
             {/* Weekly planning primary path */}
             <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 justify-center mb-5 w-full max-w-md">
               <button
-                onClick={() => handleSend('Plan my week')}
+                onClick={() => {
+                  if (onPrefillMessage) {
+                    onPrefillMessage('Plan my week');
+                    return;
+                  }
+                  handleSend('Plan my week');
+                }}
                 className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-br from-teacher-chalk to-teacher-chalkLight text-white text-sm font-semibold shadow-sm hover:shadow-md hover:shadow-teacher-chalk/20 transition-all"
               >
                 <Calendar className="w-4 h-4" />
@@ -158,7 +166,13 @@ const AgentChatInterface = ({
                 return (
                   <button
                     key={sug.key}
-                    onClick={() => handleSend(sug.template || '')}
+                    onClick={() => {
+                      if (onPrefillMessage) {
+                        onPrefillMessage(sug.template || '');
+                        return;
+                      }
+                      handleSend(sug.template || '');
+                    }}
                     className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-teacher-ink/8 bg-white text-sm font-medium text-teacher-ink hover:border-teacher-chalk/30 hover:shadow-sm transition-all"
                   >
                     <Icon className={`w-4 h-4 ${sug.color}`} />
@@ -218,7 +232,8 @@ const AgentChatInterface = ({
       <AgentInputBar
         onSend={handleSend}
         isLoading={isLoading}
-        disabled={!session}
+        disabled={false}
+        prefillDraft={prefillDraft}
       />
     </div>
   );

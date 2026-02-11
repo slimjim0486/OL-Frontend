@@ -5,6 +5,15 @@ import { Send, Loader2, Check, Plus, X } from 'lucide-react';
 import { agentAPI } from '../../../services/api/agentAPI';
 import SetupProgressBar from './SetupProgressBar';
 
+const createCurriculumDraft = (subject = '') => ({
+  subject,
+  currentWeek: '',
+  currentTopic: '',
+  coveredTopics: '',
+  upNextTopics: '',
+  standardsTaught: '',
+});
+
 const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) => {
   const { t } = useTranslation('teacher');
   const [messages, setMessages] = useState([]);
@@ -23,9 +32,9 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
 
   // Step prompts for initial greeting
   const STEP_PROMPTS = {
-    identity: "Hi! I'm Ollie, your teaching assistant. I'd love to get to know you so I can help you create better content for your students.\n\nTell me about yourself — what school do you teach at, what grades and subjects do you teach, and which curriculum framework do you follow (American, British, IB, etc.)? Feel free to share as much or as little as you'd like!",
+    identity: "Hi! I'm Ollie, your teaching assistant. I'd love to get to know you so I can help you create better content for your students.\n\nTell me about yourself — what school do you teach at, and what grades and subjects do you teach?",
     classroom: "Great, thanks for sharing that! Now let me learn about your classroom.\n\nHow many students do you have? Do you use any grouping system (like leveled groups, table groups, etc.)? Any important things I should know about your classroom setup?",
-    curriculum: "Perfect! One last thing — where are you in your curriculum right now?\n\nThis is about what you're teaching right now (units/topics), not the curriculum framework.\n\nWhat topics or standards have you covered so far this year? What are you working on this week? What's coming up next?",
+    curriculum: "Perfect! One last thing — where are your classes right now?\n\nFor each subject, share what you've already covered, what you're teaching now, and what is coming up next. Add standards if you have them.",
     confirmation: "Here's a summary of what I've learned about you. Does everything look right? You can say \"looks good\" to finish, or tell me what needs to be changed.",
   };
 
@@ -212,7 +221,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
   });
 
   const [curriculumDrafts, setCurriculumDrafts] = useState([
-    { subject: '', currentWeek: '', currentTopic: '', coveredTopics: '', upNextTopics: '', standardsTaught: '' },
+    createCurriculumDraft(),
   ]);
 
   // Reset drafts when step changes (keeps the UI predictable and avoids stale fields)
@@ -222,9 +231,16 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
     } else if (step === 'classroom') {
       setClassroomDraft((p) => ({ ...p }));
     } else if (step === 'curriculum') {
-      setCurriculumDrafts([{ subject: '', currentWeek: '', currentTopic: '', coveredTopics: '', upNextTopics: '', standardsTaught: '' }]);
+      const uniqueSubjects = identityDraft.subjectsTaught.filter(
+        (subject, idx, arr) => subject && arr.indexOf(subject) === idx
+      );
+      setCurriculumDrafts(
+        uniqueSubjects.length
+          ? uniqueSubjects.map((subject) => createCurriculumDraft(subject))
+          : [createCurriculumDraft()]
+      );
     }
-  }, [step]);
+  }, [step, identityDraft.subjectsTaught]);
 
   const toggleChip = (arr, value) => (arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value]);
 
@@ -394,7 +410,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
                 onChange={(e) => setIdentityDraft((p) => ({ ...p, curriculumType: e.target.value }))}
                 className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
               >
-                <option value="">Curriculum framework (optional)</option>
+                <option value="">Curriculum framework</option>
                 {CURRICULA.map((c) => (
                   <option key={c.value} value={c.value}>{c.label}</option>
                 ))}
@@ -563,7 +579,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
         {step === 'curriculum' && (
           <div className="space-y-3">
             <div className="text-xs text-gray-600">
-              Pick the subject(s), then fill in current topic and what’s next. This prevents typos and avoids the “curriculum framework vs topics” confusion.
+              Subjects from your profile are prefilled. Add or edit as needed, then capture current and upcoming topics.
             </div>
 
             <div className="space-y-3">
@@ -664,7 +680,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
 
             <button
               type="button"
-              onClick={() => setCurriculumDrafts((prev) => ([...prev, { subject: '', currentWeek: '', currentTopic: '', coveredTopics: '', upNextTopics: '', standardsTaught: '' }]))}
+              onClick={() => setCurriculumDrafts((prev) => ([...prev, createCurriculumDraft()]))}
               className="w-full px-4 py-2 rounded-xl bg-white border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
             >
               <Plus className="w-4 h-4" />

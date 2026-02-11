@@ -65,6 +65,7 @@ export const agentAPI = {
   regenerateMaterial: (prepId, materialId, data = {}) =>
     teacherAPI.post(`/agent/weekly-prep/${prepId}/materials/${materialId}/regenerate`, data),
   approveAllMaterials: (prepId) => teacherAPI.post(`/agent/weekly-prep/${prepId}/approve-all`),
+  finalizeWeeklyPrep: (prepId) => teacherAPI.post(`/agent/weekly-prep/${prepId}/finalize`),
 
   // Weekly Prep Audio
   generateWeeklyPrepAudio: (prepId) =>

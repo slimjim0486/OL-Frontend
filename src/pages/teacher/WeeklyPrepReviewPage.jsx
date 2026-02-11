@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useParams, useNavigate, useBeforeUnload, useBlocker } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import {
@@ -46,6 +46,7 @@ const WeeklyPrepReviewPage = () => {
   const [approvingIds, setApprovingIds] = useState(new Set());
   const [regeneratingIds, setRegeneratingIds] = useState(new Set());
   const [isApprovingAll, setIsApprovingAll] = useState(false);
+  const [isFinalizingWeek, setIsFinalizingWeek] = useState(false);
   const [isGeneratingAudio, setIsGeneratingAudio] = useState(false);
   const [showAudioScript, setShowAudioScript] = useState(false);
   const [audioProRequired, setAudioProRequired] = useState(false);
@@ -54,6 +55,7 @@ const WeeklyPrepReviewPage = () => {
   const [editNotes, setEditNotes] = useState('');
   const [editError, setEditError] = useState('');
   const [isSavingEdit, setIsSavingEdit] = useState(false);
+  const [finalizeError, setFinalizeError] = useState('');
 
   // Load full prep
   const loadPrep = useCallback(async () => {
@@ -105,19 +107,72 @@ const WeeklyPrepReviewPage = () => {
     }
   }
 
+  const pendingApprovalMaterials = useMemo(
+    () => (prep?.materials || []).filter((m) => ['GENERATED', 'EDITED'].includes(m.status)),
+    [prep?.materials]
+  );
+  const pendingApprovalCount = pendingApprovalMaterials.length;
+  const reviewableMaterialsCount = useMemo(
+    () => (prep?.materials || []).filter((m) => ['APPROVED', 'GENERATED', 'EDITED'].includes(m.status)).length,
+    [prep?.materials]
+  );
+  const shouldWarnOnLeave = pendingApprovalCount > 0 && prep?.status !== 'GENERATING';
+
+  useBeforeUnload(
+    useCallback(
+      (event) => {
+        if (!shouldWarnOnLeave) return;
+        event.preventDefault();
+        event.returnValue = '';
+      },
+      [shouldWarnOnLeave]
+    )
+  );
+
+  const blocker = useBlocker(
+    useCallback(
+      ({ currentLocation, nextLocation }) =>
+        shouldWarnOnLeave && currentLocation.pathname !== nextLocation.pathname,
+      [shouldWarnOnLeave]
+    )
+  );
+
+  useEffect(() => {
+    if (blocker.state !== 'blocked') return;
+    const confirmed = window.confirm(
+      t(
+        'weeklyPrep.leaveWarning',
+        'You still have materials to review. Leave this page anyway?'
+      )
+    );
+    if (confirmed) {
+      blocker.proceed();
+    } else {
+      blocker.reset();
+    }
+  }, [blocker, t]);
+
   // Handlers
   const handleApprove = async (materialId) => {
+    setFinalizeError('');
     setApprovingIds((prev) => new Set([...prev, materialId]));
     try {
       await agentAPI.approveMaterial(id, materialId);
       setPrep((prev) => {
         if (!prev) return prev;
+        const updatedMaterials = prev.materials.map((m) =>
+          m.id === materialId ? { ...m, status: 'APPROVED', approvedAt: new Date().toISOString() } : m
+        );
+        const nextApprovedCount = updatedMaterials.filter((m) => m.status === 'APPROVED').length;
+        const nextPendingCount = updatedMaterials.filter((m) => ['GENERATED', 'EDITED'].includes(m.status)).length;
+        const nextReviewableCount = updatedMaterials.filter((m) =>
+          ['APPROVED', 'GENERATED', 'EDITED'].includes(m.status)
+        ).length;
         return {
           ...prev,
-          approvedCount: prev.approvedCount + 1,
-          materials: prev.materials.map((m) =>
-            m.id === materialId ? { ...m, status: 'APPROVED', approvedAt: new Date().toISOString() } : m
-          ),
+          approvedCount: nextApprovedCount,
+          status: nextPendingCount === 0 && nextReviewableCount > 0 ? 'APPROVED' : 'REVIEWING',
+          materials: updatedMaterials,
         };
       });
     } catch (err) {
@@ -128,6 +183,7 @@ const WeeklyPrepReviewPage = () => {
   };
 
   const handleEdit = (material) => {
+    setFinalizeError('');
     setEditError('');
     setEditingMaterial(material);
     setEditNotes(material.teacherNotes || '');
@@ -145,6 +201,7 @@ const WeeklyPrepReviewPage = () => {
   };
 
   const handleRegenerate = async (materialId) => {
+    setFinalizeError('');
     setRegeneratingIds((prev) => new Set([...prev, materialId]));
     try {
       const note = window.prompt(t('weeklyPrep.regenPrompt', 'Optional: tell me what to change when regenerating this material:'), '');
@@ -168,6 +225,7 @@ const WeeklyPrepReviewPage = () => {
 
   const handleSaveEdit = async () => {
     if (!editingMaterial) return;
+    setFinalizeError('');
     setIsSavingEdit(true);
     setEditError('');
     try {
@@ -186,13 +244,17 @@ const WeeklyPrepReviewPage = () => {
 
       setPrep((prev) => {
         if (!prev) return prev;
+        const updatedMaterials = prev.materials.map((m) =>
+          m.id === editingMaterial.id
+            ? { ...m, status: 'EDITED', editedContent, teacherNotes: editNotes?.trim() || undefined }
+            : m
+        );
+        const nextApprovedCount = updatedMaterials.filter((m) => m.status === 'APPROVED').length;
         return {
           ...prev,
-          materials: prev.materials.map((m) =>
-            m.id === editingMaterial.id
-              ? { ...m, status: 'EDITED', editedContent, teacherNotes: editNotes?.trim() || undefined }
-              : m
-          ),
+          approvedCount: nextApprovedCount,
+          status: 'REVIEWING',
+          materials: updatedMaterials,
         };
       });
       closeEditor();
@@ -208,6 +270,7 @@ const WeeklyPrepReviewPage = () => {
   };
 
   const handleApproveAll = async () => {
+    setFinalizeError('');
     setIsApprovingAll(true);
     try {
       await agentAPI.approveAllMaterials(id);
@@ -216,6 +279,66 @@ const WeeklyPrepReviewPage = () => {
       console.error('Failed to approve all', err);
     } finally {
       setIsApprovingAll(false);
+    }
+  };
+
+  const handleFinalizeWeek = async () => {
+    setFinalizeError('');
+
+    if (pendingApprovalCount > 0) {
+      const previewItems = pendingApprovalMaterials.slice(0, 12);
+      const remaining = Math.max(0, pendingApprovalCount - previewItems.length);
+      const list = previewItems
+        .map((m) => `${m.title} (${m.subject || 'OTHER'})`)
+        .concat(remaining > 0 ? [`...and ${remaining} more`] : [])
+        .join('\n');
+      setFinalizeError(
+        t(
+          'weeklyPrep.finalizePendingDetails',
+          '{{count}} material(s) still need approval before finalizing:\n{{items}}',
+          { count: pendingApprovalCount, items: list }
+        )
+      );
+      return;
+    }
+
+    if (reviewableMaterialsCount === 0) {
+      setFinalizeError(
+        t(
+          'weeklyPrep.finalizeNoReviewable',
+          'No reviewable materials are available to finalize this week.'
+        )
+      );
+      return;
+    }
+
+    setIsFinalizingWeek(true);
+    try {
+      await agentAPI.finalizeWeeklyPrep(id);
+      await loadPrep();
+    } catch (err) {
+      if (err?.code === 'WEEKLY_PREP_PENDING_REVIEW') {
+        const pending = err?.data?.data?.pendingMaterials || [];
+        const previewItems = pending.slice(0, 12);
+        const remaining = Math.max(0, pending.length - previewItems.length);
+        const pendingList = previewItems
+          .map((m) => `${m.title} (${m.subject || 'OTHER'})`)
+          .concat(remaining > 0 ? [`...and ${remaining} more`] : [])
+          .join('\n');
+        setFinalizeError(
+          t(
+            'weeklyPrep.finalizePendingDetails',
+            '{{count}} material(s) still need approval before finalizing:\n{{items}}',
+            { count: pending.length || 0, items: pendingList }
+          )
+        );
+      } else {
+        setFinalizeError(
+          err?.message || t('weeklyPrep.finalizeError', 'Could not finalize this week yet.')
+        );
+      }
+    } finally {
+      setIsFinalizingWeek(false);
     }
   };
 
@@ -251,8 +374,8 @@ const WeeklyPrepReviewPage = () => {
     );
   }
 
-  const hasGeneratedMaterials = prep.materials?.some((m) => m.status === 'GENERATED');
-  const allApproved = prep.materials?.length > 0 && prep.materials.every((m) => m.status === 'APPROVED');
+  const hasGeneratedMaterials = pendingApprovalCount > 0;
+  const allApproved = pendingApprovalCount === 0 && reviewableMaterialsCount > 0;
   const visibleDays = activeDay !== null
     ? { [activeDay]: materialsByDay[activeDay] || [] }
     : materialsByDay;
@@ -368,6 +491,21 @@ const WeeklyPrepReviewPage = () => {
           </button>
         )}
 
+        <button
+          onClick={handleFinalizeWeek}
+          disabled={isFinalizingWeek || reviewableMaterialsCount === 0}
+          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-sm font-medium hover:bg-indigo-100 transition-colors disabled:opacity-50"
+        >
+          {isFinalizingWeek ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <CheckCircle2 className="w-4 h-4" />
+          )}
+          {pendingApprovalCount > 0
+            ? t('weeklyPrep.finalizeWithPending', 'Finalize Week ({{count}} left)', { count: pendingApprovalCount })
+            : t('weeklyPrep.finalizeWeek', 'Finalize Week')}
+        </button>
+
         {allApproved && (
           <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 text-sm font-medium">
             <CheckCircle2 className="w-4 h-4" />
@@ -377,6 +515,16 @@ const WeeklyPrepReviewPage = () => {
 
         <ViewModeToggle value={viewMode} onChange={setViewMode} />
       </motion.div>
+
+      {(pendingApprovalCount > 0 || finalizeError) && (
+        <div className={`mb-4 rounded-xl border px-4 py-3 text-sm whitespace-pre-wrap ${
+          finalizeError
+            ? 'bg-red-50 border-red-200 text-red-700'
+            : 'bg-amber-50 border-amber-200 text-amber-800'
+        }`}>
+          {finalizeError || t('weeklyPrep.pendingReviewBanner', '{{count}} material(s) still need approval before finalizing this week.', { count: pendingApprovalCount })}
+        </div>
+      )}
 
       {/* Progress bar */}
       {(prep.status === 'GENERATING' || prep.status === 'READY') && (

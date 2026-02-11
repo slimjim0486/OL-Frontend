@@ -40,24 +40,24 @@ const TeacherPricingSection = () => {
       ],
       cta: t('landing.pricing.payg.cta', 'Start Free'),
       ctaLink: '/teacher/signup',
-      popular: true,
+      popular: false,
     },
     {
-      name: t('landing.pricing.unlimited.name', 'Unlimited Downloads'),
+      name: t('landing.pricing.unlimited.name', 'Teacher Seat'),
       price: '$14.99',
       period: t('landing.pricing.perMonth', '/mo'),
-      tagline: t('landing.pricing.unlimited.tagline', '$99/year (save 45%)'),
+      tagline: t('landing.pricing.unlimited.tagline', '$119.88/year (save 33%)'),
       icon: Crown,
       color: '#D4A853',
       shadowColor: 'rgba(212,168,83,0.5)',
       features: [
-        t('landing.pricing.unlimited.feature1', 'Unlimited downloads, all formats'),
+        t('landing.pricing.unlimited.feature1', '1 teacher seat + unlimited downloads'),
         t('landing.pricing.unlimited.feature2', 'Slides + PowerPoint exports'),
         t('landing.pricing.unlimited.feature3', 'Priority AI generation'),
       ],
-      cta: t('landing.pricing.unlimited.cta', 'Start Unlimited'),
+      cta: t('landing.pricing.unlimited.cta', 'Start Teacher Seat'),
       ctaLink: '/teacher/signup?plan=unlimited',
-      popular: false,
+      popular: true,
     },
   ], [t]);
 
@@ -74,12 +74,12 @@ const TeacherPricingSection = () => {
           className="text-center mb-12"
         >
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-black font-display mb-3">
-            <span className="text-teacher-ink">{t('landing.pricing.headline', 'Create Everything Free.')} </span>
-            <span className="text-teacher-chalk">{t('landing.pricing.headlineHighlight', 'Pay Only When You Download.')}</span>
+            <span className="text-teacher-ink">{t('landing.pricing.headline', 'Create Free.')} </span>
+            <span className="text-teacher-chalk">{t('landing.pricing.headlineHighlight', 'Scale with Seats.')}</span>
           </h2>
 
           <p className="text-base text-teacher-inkLight max-w-lg mx-auto">
-            {t('landing.pricing.subheadline', 'All agent features are free -- memory, weekly prep, 13+ content types. Payment is only for PDF/PPTX exports.')}
+            {t('landing.pricing.subheadline', 'All agent features are free -- memory, weekly prep, 13+ content types. Download one-off or add a teacher seat for unlimited exports.')}
           </p>
         </motion.div>
 

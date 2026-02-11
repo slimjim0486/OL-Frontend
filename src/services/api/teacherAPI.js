@@ -380,10 +380,17 @@ export const teacherAPI = {
    * Returns tokens immediately - teacher is logged in after signup
    * Email verification is handled separately via link (not blocking signup)
    */
-  signUp: async ({ email, password, firstName, lastName }) => {
+  signUp: async ({ email, password, firstName, lastName, organizationId, inviteToken }) => {
     const response = await teacherPublicRequest('/auth/signup', {
       method: 'POST',
-      body: JSON.stringify({ email, password, firstName, lastName }),
+      body: JSON.stringify({
+        email,
+        password,
+        firstName,
+        lastName,
+        ...(organizationId && { organizationId }),
+        ...(inviteToken && { inviteToken }),
+      }),
     });
 
     // Signup now returns tokens - store them like login does
@@ -723,14 +730,17 @@ export const teacherAPI = {
   },
 
   /**
-   * Create checkout session for subscription upgrade
+   * Create checkout session for teacher subscription upgrade
    * @param {string} promoCode - Optional promo code (e.g., "EARLYBIRD30") to auto-apply discount
    */
-  createCheckoutSession: async (tier, isAnnual, successUrl, cancelUrl, promoCode = null) => {
+  createTeacherCheckout: async (tier, billingCycle, successUrl, cancelUrl, promoCode = null) => {
+    const normalizedTier = tier || 'BASIC';
+    const isAnnual = billingCycle === 'annual';
     return teacherRequest('/subscription/checkout', {
       method: 'POST',
       body: JSON.stringify({
-        tier,
+        tier: normalizedTier,
+        plan: isAnnual ? 'annual' : 'monthly',
         isAnnual,
         successUrl,
         cancelUrl,
@@ -740,33 +750,35 @@ export const teacherAPI = {
   },
 
   /**
-   * Create checkout session for Unlimited downloads subscription
+   * Backward-compatible alias
+   */
+  createCheckoutSession: async (tier, isAnnual, successUrl, cancelUrl, promoCode = null) => {
+    return teacherAPI.createTeacherCheckout(
+      tier,
+      isAnnual ? 'annual' : 'monthly',
+      successUrl,
+      cancelUrl,
+      promoCode
+    );
+  },
+
+  /**
+   * Create checkout session for Teacher subscription
    */
   createUnlimitedCheckout: async (plan, successUrl, cancelUrl) => {
-    return teacherRequest('/subscription/checkout', {
-      method: 'POST',
-      body: JSON.stringify({
-        tier: 'BASIC',
-        plan,
-        successUrl,
-        cancelUrl,
-      }),
-    });
+    return teacherAPI.createTeacherCheckout('BASIC', plan === 'annual' ? 'annual' : 'monthly', successUrl, cancelUrl);
   },
 
   /**
    * Create checkout session for Teacher Pro subscription
    */
   createTeacherProCheckout: async (plan, successUrl, cancelUrl) => {
-    return teacherRequest('/subscription/checkout', {
-      method: 'POST',
-      body: JSON.stringify({
-        tier: 'PROFESSIONAL',
-        plan,
-        successUrl,
-        cancelUrl,
-      }),
-    });
+    return teacherAPI.createTeacherCheckout(
+      'PROFESSIONAL',
+      plan === 'annual' ? 'annual' : 'monthly',
+      successUrl,
+      cancelUrl
+    );
   },
 
   /**

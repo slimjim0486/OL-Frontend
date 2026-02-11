@@ -225,7 +225,7 @@ const TermsOfServicePage = () => {
                 <li><strong>AI-Powered Grading:</strong> Automated assessment with rubrics and feedback</li>
                 <li><strong>Batch Processing:</strong> Grade multiple student submissions simultaneously</li>
                 <li><strong>Custom Rubrics:</strong> Create and save grading criteria</li>
-                <li><strong>Credit-Based System:</strong> Token-based usage for AI operations</li>
+                <li><strong>Seat and Download Billing:</strong> Free generation with pay-per-download or seat subscriptions</li>
               </ul>
 
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
@@ -442,73 +442,52 @@ const TermsOfServicePage = () => {
                 </table>
               </div>
 
-              <h3 className="text-md font-semibold text-gray-800 mb-3">7.2 Teacher Portal Subscription Tiers</h3>
+              <h3 className="text-md font-semibold text-gray-800 mb-3">7.2 Teacher Portal Pricing (Seat + Download)</h3>
               <div className="overflow-x-auto mb-6">
                 <table className="w-full text-sm border border-gray-200 rounded-lg overflow-hidden">
                   <thead className="bg-purple-50">
                     <tr>
-                      <th className="px-4 py-3 text-left font-semibold text-purple-900">Tier</th>
+                      <th className="px-4 py-3 text-left font-semibold text-purple-900">Offer</th>
                       <th className="px-4 py-3 text-left font-semibold text-purple-900">Monthly</th>
                       <th className="px-4 py-3 text-left font-semibold text-purple-900">Annual</th>
-                      <th className="px-4 py-3 text-left font-semibold text-purple-900">Credits/Mo</th>
+                      <th className="px-4 py-3 text-left font-semibold text-purple-900">Includes</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200">
                     <tr className="bg-white">
-                      <td className="px-4 py-3 font-medium">FREE (Teacher Starter)</td>
+                      <td className="px-4 py-3 font-medium">Free to Create</td>
                       <td className="px-4 py-3">$0</td>
                       <td className="px-4 py-3">$0</td>
-                      <td className="px-4 py-3">100</td>
+                      <td className="px-4 py-3">Unlimited generation + previews</td>
                     </tr>
                     <tr className="bg-gray-50">
-                      <td className="px-4 py-3 font-medium">BASIC (Teacher Plus)</td>
-                      <td className="px-4 py-3">$9.99</td>
-                      <td className="px-4 py-3">$95.90 <span className="text-green-600 text-xs">(20% off)</span></td>
-                      <td className="px-4 py-3">500</td>
+                      <td className="px-4 py-3 font-medium">Pay per Download</td>
+                      <td className="px-4 py-3">No subscription</td>
+                      <td className="px-4 py-3">No subscription</td>
+                      <td className="px-4 py-3">$1.99 PDF or $2.99 full bundle</td>
                     </tr>
                     <tr className="bg-white">
-                      <td className="px-4 py-3 font-medium">PRO (Teacher Pro)</td>
-                      <td className="px-4 py-3">$24.99</td>
-                      <td className="px-4 py-3">$239.90 <span className="text-green-600 text-xs">(20% off)</span></td>
-                      <td className="px-4 py-3">2,000</td>
+                      <td className="px-4 py-3 font-medium">Teacher Seat</td>
+                      <td className="px-4 py-3">$14.99</td>
+                      <td className="px-4 py-3">$119.88 <span className="text-green-600 text-xs">(33% off)</span></td>
+                      <td className="px-4 py-3">1 teacher seat + unlimited downloads</td>
+                    </tr>
+                    <tr className="bg-gray-50">
+                      <td className="px-4 py-3 font-medium">Teacher Pro Seat</td>
+                      <td className="px-4 py-3">$29.99</td>
+                      <td className="px-4 py-3">$239.88 <span className="text-green-600 text-xs">(33% off)</span></td>
+                      <td className="px-4 py-3">1 teacher seat + unlimited downloads + Pro workflows</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
 
-              <h3 className="text-md font-semibold text-gray-800 mb-3">7.3 Teacher Credit Packs (One-Time Purchase)</h3>
-              <div className="overflow-x-auto mb-6">
-                <table className="w-full text-sm border border-gray-200 rounded-lg overflow-hidden">
-                  <thead className="bg-green-50">
-                    <tr>
-                      <th className="px-4 py-3 text-left font-semibold text-green-900">Pack</th>
-                      <th className="px-4 py-3 text-left font-semibold text-green-900">Price</th>
-                      <th className="px-4 py-3 text-left font-semibold text-green-900">Per Credit</th>
-                      <th className="px-4 py-3 text-left font-semibold text-green-900">Savings</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200">
-                    <tr className="bg-white">
-                      <td className="px-4 py-3">100 Credits</td>
-                      <td className="px-4 py-3">$4.99</td>
-                      <td className="px-4 py-3">$0.050</td>
-                      <td className="px-4 py-3">-</td>
-                    </tr>
-                    <tr className="bg-gray-50">
-                      <td className="px-4 py-3">300 Credits</td>
-                      <td className="px-4 py-3">$12.99</td>
-                      <td className="px-4 py-3">$0.043</td>
-                      <td className="px-4 py-3 text-green-600">13%</td>
-                    </tr>
-                    <tr className="bg-white">
-                      <td className="px-4 py-3">500 Credits</td>
-                      <td className="px-4 py-3">$19.99</td>
-                      <td className="px-4 py-3">$0.040</td>
-                      <td className="px-4 py-3 text-green-600">20%</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+              <h3 className="text-md font-semibold text-gray-800 mb-3">7.3 Organization Seat Subscriptions</h3>
+              <ul className="list-disc pl-6 text-gray-600 mb-6 space-y-1">
+                <li>School and district accounts may purchase organization seat subscriptions.</li>
+                <li>Organization administrators can assign, reassign, and remove seats from members.</li>
+                <li>Seat access may be paused if organization billing is overdue or inactive.</li>
+              </ul>
 
               <h3 className="text-md font-semibold text-gray-800 mb-3">7.4 Billing and Payment</h3>
               <ul className="list-disc pl-6 text-gray-600 mb-4 space-y-1">
@@ -517,7 +496,7 @@ const TermsOfServicePage = () => {
                 <li><strong>Automatic Renewal:</strong> Subscriptions automatically renew unless cancelled</li>
                 <li><strong>Cancellation:</strong> You may cancel at any time; access continues until end of billing period</li>
                 <li><strong>Free Trial:</strong> 7-day free trial available for Family and Teacher paid tiers</li>
-                <li><strong>No Payment Required for Trial:</strong> Credit card required to start trial but not charged until trial ends</li>
+                <li><strong>No Payment Required for Trial:</strong> A payment method may be required for trial enrollment but is not charged until the trial ends</li>
               </ul>
 
               <h3 className="text-md font-semibold text-gray-800 mb-3">7.5 Usage Limits and Restrictions</h3>
@@ -533,9 +512,9 @@ const TermsOfServicePage = () => {
                 <div className="bg-purple-50 rounded-lg p-4">
                   <h4 className="font-medium text-purple-900 mb-2">Teacher Portal</h4>
                   <ul className="list-disc pl-5 text-purple-800 space-y-1 text-sm">
-                    <li>Credit system limits AI operations</li>
-                    <li>Unused credits roll over (up to plan maximum)</li>
-                    <li>Credits expire after 12 months of inactivity</li>
+                    <li>Seat limits apply for organization subscriptions</li>
+                    <li>Download charges apply when not on an active paid teacher seat</li>
+                    <li>Fair use and anti-abuse controls apply to all AI operations</li>
                   </ul>
                 </div>
               </div>
@@ -549,7 +528,7 @@ const TermsOfServicePage = () => {
                   <li>Refund requests must be submitted via support@orbitlearn.app</li>
                   <li>Refunds processed within 10 business days</li>
                 </ul>
-                <p className="text-amber-800 mt-2"><strong>Credit Packs:</strong> No refunds on purchased credit packs after purchase</p>
+                <p className="text-amber-800 mt-2"><strong>One-Time Downloads:</strong> Completed one-time download purchases are non-refundable except where required by law.</p>
               </div>
             </SectionHeader>
 
@@ -602,13 +581,13 @@ const TermsOfServicePage = () => {
                 </ul>
               </div>
 
-              <h3 className="text-md font-semibold text-gray-800 mb-3">8.5 Credit System Terms</h3>
+              <h3 className="text-md font-semibold text-gray-800 mb-3">8.5 Seat and Download Terms</h3>
               <ul className="list-disc pl-6 text-gray-600 space-y-1">
-                <li>Credits are non-transferable between accounts</li>
-                <li>Credits expire after 12 months of account inactivity</li>
-                <li>Credit rollover subject to plan maximum limits</li>
-                <li>No refunds for unused credits</li>
-                <li>Credit usage tracked and reported in account dashboard</li>
+                <li>Teacher seats are non-transferable except through organization admin reassignment tools.</li>
+                <li>Downloads purchased individually are tied to the purchasing account.</li>
+                <li>Organization seat access depends on an active organization subscription.</li>
+                <li>No refunds for unused subscription time except as stated in Section 7.6.</li>
+                <li>Usage and billing events may be tracked and shown in account dashboards.</li>
               </ul>
             </SectionHeader>
 
@@ -1100,7 +1079,7 @@ const TermsOfServicePage = () => {
                 <li>Data export available for 30 days (if requested before termination)</li>
                 <li>Data deleted according to our retention policies</li>
                 <li>Outstanding fees remain due</li>
-                <li>Credit balances forfeited (teachers)</li>
+                <li>Unused subscription access and unpaid download entitlements are forfeited (teachers)</li>
               </ul>
             </SectionHeader>
 

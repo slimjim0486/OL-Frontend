@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
@@ -10,8 +10,12 @@ import GoogleSignInButton from '../../components/Onboarding/GoogleSignInButton';
 const TeacherSignupPage = () => {
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { buildPath } = useLocalizedPath();
   const { signUp, googleSignIn, isLoading, isAuthenticated, isReady } = useTeacherAuth();
+  const inviteToken = searchParams.get('invite') || '';
+  const inviteEmail = searchParams.get('email') || '';
+  const hasSeatInvite = Boolean(inviteToken);
 
   const [formData, setFormData] = useState({
     firstName: '',
@@ -75,6 +79,14 @@ const TeacherSignupPage = () => {
     }
   }, [isAuthenticated, isReady, navigate, buildPath]);
 
+  useEffect(() => {
+    if (!inviteEmail) return;
+    setFormData(prev => ({
+      ...prev,
+      email: inviteEmail,
+    }));
+  }, [inviteEmail]);
+
   const validateForm = () => {
     const newErrors = {};
 
@@ -130,7 +142,8 @@ const TeacherSignupPage = () => {
         formData.email,
         formData.password,
         formData.firstName,
-        formData.lastName
+        formData.lastName,
+        { inviteToken: inviteToken || undefined }
       );
       // Track signup completion for analytics
       window.dataLayer = window.dataLayer || [];
@@ -186,6 +199,11 @@ const TeacherSignupPage = () => {
               </div>
               <h1 className="text-2xl font-bold text-gray-900 mb-2">{t('signup.title')}</h1>
               <p className="text-gray-600">{t('signup.subtitle')}</p>
+              {hasSeatInvite && (
+                <p className="mt-3 inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+                  Invite applied
+                </p>
+              )}
             </div>
 
             {/* Error Message */}

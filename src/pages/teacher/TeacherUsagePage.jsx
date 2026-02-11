@@ -178,8 +178,8 @@ const TeacherUsagePage = () => {
   if (isDownloadPricing) {
     return (
       <TeacherLayout
-        title="Pricing & Downloads"
-        subtitle="Create and preview for free. Pay only when you download."
+        title="Seat Billing & Downloads"
+        subtitle="Create and preview for free. Pay per download or choose a teacher seat."
       >
         <div className="teacher-card p-6 mb-8">
           <div className="flex items-center gap-3 mb-3">
@@ -196,7 +196,8 @@ const TeacherUsagePage = () => {
             <li>✅ Generate and preview unlimited content for free</li>
             <li>📄 PDF download: $1.99 per lesson</li>
             <li>📦 Full bundle: $2.99 (PDF + quiz + answer key + flashcards + infographic + slides + PowerPoint)</li>
-            <li>⭐ Unlimited downloads: $14.99/month or $99/year</li>
+            <li>⭐ Teacher Seat: $14.99/month or $119.88/year</li>
+            <li>🚀 Teacher Pro Seat: $29.99/month or $239.88/year</li>
           </ul>
 
           <div className="mt-5 flex flex-wrap gap-3">
@@ -250,12 +251,12 @@ const TeacherUsagePage = () => {
                 <Sparkles className="w-5 h-5 text-teacher-chalk" />
               </div>
               <div>
-                <h4 className="font-semibold text-teacher-ink">Unlimited</h4>
+                <h4 className="font-semibold text-teacher-ink">Teacher Seat</h4>
                 <p className="text-xs text-teacher-inkLight">Best for frequent downloads</p>
               </div>
             </div>
             <div className="text-2xl font-bold text-teacher-ink">$14.99/mo</div>
-            <div className="text-xs text-teacher-inkLight">$99/year available</div>
+            <div className="text-xs text-teacher-inkLight">$119.88/year available</div>
           </div>
         </div>
       </TeacherLayout>

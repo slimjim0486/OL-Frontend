@@ -255,9 +255,9 @@
       "headlineHighlight": "With Ollie"
     },
     "pricing": {
-      "headline": "Create Everything Free.",
-      "headlineHighlight": "Pay Only When You Download.",
-      "subheadline": "All agent features are free — memory, weekly prep, 13+ content types. Payment is only for PDF/PPTX exports.",
+      "headline": "Create Free.",
+      "headlineHighlight": "Scale with Seats.",
+      "subheadline": "All agent features are free — memory, weekly prep, 13+ content types. Download one-off or add a teacher seat for unlimited exports.",
       "perMonth": "/mo",
       "free": {
         "name": "Free to Create",
@@ -277,15 +277,15 @@
         "cta": "Start Free"
       },
       "unlimited": {
-        "name": "Unlimited Downloads",
-        "tagline": "$99/year (save 45%)",
-        "feature1": "Unlimited downloads, all formats",
+        "name": "Teacher Seat",
+        "tagline": "$119.88/year (save 33%)",
+        "feature1": "1 teacher seat + unlimited downloads",
         "feature2": "Slides + PowerPoint exports",
         "feature3": "Priority AI generation",
-        "cta": "Start Unlimited"
+        "cta": "Start Teacher Seat"
       },
       "popularBadge": "Best Value",
-      "footerNote1": "Generate and preview for free • Pay only when you download • Cancel anytime"
+      "footerNote1": "Generate and preview for free • Add a seat when you need unlimited exports • Cancel anytime"
     },
     "faq": {
       "headline": "Common",
@@ -296,7 +296,7 @@
       },
       "q2": {
         "question": "Is weekly planning really free?",
-        "answer": "Yes. All AI features are completely free — agent memory, weekly prep, differentiation, all 13+ content types. You can generate and preview unlimited materials at no cost. You only pay when you download or export (PDF, PowerPoint). Single downloads start at $1.99, or go Unlimited for $14.99/month."
+        "answer": "Yes. All AI features are completely free — agent memory, weekly prep, differentiation, all 13+ content types. You can generate and preview unlimited materials at no cost. You only pay when you download or export (PDF, PowerPoint). Single downloads start at $1.99, or add a Teacher Seat for $14.99/month ($119.88/year)."
       },
       "q3": {
         "question": "How does Ollie learn my teaching style?",
@@ -322,7 +322,7 @@
       "headline": "Your Students Deserve a Teacher Who Isn't Exhausted",
       "subheadline": "Let Ollie handle the prep. You handle the magic.",
       "ctaButton": "Meet Ollie — Start Free",
-      "footerNote": "All AI features free • Pay only for downloads • No credit card required"
+      "footerNote": "All AI features free • Pay per download or add a seat • No credit card required"
     },
     "mobileCta": {
       "headline": "Meet your AI co-teacher",
@@ -380,7 +380,7 @@
     "iepGoalsDesc": "SMART goals & accommodations",
     "emailVerification": {
       "title": "Verify your email to unlock all features",
-      "description": "Check your inbox for a verification link. Verified emails unlock subscription upgrades and credit pack purchases.",
+      "description": "Check your inbox for a verification link. Verified emails unlock seat upgrades and download purchases.",
       "sending": "Sending...",
       "sent": "Email sent!",
       "resend": "Resend verification email"
@@ -681,7 +681,7 @@
         "step2Title": "They sign up",
         "step2Desc": "They get 30% off their first month",
         "step3Title": "You earn rewards",
-        "step3Desc": "Get 100 bonus credits when they subscribe"
+        "step3Desc": "Get a free month when they subscribe"
       }
     },
     "security": {
@@ -715,7 +715,7 @@
         },
         "usageAlerts": {
           "title": "Usage Alerts",
-          "description": "Get notified when you're running low on credits"
+          "description": "Get notified when your account is nearing usage limits"
         },
         "weeklyDigest": {
           "title": "Weekly Digest",
@@ -730,13 +730,14 @@
         "upgrade": "Upgrade",
         "manage": "Manage",
         "credits": {
-          "free": "30 credits/month",
-          "basic": "500 credits/month",
-          "professional": "2,000 credits/month"
+          "free": "Free to create • Pay per download",
+          "basic": "Teacher Seat • Unlimited downloads",
+          "professional": "Teacher Pro Seat • Unlimited downloads + Pro workflows"
         },
         "downloads": {
           "free": "Free to create • Pay per download",
-          "unlimited": "Unlimited downloads included"
+          "unlimited": "Teacher Seat • Unlimited downloads",
+          "pro": "Teacher Pro Seat • Unlimited downloads + Pro workflows"
         }
       },
       "export": {
@@ -763,9 +764,9 @@
   },
   "subscription": {
     "currentPlan": "Current Plan",
-    "free": "Teacher Starter",
-    "basic": "Teacher Plus",
-    "professional": "Teacher Pro",
+    "free": "Free to Create",
+    "basic": "Teacher Seat",
+    "professional": "Teacher Pro Seat",
     "features": "Plan Features",
     "upgrade": "Upgrade",
     "manage": "Manage Subscription"

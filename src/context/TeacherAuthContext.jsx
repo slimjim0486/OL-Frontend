@@ -98,12 +98,19 @@ export function TeacherAuthProvider({ children }) {
   }, []);
 
   // Sign up function - now logs user in immediately after signup
-  const signUp = useCallback(async (email, password, firstName, lastName) => {
+  const signUp = useCallback(async (email, password, firstName, lastName, options = {}) => {
     setIsLoading(true);
     setError(null);
 
     try {
-      const response = await teacherAPI.signUp({ email, password, firstName, lastName });
+      const response = await teacherAPI.signUp({
+        email,
+        password,
+        firstName,
+        lastName,
+        organizationId: options.organizationId,
+        inviteToken: options.inviteToken,
+      });
 
       if (!response.success) {
         throw new Error(response.error || 'Sign up failed');

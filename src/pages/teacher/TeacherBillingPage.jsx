@@ -34,7 +34,7 @@ const faqSchema = {
       "name": "How much does Orbit Learn for Teachers cost?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Orbit Learn is free to generate and preview unlimited lessons. Downloads are paid: $1.99 for a lesson PDF or $2.99 for the full bundle. Teacher subscription is $14.99/month or $119.88/year. Teacher Pro is $29.99/month or $239.88/year."
+        "text": "Orbit Learn is free to generate and preview unlimited lessons. Downloads are paid: $1.99 for a lesson PDF or $2.99 for the full bundle. Teacher Seat is $14.99/month or $119.88/year. Teacher Pro Seat is $29.99/month or $239.88/year."
       }
     },
     {
@@ -47,10 +47,10 @@ const faqSchema = {
     },
     {
       "@type": "Question",
-      "name": "When should I choose Unlimited downloads?",
+      "name": "When should I choose a Teacher Seat?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "If you download five or more lessons in a month, Unlimited downloads is the better value. Five bundles cost $14.95, which is essentially the same as $14.99/month."
+        "text": "If you download five or more lessons in a month, Teacher Seat is the better value. Five bundles cost $14.95, which is essentially the same as $14.99/month."
       }
     },
     {
@@ -97,9 +97,9 @@ const TeacherBillingPage = () => {
   const isAnnual = Boolean(subscriptionInfo?.isAnnual);
 
   const planLabel = currentTier === 'PROFESSIONAL'
-    ? 'Teacher Pro'
+    ? 'Teacher Pro Seat'
     : currentTier === 'BASIC'
-      ? 'Teacher'
+      ? 'Teacher Seat'
       : 'Free to Create';
 
   const handleSubscribe = async (tierOrPlan, maybePlan) => {
@@ -110,9 +110,12 @@ const TeacherBillingPage = () => {
       const resolvedTier = typeof maybePlan === 'string' ? tierOrPlan : 'BASIC';
       const resolvedPlan = typeof maybePlan === 'string' ? maybePlan : tierOrPlan;
 
-      const response = resolvedTier === 'PROFESSIONAL'
-        ? await teacherAPI.createTeacherProCheckout(resolvedPlan, redirectUrl, redirectUrl)
-        : await teacherAPI.createUnlimitedCheckout(resolvedPlan, redirectUrl, redirectUrl);
+      const response = await teacherAPI.createTeacherCheckout(
+        resolvedTier,
+        resolvedPlan === 'annual' ? 'annual' : 'monthly',
+        redirectUrl,
+        redirectUrl
+      );
       const url = response?.data?.url || response?.url;
       if (url) {
         window.location.href = url;
@@ -143,7 +146,7 @@ const TeacherBillingPage = () => {
   return (
     <TeacherLayout
       title="Plans & Billing"
-      subtitle="Create and preview for free. Pay only when you download."
+      subtitle="Create and preview for free. Upgrade to a seat for unlimited downloads and premium workflows."
     >
       <Helmet>
         <title>Teacher Pricing | Orbit Learn</title>
@@ -189,7 +192,7 @@ const TeacherBillingPage = () => {
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teacher-chalk text-white font-semibold hover:shadow-md transition"
                 >
                   <Sparkles className="w-4 h-4" />
-                  Start Teacher
+                  Start Teacher Seat
                 </button>
                 <button
                   onClick={() => handleSubscribe('PROFESSIONAL', 'monthly')}
@@ -197,7 +200,7 @@ const TeacherBillingPage = () => {
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teacher-gold text-teacher-ink font-semibold hover:shadow-md transition"
                 >
                   <Sparkles className="w-4 h-4" />
-                  Start Teacher Pro
+                  Start Teacher Pro Seat
                 </button>
               </>
             )}
@@ -250,7 +253,7 @@ const TeacherBillingPage = () => {
             </div>
             <div>
               <h3 className="text-lg font-bold text-teacher-ink">Subscriptions</h3>
-              <p className="text-sm text-teacher-inkLight">Unlimited downloads, plus optional Pro features</p>
+              <p className="text-sm text-teacher-inkLight">Seat subscriptions with unlimited downloads and optional Pro workflows</p>
             </div>
           </div>
 
@@ -264,7 +267,7 @@ const TeacherBillingPage = () => {
               <div className="p-4 rounded-xl border border-teacher-ink/10">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <div className="font-semibold text-teacher-ink">Teacher</div>
+                    <div className="font-semibold text-teacher-ink">Teacher Seat</div>
                     <div className="text-xs text-teacher-inkLight">Unlimited downloads</div>
                   </div>
                   <div className="text-sm font-bold text-teacher-ink">{formatPrice(PRICING.teacher_monthly)}/mo</div>
@@ -309,7 +312,7 @@ const TeacherBillingPage = () => {
               <div className="p-4 rounded-xl border border-teacher-gold/40 bg-teacher-gold/5">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <div className="font-semibold text-teacher-ink">Teacher Pro</div>
+                    <div className="font-semibold text-teacher-ink">Teacher Pro Seat</div>
                     <div className="text-xs text-teacher-inkLight">Pro features for grading + analytics</div>
                   </div>
                   <div className="text-sm font-bold text-teacher-ink">{formatPrice(PRICING.pro_monthly)}/mo</div>
@@ -369,7 +372,7 @@ const TeacherBillingPage = () => {
           <div>
             <h4 className="text-lg font-semibold text-teacher-ink">Simple, transparent pricing</h4>
             <p className="text-sm text-teacher-inkLight mt-1">
-              Generate and preview as much as you want for free. When you’re ready to download, choose a one‑time purchase or Unlimited.
+              Generate and preview as much as you want for free. When you’re ready to export, choose a one-time download or a teacher seat.
             </p>
           </div>
         </div>

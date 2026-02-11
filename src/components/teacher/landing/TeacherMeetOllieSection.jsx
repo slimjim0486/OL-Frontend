@@ -15,6 +15,7 @@ const TeacherMeetOllieSection = () => {
       example: t('landing.meetOllie.ring1.example', 'Ms. Chen, 4th Grade, IB'),
       color: '#2D5A4A',
       radius: 70,
+      labelAngle: 0,
     },
     {
       id: 'classroom',
@@ -22,6 +23,7 @@ const TeacherMeetOllieSection = () => {
       example: t('landing.meetOllie.ring2.example', '3 groups: Advanced, On-Level, ELL'),
       color: '#7BAE7F',
       radius: 100,
+      labelAngle: 72,
     },
     {
       id: 'curriculum',
@@ -29,6 +31,7 @@ const TeacherMeetOllieSection = () => {
       example: t('landing.meetOllie.ring3.example', 'Fractions: 3/5 standards covered'),
       color: '#D4A853',
       radius: 130,
+      labelAngle: 144,
     },
     {
       id: 'style',
@@ -36,6 +39,7 @@ const TeacherMeetOllieSection = () => {
       example: t('landing.meetOllie.ring4.example', 'Visual warm-ups, formal tone'),
       color: '#C75B39',
       radius: 160,
+      labelAngle: 216,
     },
     {
       id: 'history',
@@ -43,6 +47,7 @@ const TeacherMeetOllieSection = () => {
       example: t('landing.meetOllie.ring5.example', '12 approved, 3 edited last week'),
       color: '#7B5EA7',
       radius: 190,
+      labelAngle: 288,
     },
   ], [t]);
 
@@ -138,12 +143,15 @@ const TeacherMeetOllieSection = () => {
                     onMouseEnter={() => setActiveRing(layer.id)}
                     onMouseLeave={() => setActiveRing(null)}
                   >
-                    {/* Ring label - positioned at top */}
+                    {/* Ring label - positioned at unique angle on circumference */}
                     <div
-                      className="absolute left-1/2 -translate-x-1/2 -top-3 px-2 py-0.5 rounded-full text-[10px] md:text-xs font-bold whitespace-nowrap transition-all duration-200"
+                      className="absolute px-2 py-0.5 rounded-full text-[10px] md:text-xs font-bold whitespace-nowrap transition-all duration-200 z-[5]"
                       style={{
                         backgroundColor: isActive ? layer.color : `${layer.color}20`,
                         color: isActive ? 'white' : layer.color,
+                        top: `${50 - 50 * Math.cos((layer.labelAngle * Math.PI) / 180)}%`,
+                        left: `${50 + 50 * Math.sin((layer.labelAngle * Math.PI) / 180)}%`,
+                        transform: 'translate(-50%, -50%)',
                       }}
                     >
                       {layer.label}

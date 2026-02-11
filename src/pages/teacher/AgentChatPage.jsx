@@ -38,6 +38,15 @@ const DAY_OPTIONS = [
   { value: 'SATURDAY', label: 'Saturday' },
 ];
 
+const CALENDAR_NAVIGATION_MESSAGE_RE =
+  /\b(tool\s+used:\s*calendar\s+navigation|i['’`]?m\s+taking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?calendar|taking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?calendar)\b/i;
+
+function shouldAutoNavigateToCalendar(content) {
+  const text = String(content || '').trim();
+  if (!text) return false;
+  return CALENDAR_NAVIGATION_MESSAGE_RE.test(text);
+}
+
 const AgentChatPage = () => {
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
@@ -334,6 +343,10 @@ const AgentChatPage = () => {
           title: data.sessionTitle || base?.title,
         };
       });
+
+      if (shouldAutoNavigateToCalendar(assistantMsg.content)) {
+        void handleTakeToCalendar(assistantMsg.actionResult || null);
+      }
 
       // Update sidebar list immediately (loadSessions will also refresh from server)
       if (data.sessionTitle) {

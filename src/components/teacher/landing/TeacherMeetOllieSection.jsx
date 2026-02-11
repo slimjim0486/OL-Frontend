@@ -102,7 +102,7 @@ const TeacherMeetOllieSection = () => {
           </h2>
 
           <p className="text-base md:text-lg lg:text-xl text-teacher-inkLight max-w-3xl mx-auto">
-            {t('landing.meetOllie.subheadline', 'Other AI tools start from zero every time. Ollie remembers your teaching style, your student groups, your curriculum progress, and what worked last week.')}
+            {t('landing.meetOllie.subheadline', 'Other AI tools start from zero every time. Ollie remembers your teaching style, your student groups, your curriculum progress, your favorite formats, and what worked last week.')}
           </p>
         </motion.div>
 

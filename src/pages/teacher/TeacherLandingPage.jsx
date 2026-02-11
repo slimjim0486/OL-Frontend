@@ -42,7 +42,7 @@ const softwareAppSchema = {
     "bestRating": "5",
     "worstRating": "1"
   },
-  "description": "Meet Ollie — the AI teaching assistant that remembers your classroom, learns your style, and plans your entire week. 13+ content types, 6 curricula, auto-differentiation. Free to start."
+  "description": "Meet Ollie — the AI teaching assistant that remembers your classroom, learns your style, remembers your favorite formats, and plans your entire week. 13+ content types, 6 curricula, auto-differentiation. Free to start."
 };
 
 // Organization Schema for Teacher Portal
@@ -52,7 +52,7 @@ const organizationSchema = {
   "name": "Orbit Learn for Teachers",
   "url": "https://orbitlearn.app/teacher",
   "logo": "https://orbitlearn.app/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png",
-  "description": "AI teaching assistant platform featuring Ollie — an AI co-teacher that remembers your classroom, learns your style, and plans your entire week with differentiated materials.",
+  "description": "AI teaching assistant platform featuring Ollie — an AI co-teacher that remembers your classroom, learns your style, remembers your favorite formats, and plans your entire week with differentiated materials.",
   "sameAs": [
     "https://www.facebook.com/orbitlearn",
     "https://www.instagram.com/orbitlearn",
@@ -100,7 +100,7 @@ const teacherReviewsSchema = {
   "@context": "https://schema.org",
   "@type": "Product",
   "name": "Orbit Learn AI Teaching Assistant",
-  "description": "AI teaching assistant that remembers your classroom, learns your style, and plans your entire week with differentiated materials.",
+  "description": "AI teaching assistant that remembers your classroom, learns your style, remembers your favorite formats, and plans your entire week with differentiated materials.",
   "brand": {
     "@type": "Brand",
     "name": "Orbit Learn"
@@ -195,7 +195,7 @@ const teacherHowToSchema = {
       "@type": "HowToStep",
       "position": 3,
       "name": "Approve, Edit, and Download",
-      "text": "Review your materials. Approve what works, edit to refine, or regenerate for a fresh take. Every interaction teaches Ollie your preferences. Export to PDF or PowerPoint when ready.",
+      "text": "Review your materials. Approve what works, edit to refine, or regenerate for a fresh take. Every interaction teaches Ollie your preferences and reinforces your favorites. Export to PDF or PowerPoint when ready.",
       "url": "https://orbitlearn.app/teacher/dashboard"
     }
   ]
@@ -210,7 +210,7 @@ const faqSchema = {
       "name": "What makes Ollie different from ChatGPT?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "ChatGPT starts from zero every conversation. Ollie remembers your grade level, subjects, curriculum framework, student groups, and teaching style. It learns from every interaction — when you approve, edit, or regenerate materials, Ollie adapts. Plus, features like 'Plan My Week' generate a full week of differentiated materials in one click."
+        "text": "ChatGPT starts from zero every conversation. Ollie remembers your grade level, subjects, curriculum framework, student groups, teaching style, and favorite formats. It learns from every interaction — when you approve, edit, or regenerate materials, Ollie adapts. Plus, features like 'Plan My Week' generate a full week of differentiated materials in one click."
       }
     },
     {
@@ -226,7 +226,7 @@ const faqSchema = {
       "name": "How does Ollie learn my teaching style?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Ollie uses reinforcement learning from your feedback. Every time you approve a material, it learns what works. When you edit, it learns your preferences. When you regenerate, it learns what to avoid. Over time, Ollie adapts across 7 style dimensions including tone, scaffolding level, and question format."
+        "text": "Ollie uses reinforcement learning from your feedback. Every time you approve a material, it reinforces your favorites. When you edit, it learns your preferences. When you regenerate, it learns what to avoid. Over time, Ollie adapts across 7 style dimensions including tone, scaffolding level, and question format."
       }
     },
     {
@@ -282,14 +282,14 @@ const TeacherLandingPage = () => {
       {/* SEO Meta Tags */}
       <Helmet>
         <title>AI Teaching Assistant | Plan Your Week in Minutes | Orbit Learn</title>
-        <meta name="description" content="Meet Ollie — the AI teaching assistant that remembers your classroom, learns your style, and plans your entire week. 13+ content types. Free to start." />
+        <meta name="description" content="Meet Ollie — the AI teaching assistant that remembers your classroom, learns your style, remembers your favorite formats, and plans your entire week. 13+ content types. Free to start." />
         <meta name="keywords" content="AI teaching assistant, lesson planning AI, teacher AI tool, weekly lesson planner, auto differentiation, AI lesson plan generator, quiz generator, flashcard maker, IEP goal writer, substitute teacher plans, classroom AI, educational AI" />
 
         {/* Open Graph / Facebook */}
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://orbitlearn.app/teacher" />
         <meta property="og:title" content="AI Teaching Assistant That Actually Knows You | Orbit Learn" />
-        <meta property="og:description" content="Meet Ollie — the AI teaching assistant that remembers your classroom, learns your style, and plans your entire week. 13+ content types. Free to start." />
+        <meta property="og:description" content="Meet Ollie — the AI teaching assistant that remembers your classroom, learns your style, remembers your favorite formats, and plans your entire week. 13+ content types. Free to start." />
         <meta property="og:image" content="https://orbitlearn.app/assets/images/og-image-teacher.png" />
         <meta property="og:site_name" content="Orbit Learn" />
 
@@ -297,7 +297,7 @@ const TeacherLandingPage = () => {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:url" content="https://orbitlearn.app/teacher" />
         <meta name="twitter:title" content="AI Teaching Assistant That Actually Knows You | Orbit Learn" />
-        <meta name="twitter:description" content="Meet Ollie — the AI teaching assistant that remembers your classroom, learns your style, and plans your entire week. 13+ content types. Free to start." />
+        <meta name="twitter:description" content="Meet Ollie — the AI teaching assistant that remembers your classroom, learns your style, remembers your favorite formats, and plans your entire week. 13+ content types. Free to start." />
         <meta name="twitter:image" content="https://orbitlearn.app/assets/images/og-image-teacher.png" />
 
         {/* Additional SEO */}

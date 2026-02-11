@@ -180,7 +180,7 @@ const TeacherHeroSection = () => {
               transition={{ duration: 0.5, delay: 0.2 }}
               className="text-base md:text-lg lg:text-xl text-teacher-inkLight mb-8 max-w-xl mx-auto lg:mx-0"
             >
-              {t('landing.hero.subheadline', 'Ollie remembers your students, learns your style, and plans your entire week -- so you can focus on what made you become a teacher.')}
+              {t('landing.hero.subheadline', 'Ollie remembers your students, learns your style, remembers your favorite formats, and plans your entire week -- so you can focus on what made you become a teacher.')}
             </motion.p>
 
             {/* CTA */}

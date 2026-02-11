@@ -122,7 +122,7 @@ const TeacherWeeklyPrepSection = () => {
           </h2>
 
           <p className="text-base md:text-lg lg:text-xl text-teacher-inkLight max-w-3xl mx-auto">
-            {t('landing.weeklyPrep.subheadline', 'One button. Five days of differentiated materials across every subject. Warm-ups, lessons, worksheets, exit tickets -- all tailored to your students.')}
+            {t('landing.weeklyPrep.subheadline', 'One button. Five days of differentiated materials across every subject. Warm-ups, lessons, worksheets, exit tickets -- all tailored to your students and reinforced by your saved favorites.')}
           </p>
         </motion.div>
 
@@ -251,7 +251,7 @@ const TeacherWeeklyPrepSection = () => {
           </span>
           <span className="flex items-center gap-2 text-teacher-inkLight">
             <Sparkles className="w-4 h-4 text-teacher-sage" />
-            <span className="font-bold text-teacher-ink">Approve, edit, or regenerate</span>
+            <span className="font-bold text-teacher-ink">Approve, edit, or regenerate to reinforce favorites</span>
           </span>
         </motion.div>
 

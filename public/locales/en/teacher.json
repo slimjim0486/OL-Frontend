@@ -14,7 +14,7 @@
       "badge": "Meet Ollie — Your AI Co-Teacher",
       "headline": "Your AI Teaching Assistant That ",
       "headlineHighlight": "Actually Knows You",
-      "subheadline": "Ollie remembers your students, learns your style, and plans your entire week — so you can focus on what made you become a teacher.",
+      "subheadline": "Ollie remembers your students, learns your style, remembers your favorite formats, and plans your entire week — so you can focus on what made you become a teacher.",
       "ctaButton": "Meet Ollie — It's Free",
       "trustBadge1": "Save 10+ hours/week",
       "trustBadge2": "Works with any curriculum",
@@ -61,7 +61,7 @@
       "badge": "Not Just Another AI Tool",
       "headline": "Meet Ollie. The First AI That",
       "headlineHighlight": "Remembers Your Classroom.",
-      "subheadline": "Other AI tools start from zero every time. Ollie remembers your teaching style, your student groups, your curriculum progress, and what worked last week.",
+      "subheadline": "Other AI tools start from zero every time. Ollie remembers your teaching style, your student groups, your curriculum progress, your favorite formats, and what worked last week.",
       "ring1": {
         "label": "Teacher Identity",
         "example": "Ms. Chen, 4th Grade, IB"
@@ -103,7 +103,7 @@
       "badge": "Signature Feature",
       "headline": "Say 'Plan My Week' and",
       "headlineHighlight": "Go Home Early",
-      "subheadline": "One button. Five days of differentiated materials across every subject. Warm-ups, lessons, worksheets, exit tickets — all tailored to your students.",
+      "subheadline": "One button. Five days of differentiated materials across every subject. Warm-ups, lessons, worksheets, exit tickets — all tailored to your students and reinforced by your saved favorites.",
       "stat1Value": "~20",
       "stat1Label": "materials/day",
       "stat2Value": "Auto",
@@ -292,7 +292,7 @@
       "headlineHighlight": "Questions",
       "q1": {
         "question": "What makes Ollie different from ChatGPT?",
-        "answer": "ChatGPT starts from zero every conversation. Ollie remembers your grade level, subjects, curriculum framework, student groups, and teaching style. It learns from every interaction — when you approve, edit, or regenerate materials, Ollie adapts. Plus, features like \"Plan My Week\" generate a full week of differentiated materials in one click, something generic AI tools can't do."
+        "answer": "ChatGPT starts from zero every conversation. Ollie remembers your grade level, subjects, curriculum framework, student groups, teaching style, and favorite formats. It learns from every interaction — when you approve, edit, or regenerate materials, Ollie adapts. Plus, features like \"Plan My Week\" generate a full week of differentiated materials in one click, something generic AI tools can't do."
       },
       "q2": {
         "question": "Is weekly planning really free?",
@@ -300,7 +300,7 @@
       },
       "q3": {
         "question": "How does Ollie learn my teaching style?",
-        "answer": "Ollie uses reinforcement learning from your feedback. Every time you approve a material, it learns what works. When you edit something, it learns your preferences. When you regenerate, it learns what to avoid. Over time, Ollie adapts across 7 style dimensions — tone, scaffolding level, question format, visual preferences, and more. Most teachers notice a significant improvement by week 3-4."
+        "answer": "Ollie uses reinforcement learning from your feedback. Every time you approve a material, it reinforces your favorites. When you edit something, it learns your preferences. When you regenerate, it learns what to avoid. Over time, Ollie adapts across 7 style dimensions — tone, scaffolding level, question format, visual preferences, and more. Most teachers notice a significant improvement by week 3-4."
       },
       "q4": {
         "question": "What curricula does Ollie support?",

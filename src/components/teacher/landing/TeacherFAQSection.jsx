@@ -13,7 +13,7 @@ const TeacherFAQSection = () => {
   const faqs = [
     {
       question: t('landing.faq.q1.question', 'What makes Ollie different from ChatGPT?'),
-      answer: t('landing.faq.q1.answer', 'ChatGPT starts from zero every conversation. Ollie remembers your grade level, subjects, curriculum framework, student groups, and teaching style. It learns from every interaction -- when you approve, edit, or regenerate materials, Ollie adapts. Plus, features like "Plan My Week" generate a full week of differentiated materials in one click, something generic AI tools can\'t do.'),
+      answer: t('landing.faq.q1.answer', 'ChatGPT starts from zero every conversation. Ollie remembers your grade level, subjects, curriculum framework, student groups, teaching style, and favorite formats. It learns from every interaction -- when you approve, edit, or regenerate materials, Ollie adapts. Plus, features like "Plan My Week" generate a full week of differentiated materials in one click, something generic AI tools can\'t do.'),
     },
     {
       question: t('landing.faq.q2.question', 'Is weekly planning really free?'),
@@ -21,7 +21,7 @@ const TeacherFAQSection = () => {
     },
     {
       question: t('landing.faq.q3.question', 'How does Ollie learn my teaching style?'),
-      answer: t('landing.faq.q3.answer', 'Ollie uses reinforcement learning from your feedback. Every time you approve a material, it learns what works. When you edit something, it learns your preferences. When you regenerate, it learns what to avoid. Over time, Ollie adapts across 7 style dimensions -- tone, scaffolding level, question format, visual preferences, and more. Most teachers notice a significant improvement by week 3-4.'),
+      answer: t('landing.faq.q3.answer', 'Ollie uses reinforcement learning from your feedback. Every time you approve a material, it reinforces your favorites. When you edit something, it learns your preferences. When you regenerate, it learns what to avoid. Over time, Ollie adapts across 7 style dimensions -- tone, scaffolding level, question format, visual preferences, and more. Most teachers notice a significant improvement by week 3-4.'),
     },
     {
       question: t('landing.faq.q4.question', 'What curricula does Ollie support?'),

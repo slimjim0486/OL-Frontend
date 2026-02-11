@@ -310,6 +310,26 @@ function TeacherLanguageRedirect() {
     return null;
 }
 
+// Redirect legacy teacher onboarding path to agent setup onboarding
+function TeacherOnboardingRedirect() {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const { i18n } = useTranslation();
+
+    useEffect(() => {
+        const storedLang = localStorage.getItem('i18nextLng');
+        let targetLang = storedLang || i18n.language || 'en';
+
+        if (!['en', 'ar'].includes(targetLang)) {
+            targetLang = 'en';
+        }
+
+        navigate(`/${targetLang}/teacher/agent/setup${location.search}${location.hash}`, { replace: true });
+    }, [navigate, location, i18n]);
+
+    return null;
+}
+
 // Redirect legacy routes (without language prefix) to /:lang/path
 // Only used for authenticated routes (login, onboarding, learn, parent, dashboard)
 function LegacyRouteRedirect() {
@@ -503,6 +523,11 @@ const teacherRoutes = [
     {
         path: 'dashboard',
         element: <Navigate to="../agent/chat" replace />,
+    },
+    // Legacy alias: /:lang/teacher/onboarding -> teacher agent setup flow
+    {
+        path: 'onboarding',
+        element: <Navigate to="../agent/setup" replace />,
     },
 
     // Sample content preview
@@ -1028,6 +1053,13 @@ const router = createBrowserRouter([
         ],
     },
     // Specific teacher redirects (anchor sections on teacher landing page)
+    // Keep explicit static routes so /teacher/* isn't parsed as /:lang/*
+    { path: '/teacher/login', element: <TeacherLanguageRedirect /> },
+    { path: '/teacher/signup', element: <TeacherLanguageRedirect /> },
+    { path: '/teacher/verify-email', element: <TeacherLanguageRedirect /> },
+    { path: '/teacher/verify-email-link', element: <TeacherLanguageRedirect /> },
+    { path: '/teacher/onboarding', element: <TeacherOnboardingRedirect /> },
+    { path: '/teacher/onboarding/*', element: <TeacherOnboardingRedirect /> },
     { path: '/teacher/pricing', element: <Navigate to="/teacher#pricing" replace /> },
     { path: '/teacher/features', element: <Navigate to="/teacher#features" replace /> },
     // All other /teacher/* routes redirect to /:lang/teacher/* (authenticated paths)

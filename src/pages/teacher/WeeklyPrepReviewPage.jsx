@@ -152,6 +152,46 @@ const WeeklyPrepReviewPage = () => {
     }
   }, [blocker, t]);
 
+  const normalizeSubjectInput = (value) => {
+    const raw = String(value || '').trim();
+    if (!raw) return '';
+    const normalized = raw
+      .replace(/[^\w\s/-]+/g, '')
+      .replace(/[\s/-]+/g, '_')
+      .toUpperCase();
+    if (normalized === 'ELA' || normalized === 'LANGUAGE_ARTS') return 'ENGLISH';
+    return normalized;
+  };
+
+  const runRegeneration = async (materialId, payload = {}, { promptForNote = true } = {}) => {
+    setFinalizeError('');
+    setRegeneratingIds((prev) => new Set([...prev, materialId]));
+    try {
+      let feedbackNote = payload.feedbackNote;
+      if (promptForNote) {
+        const note = window.prompt(
+          t('weeklyPrep.regenPrompt', 'Optional: tell me what to change when regenerating this material:'),
+          ''
+        );
+        feedbackNote = note || undefined;
+      }
+
+      await agentAPI.regenerateMaterial(id, materialId, {
+        ...payload,
+        feedbackNote,
+      });
+      await loadPrep();
+    } catch (err) {
+      console.error('Failed to regenerate material', err);
+    } finally {
+      setRegeneratingIds((prev) => {
+        const s = new Set(prev);
+        s.delete(materialId);
+        return s;
+      });
+    }
+  };
+
   // Handlers
   const handleApprove = async (materialId) => {
     setFinalizeError('');
@@ -201,18 +241,53 @@ const WeeklyPrepReviewPage = () => {
   };
 
   const handleRegenerate = async (materialId) => {
-    setFinalizeError('');
-    setRegeneratingIds((prev) => new Set([...prev, materialId]));
-    try {
-      const note = window.prompt(t('weeklyPrep.regenPrompt', 'Optional: tell me what to change when regenerating this material:'), '');
-      await agentAPI.regenerateMaterial(id, materialId, { feedbackNote: note || undefined });
-      // Reload to get new content
-      await loadPrep();
-    } catch (err) {
-      console.error('Failed to regenerate material', err);
-    } finally {
-      setRegeneratingIds((prev) => { const s = new Set(prev); s.delete(materialId); return s; });
+    await runRegeneration(materialId);
+  };
+
+  const handleQuickRevise = async (material) => {
+    if (!material?.id) return;
+
+    const requestedTitle = window.prompt(
+      t('weeklyPrep.reviseTitlePrompt', 'Update title for this material:'),
+      material.title || ''
+    );
+    if (requestedTitle === null) return;
+
+    const nextTitle = String(requestedTitle || '').trim();
+    if (!nextTitle) {
+      setFinalizeError(t('weeklyPrep.reviseTitleRequired', 'Title is required.'));
+      return;
     }
+
+    const requestedSubject = window.prompt(
+      t('weeklyPrep.reviseSubjectPrompt', 'Update subject for this material:'),
+      material.subject || ''
+    );
+    if (requestedSubject === null) return;
+
+    const nextSubject = normalizeSubjectInput(requestedSubject);
+    if (!nextSubject) {
+      setFinalizeError(t('weeklyPrep.reviseSubjectRequired', 'Subject is required.'));
+      return;
+    }
+
+    const guidance = window.prompt(
+      t(
+        'weeklyPrep.reviseGuidancePrompt',
+        'Optional: any extra guidance for the rewrite?'
+      ),
+      ''
+    );
+
+    await runRegeneration(
+      material.id,
+      {
+        titleOverride: nextTitle,
+        subjectOverride: nextSubject,
+        feedbackNote: guidance || undefined,
+      },
+      { promptForNote: false }
+    );
   };
 
   const closeEditor = () => {
@@ -645,6 +720,7 @@ const WeeklyPrepReviewPage = () => {
           onApprove={handleApprove}
           onEdit={handleEdit}
           onRegenerate={handleRegenerate}
+          onQuickRevise={handleQuickRevise}
           approvingIds={approvingIds}
           regeneratingIds={regeneratingIds}
         />
@@ -697,6 +773,7 @@ const WeeklyPrepReviewPage = () => {
                   onApprove={handleApprove}
                   onEdit={handleEdit}
                   onRegenerate={handleRegenerate}
+                  onQuickRevise={handleQuickRevise}
                   approvingIds={approvingIds}
                   regeneratingIds={regeneratingIds}
                 />

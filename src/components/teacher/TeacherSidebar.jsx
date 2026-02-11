@@ -104,46 +104,14 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
     {
       section: t('sidebar.sections.main'),
       items: [
-        { icon: Bot, label: t('nav.aiAssistant', 'Ollie'), path: buildPath('/teacher/agent/chat') },
+        { icon: Bot, label: t('nav.assistant', 'Assistant'), path: buildPath('/teacher/agent/chat') },
         {
           icon: Calendar,
           label: t('nav.weeklyPrep', 'Weekly Prep'),
           path: buildPath('/teacher/agent/weekly-prep'),
         },
         { icon: BookOpen, label: t('nav.content'), path: buildPath('/teacher/content') },
-      ],
-    },
-    {
-      section: t('sidebar.sections.grading', 'Grading'),
-      items: [
-        { icon: Sparkles, label: t('nav.aiGrader', 'AI Grader'), path: buildPath('/teacher/grading'), badge: t('sidebar.badges.new') },
-        { icon: GraduationCap, label: t('nav.rubrics', 'Rubrics'), path: buildPath('/teacher/rubrics') },
-      ],
-    },
-    {
-      section: t('sidebar.sections.teacherTools'),
-      items: [
-        {
-          icon: Sparkles,
-          label: t('nav.brainstorm', 'Brainstorm'),
-          path: buildPath('/teacher/brainstorm'),
-          badge: getCurriculumBadge(teacher?.preferredCurriculum) || t('sidebar.badges.new'),
-        },
-        { icon: Gamepad2, label: t('nav.games', 'Games'), path: buildPath('/teacher/games'), badge: t('sidebar.badges.new') },
-        { icon: Mail, label: t('nav.communications', 'Communications'), path: buildPath('/teacher/communications') },
-        {
-          icon: BarChart3,
-          label: t('nav.standards', 'Standards'),
-          path: buildPath('/teacher/agent/standards'),
-        },
-        {
-          icon: FileBarChart,
-          label: t('nav.reviews', 'Reviews'),
-          path: buildPath('/teacher/agent/reviews'),
-        },
-        { icon: Mic, label: t('nav.audioUpdates'), path: buildPath('/teacher/audio-updates') },
-        { icon: ClipboardList, label: t('nav.subPlans'), path: buildPath('/teacher/sub-plans') },
-        { icon: Target, label: t('nav.iepGoals'), path: buildPath('/teacher/iep-goals') },
+        { icon: Gamepad2, label: t('nav.games', 'Games'), path: buildPath('/teacher/games') },
       ],
     },
     {

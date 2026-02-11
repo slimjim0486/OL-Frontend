@@ -6,6 +6,7 @@ import {
   X,
   ThumbsUp,
   Pencil,
+  Sparkles,
   RefreshCw,
   Loader2,
   Users,
@@ -113,6 +114,7 @@ const MaterialDetailSlideOver = ({
   onApprove,
   onEdit,
   onRegenerate,
+  onQuickRevise,
   isApproving,
   isRegenerating,
 }) => {
@@ -522,6 +524,14 @@ const MaterialDetailSlideOver = ({
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       {t('agent.actions.edit', 'Edit')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onQuickRevise?.(material)}
+                      className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-violet-50 text-violet-700 border border-violet-200 text-xs font-medium hover:bg-violet-100 transition-colors"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      {t('weeklyPrep.reviseWithAI', 'Revise w/ AI')}
                     </button>
                   </>
                 )}

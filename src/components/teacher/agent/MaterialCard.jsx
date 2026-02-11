@@ -13,6 +13,7 @@ import {
   ThumbsUp,
   Pencil,
   RefreshCw,
+  Sparkles,
   ChevronDown,
   ChevronUp,
   Check,
@@ -50,7 +51,15 @@ const DIFF_TABS = [
   { key: 'ellScaffolding', label: 'ELL' },
 ];
 
-const MaterialCard = ({ material, onApprove, onEdit, onRegenerate, isApproving, isRegenerating }) => {
+const MaterialCard = ({
+  material,
+  onApprove,
+  onEdit,
+  onRegenerate,
+  onQuickRevise,
+  isApproving,
+  isRegenerating,
+}) => {
   const { t } = useTranslation('teacher');
   const [expanded, setExpanded] = useState(false);
   const [diffTab, setDiffTab] = useState('base');
@@ -177,6 +186,13 @@ const MaterialCard = ({ material, onApprove, onEdit, onRegenerate, isApproving, 
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       {t('agent.actions.edit', 'Edit')}
+                    </button>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); onQuickRevise?.(material); }}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-50 text-violet-700 border border-violet-200 text-xs font-medium hover:bg-violet-100 transition-colors"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      {t('weeklyPrep.reviseWithAI', 'Revise w/ AI')}
                     </button>
                   </>
                 )}

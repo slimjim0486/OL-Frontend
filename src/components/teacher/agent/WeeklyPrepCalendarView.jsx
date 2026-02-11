@@ -10,6 +10,7 @@ const WeeklyPrepCalendarView = ({
   onApprove,
   onEdit,
   onRegenerate,
+  onQuickRevise,
   approvingIds,
   regeneratingIds,
 }) => {
@@ -67,6 +68,7 @@ const WeeklyPrepCalendarView = ({
         onApprove={onApprove}
         onEdit={onEdit}
         onRegenerate={onRegenerate}
+        onQuickRevise={onQuickRevise}
         isApproving={selected ? approvingIds?.has(selected.id) : false}
         isRegenerating={selected ? regeneratingIds?.has(selected.id) : false}
       />

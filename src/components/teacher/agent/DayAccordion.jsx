@@ -6,7 +6,17 @@ import MaterialCard from './MaterialCard';
 
 const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
-const DayAccordion = ({ dayOfWeek, dayDate, materials, onApprove, onEdit, onRegenerate, approvingIds, regeneratingIds }) => {
+const DayAccordion = ({
+  dayOfWeek,
+  dayDate,
+  materials,
+  onApprove,
+  onEdit,
+  onRegenerate,
+  onQuickRevise,
+  approvingIds,
+  regeneratingIds,
+}) => {
   const { t } = useTranslation('teacher');
   const [open, setOpen] = useState(true);
 
@@ -85,6 +95,7 @@ const DayAccordion = ({ dayOfWeek, dayDate, materials, onApprove, onEdit, onRege
                       onApprove={onApprove}
                       onEdit={onEdit}
                       onRegenerate={onRegenerate}
+                      onQuickRevise={onQuickRevise}
                       isApproving={approvingIds?.has(material.id)}
                       isRegenerating={regeneratingIds?.has(material.id)}
                     />

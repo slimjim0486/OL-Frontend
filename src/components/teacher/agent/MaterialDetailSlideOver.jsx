@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import {
   X,
   ThumbsUp,
@@ -21,6 +22,8 @@ import {
   Check,
 } from 'lucide-react';
 import WeeklyPrepMaterialContent from './WeeklyPrepMaterialContent';
+import teacherAPI from '../../../services/api/teacherAPI';
+import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 // Keep aligned with MaterialCard.jsx TYPE_CONFIG (colors/icons/labels).
 const TYPE_CONFIG = {
@@ -114,7 +117,12 @@ const MaterialDetailSlideOver = ({
   isRegenerating,
 }) => {
   const { t } = useTranslation('teacher');
+  const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
   const [diffTab, setDiffTab] = useState('base');
+  const [isCreatingFullLesson, setIsCreatingFullLesson] = useState(false);
+  const [fullLessonProgress, setFullLessonProgress] = useState(null);
+  const [fullLessonError, setFullLessonError] = useState('');
 
   const config = TYPE_CONFIG[material?.materialType] || TYPE_CONFIG.ACTIVITY;
   const statusBadge = STATUS_BADGE[material?.status] || STATUS_BADGE.PENDING;
@@ -129,6 +137,131 @@ const MaterialDetailSlideOver = ({
       ? (material.editedContent || material.content)
       : material.differentiatedContent?.[diffTab];
   }, [diffTab, material]);
+
+  const normalizeSubjectForGeneration = (subject) => {
+    const s = String(subject || '').trim().toUpperCase();
+    if (!s) return undefined;
+
+    // Keep this conservative; backend expects Subject enum.
+    const allowed = new Set([
+      'MATH',
+      'SCIENCE',
+      'ENGLISH',
+      'SOCIAL_STUDIES',
+      'HISTORY',
+      'GEOGRAPHY',
+      'PHYSICAL_EDUCATION',
+      'HEALTH',
+      'COMPUTER_SCIENCE',
+      'READING',
+      'FOREIGN_LANGUAGE',
+      'ECONOMICS',
+      'DRAMA',
+      'ENVIRONMENTAL_STUDIES',
+      'ART',
+      'MUSIC',
+      'OTHER',
+    ]);
+
+    if (allowed.has(s)) return s;
+    if (s === 'ELA') return 'ENGLISH';
+    if (s === 'LANGUAGE_ARTS') return 'ENGLISH';
+    return undefined;
+  };
+
+  const buildAdditionalContextForFullLesson = () => {
+    if (!material) return undefined;
+
+    const planCtx = material.planContext || {};
+    const topic = planCtx?.topic || '';
+    const standards = Array.isArray(planCtx?.standards) ? planCtx.standards : [];
+    const notes = planCtx?.notes || '';
+
+    const payload = {
+      weeklyPrep: {
+        dayDate: material.dayDate,
+        dayOfWeek: material.dayOfWeek,
+        subject: material.subject,
+        materialType: material.materialType,
+        title: material.title,
+        description: material.description,
+        planContext: { topic, standards, notes },
+        // Use the currently selected diff tab as a reference (base/above/below/ELL).
+        seedMaterial: displayContent,
+        differentiation: diffTab,
+      },
+    };
+
+    let s = '';
+    try {
+      s = JSON.stringify(payload, null, 2);
+    } catch {
+      s = String(payload);
+    }
+
+    // Backend caps additionalContext at 7000 chars.
+    const max = 6500;
+    if (s.length <= max) return s;
+    return `${s.slice(0, max)}\n... (truncated)`;
+  };
+
+  const handleCreateFullLesson = async () => {
+    if (!material || isCreatingFullLesson) return;
+    setIsCreatingFullLesson(true);
+    setFullLessonProgress(null);
+    setFullLessonError('');
+
+    try {
+      const planCtx = material.planContext || {};
+      const topic = planCtx?.topic || material.title;
+      const subject = normalizeSubjectForGeneration(material.subject);
+      const additionalContext = buildAdditionalContextForFullLesson();
+
+      const result = await teacherAPI.generateFullLesson(
+        {
+          topic,
+          subject,
+          lessonType: 'full',
+          includeActivities: true,
+          includeAssessment: true,
+          includeQuiz: true,
+          includeFlashcards: true,
+          includeInfographic: false,
+          additionalContext,
+        },
+        (progress) => setFullLessonProgress(progress)
+      );
+
+      if (!result?.success || !result?.data?.lesson) {
+        throw new Error(result?.error || 'Failed to generate full lesson');
+      }
+
+      const saveResponse = await teacherAPI.createContent({
+        title: result.data.lesson?.title || topic,
+        description:
+          result.data.lesson?.summary
+          || `Generated from Weekly Prep: ${material.title}`,
+        subject,
+        contentType: 'LESSON',
+        lessonContent: result.data.lesson,
+        quizContent: result.data.quiz || undefined,
+        flashcardContent: result.data.flashcards || undefined,
+        infographicUrl: result.data.infographic?.imageUrl || undefined,
+        sourceType: 'TEXT',
+        extractedText: `weekly_prep_material_id:${material.id}`,
+      });
+
+      if (!saveResponse?.success || !saveResponse?.data?.id) {
+        throw new Error(saveResponse?.error || 'Failed to save lesson');
+      }
+
+      navigate(buildPath(`/teacher/content/${saveResponse.data.id}`));
+    } catch (err) {
+      setFullLessonError(err?.message || 'Failed to create full lesson.');
+    } finally {
+      setIsCreatingFullLesson(false);
+    }
+  };
 
   const eventDate = useMemo(() => {
     if (!material?.dayDate) return new Date();
@@ -238,7 +371,36 @@ const MaterialDetailSlideOver = ({
                   <Download className="w-3.5 h-3.5" />
                   Download .ics
                 </button>
+
+                <button
+                  type="button"
+                  onClick={handleCreateFullLesson}
+                  disabled={isCreatingFullLesson || !material}
+                  className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white border border-indigo-700 text-xs font-semibold hover:bg-indigo-700 transition-colors disabled:opacity-60"
+                  title={t('weeklyPrep.createFullLessonHint', 'Creates a full lesson in My Content for PDF/PPTX export')}
+                >
+                  {isCreatingFullLesson ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <BookOpen className="w-3.5 h-3.5" />
+                  )}
+                  {t('weeklyPrep.createFullLesson', 'Create Full Lesson')}
+                </button>
               </div>
+
+              {(fullLessonProgress?.message || fullLessonError) && (
+                <div className="mt-3">
+                  {fullLessonError ? (
+                    <div className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+                      {fullLessonError}
+                    </div>
+                  ) : (
+                    <div className="text-xs text-gray-600 bg-gray-50 border border-gray-100 rounded-lg px-3 py-2">
+                      {fullLessonProgress?.message || t('weeklyPrep.creatingLesson', 'Creating your lesson...')}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {hasDiff && (

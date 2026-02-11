@@ -25,7 +25,7 @@ const AgentInputBar = ({ onSend, isLoading = false, disabled = false }) => {
   };
 
   return (
-    <div className="bg-white/95 backdrop-blur-sm px-4 py-3 border-t border-teacher-ink/8">
+    <div className="flex-shrink-0 bg-white/95 backdrop-blur-sm px-4 py-3 border-t border-teacher-ink/8">
       <div className="flex items-center gap-2">
         <input
           ref={inputRef}

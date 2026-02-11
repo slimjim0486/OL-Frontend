@@ -380,6 +380,7 @@ const TeacherLayout = ({
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.1 }}
+                className={hideFooter ? 'flex-1 min-h-0 flex flex-col' : ''}
               >
                 {children}
               </motion.div>

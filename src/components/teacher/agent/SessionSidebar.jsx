@@ -36,7 +36,7 @@ const SessionSidebar = ({
   const [hoveredId, setHoveredId] = useState(null);
 
   return (
-    <div className="flex flex-col h-full bg-white border-r border-teacher-ink/8 w-72">
+    <div className="flex flex-col h-full min-h-0 bg-white border-r border-teacher-ink/8 w-72">
       {/* Header + New Chat */}
       <div className="p-3 border-b border-teacher-ink/5">
         <button
@@ -50,7 +50,7 @@ const SessionSidebar = ({
       </div>
 
       {/* Sessions List */}
-      <div className="flex-1 overflow-y-auto py-2">
+      <div className="flex-1 min-h-0 overflow-y-auto py-2">
         {isLoading && sessions.length === 0 && (
           <div className="flex items-center justify-center py-8">
             <Loader2 className="w-5 h-5 text-teacher-inkLight/40 animate-spin" />

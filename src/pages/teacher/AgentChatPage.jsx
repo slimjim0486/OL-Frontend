@@ -443,7 +443,7 @@ const AgentChatPage = () => {
     <TeacherLayout hideBreadcrumbs noPadding maxWidth="full" hideFooter>
       <div className="flex flex-1 min-h-0 overflow-hidden">
         {/* Desktop sidebar */}
-        <div className="hidden lg:block flex-shrink-0">
+        <div className="hidden lg:block flex-shrink-0 h-full min-h-0">
           <SessionSidebar
             sessions={sessions}
             currentSessionId={session?.id}
@@ -486,9 +486,9 @@ const AgentChatPage = () => {
         </AnimatePresence>
 
         {/* Main chat area */}
-        <div className="flex-1 flex flex-col min-w-0">
+        <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
           {/* Header bar (mobile + desktop) */}
-          <div className="flex items-center justify-between gap-3 px-4 py-2 border-b border-teacher-ink/8 bg-white/90 backdrop-blur-sm">
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 px-4 py-2 border-b border-teacher-ink/8 bg-white/90 backdrop-blur-sm">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 onClick={() => setSidebarOpen(true)}
@@ -501,7 +501,7 @@ const AgentChatPage = () => {
               </span>
             </div>
 
-            <div className="flex items-center gap-2 flex-shrink-0">
+            <div className="flex items-center gap-2 flex-shrink-0 w-full sm:w-auto justify-end">
               {/* Autonomy pill */}
               <div className="relative">
                 <button
@@ -599,24 +599,26 @@ const AgentChatPage = () => {
 
           {/* Chat interface */}
           {isLoading ? (
-            <div className="flex-1 flex items-center justify-center">
+            <div className="flex-1 min-h-0 flex items-center justify-center">
               <Loader2 className="w-8 h-8 text-teacher-chalk animate-spin" />
             </div>
           ) : (
-            <AgentChatInterface
-              agent={agent}
-              session={session}
-              onSendMessage={handleSendMessage}
-              onOpenWeeklyPrep={() => navigate(buildPath('/teacher/agent/weekly-prep'))}
-              isLoading={isSending}
-              showAutonomyPrompt={shouldShowAutonomyPrompt}
-              autonomyOptions={AUTONOMY_OPTIONS}
-              onDismissAutonomyPrompt={dismissAutonomyPrompt}
-              onSelectAutonomy={setAutonomyMode}
-              onApprove={handleApproveAction}
-              onEdit={handleEditAction}
-              onRegenerate={handleRegenerateAction}
-            />
+            <div className="flex-1 min-h-0">
+              <AgentChatInterface
+                agent={agent}
+                session={session}
+                onSendMessage={handleSendMessage}
+                onOpenWeeklyPrep={() => navigate(buildPath('/teacher/agent/weekly-prep'))}
+                isLoading={isSending}
+                showAutonomyPrompt={shouldShowAutonomyPrompt}
+                autonomyOptions={AUTONOMY_OPTIONS}
+                onDismissAutonomyPrompt={dismissAutonomyPrompt}
+                onSelectAutonomy={setAutonomyMode}
+                onApprove={handleApproveAction}
+                onEdit={handleEditAction}
+                onRegenerate={handleRegenerateAction}
+              />
+            </div>
           )}
         </div>
       </div>

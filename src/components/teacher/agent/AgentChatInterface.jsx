@@ -56,9 +56,9 @@ const AgentChatInterface = ({
   );
 
   return (
-    <div className="flex flex-col h-full bg-teacher-cream/40">
+    <div className="flex flex-col h-full min-h-0 bg-teacher-cream/40">
       {/* Messages area */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+      <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-4">
         {/* Empty state */}
         {isEmpty && !isLoading && (
           <motion.div

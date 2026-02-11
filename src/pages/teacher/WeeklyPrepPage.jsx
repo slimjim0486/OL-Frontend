@@ -181,6 +181,9 @@ const WeeklyPrepPage = () => {
               <p className="text-xs text-teacher-inkLight">
                 Full week of warm-ups, lessons, worksheets & exit tickets
               </p>
+              <p className="text-xs text-teacher-inkLight mt-1">
+                Week 1 calendar is free. Week 2+ calendars require Teacher Pro.
+              </p>
               {lockedWeeks > 0 && (
                 <p className="text-xs text-teacher-gold mt-1">
                   {lockedWeeks} additional week{lockedWeeks > 1 ? 's are' : ' is'} locked in Pro.

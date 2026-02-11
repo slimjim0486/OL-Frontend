@@ -146,7 +146,7 @@ const TeacherBillingPage = () => {
   return (
     <TeacherLayout
       title="Plans & Billing"
-      subtitle="Create and preview for free. Upgrade to a seat for unlimited downloads and premium workflows."
+      subtitle="Create and preview for free. Exports are paid per download or included with a seat subscription."
     >
       <Helmet>
         <title>Teacher Pricing | Orbit Learn</title>
@@ -241,7 +241,7 @@ const TeacherBillingPage = () => {
           </div>
 
           <div className="mt-4 text-sm text-teacher-inkLight">
-            Most teachers choose the bundle — it’s just $1 more for everything.
+            Generation and previews are always free. Most teachers choose the bundle — it’s just $1 more for everything.
           </div>
         </div>
 
@@ -342,6 +342,7 @@ const TeacherBillingPage = () => {
                 <ul className="mt-3 space-y-2 text-sm text-teacher-ink">
                   {[
                     'Everything in Teacher',
+                    'Week 2+ calendar planning',
                     'AI grading + batch processing',
                     'Audio class updates',
                     'Advanced analytics + year-end handover PDF',

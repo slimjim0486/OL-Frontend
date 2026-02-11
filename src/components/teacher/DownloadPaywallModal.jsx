@@ -75,6 +75,9 @@ const DownloadPaywallModal = ({
                   <p className="text-sm text-teacher-inkLight mt-1">
                     {contentTitle ? `“${contentTitle}”` : 'Choose a download option'}
                   </p>
+                  <p className="text-xs text-teacher-inkLight mt-2">
+                    Generation and preview are free. Export/download is paid unless you have a seat subscription.
+                  </p>
                 </div>
                 <button
                   onClick={onClose}
@@ -164,7 +167,7 @@ const DownloadPaywallModal = ({
                       Subscription
                     </h3>
                     <p className="text-xs text-teacher-inkLight mt-1">
-                      Download everything, anytime. Upgrade to Pro for grading + audio updates.
+                      Download everything, anytime. Pro also unlocks Week 2+ calendar planning.
                     </p>
                   </div>
                   <div className="text-xs text-teacher-sage font-semibold">Cancel anytime</div>

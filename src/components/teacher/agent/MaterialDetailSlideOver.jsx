@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -121,6 +121,8 @@ const MaterialDetailSlideOver = ({
   const { buildPath } = useLocalizedPath();
   const [diffTab, setDiffTab] = useState('base');
   const [isCreatingFullLesson, setIsCreatingFullLesson] = useState(false);
+  const [isCheckingExistingLesson, setIsCheckingExistingLesson] = useState(false);
+  const [existingFullLessonId, setExistingFullLessonId] = useState(null);
   const [fullLessonProgress, setFullLessonProgress] = useState(null);
   const [fullLessonError, setFullLessonError] = useState('');
 
@@ -137,6 +139,38 @@ const MaterialDetailSlideOver = ({
       ? (material.editedContent || material.content)
       : material.differentiatedContent?.[diffTab];
   }, [diffTab, material]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const checkExistingLesson = async () => {
+      if (!isOpen || !material?.id) {
+        setExistingFullLessonId(null);
+        setIsCheckingExistingLesson(false);
+        return;
+      }
+
+      setIsCheckingExistingLesson(true);
+      setExistingFullLessonId(null);
+
+      try {
+        const response = await teacherAPI.getLessonFromWeeklyMaterial(material.id);
+        if (!cancelled && response?.success && response?.data?.exists && response?.data?.contentId) {
+          setExistingFullLessonId(response.data.contentId);
+        }
+      } catch {
+        if (!cancelled) setExistingFullLessonId(null);
+      } finally {
+        if (!cancelled) setIsCheckingExistingLesson(false);
+      }
+    };
+
+    checkExistingLesson();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, material?.id]);
 
   const normalizeSubjectForGeneration = (subject) => {
     const s = String(subject || '').trim().toUpperCase();
@@ -207,6 +241,12 @@ const MaterialDetailSlideOver = ({
 
   const handleCreateFullLesson = async () => {
     if (!material || isCreatingFullLesson) return;
+
+    if (existingFullLessonId) {
+      navigate(buildPath(`/teacher/content/${existingFullLessonId}`));
+      return;
+    }
+
     setIsCreatingFullLesson(true);
     setFullLessonProgress(null);
     setFullLessonError('');
@@ -255,6 +295,7 @@ const MaterialDetailSlideOver = ({
         throw new Error(saveResponse?.error || 'Failed to save lesson');
       }
 
+      setExistingFullLessonId(saveResponse.data.id);
       navigate(buildPath(`/teacher/content/${saveResponse.data.id}`));
     } catch (err) {
       setFullLessonError(err?.message || 'Failed to create full lesson.');
@@ -375,16 +416,24 @@ const MaterialDetailSlideOver = ({
                 <button
                   type="button"
                   onClick={handleCreateFullLesson}
-                  disabled={isCreatingFullLesson || !material}
+                  disabled={isCreatingFullLesson || isCheckingExistingLesson || !material}
                   className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white border border-indigo-700 text-xs font-semibold hover:bg-indigo-700 transition-colors disabled:opacity-60"
-                  title={t('weeklyPrep.createFullLessonHint', 'Creates a full lesson in My Content for PDF/PPTX export')}
+                  title={
+                    existingFullLessonId
+                      ? t('weeklyPrep.viewFullLessonHint', 'Open the previously generated full lesson')
+                      : t('weeklyPrep.createFullLessonHint', 'Creates a full lesson in My Content for PDF/PPTX export')
+                  }
                 >
-                  {isCreatingFullLesson ? (
+                  {isCheckingExistingLesson || isCreatingFullLesson ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : (
                     <BookOpen className="w-3.5 h-3.5" />
                   )}
-                  {t('weeklyPrep.createFullLesson', 'Create Full Lesson')}
+                  {isCheckingExistingLesson
+                    ? t('weeklyPrep.checkingFullLesson', 'Checking...')
+                    : existingFullLessonId
+                      ? t('weeklyPrep.viewFullLesson', 'View Full Lesson')
+                      : t('weeklyPrep.createFullLesson', 'Create Full Lesson')}
                 </button>
               </div>
 

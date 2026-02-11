@@ -878,6 +878,13 @@ export const teacherAPI = {
   },
 
   /**
+   * Find a lesson already generated from a weekly prep material.
+   */
+  getLessonFromWeeklyMaterial: async (materialId) => {
+    return teacherRequest(`/content/from-weekly-material/${materialId}`, { method: 'GET' });
+  },
+
+  /**
    * Update content
    */
   updateContent: async (contentId, data) => {

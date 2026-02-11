@@ -104,9 +104,12 @@ const AgentChatPage = () => {
       setSessionsLoading(true);
       const res = await agentAPI.getSessions({ limit: 50 });
       const data = res?.data ?? res;
-      setSessions(data?.sessions || []);
+      const nextSessions = data?.sessions || [];
+      setSessions(nextSessions);
+      return nextSessions;
     } catch {
       // fail silently
+      return [];
     } finally {
       setSessionsLoading(false);
     }
@@ -201,38 +204,60 @@ const AgentChatPage = () => {
     }
   }, [agent, autopilotForm, savingAutonomy]);
 
-  // Load or create session (only after onboarding check passes)
+  // Load an existing session (only after onboarding check passes)
   useEffect(() => {
     if (checkingOnboarding) return;
+    let cancelled = false;
+
     const init = async () => {
       setIsLoading(true);
       try {
-        if (sessionId) {
+        const availableSessions = await loadSessions();
+        if (cancelled) return;
+
+        if (!sessionId) {
+          const mostRecentSession = availableSessions?.[0];
+          if (mostRecentSession?.id) {
+            setSession(null);
+            navigate(buildPath(`/teacher/agent/chat/${mostRecentSession.id}`), { replace: true });
+          } else {
+            setSession(null);
+          }
+          return;
+        }
+
+        try {
           const res = await agentAPI.getSession(sessionId);
           const data = res?.data ?? res;
-          setSession(data?.session);
-        } else {
-          const created = await agentAPI.createSession();
-          const data = created?.data ?? created;
-          setSession(data?.session);
-          navigate(buildPath(`/teacher/agent/chat/${data?.session?.id}`), { replace: true });
+          if (!cancelled) {
+            setSession(data?.session || null);
+          }
+        } catch {
+          const fallbackSession = (availableSessions || []).find((s) => s.id !== sessionId) || null;
+          if (fallbackSession?.id) {
+            setSession(null);
+            navigate(buildPath(`/teacher/agent/chat/${fallbackSession.id}`), { replace: true });
+          } else {
+            setSession(null);
+            navigate(buildPath('/teacher/agent/chat'), { replace: true });
+          }
         }
       } catch {
-        // If session load fails, create a new one
-        try {
-          const created = await agentAPI.createSession();
-          const data = created?.data ?? created;
-          setSession(data?.session);
-          navigate(buildPath(`/teacher/agent/chat/${data?.session?.id}`), { replace: true });
-        } catch {
-          // fail silently
+        if (!cancelled) {
+          setSession(null);
         }
       } finally {
-        setIsLoading(false);
+        if (!cancelled) {
+          setIsLoading(false);
+        }
       }
     };
+
     init();
-    loadSessions();
+
+    return () => {
+      cancelled = true;
+    };
   }, [sessionId, navigate, buildPath, loadSessions, checkingOnboarding]);
 
   // Send initial message from dashboard navigation
@@ -388,9 +413,16 @@ const AgentChatPage = () => {
   const handleDeleteSession = async (id) => {
     try {
       await agentAPI.deleteSession(id);
-      setSessions((prev) => prev.filter((s) => s.id !== id));
+      const remainingSessions = (sessions || []).filter((s) => s.id !== id);
+      setSessions(remainingSessions);
       if (session?.id === id) {
-        handleNewSession();
+        setSession(null);
+        const nextSession = remainingSessions[0];
+        if (nextSession?.id) {
+          navigate(buildPath(`/teacher/agent/chat/${nextSession.id}`), { replace: true });
+        } else {
+          navigate(buildPath('/teacher/agent/chat'), { replace: true });
+        }
       }
     } catch {
       // fail silently
@@ -409,7 +441,7 @@ const AgentChatPage = () => {
 
   return (
     <TeacherLayout hideBreadcrumbs noPadding maxWidth="full" hideFooter>
-      <div className="flex h-[calc(100dvh-57px)] overflow-hidden">
+      <div className="flex flex-1 min-h-0 overflow-hidden">
         {/* Desktop sidebar */}
         <div className="hidden lg:block flex-shrink-0">
           <SessionSidebar

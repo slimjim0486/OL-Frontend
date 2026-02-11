@@ -260,7 +260,7 @@ const TeacherLayout = ({
   // ============================================================================
   if (useModernLayout) {
     return (
-      <div className="teacher-portal min-h-screen flex">
+      <div className={`teacher-portal flex ${hideFooter ? 'h-dvh' : 'min-h-screen'}`}>
         {/* Desktop Sidebar - hidden on mobile */}
         <div className="hidden lg:block flex-shrink-0">
           <TeacherSidebar
@@ -297,16 +297,16 @@ const TeacherLayout = ({
           )}
         </AnimatePresence>
 
-        <div className="flex-1 flex flex-col min-h-screen min-w-0">
+        <div className={`flex-1 flex flex-col min-w-0 ${hideFooter ? 'h-full' : 'min-h-screen'}`}>
           {/* Header */}
           <TeacherHeaderBento onMenuToggle={() => setMobileMenuOpen(true)} />
 
           {/* Main Content Area */}
-          <main className={`flex-1 overflow-x-hidden ${hideFooter ? 'overflow-hidden' : 'overflow-y-auto'}`}>
+          <main className={`flex-1 min-h-0 overflow-x-hidden ${hideFooter ? 'overflow-hidden flex flex-col' : 'overflow-y-auto'}`}>
             {!hideFooter && <BackgroundDecorations />}
 
             {/* Content */}
-            <div className={`relative z-10 ${noPadding ? '' : 'px-4 sm:px-6 lg:px-8 py-4 sm:py-6'} ${maxWidthClasses[maxWidth]} mx-auto w-full`}>
+            <div className={`relative z-10 ${noPadding ? '' : 'px-4 sm:px-6 lg:px-8 py-4 sm:py-6'} ${maxWidthClasses[maxWidth]} mx-auto w-full ${hideFooter ? 'flex-1 min-h-0 flex flex-col' : ''}`}>
               <TrialBanner />
               {/* Navigation Bar: Back button + Breadcrumbs */}
               {!hideBreadcrumbs && (

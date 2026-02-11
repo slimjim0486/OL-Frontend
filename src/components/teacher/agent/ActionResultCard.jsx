@@ -21,7 +21,7 @@ const TYPE_CONFIG = {
   weekly_prep: { icon: Calendar, label: 'Weekly Prep', color: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
 };
 
-const ActionResultCard = ({ actionResult, onApprove, onEdit, onRegenerate }) => {
+const ActionResultCard = ({ actionResult, onApprove, onEdit, onRegenerate, onTakeToCalendar }) => {
   const { t } = useTranslation('teacher');
 
   if (!actionResult) return null;
@@ -61,11 +61,17 @@ const ActionResultCard = ({ actionResult, onApprove, onEdit, onRegenerate }) => 
       <div className="flex items-center gap-2 px-4 py-3 border-t border-gray-100 bg-gray-50/30">
         {isWeeklyPrep ? (
           <button
-            onClick={() => onApprove?.(actionResult)}
+            onClick={() => {
+              if (onTakeToCalendar) {
+                onTakeToCalendar(actionResult);
+                return;
+              }
+              onApprove?.(actionResult);
+            }}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-medium hover:bg-indigo-100 transition-colors"
           >
             <Calendar className="w-3.5 h-3.5" />
-            {t('agent.actions.openWeeklyPrep', 'Open Weekly Prep')}
+            {t('agent.chat.takeMeToCalendar', 'Take me to calendar')}
           </button>
         ) : (
           <>

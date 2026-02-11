@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import { Calendar } from 'lucide-react';
 import ActionResultCard from './ActionResultCard';
 import AgentMarkdown from './AgentMarkdown';
 
@@ -21,9 +23,33 @@ const formatRelativeTime = (dateStr) => {
   return `${diffDay}d ago`;
 };
 
-const AgentMessageBubble = ({ message, onApprove, onEdit, onRegenerate }) => {
+const WEEKLY_PLAN_TITLE_RE = /\bweekly\s+plan\b/i;
+const WEEKLY_TABLE_HEADER_RE = /\|\s*day\s*\|\s*topic\s*\|/i;
+const WEEKDAY_SEQUENCE_RE = /\bmon(?:day)?\b[\s\S]{0,600}\btue(?:sday)?\b[\s\S]{0,600}\bwed(?:nesday)?\b[\s\S]{0,600}\bthu(?:rsday)?\b[\s\S]{0,600}\bfri(?:day)?\b/i;
+const LESSON_PLANNER_RE = /tool\s+used:\s*lesson\s+planner/i;
+
+function looksLikeCompletedWeeklyPlan(message) {
+  if (!message || message.role === 'user') return false;
+  if (message?.actionResult?.type === 'weekly_prep') return false;
+
+  const text = String(message.content || '');
+  if (!text.trim()) return false;
+
+  const hasWeeklyPlanHeading = WEEKLY_PLAN_TITLE_RE.test(text);
+  const hasPlanStructure = WEEKLY_TABLE_HEADER_RE.test(text) || WEEKDAY_SEQUENCE_RE.test(text);
+  const mentionsPlanner = LESSON_PLANNER_RE.test(text);
+
+  return (hasWeeklyPlanHeading && hasPlanStructure) || (mentionsPlanner && hasPlanStructure);
+}
+
+const AgentMessageBubble = ({ message, onApprove, onEdit, onRegenerate, onTakeToCalendar }) => {
+  const { t } = useTranslation('teacher');
   const isUser = message.role === 'user';
   const timeLabel = useMemo(() => formatRelativeTime(message.createdAt), [message.createdAt]);
+  const showCalendarShortcut = useMemo(
+    () => Boolean(onTakeToCalendar) && looksLikeCompletedWeeklyPlan(message),
+    [message, onTakeToCalendar]
+  );
 
   return (
     <motion.div
@@ -64,7 +90,18 @@ const AgentMessageBubble = ({ message, onApprove, onEdit, onRegenerate }) => {
             onApprove={onApprove}
             onEdit={onEdit}
             onRegenerate={onRegenerate}
+            onTakeToCalendar={onTakeToCalendar}
           />
+        )}
+
+        {showCalendarShortcut && (
+          <button
+            onClick={() => onTakeToCalendar?.(message.actionResult || null)}
+            className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold hover:bg-indigo-100 transition-colors"
+          >
+            <Calendar className="w-3.5 h-3.5" />
+            {t('agent.chat.takeMeToCalendar', 'Take me to calendar')}
+          </button>
         )}
 
         {/* Timestamp */}

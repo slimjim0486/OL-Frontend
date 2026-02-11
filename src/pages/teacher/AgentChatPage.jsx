@@ -374,17 +374,44 @@ const AgentChatPage = () => {
     void ensureSession();
   }, [ensureSession]);
 
+  const handleTakeToCalendar = useCallback(async (actionResult) => {
+    try {
+      localStorage.setItem('weeklyPrepViewMode', 'calendar');
+    } catch {
+      // ignore
+    }
+
+    const prepId = actionResult?.contentId || actionResult?.content?.prepId;
+    if (prepId) {
+      navigate(buildPath(`/teacher/agent/weekly-prep/${prepId}`));
+      return;
+    }
+
+    try {
+      const res = await agentAPI.getWeeklyPreps({ limit: 1 });
+      const data = res?.data ?? res;
+      const latestPrep =
+        data?.weeklyPreps?.[0] ||
+        data?.preps?.[0] ||
+        data?.items?.[0] ||
+        null;
+      if (latestPrep?.id) {
+        navigate(buildPath(`/teacher/agent/weekly-prep/${latestPrep.id}`));
+        return;
+      }
+    } catch {
+      // ignore
+    }
+
+    navigate(buildPath('/teacher/agent/weekly-prep'));
+  }, [navigate, buildPath]);
+
   const handleApproveAction = async (actionResult) => {
     if (!actionResult) return;
 
     // Weekly prep: primary action is "open"
     if (actionResult.type === 'weekly_prep') {
-      const prepId = actionResult.contentId || actionResult.content?.prepId;
-      if (prepId) {
-        navigate(buildPath(`/teacher/agent/weekly-prep/${prepId}`));
-      } else {
-        navigate(buildPath('/teacher/agent/weekly-prep'));
-      }
+      await handleTakeToCalendar(actionResult);
       return;
     }
 
@@ -670,6 +697,7 @@ const AgentChatPage = () => {
                 onApprove={handleApproveAction}
                 onEdit={handleEditAction}
                 onRegenerate={handleRegenerateAction}
+                onTakeToCalendar={handleTakeToCalendar}
               />
             </div>
           )}

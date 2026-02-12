@@ -136,13 +136,7 @@ const AgentChatInterface = ({
             {/* Weekly planning primary path */}
             <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 justify-center mb-5 w-full max-w-md">
               <button
-                onClick={() => {
-                  if (onPrefillMessage) {
-                    onPrefillMessage('Plan my week');
-                    return;
-                  }
-                  handleSend('Plan my week');
-                }}
+                onClick={() => handleSend('Plan my week')}
                 className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-br from-teacher-chalk to-teacher-chalkLight text-white text-sm font-semibold shadow-sm hover:shadow-md hover:shadow-teacher-chalk/20 transition-all"
               >
                 <Calendar className="w-4 h-4" />

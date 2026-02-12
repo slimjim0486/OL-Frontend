@@ -344,7 +344,9 @@ const AgentChatPage = () => {
         };
       });
 
-      if (shouldAutoNavigateToCalendar(assistantMsg.content)) {
+      const shouldNavigateToCalendar =
+        assistantMsg.actionResult?.type === 'weekly_prep' || shouldAutoNavigateToCalendar(assistantMsg.content);
+      if (shouldNavigateToCalendar) {
         void handleTakeToCalendar(assistantMsg.actionResult || null);
       }
 
@@ -414,6 +416,20 @@ const AgentChatPage = () => {
       }
     } catch {
       // ignore
+    }
+
+    if (actionResult?.type === 'weekly_prep') {
+      try {
+        const res = await agentAPI.createWeeklyPrep();
+        const data = res?.data ?? res;
+        const prepId = data?.prepId;
+        if (prepId) {
+          navigate(buildPath(`/teacher/agent/weekly-prep/${prepId}`));
+          return;
+        }
+      } catch {
+        // ignore
+      }
     }
 
     navigate(buildPath('/teacher/agent/weekly-prep'));

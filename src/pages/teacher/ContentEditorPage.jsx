@@ -256,7 +256,10 @@ const ExportOptionsCard = ({
   onExportPPTX,
   onExportDrive,
 }) => {
-  const canExportPptx = contentType === 'LESSON' || contentType === 'FLASHCARD_DECK';
+  const canExportPptx =
+    contentType === 'LESSON' ||
+    contentType === 'FLASHCARD_DECK' ||
+    contentType === 'WORKSHEET';
   const isCheckingPdf = checkingDownloadAccess && checkingDownloadType === 'pdf';
   const isCheckingPptx = checkingDownloadAccess && checkingDownloadType === 'pptx';
   const isCheckingDrive = checkingDownloadAccess && checkingDownloadType === 'drive';
@@ -1729,6 +1732,7 @@ export default function ContentEditorPage() {
     if (!access) return [];
     const canBundle = access.isSubscriber || access.hasBundle;
     const canPdf = canBundle || access.hasPdf;
+    const canPptx = ['LESSON', 'FLASHCARD_DECK', 'WORKSHEET'].includes(content?.contentType);
     const options = [];
     if (canPdf) {
       options.push({
@@ -1738,13 +1742,15 @@ export default function ContentEditorPage() {
         icon: FileDown,
       });
     }
-    if (canBundle) {
+    if (canBundle && canPptx) {
       options.push({
         id: 'pptx',
         label: 'PowerPoint',
         description: 'Editable .pptx slides',
         icon: Layout,
       });
+    }
+    if (canBundle) {
       options.push({
         id: 'drive',
         label: 'Google Slides',
@@ -1936,6 +1942,15 @@ export default function ContentEditorPage() {
   };
 
   const handleExportPPTX = async () => {
+    const canExportPptxForContent = ['LESSON', 'FLASHCARD_DECK', 'WORKSHEET'].includes(content?.contentType);
+    if (!canExportPptxForContent) {
+      showSuccessNotice(
+        'PowerPoint export is currently available for lessons, worksheets, and flashcard decks.',
+        { duration: 5000 }
+      );
+      return;
+    }
+
     if (exporting) {
       handleExportBackground(exportType);
       return;
@@ -2729,7 +2744,7 @@ export default function ContentEditorPage() {
                       </span>
                       Download PDF
                     </button>
-                    {content?.contentType === 'LESSON' && (
+                    {(content?.contentType === 'LESSON' || content?.contentType === 'FLASHCARD_DECK' || content?.contentType === 'WORKSHEET') && (
                       <button
                         className="mobile-export-item"
                         onClick={() => {

@@ -104,8 +104,11 @@ export default function ExportMenu({
   // This updates synchronously, unlike state which is batched/async
   const isExportingRef = useRef(false);
 
-  // Check if this is a lesson (only lessons can be exported to PPTX)
-  const isLesson = contentType === 'LESSON';
+  // Content types supported by PPTX export route
+  const canExportPptx =
+    contentType === 'LESSON' ||
+    contentType === 'FLASHCARD_DECK' ||
+    contentType === 'WORKSHEET';
 
   // Check Google Drive connection status
   useEffect(() => {
@@ -539,8 +542,8 @@ export default function ExportMenu({
                 )}
               </div>
 
-              {/* PPTX-specific options - only show for lessons */}
-              {isLesson && (
+              {/* PPTX-specific options */}
+              {canExportPptx && (
                 <div className="export-options-section">
                   <span className="export-options-section-title">PowerPoint Settings</span>
                   <div className="export-option-select">
@@ -595,8 +598,8 @@ export default function ExportMenu({
               <span>Download PDF</span>
             </button>
 
-            {/* PowerPoint button - only for lessons */}
-            {isLesson && (
+            {/* PowerPoint button */}
+            {canExportPptx && (
               <button
                 className="export-action-button pptx"
                 onClick={handleExportPPTX}

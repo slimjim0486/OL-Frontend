@@ -68,6 +68,7 @@ const AgentChatPage = () => {
   const [savingAutonomy, setSavingAutonomy] = useState(false);
   const [inputPrefillDraft, setInputPrefillDraft] = useState(null);
   const ensureSessionPromiseRef = useRef(null);
+  const calendarNavigationInFlightRef = useRef(false);
   const [autopilotForm, setAutopilotForm] = useState(() => {
     let tz = 'America/New_York';
     try {
@@ -390,49 +391,55 @@ const AgentChatPage = () => {
   }, [ensureSession]);
 
   const handleTakeToCalendar = useCallback(async (actionResult) => {
+    if (calendarNavigationInFlightRef.current) return;
+    calendarNavigationInFlightRef.current = true;
+
     try {
       localStorage.setItem('weeklyPrepViewMode', 'calendar');
     } catch {
       // ignore
     }
 
-    const prepId = actionResult?.contentId || actionResult?.content?.prepId;
-    if (prepId) {
-      navigate(buildPath(`/teacher/agent/weekly-prep/${prepId}`));
-      return;
-    }
-
     try {
-      const res = await agentAPI.getWeeklyPreps({ limit: 1 });
-      const data = res?.data ?? res;
-      const latestPrep =
-        data?.weeklyPreps?.[0] ||
-        data?.preps?.[0] ||
-        data?.items?.[0] ||
-        null;
-      if (latestPrep?.id) {
-        navigate(buildPath(`/teacher/agent/weekly-prep/${latestPrep.id}`));
+      const prepId = actionResult?.contentId || actionResult?.content?.prepId;
+      if (prepId) {
+        navigate(buildPath(`/teacher/agent/weekly-prep/${prepId}`));
         return;
       }
-    } catch {
-      // ignore
-    }
 
-    if (actionResult?.type === 'weekly_prep') {
       try {
-        const res = await agentAPI.createWeeklyPrep();
+        const res = await agentAPI.getWeeklyPreps({ limit: 1 });
         const data = res?.data ?? res;
-        const prepId = data?.prepId;
-        if (prepId) {
-          navigate(buildPath(`/teacher/agent/weekly-prep/${prepId}`));
+        const latestPrep =
+          data?.weeklyPreps?.[0] ||
+          data?.preps?.[0] ||
+          data?.items?.[0] ||
+          null;
+        if (latestPrep?.id) {
+          navigate(buildPath(`/teacher/agent/weekly-prep/${latestPrep.id}`));
           return;
         }
       } catch {
         // ignore
       }
-    }
 
-    navigate(buildPath('/teacher/agent/weekly-prep'));
+      // If no prep exists yet, create one so "Plan my week" is truly one click to calendar.
+      try {
+        const res = await agentAPI.createWeeklyPrep();
+        const data = res?.data ?? res;
+        const createdPrepId = data?.prepId;
+        if (createdPrepId) {
+          navigate(buildPath(`/teacher/agent/weekly-prep/${createdPrepId}`));
+          return;
+        }
+      } catch {
+        // ignore (fallback below)
+      }
+
+      navigate(buildPath('/teacher/agent/weekly-prep'));
+    } finally {
+      calendarNavigationInFlightRef.current = false;
+    }
   }, [navigate, buildPath]);
 
   const handleApproveAction = async (actionResult) => {
@@ -694,7 +701,9 @@ const AgentChatPage = () => {
                 {t('nav.weeklyPrep', 'Weekly Prep')}
               </button>
               <button
-                onClick={() => handleSendMessage('Plan my week')}
+                onClick={() => {
+                  void handleTakeToCalendar({ type: 'weekly_prep' });
+                }}
                 disabled={isSending}
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gradient-to-br from-teacher-chalk to-teacher-chalkLight text-white text-xs font-semibold shadow-sm hover:shadow-md hover:shadow-teacher-chalk/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
               >
@@ -715,6 +724,9 @@ const AgentChatPage = () => {
                 agent={agent}
                 session={session}
                 onSendMessage={handleSendMessage}
+                onPlanMyWeek={() => {
+                  void handleTakeToCalendar({ type: 'weekly_prep' });
+                }}
                 onPrefillMessage={handlePrefillMessage}
                 prefillDraft={inputPrefillDraft}
                 onOpenWeeklyPrep={() => navigate(buildPath('/teacher/agent/weekly-prep'))}

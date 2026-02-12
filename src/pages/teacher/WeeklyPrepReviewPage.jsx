@@ -555,8 +555,16 @@ const WeeklyPrepReviewPage = () => {
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6">
         <TeacherProRequiredCard
+          eyebrow="Weekly Prep Access"
           title="Week 2+ calendar requires Teacher Pro"
           description="Your first weekly calendar is free. Upgrade to generate and manage Week 2 and beyond."
+          secondaryActionLabel="Compare Plans"
+          highlights={[
+            'Generate and manage calendars for every upcoming week.',
+            'Keep materials, edits, and approvals organized across multiple weeks.',
+            'Open the right week directly from chat without plan limits.',
+          ]}
+          footnote="Instant unlock after checkout. Your first weekly calendar remains free."
         />
       </div>
     );

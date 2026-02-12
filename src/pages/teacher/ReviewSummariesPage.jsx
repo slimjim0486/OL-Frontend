@@ -375,8 +375,15 @@ const ReviewSummariesPage = () => {
     return (
       <div className="max-w-4xl mx-auto px-4 py-6">
         <TeacherProRequiredCard
+          eyebrow="Advanced Analytics"
           title="Advanced Analytics are a Teacher Pro feature"
           description="Upgrade to Teacher Pro to view monthly/yearly reviews and download the year-end handover package."
+          secondaryActionLabel="Compare Plans"
+          highlights={[
+            'Generate monthly and yearly teaching review summaries.',
+            'Download year-end handover packages in one click.',
+            'Track progress and spot trends across your classroom data.',
+          ]}
         />
       </div>
     );

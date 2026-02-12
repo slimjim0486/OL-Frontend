@@ -100,10 +100,7 @@ const TeacherMeetOllieSection = () => {
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black font-display mb-4">
             <span className="text-teacher-ink">{t('landing.meetOllie.headline1', 'Meet ')} </span>
             <span className="text-teacher-gold">{t('landing.meetOllie.headlineHighlight', 'Ollie')}</span>
-            <span className="text-teacher-ink">{t('landing.meetOllie.headline2', '. The First AI Assistant')}</span>
-            <br className="hidden sm:block" />
-            <span className="text-teacher-ink"> {t('landing.meetOllie.headline3', 'That ')}</span>
-            <span className="text-teacher-chalk">{t('landing.meetOllie.headline4', 'Remembers Your Classroom')}</span>
+            <span className="text-teacher-ink">{t('landing.meetOllie.headline2', ', Your Personal Agent')}</span>
           </h2>
 
           <p className="text-base md:text-lg lg:text-xl text-teacher-inkLight max-w-3xl mx-auto">

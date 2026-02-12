@@ -38,8 +38,17 @@ const DAY_OPTIONS = [
   { value: 'SATURDAY', label: 'Saturday' },
 ];
 
-const CALENDAR_NAVIGATION_MESSAGE_RE =
-  /\b(tool\s+used:\s*calendar\s+navigation|i['’`]?m\s+taking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?calendar|taking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?calendar)\b/i;
+const CALENDAR_NAVIGATION_MESSAGE_PATTERNS = [
+  /\btool\s+used:\s*calendar\s+navigation\b/i,
+  /\bi[''`’]?(?:m| am)\s+taking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:calendar|schedule)\b/i,
+  /\btaking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:calendar|schedule)\b/i,
+  /\bi[''`’]?(?:m| am)\s+using\s+the\s+calendar\s+tool\b/i,
+  /\busing\s+the\s+calendar\s+tool\b/i,
+  /\bopening\s+calendar\b/i,
+  /\[\s*opening\s+calendar[^\]]*\]/i,
+  /\bpull(?:ing)?\s+up\s+your\s+(?:calendar|schedule|view)\b/i,
+  /\bget\s+you\s+over\s+to\s+your\s+(?:calendar|schedule)\b/i,
+];
 const PLAN_MY_WEEK_PREFILL = 'Help me plan this week';
 const OPEN_WEEKLY_PREP_NEW_SESSION_PREFILL =
   'Help me plan my week with Ollie first, then open Weekly Prep.';
@@ -47,7 +56,7 @@ const OPEN_WEEKLY_PREP_NEW_SESSION_PREFILL =
 function shouldAutoNavigateToCalendar(content) {
   const text = String(content || '').trim();
   if (!text) return false;
-  return CALENDAR_NAVIGATION_MESSAGE_RE.test(text);
+  return CALENDAR_NAVIGATION_MESSAGE_PATTERNS.some((pattern) => pattern.test(text));
 }
 
 const AgentChatPage = () => {

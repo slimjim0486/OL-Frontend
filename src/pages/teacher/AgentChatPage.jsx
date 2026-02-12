@@ -442,6 +442,32 @@ const AgentChatPage = () => {
     }
   }, [navigate, buildPath]);
 
+  const handleOpenWeeklyPrep = useCallback(async () => {
+    try {
+      localStorage.setItem('weeklyPrepViewMode', 'calendar');
+    } catch {
+      // ignore
+    }
+
+    try {
+      const res = await agentAPI.getWeeklyPreps({ limit: 1 });
+      const data = res?.data ?? res;
+      const latestPrep =
+        data?.weeklyPreps?.[0] ||
+        data?.preps?.[0] ||
+        data?.items?.[0] ||
+        null;
+      if (latestPrep?.id) {
+        navigate(buildPath(`/teacher/agent/weekly-prep/${latestPrep.id}`));
+        return;
+      }
+    } catch {
+      // ignore and fallback
+    }
+
+    navigate(buildPath('/teacher/agent/weekly-prep'));
+  }, [navigate, buildPath]);
+
   const handleApproveAction = async (actionResult) => {
     if (!actionResult) return;
 
@@ -687,14 +713,18 @@ const AgentChatPage = () => {
               </div>
 
               <button
-                onClick={() => navigate(buildPath('/teacher/agent/weekly-prep'))}
+                onClick={() => {
+                  void handleOpenWeeklyPrep();
+                }}
                 className="sm:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-teacher-ink/10 bg-white text-teacher-ink hover:border-teacher-chalk/30 hover:shadow-sm transition-all"
                 aria-label={t('nav.weeklyPrep', 'Weekly Prep')}
               >
                 <Calendar className="w-4 h-4 text-teacher-chalk" />
               </button>
               <button
-                onClick={() => navigate(buildPath('/teacher/agent/weekly-prep'))}
+                onClick={() => {
+                  void handleOpenWeeklyPrep();
+                }}
                 className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-teacher-ink/10 bg-white text-xs font-semibold text-teacher-ink hover:border-teacher-chalk/30 hover:shadow-sm transition-all"
               >
                 <Calendar className="w-4 h-4 text-teacher-chalk" />
@@ -729,7 +759,9 @@ const AgentChatPage = () => {
                 }}
                 onPrefillMessage={handlePrefillMessage}
                 prefillDraft={inputPrefillDraft}
-                onOpenWeeklyPrep={() => navigate(buildPath('/teacher/agent/weekly-prep'))}
+                onOpenWeeklyPrep={() => {
+                  void handleOpenWeeklyPrep();
+                }}
                 isLoading={isSending}
                 showAutonomyPrompt={shouldShowAutonomyPrompt}
                 autonomyOptions={AUTONOMY_OPTIONS}

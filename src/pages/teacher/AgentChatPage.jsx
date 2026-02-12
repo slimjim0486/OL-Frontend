@@ -376,7 +376,9 @@ const AgentChatPage = () => {
         assistantMsg.actionResult?.type === 'weekly_prep' ||
         shouldAutoNavigateToCalendar(rawAssistantMessage);
       if (shouldNavigateToCalendar) {
-        void handleTakeToCalendar(assistantMsg.actionResult || null);
+        void handleTakeToCalendar(assistantMsg.actionResult || null, {
+          preferFreshPrep: forceCalendarRedirect,
+        });
       }
 
       // Update sidebar list immediately (loadSessions will also refresh from server)
@@ -418,7 +420,8 @@ const AgentChatPage = () => {
     void ensureSession();
   }, [ensureSession]);
 
-  const handleTakeToCalendar = useCallback(async (actionResult) => {
+  const handleTakeToCalendar = useCallback(async (actionResult, opts = {}) => {
+    const preferFreshPrep = Boolean(opts?.preferFreshPrep);
     if (calendarNavigationInFlightRef.current) return;
     calendarNavigationInFlightRef.current = true;
 
@@ -435,20 +438,22 @@ const AgentChatPage = () => {
         return;
       }
 
-      try {
-        const res = await agentAPI.getWeeklyPreps({ limit: 1 });
-        const data = res?.data ?? res;
-        const latestPrep =
-          data?.weeklyPreps?.[0] ||
-          data?.preps?.[0] ||
-          data?.items?.[0] ||
-          null;
-        if (latestPrep?.id) {
-          navigate(buildPath(`/teacher/agent/weekly-prep/${latestPrep.id}`));
-          return;
+      if (!preferFreshPrep) {
+        try {
+          const res = await agentAPI.getWeeklyPreps({ limit: 1 });
+          const data = res?.data ?? res;
+          const latestPrep =
+            data?.weeklyPreps?.[0] ||
+            data?.preps?.[0] ||
+            data?.items?.[0] ||
+            null;
+          if (latestPrep?.id) {
+            navigate(buildPath(`/teacher/agent/weekly-prep/${latestPrep.id}`));
+            return;
+          }
+        } catch {
+          // ignore
         }
-      } catch {
-        // ignore
       }
 
       // If no prep exists yet, create one so "Plan my week" is truly one click to calendar.

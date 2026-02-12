@@ -304,6 +304,15 @@ const WeeklyPrepPage = () => {
                           />
                         </div>
                       )}
+                      {prep.status === 'GENERATING' && (
+                        <div className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-teacher-chalk/15 bg-teacher-chalk/8 px-2 py-1 text-[11px] text-teacher-chalk/90">
+                          <Clock className="w-3.5 h-3.5" />
+                          {t(
+                            'weeklyPrep.generatingCanLeaveShort',
+                            'You can leave now. We will email you when this week is ready.'
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <span className="text-xs text-teacher-ink/30 font-medium hidden sm:block">

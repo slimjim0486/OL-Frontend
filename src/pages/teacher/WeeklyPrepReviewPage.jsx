@@ -10,6 +10,8 @@ import {
   Volume2,
   X,
   Save,
+  Mail,
+  Briefcase,
 } from 'lucide-react';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import agentAPI from '../../services/api/agentAPI';
@@ -709,6 +711,50 @@ const WeeklyPrepReviewPage = () => {
         <ViewModeToggle value={viewMode} onChange={setViewMode} />
       </motion.div>
 
+      {prep.status === 'GENERATING' && (
+        <motion.div
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-4 relative overflow-hidden rounded-2xl border border-teacher-chalk/20 bg-gradient-to-r from-teacher-chalk/10 via-teacher-sage/10 to-teacher-gold/10 px-4 py-4 sm:px-5"
+        >
+          <div className="absolute -right-10 -top-10 w-28 h-28 rounded-full bg-white/30 blur-2xl pointer-events-none" />
+          <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-white/90 border border-teacher-chalk/15 flex items-center justify-center shadow-sm">
+                <Loader2 className="w-5 h-5 text-teacher-chalk animate-spin" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-teacher-ink">
+                  {t(
+                    'weeklyPrep.backgroundNotice.title',
+                    'Ollie is generating your full week in the background'
+                  )}
+                </p>
+                <p className="text-xs sm:text-sm text-teacher-ink/70 mt-0.5">
+                  {t(
+                    'weeklyPrep.backgroundNotice.body',
+                    'You can leave now and come back later. We will email you as soon as your lessons are ready to review.'
+                  )}
+                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] sm:text-xs">
+                  <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-white/85 border border-teacher-ink/8 text-teacher-ink/70">
+                    <Mail className="w-3.5 h-3.5 text-teacher-chalk" />
+                    {t('weeklyPrep.backgroundNotice.emailPill', 'Email notification when ready')}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <button
+              onClick={() => navigate(buildPath('/teacher/dashboard'))}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-teacher-chalk border border-teacher-chalk/20 text-xs sm:text-sm font-semibold hover:bg-teacher-chalk/5 transition-colors w-full sm:w-auto"
+            >
+              <Briefcase className="w-4 h-4" />
+              {t('weeklyPrep.backgroundNotice.cta', 'Continue working')}
+            </button>
+          </div>
+        </motion.div>
+      )}
+
       {(pendingApprovalCount > 0 || finalizeError) && (
         <div className={`mb-4 rounded-xl border px-4 py-3 text-sm whitespace-pre-wrap ${
           finalizeError
@@ -912,7 +958,7 @@ const WeeklyPrepReviewPage = () => {
             {t('weeklyPrep.generatingTitle', 'Planning your week...')}
           </h3>
           <p className="text-sm text-teacher-ink/50">
-            {t('weeklyPrep.generatingDescription', 'This usually takes 2-3 minutes. Materials will appear as they are generated.')}
+            {t('weeklyPrep.generatingDescription', 'This usually takes 2-3 minutes. You can leave this page and we will email you when everything is ready.')}
           </p>
         </motion.div>
       )}

@@ -27,6 +27,97 @@ const DAY_TABS = [
   { key: 4, label: 'Fri' },
 ];
 
+const toDisplayLabel = (key) => {
+  const raw = String(key || '').trim();
+  if (!raw) return '';
+  const spaced = raw
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+};
+
+const indentBlock = (text, spaces = 2) =>
+  String(text || '')
+    .split('\n')
+    .map((line) => (line ? `${' '.repeat(spaces)}${line}` : line))
+    .join('\n');
+
+const formatStructuredContentForEditing = (value) => {
+  if (value == null) return '';
+  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+    return String(value);
+  }
+
+  if (Array.isArray(value)) {
+    return value
+      .map((item, index) => {
+        const rendered = formatStructuredContentForEditing(item);
+        if (!rendered) return '';
+        if (item == null || typeof item !== 'object') {
+          return `- ${rendered}`;
+        }
+
+        const heading =
+          toDisplayLabel(item.title) ||
+          toDisplayLabel(item.term) ||
+          toDisplayLabel(item.name) ||
+          `Item ${index + 1}`;
+
+        return `- ${heading}\n${indentBlock(rendered, 2)}`;
+      })
+      .filter(Boolean)
+      .join('\n');
+  }
+
+  const lines = Object.entries(value)
+    .map(([key, entryValue]) => {
+      const rendered = formatStructuredContentForEditing(entryValue);
+      if (!rendered) return '';
+
+      const label = toDisplayLabel(key);
+      if (entryValue == null || typeof entryValue !== 'object') {
+        return `${label}: ${rendered}`;
+      }
+
+      return `${label}:\n${indentBlock(rendered, 2)}`;
+    })
+    .filter(Boolean);
+
+  return lines.join('\n\n');
+};
+
+const materialContentToEditText = (content) => {
+  if (content == null) return '';
+  if (typeof content === 'string') return content;
+
+  const formatted = formatStructuredContentForEditing(content);
+  if (formatted) return formatted;
+
+  try {
+    return JSON.stringify(content, null, 2);
+  } catch {
+    return String(content);
+  }
+};
+
+const maybeParseJsonDraft = (text) => {
+  const raw = String(text || '');
+  const trimmed = raw.trim();
+  const looksLikeJson =
+    (trimmed.startsWith('{') && trimmed.endsWith('}')) ||
+    (trimmed.startsWith('[') && trimmed.endsWith(']'));
+
+  if (!looksLikeJson) return raw;
+
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    return raw;
+  }
+};
+
 const WeeklyPrepReviewPage = () => {
   const { t } = useTranslation('teacher');
   const { id } = useParams();
@@ -247,15 +338,7 @@ const WeeklyPrepReviewPage = () => {
     setEditNotes(material.teacherNotes || '');
 
     const base = material.editedContent || material.content;
-    if (typeof base === 'string') {
-      setEditText(base);
-    } else {
-      try {
-        setEditText(JSON.stringify(base ?? {}, null, 2));
-      } catch {
-        setEditText(String(base ?? ''));
-      }
-    }
+    setEditText(materialContentToEditText(base));
   };
 
   const handleRegenerate = async (materialId) => {
@@ -322,13 +405,7 @@ const WeeklyPrepReviewPage = () => {
     setIsSavingEdit(true);
     setEditError('');
     try {
-      const original = editingMaterial.content;
-      let editedContent = editText;
-
-      // If the original was structured JSON, require valid JSON to preserve structure.
-      if (original && typeof original === 'object') {
-        editedContent = JSON.parse(editText);
-      }
+      const editedContent = maybeParseJsonDraft(editText);
 
       await agentAPI.updateMaterial(id, editingMaterial.id, {
         editedContent,
@@ -359,7 +436,7 @@ const WeeklyPrepReviewPage = () => {
       setEditError(
         typeof err?.message === 'string'
           ? err.message
-          : t('weeklyPrep.editError', 'Could not save edits. If this is JSON, make sure it is valid.')
+          : t('weeklyPrep.editError', 'Could not save edits. Please try again.')
       );
     } finally {
       setIsSavingEdit(false);
@@ -527,15 +604,15 @@ const WeeklyPrepReviewPage = () => {
             <div className="p-5 space-y-3">
               <div className="text-xs text-teacher-ink/40">
                 {typeof editingMaterial.content === 'object'
-                  ? t('weeklyPrep.editJsonHint', 'Editing structured content. Keep valid JSON.')
+                  ? t('weeklyPrep.editStructuredHint', 'Editing structured content in plain text mode. You do not need JSON.')
                   : t('weeklyPrep.editTextHint', 'Edit the text below.')}
               </div>
 
               <textarea
                 value={editText}
                 onChange={(e) => setEditText(e.target.value)}
-                rows={14}
-                className="w-full px-3 py-2 rounded-xl border border-teacher-ink/10 font-mono text-xs text-teacher-ink bg-teacher-cream/30 focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
+                rows={16}
+                className="w-full px-3 py-2 rounded-xl border border-teacher-ink/10 text-sm leading-relaxed text-teacher-ink bg-teacher-cream/30 focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
               />
 
               <div>

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { teacherAPI } from '../../services/api/teacherAPI';
@@ -823,6 +823,15 @@ const gradeLevelOptions = [
   'K', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'
 ];
 
+const WEEKLY_PREP_MATERIAL_MARKER_RE = /weekly_prep_material_id:([0-9a-f-]+)/i;
+
+const extractWeeklyPrepMaterialId = (extractedText) => {
+  const markerSource = String(extractedText || '');
+  if (!markerSource) return null;
+  const match = markerSource.match(WEEKLY_PREP_MATERIAL_MARKER_RE);
+  return match?.[1] || null;
+};
+
 /**
  * Detect if user is on a mobile device
  */
@@ -1209,6 +1218,11 @@ export default function ContentEditorPage() {
   const [checkingExports, setCheckingExports] = useState(true);
 
   const { notifyDownload } = useDownloadNotificationContext();
+  const weeklyPrepMaterialId = useMemo(
+    () => extractWeeklyPrepMaterialId(content?.extractedText),
+    [content?.extractedText]
+  );
+  const isWeeklyPrepLinkedLesson = Boolean(weeklyPrepMaterialId) && content?.contentType === 'LESSON';
 
   // Detect mobile viewport
   useEffect(() => {
@@ -1412,6 +1426,31 @@ export default function ContentEditorPage() {
       }
     } catch (err) {
       setError(err.message || 'Failed to update status');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleApproveLesson = async () => {
+    try {
+      setSaving(true);
+      setError(null);
+
+      const response = isWeeklyPrepLinkedLesson
+        ? await teacherAPI.approveWeeklyPrepLesson(id)
+        : await teacherAPI.updateContentStatus(id, 'PUBLISHED');
+
+      if (response.success) {
+        setContent(response.data);
+        showSuccessNotice(
+          isWeeklyPrepLinkedLesson
+            ? 'Lesson approved and synced to Weekly Prep!'
+            : 'Content published successfully!',
+          { duration: 3000 }
+        );
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to approve lesson');
     } finally {
       setSaving(false);
     }
@@ -2571,11 +2610,11 @@ export default function ContentEditorPage() {
         <div style={styles.statusActions} className="content-editor-status-actions">
           {content.status === 'DRAFT' && (
             <button
-              onClick={() => setShareModalOpen(true)}
+              onClick={isWeeklyPrepLinkedLesson ? handleApproveLesson : () => setShareModalOpen(true)}
               style={styles.publishButton}
               disabled={saving}
             >
-              Publish
+              {isWeeklyPrepLinkedLesson ? 'Approve' : 'Publish'}
             </button>
           )}
           {content.status === 'PUBLISHED' && (

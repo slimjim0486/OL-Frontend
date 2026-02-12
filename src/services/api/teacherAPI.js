@@ -930,6 +930,16 @@ export const teacherAPI = {
     });
   },
 
+  /**
+   * Approve lesson content that originated from a weekly prep material.
+   * This syncs approval back to weekly prep and publishes the lesson content.
+   */
+  approveWeeklyPrepLesson: async (contentId) => {
+    return teacherRequest(`/content/${contentId}/approve-weekly-prep`, {
+      method: 'POST',
+    });
+  },
+
   // ============================================
   // CONTENT SHARING HUB
   // ============================================

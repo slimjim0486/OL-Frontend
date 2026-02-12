@@ -42,13 +42,16 @@ const CALENDAR_NAVIGATION_MESSAGE_PATTERNS = [
   /\btool\s+used:\s*calendar\s+navigation\b/i,
   /\bi[''`’]?(?:m| am)\s+taking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:calendar|schedule)\b/i,
   /\btaking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:calendar|schedule)\b/i,
+  /\bi[''`’]?(?:m| am)\s+heading\s+there\s+now\b/i,
   /\bi[''`’]?(?:m| am)\s+using\s+the\s+calendar\s+tool\b/i,
   /\busing\s+the\s+calendar\s+tool\b/i,
-  /\bopening\s+calendar\b/i,
-  /\[\s*opening\s+calendar[^\]]*\]/i,
+  /\bopening\s+(?:your\s+)?calendar\b/i,
+  /\[\s*opening\s+(?:your\s+)?calendar[^\]]*\]/i,
   /\bpull(?:ing)?\s+up\s+your\s+(?:calendar|schedule|view)\b/i,
   /\bget\s+you\s+over\s+to\s+your\s+(?:calendar|schedule)\b/i,
 ];
+const CALENDAR_REDIRECT_USER_INTENT_RE =
+  /\b(?:take\s+me\s+to|go\s+to|open|show\s+me)\s+(?:my|the)?\s*(?:weekly\s+prep\s*)?(?:calendar|schedule)\b/i;
 const PLAN_MY_WEEK_PREFILL = 'Help me plan this week';
 const OPEN_WEEKLY_PREP_NEW_SESSION_PREFILL =
   'Help me plan my week with Ollie first, then open Weekly Prep.';
@@ -57,6 +60,12 @@ function shouldAutoNavigateToCalendar(content) {
   const text = String(content || '').trim();
   if (!text) return false;
   return CALENDAR_NAVIGATION_MESSAGE_PATTERNS.some((pattern) => pattern.test(text));
+}
+
+function isDirectCalendarRedirectRequest(content) {
+  const text = String(content || '').trim();
+  if (!text) return false;
+  return CALENDAR_REDIRECT_USER_INTENT_RE.test(text);
 }
 
 const AgentChatPage = () => {
@@ -323,12 +332,14 @@ const AgentChatPage = () => {
   }, [session?.id, location.state?.initialMessage]);
 
   const handleSendMessage = async (content) => {
-    if (isSending) return;
+    const normalizedContent = String(content || '').trim();
+    if (isSending || !normalizedContent) return;
+    const forceCalendarRedirect = isDirectCalendarRedirectRequest(normalizedContent);
     const activeSession = await ensureSession();
     if (!activeSession?.id) return;
 
     // Optimistic user message
-    const userMsg = { id: `tmp-${Date.now()}`, role: 'user', content, createdAt: new Date().toISOString() };
+    const userMsg = { id: `tmp-${Date.now()}`, role: 'user', content: normalizedContent, createdAt: new Date().toISOString() };
     setSession((prev) => {
       const base = prev?.id === activeSession.id ? prev : activeSession;
       return {
@@ -339,12 +350,15 @@ const AgentChatPage = () => {
     setIsSending(true);
 
     try {
-      const res = await agentAPI.sendMessage(activeSession.id, content);
+      const res = await agentAPI.sendMessage(activeSession.id, normalizedContent);
       const data = res?.data ?? res;
+      const rawAssistantMessage = data.message || 'Got it!';
       const assistantMsg = {
         id: data.messageId || `assistant-${Date.now()}`,
         role: 'assistant',
-        content: data.message || 'Got it!',
+        content: forceCalendarRedirect
+          ? t('agent.chat.calendarRedirecting', 'Opening your calendar now.')
+          : rawAssistantMessage,
         actionResult: data.actionResult,
         createdAt: new Date().toISOString(),
       };
@@ -358,7 +372,9 @@ const AgentChatPage = () => {
       });
 
       const shouldNavigateToCalendar =
-        assistantMsg.actionResult?.type === 'weekly_prep' || shouldAutoNavigateToCalendar(assistantMsg.content);
+        forceCalendarRedirect ||
+        assistantMsg.actionResult?.type === 'weekly_prep' ||
+        shouldAutoNavigateToCalendar(rawAssistantMessage);
       if (shouldNavigateToCalendar) {
         void handleTakeToCalendar(assistantMsg.actionResult || null);
       }
@@ -370,7 +386,7 @@ const AgentChatPage = () => {
         );
       }
       loadSessions();
-      if (String(content || '').trim().toLowerCase().startsWith('/mode')) {
+      if (normalizedContent.toLowerCase().startsWith('/mode')) {
         refreshAgent();
       }
     } catch {

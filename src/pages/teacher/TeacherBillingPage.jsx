@@ -16,10 +16,8 @@ import {
 const PRICING = {
   pdf: 199,
   bundle: 299,
-  teacher_monthly: 1499,
-  teacher_annual: 11988,
-  pro_monthly: 2999,
-  pro_annual: 23988,
+  unlimited_monthly: 1499,
+  unlimited_annual: 11988,
 };
 
 const formatPrice = (cents) => `$${(cents / 100).toFixed(2)}`;
@@ -34,7 +32,7 @@ const faqSchema = {
       "name": "How much does Orbit Learn for Teachers cost?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Orbit Learn is free to generate and preview unlimited lessons. Downloads are paid: $1.99 for a lesson PDF or $2.99 for the full bundle. Teacher Seat is $14.99/month or $119.88/year. Teacher Pro Seat is $29.99/month or $239.88/year."
+        "text": "Orbit Learn is free to generate and preview unlimited lessons. Downloads are paid: $1.99 for a lesson PDF or $2.99 for the full bundle. Teacher Unlimited is $14.99/month or $119.88/year and includes unlimited downloads plus Week 2+ calendar planning."
       }
     },
     {
@@ -47,10 +45,10 @@ const faqSchema = {
     },
     {
       "@type": "Question",
-      "name": "When should I choose a Teacher Seat?",
+      "name": "When should I choose Teacher Unlimited?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "If you download five or more lessons in a month, Teacher Seat is the better value. Five bundles cost $14.95, which is essentially the same as $14.99/month."
+        "text": "If you download five or more lessons in a month, Teacher Unlimited is the better value. Five bundles cost $14.95, which is essentially the same as $14.99/month, and Unlimited also unlocks Week 2+ calendar planning."
       }
     },
     {
@@ -96,11 +94,9 @@ const TeacherBillingPage = () => {
     : null;
   const isAnnual = Boolean(subscriptionInfo?.isAnnual);
 
-  const planLabel = currentTier === 'PROFESSIONAL'
-    ? 'Teacher Pro Seat'
-    : currentTier === 'BASIC'
-      ? 'Teacher Seat'
-      : 'Free to Create';
+  const planLabel = currentTier === 'PROFESSIONAL' || currentTier === 'BASIC'
+    ? 'Teacher Unlimited'
+    : 'Free to Create';
 
   const handleSubscribe = async (tierOrPlan, maybePlan) => {
     setLoading(true);
@@ -146,7 +142,7 @@ const TeacherBillingPage = () => {
   return (
     <TeacherLayout
       title="Plans & Billing"
-      subtitle="Create and preview for free. Exports are paid per download or included with a seat subscription."
+      subtitle="Create and preview for free. Exports are paid per download or included with Teacher Unlimited."
     >
       <Helmet>
         <title>Teacher Pricing | Orbit Learn</title>
@@ -185,24 +181,14 @@ const TeacherBillingPage = () => {
                 Manage Billing
               </button>
             ) : (
-              <>
-                <button
-                  onClick={() => handleSubscribe('BASIC', 'monthly')}
-                  disabled={loading}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teacher-chalk text-white font-semibold hover:shadow-md transition"
-                >
-                  <Sparkles className="w-4 h-4" />
-                  Start Teacher Seat
-                </button>
-                <button
-                  onClick={() => handleSubscribe('PROFESSIONAL', 'monthly')}
-                  disabled={loading}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teacher-gold text-teacher-ink font-semibold hover:shadow-md transition"
-                >
-                  <Sparkles className="w-4 h-4" />
-                  Start Teacher Pro Seat
-                </button>
-              </>
+              <button
+                onClick={() => handleSubscribe('BASIC', 'monthly')}
+                disabled={loading}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teacher-chalk text-white font-semibold hover:shadow-md transition"
+              >
+                <Sparkles className="w-4 h-4" />
+                Start Teacher Unlimited
+              </button>
             )}
           </div>
         </div>
@@ -252,8 +238,8 @@ const TeacherBillingPage = () => {
               <Package className="w-5 h-5 text-teacher-chalk" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-teacher-ink">Subscriptions</h3>
-              <p className="text-sm text-teacher-inkLight">Seat subscriptions with unlimited downloads and optional Pro workflows</p>
+              <h3 className="text-lg font-bold text-teacher-ink">Teacher Unlimited</h3>
+              <p className="text-sm text-teacher-inkLight">Unlock Week 2+ calendar planning and unlimited downloads</p>
             </div>
           </div>
 
@@ -263,14 +249,13 @@ const TeacherBillingPage = () => {
             </div>
           ) : (
             <div className="space-y-4">
-              {/* Teacher */}
               <div className="p-4 rounded-xl border border-teacher-ink/10">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <div className="font-semibold text-teacher-ink">Teacher Seat</div>
-                    <div className="text-xs text-teacher-inkLight">Unlimited downloads</div>
+                    <div className="font-semibold text-teacher-ink">Teacher Unlimited</div>
+                    <div className="text-xs text-teacher-inkLight">Week 2+ calendar + unlimited downloads</div>
                   </div>
-                  <div className="text-sm font-bold text-teacher-ink">{formatPrice(PRICING.teacher_monthly)}/mo</div>
+                  <div className="text-sm font-bold text-teacher-ink">{formatPrice(PRICING.unlimited_monthly)}/mo</div>
                 </div>
 
                 <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -280,7 +265,7 @@ const TeacherBillingPage = () => {
                     className="flex flex-col items-start gap-1 p-4 rounded-xl border border-teacher-ink/10 hover:border-teacher-ink/30 transition"
                   >
                     <span className="text-xs text-teacher-inkLight">Monthly</span>
-                    <span className="text-lg font-bold text-teacher-ink">{formatPrice(PRICING.teacher_monthly)}/mo</span>
+                    <span className="text-lg font-bold text-teacher-ink">{formatPrice(PRICING.unlimited_monthly)}/mo</span>
                   </button>
                   <button
                     onClick={() => handleSubscribe('BASIC', 'annual')}
@@ -289,13 +274,14 @@ const TeacherBillingPage = () => {
                   >
                     <span className="absolute -top-2 right-3 text-[10px] font-bold bg-teacher-chalk text-white px-2 py-0.5 rounded-full">Save 33%</span>
                     <span className="text-xs text-teacher-inkLight">Annual</span>
-                    <span className="text-lg font-bold text-teacher-ink">{formatPrice(PRICING.teacher_annual)}/yr</span>
+                    <span className="text-lg font-bold text-teacher-ink">{formatPrice(PRICING.unlimited_annual)}/yr</span>
                     <span className="text-[11px] text-teacher-inkLight">$9.99/mo equivalent</span>
                   </button>
                 </div>
 
                 <ul className="mt-3 space-y-2 text-sm text-teacher-ink">
                   {[
+                    'Week 2+ weekly calendar planning',
                     'Unlimited downloads (all formats)',
                     'All answer keys + infographics',
                     'Google Slides + PowerPoint exports',
@@ -308,56 +294,9 @@ const TeacherBillingPage = () => {
                 </ul>
               </div>
 
-              {/* Teacher Pro */}
-              <div className="p-4 rounded-xl border border-teacher-gold/40 bg-teacher-gold/5">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <div className="font-semibold text-teacher-ink">Teacher Pro Seat</div>
-                    <div className="text-xs text-teacher-inkLight">Pro features for grading + analytics</div>
-                  </div>
-                  <div className="text-sm font-bold text-teacher-ink">{formatPrice(PRICING.pro_monthly)}/mo</div>
-                </div>
-
-                <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <button
-                    onClick={() => handleSubscribe('PROFESSIONAL', 'monthly')}
-                    disabled={loading}
-                    className="flex flex-col items-start gap-1 p-4 rounded-xl border border-teacher-ink/10 hover:border-teacher-ink/30 bg-white transition"
-                  >
-                    <span className="text-xs text-teacher-inkLight">Monthly</span>
-                    <span className="text-lg font-bold text-teacher-ink">{formatPrice(PRICING.pro_monthly)}/mo</span>
-                  </button>
-                  <button
-                    onClick={() => handleSubscribe('PROFESSIONAL', 'annual')}
-                    disabled={loading}
-                    className="relative flex flex-col items-start gap-1 p-4 rounded-xl border border-teacher-ink/10 hover:border-teacher-ink/30 bg-white transition"
-                  >
-                    <span className="absolute -top-2 right-3 text-[10px] font-bold bg-teacher-chalk text-white px-2 py-0.5 rounded-full">Save 33%</span>
-                    <span className="text-xs text-teacher-inkLight">Annual</span>
-                    <span className="text-lg font-bold text-teacher-ink">{formatPrice(PRICING.pro_annual)}/yr</span>
-                    <span className="text-[11px] text-teacher-inkLight">$19.99/mo equivalent</span>
-                  </button>
-                </div>
-
-                <ul className="mt-3 space-y-2 text-sm text-teacher-ink">
-                  {[
-                    'Everything in Teacher',
-                    'Week 2+ calendar planning',
-                    'AI grading + batch processing',
-                    'Audio class updates',
-                    'Advanced analytics + year-end handover PDF',
-                  ].map((item) => (
-                    <li key={item} className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-teacher-sage" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
               <div className="text-sm text-teacher-inkLight">
                 <Calendar className="inline w-4 h-4 mr-2 text-teacher-inkLight" />
-                After 5 bundles, Teacher is the better deal.
+                After 5 bundles, Teacher Unlimited is the better deal.
               </div>
             </div>
           )}
@@ -373,7 +312,7 @@ const TeacherBillingPage = () => {
           <div>
             <h4 className="text-lg font-semibold text-teacher-ink">Simple, transparent pricing</h4>
             <p className="text-sm text-teacher-inkLight mt-1">
-              Generate and preview as much as you want for free. When you’re ready to export, choose a one-time download or a teacher seat.
+              Generate and preview as much as you want for free. When you’re ready to export, choose a one-time download or start Teacher Unlimited.
             </p>
           </div>
         </div>

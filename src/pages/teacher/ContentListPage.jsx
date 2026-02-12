@@ -507,6 +507,17 @@ const ContentListPage = () => {
                     </p>
                   )}
 
+                  {item.contentType === 'LESSON' && item.weeklyPrep && (
+                    <div className="flex flex-wrap items-center gap-1.5 mb-3">
+                      <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] sm:text-xs font-medium bg-teacher-plum/10 text-teacher-plum">
+                        Week #{item.weeklyPrep.weekNumber}
+                      </span>
+                      <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] sm:text-xs font-medium bg-teacher-chalk/10 text-teacher-chalk">
+                        {item.weeklyPrep.dayLabel}
+                      </span>
+                    </div>
+                  )}
+
                   <div className="flex items-center justify-between text-[10px] sm:text-xs text-teacher-inkLight/70">
                     <span className={`font-medium ${typeConfig.textClass}`}>{t(`content.types.${item.contentType}`)}</span>
                     <span>{t('content.updated', { date: formatDate(item.updatedAt) })}</span>

@@ -6,12 +6,13 @@ import { teacherAPI } from '../../services/api/teacherAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 
 export default function TeacherProRequiredCard({
-  title = 'Teacher Pro required',
-  description = 'Upgrade to Teacher Pro to unlock this feature.',
-  eyebrow = 'Teacher Pro Unlock',
+  title = 'Teacher Unlimited required',
+  description = 'Upgrade to Teacher Unlimited to unlock this feature.',
+  eyebrow = 'Teacher Unlimited',
   highlights = [],
   secondaryActionLabel = 'View Plans',
   footnote = 'Secure checkout. Instant unlock after upgrade.',
+  checkoutTier = 'BASIC',
 }) {
   const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
@@ -26,7 +27,7 @@ export default function TeacherProRequiredCard({
   const featureList = useMemo(() => {
     if (Array.isArray(highlights) && highlights.length > 0) return highlights;
     return [
-      'Unlock this feature immediately with Teacher Pro.',
+      'Unlock this feature immediately with Teacher Unlimited.',
       'Keep your planning workflow in one place, without interruptions.',
       'Cancel anytime from billing settings.',
     ];
@@ -54,7 +55,12 @@ export default function TeacherProRequiredCard({
     setError(null);
     try {
       const redirectUrl = window.location.href;
-      const response = await teacherAPI.createTeacherProCheckout('monthly', redirectUrl, redirectUrl);
+      const response = await teacherAPI.createTeacherCheckout(
+        checkoutTier,
+        'monthly',
+        redirectUrl,
+        redirectUrl
+      );
       const url = response?.data?.url || response?.url;
       if (url) {
         window.location.href = url;
@@ -137,7 +143,7 @@ export default function TeacherProRequiredCard({
                   disabled={loading}
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-teacher-gold text-teacher-ink font-semibold hover:shadow-md transition disabled:opacity-50"
                 >
-                  {loading ? 'Opening checkout...' : 'Start Teacher Pro'}
+                  {loading ? 'Opening checkout...' : 'Start Teacher Unlimited'}
                 </button>
               )}
             </div>

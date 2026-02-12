@@ -121,6 +121,9 @@ const maybeParseJsonDraft = (text) => {
   }
 };
 
+const isTierGateError = (err) =>
+  err?.code === 'PRO_REQUIRED' || err?.code === 'SUBSCRIPTION_REQUIRED';
+
 const WeeklyPrepReviewPage = () => {
   const { t } = useTranslation('teacher');
   const { id } = useParams();
@@ -162,7 +165,7 @@ const WeeklyPrepReviewPage = () => {
       setPrep(data.prep);
       setCalendarProRequired(false);
     } catch (err) {
-      if (err?.code === 'PRO_REQUIRED') {
+      if (isTierGateError(err)) {
         setCalendarProRequired(true);
         return;
       }
@@ -190,7 +193,7 @@ const WeeklyPrepReviewPage = () => {
             loadPrep(); // Reload full data when done
           }
         } catch (err) {
-          if (err?.code === 'PRO_REQUIRED') {
+          if (isTierGateError(err)) {
             setCalendarProRequired(true);
           }
           // ignore poll errors
@@ -286,7 +289,7 @@ const WeeklyPrepReviewPage = () => {
       });
       await loadPrep();
     } catch (err) {
-      if (err?.code === 'PRO_REQUIRED') {
+      if (isTierGateError(err)) {
         setCalendarProRequired(true);
         return;
       }
@@ -324,7 +327,7 @@ const WeeklyPrepReviewPage = () => {
         };
       });
     } catch (err) {
-      if (err?.code === 'PRO_REQUIRED') {
+      if (isTierGateError(err)) {
         setCalendarProRequired(true);
         return;
       }
@@ -432,7 +435,7 @@ const WeeklyPrepReviewPage = () => {
       });
       closeEditor();
     } catch (err) {
-      if (err?.code === 'PRO_REQUIRED') {
+      if (isTierGateError(err)) {
         setCalendarProRequired(true);
         return;
       }
@@ -453,7 +456,7 @@ const WeeklyPrepReviewPage = () => {
       await agentAPI.approveAllMaterials(id);
       await loadPrep();
     } catch (err) {
-      if (err?.code === 'PRO_REQUIRED') {
+      if (isTierGateError(err)) {
         setCalendarProRequired(true);
         return;
       }
@@ -498,7 +501,7 @@ const WeeklyPrepReviewPage = () => {
       await agentAPI.finalizeWeeklyPrep(id);
       await loadPrep();
     } catch (err) {
-      if (err?.code === 'PRO_REQUIRED') {
+      if (isTierGateError(err)) {
         setCalendarProRequired(true);
         return;
       }
@@ -533,7 +536,7 @@ const WeeklyPrepReviewPage = () => {
       await agentAPI.generateWeeklyPrepAudio(id);
       await loadPrep();
     } catch (err) {
-      if (err?.code === 'PRO_REQUIRED') {
+      if (isTierGateError(err)) {
         setAudioProRequired(true);
         return;
       }
@@ -556,8 +559,9 @@ const WeeklyPrepReviewPage = () => {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6">
         <TeacherProRequiredCard
           eyebrow="Weekly Prep Access"
-          title="Week 2+ calendar requires Teacher Pro"
+          title="Week 2+ calendar requires Teacher Unlimited"
           description="Your first weekly calendar is free. Upgrade to generate and manage Week 2 and beyond."
+          checkoutTier="BASIC"
           secondaryActionLabel="Compare Plans"
           highlights={[
             'Generate and manage calendars for every upcoming week.',
@@ -838,7 +842,7 @@ const WeeklyPrepReviewPage = () => {
           {audioProRequired && (
             <div className="mt-3 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm flex items-center justify-between gap-3">
               <span>
-                Teacher Pro is required to generate parent audio updates.
+                Teacher Unlimited is required to generate parent audio updates.
               </span>
               <button
                 onClick={() => navigate(buildPath('/teacher/billing'))}

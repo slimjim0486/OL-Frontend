@@ -20,6 +20,9 @@ import {
 import agentAPI from '../../services/api/agentAPI';
 import TeacherProRequiredCard from '../../components/teacher/TeacherProRequiredCard';
 
+const isTierGateError = (err) =>
+  err?.code === 'PRO_REQUIRED' || err?.code === 'SUBSCRIPTION_REQUIRED';
+
 // ============================================
 // Review Card (Timeline item)
 // ============================================
@@ -289,7 +292,7 @@ const ReviewSummariesPage = () => {
       const data = res?.data ?? res;
       setReviews(data.reviews || []);
     } catch (err) {
-      if (err?.code === 'PRO_REQUIRED') {
+      if (isTierGateError(err)) {
         setProRequired(true);
       } else {
         console.error('Failed to load reviews', err);
@@ -313,7 +316,7 @@ const ReviewSummariesPage = () => {
       }
       await loadReviews();
     } catch (err) {
-      if (err?.code === 'PRO_REQUIRED') {
+      if (isTierGateError(err)) {
         setProRequired(true);
       } else {
         console.error(`Failed to generate ${type} review`, err);
@@ -338,7 +341,7 @@ const ReviewSummariesPage = () => {
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Failed to download handover PDF', err);
-      if (err?.code === 'PRO_REQUIRED') {
+      if (isTierGateError(err)) {
         setProRequired(true);
       } else {
         alert('Failed to download PDF. Please try again.');
@@ -355,7 +358,7 @@ const ReviewSummariesPage = () => {
       setReviews((prev) => prev.filter((r) => r.id !== id));
       if (expandedId === id) setExpandedId(null);
     } catch (err) {
-      if (err?.code === 'PRO_REQUIRED') {
+      if (isTierGateError(err)) {
         setProRequired(true);
       } else {
         console.error('Failed to delete review', err);
@@ -376,8 +379,9 @@ const ReviewSummariesPage = () => {
       <div className="max-w-4xl mx-auto px-4 py-6">
         <TeacherProRequiredCard
           eyebrow="Advanced Analytics"
-          title="Advanced Analytics are a Teacher Pro feature"
-          description="Upgrade to Teacher Pro to view monthly/yearly reviews and download the year-end handover package."
+          title="Advanced Analytics require Teacher Unlimited"
+          description="Upgrade to Teacher Unlimited to view monthly/yearly reviews and download the year-end handover package."
+          checkoutTier="BASIC"
           secondaryActionLabel="Compare Plans"
           highlights={[
             'Generate monthly and yearly teaching review summaries.',

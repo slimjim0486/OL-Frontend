@@ -26,6 +26,9 @@ const STATUS_CONFIG = {
   FAILED: { icon: AlertCircle, label: 'Failed', color: 'text-red-600 bg-red-50 border-red-200' },
 };
 
+const isTierGateError = (err) =>
+  err?.code === 'PRO_REQUIRED' || err?.code === 'SUBSCRIPTION_REQUIRED';
+
 const WeeklyPrepPage = () => {
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
@@ -51,9 +54,9 @@ const WeeklyPrepPage = () => {
       setLockedWeeks(data.lockedWeeks || 0);
     } catch (err) {
       console.error('Failed to load weekly preps', err);
-      if (err?.code === 'PRO_REQUIRED') {
+      if (isTierGateError(err)) {
         setCalendarUpgradeMessage(
-          err?.message || 'Teacher Pro is required to access Week 2 and beyond.'
+          err?.message || 'Teacher Unlimited is required to access Week 2 and beyond.'
         );
       }
     } finally {
@@ -71,9 +74,9 @@ const WeeklyPrepPage = () => {
       navigate(buildPath(`/teacher/agent/weekly-prep/${data.prepId}`));
     } catch (err) {
       console.error('Failed to create weekly prep', err);
-      if (err?.code === 'PRO_REQUIRED') {
+      if (isTierGateError(err)) {
         setCalendarUpgradeMessage(
-          err?.message || 'Teacher Pro is required to generate Week 2 and beyond.'
+          err?.message || 'Teacher Unlimited is required to generate Week 2 and beyond.'
         );
       }
       setIsCreating(false);
@@ -182,11 +185,11 @@ const WeeklyPrepPage = () => {
                 Full week of warm-ups, lessons, worksheets & exit tickets
               </p>
               <p className="text-xs text-teacher-inkLight mt-1">
-                Week 1 calendar is free. Week 2+ calendars require Teacher Pro.
+                Week 1 calendar is free. Week 2+ calendars require Teacher Unlimited.
               </p>
               {lockedWeeks > 0 && (
                 <p className="text-xs text-teacher-gold mt-1">
-                  {lockedWeeks} additional week{lockedWeeks > 1 ? 's are' : ' is'} locked in Pro.
+                  {lockedWeeks} additional week{lockedWeeks > 1 ? 's are' : ' is'} locked in Teacher Unlimited.
                 </p>
               )}
             </div>
@@ -208,7 +211,7 @@ const WeeklyPrepPage = () => {
               onClick={() => navigate(buildPath('/teacher/billing'))}
               className="px-3 py-1.5 rounded-lg bg-amber-900 text-white text-xs font-semibold hover:bg-amber-800 transition-colors w-fit"
             >
-              View Teacher Pro
+              View Teacher Unlimited
             </button>
           </motion.div>
         )}

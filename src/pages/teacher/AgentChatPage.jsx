@@ -40,6 +40,9 @@ const DAY_OPTIONS = [
 
 const CALENDAR_NAVIGATION_MESSAGE_RE =
   /\b(tool\s+used:\s*calendar\s+navigation|i['’`]?m\s+taking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?calendar|taking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?calendar)\b/i;
+const PLAN_MY_WEEK_PREFILL = 'Help me plan this week';
+const OPEN_WEEKLY_PREP_NEW_SESSION_PREFILL =
+  'Help me plan my week with Ollie first, then open Weekly Prep.';
 
 function shouldAutoNavigateToCalendar(content) {
   const text = String(content || '').trim();
@@ -468,6 +471,27 @@ const AgentChatPage = () => {
     navigate(buildPath('/teacher/agent/weekly-prep'));
   }, [navigate, buildPath]);
 
+  const hasReviewedWithAgentInSession = useMemo(
+    () => Array.isArray(session?.messages) && session.messages.some((msg) => msg?.role === 'assistant'),
+    [session?.messages]
+  );
+
+  const handlePlanMyWeekClick = useCallback(() => {
+    if (!hasReviewedWithAgentInSession) {
+      handlePrefillMessage(PLAN_MY_WEEK_PREFILL);
+      return;
+    }
+    void handleTakeToCalendar({ type: 'weekly_prep' });
+  }, [hasReviewedWithAgentInSession, handlePrefillMessage, handleTakeToCalendar]);
+
+  const handleOpenWeeklyPrepClick = useCallback(() => {
+    if (!hasReviewedWithAgentInSession) {
+      handlePrefillMessage(OPEN_WEEKLY_PREP_NEW_SESSION_PREFILL);
+      return;
+    }
+    void handleOpenWeeklyPrep();
+  }, [hasReviewedWithAgentInSession, handlePrefillMessage, handleOpenWeeklyPrep]);
+
   const handleApproveAction = async (actionResult) => {
     if (!actionResult) return;
 
@@ -713,27 +737,21 @@ const AgentChatPage = () => {
               </div>
 
               <button
-                onClick={() => {
-                  void handleOpenWeeklyPrep();
-                }}
+                onClick={handleOpenWeeklyPrepClick}
                 className="sm:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-teacher-ink/10 bg-white text-teacher-ink hover:border-teacher-chalk/30 hover:shadow-sm transition-all"
                 aria-label={t('nav.weeklyPrep', 'Weekly Prep')}
               >
                 <Calendar className="w-4 h-4 text-teacher-chalk" />
               </button>
               <button
-                onClick={() => {
-                  void handleOpenWeeklyPrep();
-                }}
+                onClick={handleOpenWeeklyPrepClick}
                 className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-teacher-ink/10 bg-white text-xs font-semibold text-teacher-ink hover:border-teacher-chalk/30 hover:shadow-sm transition-all"
               >
                 <Calendar className="w-4 h-4 text-teacher-chalk" />
                 {t('nav.weeklyPrep', 'Weekly Prep')}
               </button>
               <button
-                onClick={() => {
-                  void handleTakeToCalendar({ type: 'weekly_prep' });
-                }}
+                onClick={handlePlanMyWeekClick}
                 disabled={isSending}
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gradient-to-br from-teacher-chalk to-teacher-chalkLight text-white text-xs font-semibold shadow-sm hover:shadow-md hover:shadow-teacher-chalk/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
               >
@@ -754,14 +772,10 @@ const AgentChatPage = () => {
                 agent={agent}
                 session={session}
                 onSendMessage={handleSendMessage}
-                onPlanMyWeek={() => {
-                  void handleTakeToCalendar({ type: 'weekly_prep' });
-                }}
+                onPlanMyWeek={handlePlanMyWeekClick}
                 onPrefillMessage={handlePrefillMessage}
                 prefillDraft={inputPrefillDraft}
-                onOpenWeeklyPrep={() => {
-                  void handleOpenWeeklyPrep();
-                }}
+                onOpenWeeklyPrep={handleOpenWeeklyPrepClick}
                 isLoading={isSending}
                 showAutonomyPrompt={shouldShowAutonomyPrompt}
                 autonomyOptions={AUTONOMY_OPTIONS}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
@@ -43,6 +43,13 @@ const AgentChatInterface = ({
   const scrollRef = useRef(null);
   const messages = session?.messages || [];
   const isEmpty = messages.length === 0;
+  const latestWeeklyPrepAction = useMemo(() => {
+    for (let i = messages.length - 1; i >= 0; i -= 1) {
+      const actionResult = messages[i]?.actionResult;
+      if (actionResult?.type === 'weekly_prep') return actionResult;
+    }
+    return null;
+  }, [messages]);
 
   // Auto-scroll to bottom on new messages
   useEffect(() => {
@@ -230,6 +237,19 @@ const AgentChatInterface = ({
           </motion.div>
         )}
       </div>
+
+      {/* Sticky calendar shortcut after weekly prep is agreed/generated */}
+      {latestWeeklyPrepAction && onTakeToCalendar && (
+        <div className="px-4 pb-2">
+          <button
+            onClick={() => onTakeToCalendar(latestWeeklyPrepAction)}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-sm font-semibold hover:bg-indigo-100 transition-colors"
+          >
+            <Calendar className="w-4 h-4" />
+            {t('agent.chat.takeMeToCalendar', 'Take me to calendar')}
+          </button>
+        </div>
+      )}
 
       {/* Input bar */}
       <AgentInputBar

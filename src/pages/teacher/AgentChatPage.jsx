@@ -50,8 +50,12 @@ const CALENDAR_NAVIGATION_MESSAGE_PATTERNS = [
   /\bpull(?:ing)?\s+up\s+your\s+(?:calendar|schedule|view)\b/i,
   /\bget\s+you\s+over\s+to\s+your\s+(?:calendar|schedule)\b/i,
 ];
-const CALENDAR_REDIRECT_USER_INTENT_RE =
-  /\b(?:take\s+me\s+to|go\s+to|open|show\s+me)\s+(?:my|the)?\s*(?:weekly\s+prep\s*)?(?:calendar|schedule)\b/i;
+const CALENDAR_REDIRECT_USER_INTENT_PATTERNS = [
+  /\b(?:take\s+me\s+to|go\s+to|open|show\s+me|bring\s+me\s+to|navigate\s+to)\s+(?:my|the)?\s*(?:weekly\s+prep\s*)?(?:calendar|schedule)\b/i,
+  /\blet\s+me\s+see(?:\s+it)?(?:\s+(?:on|in))?\s+(?:my|the)?\s*(?:calendar|schedule)\b/i,
+  /\b(?:can|could)\s+i\s+see(?:\s+it)?(?:\s+(?:on|in))?\s+(?:my|the)?\s*(?:calendar|schedule)\b/i,
+  /\b(?:put|add)\s+(?:it|this|that|these|those)?\s*(?:on|to)\s+(?:my|the)?\s*(?:calendar|schedule)\b/i,
+];
 const PLAN_MY_WEEK_PREFILL = 'Help me plan this week';
 const OPEN_WEEKLY_PREP_NEW_SESSION_PREFILL =
   'Help me plan my week with Ollie first, then open Weekly Prep.';
@@ -65,7 +69,7 @@ function shouldAutoNavigateToCalendar(content) {
 function isDirectCalendarRedirectRequest(content) {
   const text = String(content || '').trim();
   if (!text) return false;
-  return CALENDAR_REDIRECT_USER_INTENT_RE.test(text);
+  return CALENDAR_REDIRECT_USER_INTENT_PATTERNS.some((pattern) => pattern.test(text));
 }
 
 const AgentChatPage = () => {

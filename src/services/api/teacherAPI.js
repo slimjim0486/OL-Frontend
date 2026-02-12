@@ -1581,6 +1581,20 @@ export const teacherAPI = {
   },
 
   /**
+   * Generate content from a weekly prep material with type-specific strategy
+   * and save directly to My Content.
+   * @param {Object} data - Material generation payload
+   * @returns {Promise<Object>} Created content metadata
+   */
+  generateFromWeeklyMaterial: async (data) => {
+    return teacherRequest('/content/generate/from-weekly-material', {
+      method: 'POST',
+      body: JSON.stringify(data),
+      timeout: GENERATION_TIMEOUT,
+    });
+  },
+
+  /**
    * Generate a full lesson synchronously (no streaming)
    * Use this if SSE is not supported
    */

@@ -11,6 +11,7 @@ import { useDownloadNotificationContext } from '../../components/teacher/downloa
 import SaveAsTemplateModal from '../../components/teacher/SaveAsTemplateModal';
 import ShareContentModal from '../../components/teacher/sharing/ShareContentModal';
 import RemixAttribution from '../../components/teacher/sharing/RemixAttribution';
+import WeeklyPrepMaterialContent from '../../components/teacher/agent/WeeklyPrepMaterialContent';
 import './ContentEditorPage.css';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import {
@@ -67,6 +68,14 @@ const colors = {
   plum: '#7B5EA7',
   plumLight: '#9D85C4',
   plumDark: '#5C4680',
+};
+
+const WEEKLY_TEMPLATE_TYPES = new Set(['WARM_UP', 'WORKSHEET', 'ACTIVITY', 'HOMEWORK']);
+const WEEKLY_TEMPLATE_LABELS = {
+  WARM_UP: 'Warm-Up',
+  WORKSHEET: 'Worksheet',
+  ACTIVITY: 'Activity',
+  HOMEWORK: 'Homework',
 };
 
 // Icons
@@ -2870,11 +2879,14 @@ export default function ContentEditorPage() {
                 const lessonContent = content?.lessonContent;
                 const quizContent = content?.quizContent;
                 const flashcardContent = content?.flashcardContent;
+                const weeklyTemplateType = String(lessonContent?.weeklyMaterialType || '').toUpperCase();
+                const hasWeeklyTemplate = WEEKLY_TEMPLATE_TYPES.has(weeklyTemplateType);
+                const weeklyTemplateLabel = WEEKLY_TEMPLATE_LABELS[weeklyTemplateType] || 'Material';
                 const summaryPath = lessonContent?.summary ? 'lessonContent.summary' : 'content.description';
 
                 const tabs = [
                   { id: 'overview', label: 'Overview', icon: Eye },
-                  { id: 'lesson', label: 'Full Lesson', icon: BookOpen },
+                  { id: 'lesson', label: hasWeeklyTemplate ? `${weeklyTemplateLabel} Template` : 'Full Lesson', icon: BookOpen },
                   { id: 'quiz', label: 'Quiz', icon: FileQuestion, count: quizContent?.questions?.length },
                   { id: 'flashcards', label: 'Flashcards', icon: Layers, count: flashcardContent?.cards?.length },
                 ];
@@ -2930,7 +2942,7 @@ export default function ContentEditorPage() {
                           {/* Description Card */}
                           <div className="teacher-card p-4 sm:p-6">
                             <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink mb-2 sm:mb-3">
-                              About This Lesson
+                              {hasWeeklyTemplate ? `About This ${weeklyTemplateLabel}` : 'About This Lesson'}
                             </h3>
                             <p
                               className="text-teacher-inkLight leading-relaxed text-sm sm:text-base"
@@ -2940,8 +2952,22 @@ export default function ContentEditorPage() {
                             </p>
                           </div>
 
+                          {hasWeeklyTemplate && (
+                            <div className="teacher-card p-4 sm:p-6">
+                              <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink mb-3 sm:mb-4">
+                                {weeklyTemplateLabel} Preview
+                              </h3>
+                              <WeeklyPrepMaterialContent
+                                materialType={weeklyTemplateType}
+                                content={lessonContent}
+                                compact={false}
+                                showRawFallback
+                              />
+                            </div>
+                          )}
+
                           {/* Learning Objectives */}
-                          {lessonContent?.objectives && lessonContent.objectives.length > 0 && (
+                          {!hasWeeklyTemplate && lessonContent?.objectives && lessonContent.objectives.length > 0 && (
                             <div className="teacher-card p-4 sm:p-6">
                               <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink mb-3 sm:mb-4 flex items-center gap-2">
                                 <Target className="w-4 h-4 sm:w-5 sm:h-5 text-teacher-chalk" />
@@ -2964,7 +2990,7 @@ export default function ContentEditorPage() {
                           )}
 
                           {/* Vocabulary Preview */}
-                          {lessonContent?.vocabulary && lessonContent.vocabulary.length > 0 && (
+                          {!hasWeeklyTemplate && lessonContent?.vocabulary && lessonContent.vocabulary.length > 0 && (
                             <div className="teacher-card p-4 sm:p-6">
                               <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink mb-3 sm:mb-4 flex items-center gap-2">
                                 <Lightbulb className="w-4 h-4 sm:w-5 sm:h-5 text-teacher-gold" />
@@ -3005,7 +3031,7 @@ export default function ContentEditorPage() {
                           )}
 
                           {/* Prerequisites */}
-                          {lessonContent?.prerequisites && lessonContent.prerequisites.length > 0 && (
+                          {!hasWeeklyTemplate && lessonContent?.prerequisites && lessonContent.prerequisites.length > 0 && (
                             <div className="teacher-card p-4 sm:p-6">
                               <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink mb-2 sm:mb-3">
                                 Prerequisites
@@ -3037,66 +3063,82 @@ export default function ContentEditorPage() {
                           exit={{ opacity: 0, y: -10 }}
                           className="space-y-3 sm:space-y-4"
                         >
-                          <div className="teacher-card p-3 sm:p-4">
-                            <div className="flex items-center justify-between gap-2">
-                              <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink">
-                                Lesson Sections
-                              </h3>
-                              <span className="text-xs sm:text-sm text-teacher-inkLight whitespace-nowrap">
-                                {lessonContent?.sections?.length || 0} sections
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="space-y-2 sm:space-y-3">
-                            {lessonContent?.sections?.map((section, i) => (
-                              <LessonSectionComponent
-                                key={i}
-                                section={section}
-                                index={i}
-                                subjectColor={currentSubjectColor}
-                                isExpanded={expandedLessonSection === i}
-                                onToggle={() => setExpandedLessonSection(expandedLessonSection === i ? -1 : i)}
-                              />
-                            ))}
-                          </div>
-
-                          {/* Teacher Notes */}
-                          {lessonContent?.teacherNotes && (
-                            <div className="teacher-card p-4 sm:p-6 bg-gradient-to-br from-teacher-plum/5 to-transparent">
-                              <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink mb-2 sm:mb-3 flex items-center gap-2">
-                                <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-teacher-plum" />
-                                Teacher Notes
-                              </h3>
-                              <p
-                                className="text-xs sm:text-sm text-teacher-inkLight leading-relaxed"
-                                data-selection-path="lessonContent.teacherNotes"
-                              >
-                                {lessonContent.teacherNotes}
-                              </p>
-                            </div>
-                          )}
-
-                          {/* Summary Points */}
-                          {lessonContent?.summaryPoints && lessonContent.summaryPoints.length > 0 && (
+                          {hasWeeklyTemplate ? (
                             <div className="teacher-card p-4 sm:p-6">
                               <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink mb-3 sm:mb-4">
-                                Key Takeaways
+                                {weeklyTemplateLabel} Template
                               </h3>
-                              <ul className="space-y-1.5 sm:space-y-2">
-                                {lessonContent.summaryPoints.map((point, i) => (
-                                  <li key={i} className="flex items-start gap-2 sm:gap-3">
-                                    <CheckCircle className={`w-4 h-4 sm:w-5 sm:h-5 ${currentSubjectColor.text} flex-shrink-0 mt-0.5`} />
-                                    <span
-                                      className="text-teacher-inkLight text-xs sm:text-sm flex-1"
-                                      data-selection-path={`lessonContent.summaryPoints.${i}`}
-                                    >
-                                      {point}
-                                    </span>
-                                  </li>
-                                ))}
-                              </ul>
+                              <WeeklyPrepMaterialContent
+                                materialType={weeklyTemplateType}
+                                content={lessonContent}
+                                compact={false}
+                                showRawFallback
+                              />
                             </div>
+                          ) : (
+                            <>
+                              <div className="teacher-card p-3 sm:p-4">
+                                <div className="flex items-center justify-between gap-2">
+                                  <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink">
+                                    Lesson Sections
+                                  </h3>
+                                  <span className="text-xs sm:text-sm text-teacher-inkLight whitespace-nowrap">
+                                    {lessonContent?.sections?.length || 0} sections
+                                  </span>
+                                </div>
+                              </div>
+
+                              <div className="space-y-2 sm:space-y-3">
+                                {lessonContent?.sections?.map((section, i) => (
+                                  <LessonSectionComponent
+                                    key={i}
+                                    section={section}
+                                    index={i}
+                                    subjectColor={currentSubjectColor}
+                                    isExpanded={expandedLessonSection === i}
+                                    onToggle={() => setExpandedLessonSection(expandedLessonSection === i ? -1 : i)}
+                                  />
+                                ))}
+                              </div>
+
+                              {/* Teacher Notes */}
+                              {lessonContent?.teacherNotes && (
+                                <div className="teacher-card p-4 sm:p-6 bg-gradient-to-br from-teacher-plum/5 to-transparent">
+                                  <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink mb-2 sm:mb-3 flex items-center gap-2">
+                                    <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-teacher-plum" />
+                                    Teacher Notes
+                                  </h3>
+                                  <p
+                                    className="text-xs sm:text-sm text-teacher-inkLight leading-relaxed"
+                                    data-selection-path="lessonContent.teacherNotes"
+                                  >
+                                    {lessonContent.teacherNotes}
+                                  </p>
+                                </div>
+                              )}
+
+                              {/* Summary Points */}
+                              {lessonContent?.summaryPoints && lessonContent.summaryPoints.length > 0 && (
+                                <div className="teacher-card p-4 sm:p-6">
+                                  <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink mb-3 sm:mb-4">
+                                    Key Takeaways
+                                  </h3>
+                                  <ul className="space-y-1.5 sm:space-y-2">
+                                    {lessonContent.summaryPoints.map((point, i) => (
+                                      <li key={i} className="flex items-start gap-2 sm:gap-3">
+                                        <CheckCircle className={`w-4 h-4 sm:w-5 sm:h-5 ${currentSubjectColor.text} flex-shrink-0 mt-0.5`} />
+                                        <span
+                                          className="text-teacher-inkLight text-xs sm:text-sm flex-1"
+                                          data-selection-path={`lessonContent.summaryPoints.${i}`}
+                                        >
+                                          {point}
+                                        </span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+                            </>
                           )}
                         </motion.div>
                       )}

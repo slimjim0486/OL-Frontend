@@ -1,13 +1,9 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
-import TeacherCreditLimitModal from '../../components/teacher/TeacherCreditLimitModal';
-import TeacherProRequiredCard from '../../components/teacher/TeacherProRequiredCard';
-import { useTeacherCreditLimit } from '../../hooks/useTeacherCreditLimit';
 import {
   FileText,
   Upload,
@@ -389,9 +385,6 @@ const GradingJobCard = ({ job, onClick }) => {
 export default function GradingPage() {
   const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
-  const { quota } = useTeacherAuth();
-  const isTrialActive = Boolean(quota?.trial?.isActive);
-  const isDownloadPricing = quota?.pricingModel === 'DOWNLOADS';
 
   // State
   const [rubrics, setRubrics] = useState([]);
@@ -407,7 +400,6 @@ export default function GradingPage() {
   const [tokenEstimate, setTokenEstimate] = useState(null);
   const [showHistory, setShowHistory] = useState(true);
   const [mode, setMode] = useState('single'); // 'single' | 'batch'
-  const [proRequired, setProRequired] = useState(false);
 
   // Batch grading state
   const [batchName, setBatchName] = useState('');
@@ -418,9 +410,6 @@ export default function GradingPage() {
   const csvInputRef = useRef(null);
   const [csvImportStatus, setCsvImportStatus] = useState(null);
 
-  // Credit limit
-  const { showCreditModal, closeCreditModal, checkCreditsAndProceed } = useTeacherCreditLimit();
-
   // Load rubrics
   useEffect(() => {
     const loadRubrics = async () => {
@@ -430,11 +419,7 @@ export default function GradingPage() {
           setRubrics(response.data || []);
         }
       } catch (err) {
-        if (err?.code === 'PRO_REQUIRED') {
-          setProRequired(true);
-        } else {
-          console.error('Failed to load rubrics:', err);
-        }
+        console.error('Failed to load rubrics:', err);
       } finally {
         setLoadingRubrics(false);
       }
@@ -451,11 +436,7 @@ export default function GradingPage() {
         setJobs(response.data || []);
       }
     } catch (err) {
-      if (err?.code === 'PRO_REQUIRED') {
-        setProRequired(true);
-      } else {
-        console.error('Failed to load jobs:', err);
-      }
+      console.error('Failed to load jobs:', err);
     } finally {
       setLoadingJobs(false);
     }
@@ -644,14 +625,6 @@ export default function GradingPage() {
           .map(r => ({ studentIdentifier: r.studentIdentifier, text: r.text }))
       : [];
 
-    const estimatedCreditsPerSubmission = tokenEstimate?.estimatedCredits || 5;
-    const estimatedCredits = mode === 'single'
-      ? estimatedCreditsPerSubmission
-      : estimatedCreditsPerSubmission * validBatchSubmissions.length;
-
-    const proceed = await checkCreditsAndProceed(estimatedCredits);
-    if (!proceed) return;
-
     try {
       setGrading(true);
       setError(null);
@@ -715,12 +688,6 @@ export default function GradingPage() {
           </p>
         </div>
 
-        {proRequired ? (
-          <TeacherProRequiredCard
-            title="AI Grading is a Teacher Pro feature"
-            description="Upgrade to Teacher Pro to unlock rubrics, AI grading, and batch processing."
-          />
-        ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Grading Form */}
           <div className="lg:col-span-2 space-y-6">
@@ -862,7 +829,7 @@ export default function GradingPage() {
                     {tokenEstimate && (
                       <span className="flex items-center gap-1">
                         <Sparkles className="w-4 h-4" />
-                        {isDownloadPricing ? 'Free to generate' : `~${tokenEstimate.estimatedCredits} credits`}
+                        Est. AI effort: ~{tokenEstimate.estimatedCredits}
                       </span>
                     )}
                   </div>
@@ -1050,9 +1017,7 @@ export default function GradingPage() {
                     {tokenEstimate && validBatchCount > 0 && (
                       <span className="flex items-center gap-1">
                         <Sparkles className="w-4 h-4" />
-                        {isDownloadPricing
-                          ? 'Free to generate'
-                          : `~${estimatedCreditsPerSubmission} credits each (${estimatedCreditsTotal} total)`}
+                        Est. AI effort: ~{estimatedCreditsPerSubmission} each ({estimatedCreditsTotal} total)
                       </span>
                     )}
                   </div>
@@ -1134,40 +1099,14 @@ export default function GradingPage() {
 
             {/* Quick Stats */}
             <div className="bg-gradient-to-br from-teacher-blue/5 to-teacher-gold/5 rounded-xl border border-teacher-blue/10 p-4">
-              <h3 className="font-medium text-gray-900 mb-3">
-                {isDownloadPricing ? 'Grading' : 'Grading Credits'}
-              </h3>
-              {isDownloadPricing ? (
-                <>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Status</span>
-                    <span className="font-medium text-gray-900">Free to generate</span>
-                  </div>
-                  <p className="text-xs text-gray-500 mt-3">
-                    Generate and preview for free. No credits required.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Available</span>
-                      <span className="font-medium text-gray-900">
-                        {isTrialActive
-                          ? 'Unlimited credits'
-                          : `${(quota?.credits?.remaining ?? 0).toLocaleString()} credits`}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Cost per essay</span>
-                      <span className="text-sm text-gray-500">~4-5 credits</span>
-                    </div>
-                  </div>
-                  <p className="text-xs text-gray-500 mt-3">
-                    Credits are used for AI analysis. Upgrade for more.
-                  </p>
-                </>
-              )}
+              <h3 className="font-medium text-gray-900 mb-3">Grading Access</h3>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-600">Status</span>
+                <span className="font-medium text-gray-900">Included</span>
+              </div>
+              <p className="text-xs text-gray-500 mt-3">
+                AI grading and batch grading are available without extra paywall steps.
+              </p>
             </div>
 
             {/* Tips */}
@@ -1190,14 +1129,6 @@ export default function GradingPage() {
             </div>
           </div>
         </div>
-        )}
-
-        {/* Credit Modal */}
-        <TeacherCreditLimitModal
-          isOpen={showCreditModal}
-          onClose={closeCreditModal}
-          quota={quota}
-        />
       </div>
     </TeacherLayout>
   );

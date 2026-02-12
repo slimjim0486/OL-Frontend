@@ -131,6 +131,8 @@ const MaterialDetailSlideOver = ({
   const config = TYPE_CONFIG[material?.materialType] || TYPE_CONFIG.ACTIVITY;
   const statusBadge = STATUS_BADGE[material?.status] || STATUS_BADGE.PENDING;
   const TypeIcon = config.icon;
+  const isLessonMaterial = material?.materialType === 'LESSON';
+  const materialTypeLabel = t(`weeklyPrep.materialTypes.${material?.materialType}`, config.label);
 
   const isActionable = material ? ['GENERATED', 'EDITED'].includes(material.status) : false;
   const hasDiff = material?.differentiatedContent && Object.keys(material.differentiatedContent).length > 0;
@@ -146,7 +148,7 @@ const MaterialDetailSlideOver = ({
     let cancelled = false;
 
     const checkExistingLesson = async () => {
-      if (!isOpen || !material?.id) {
+      if (!isOpen || !material?.id || material.materialType !== 'LESSON') {
         setExistingFullLessonId(null);
         setIsCheckingExistingLesson(false);
         return;
@@ -172,7 +174,7 @@ const MaterialDetailSlideOver = ({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, material?.id]);
+  }, [isOpen, material?.id, material?.materialType]);
 
   const normalizeSubjectForGeneration = (subject) => {
     const s = String(subject || '').trim().toUpperCase();
@@ -241,10 +243,32 @@ const MaterialDetailSlideOver = ({
     return `${s.slice(0, max)}\n... (truncated)`;
   };
 
+  const buildWeeklyMaterialGenerationPayload = () => {
+    if (!material) return null;
+
+    const planCtx = material.planContext || {};
+    const topic = planCtx?.topic || material.title;
+    const standards = Array.isArray(planCtx?.standards) ? planCtx.standards : [];
+    const notes = planCtx?.notes || '';
+    const subject = normalizeSubjectForGeneration(material.subject);
+
+    return {
+      materialId: material.id,
+      materialType: material.materialType,
+      title: material.title,
+      topic,
+      subject,
+      standards,
+      notes,
+      seedMaterial: displayContent,
+      differentiation: diffTab,
+    };
+  };
+
   const handleCreateFullLesson = async () => {
     if (!material || isCreatingFullLesson) return;
 
-    if (existingFullLessonId) {
+    if (isLessonMaterial && existingFullLessonId) {
       navigate(buildPath(`/teacher/content/${existingFullLessonId}`));
       return;
     }
@@ -254,53 +278,77 @@ const MaterialDetailSlideOver = ({
     setFullLessonError('');
 
     try {
-      const planCtx = material.planContext || {};
-      const topic = planCtx?.topic || material.title;
-      const subject = normalizeSubjectForGeneration(material.subject);
-      const additionalContext = buildAdditionalContextForFullLesson();
+      if (isLessonMaterial) {
+        const planCtx = material.planContext || {};
+        const topic = planCtx?.topic || material.title;
+        const subject = normalizeSubjectForGeneration(material.subject);
+        const additionalContext = buildAdditionalContextForFullLesson();
 
-      const result = await teacherAPI.generateFullLesson(
-        {
-          topic,
+        const result = await teacherAPI.generateFullLesson(
+          {
+            topic,
+            subject,
+            lessonType: 'full',
+            includeActivities: true,
+            includeAssessment: true,
+            includeQuiz: true,
+            includeFlashcards: true,
+            includeInfographic: false,
+            additionalContext,
+          },
+          (progress) => setFullLessonProgress(progress)
+        );
+
+        if (!result?.success || !result?.data?.lesson) {
+          throw new Error(result?.error || 'Failed to generate full lesson');
+        }
+
+        const saveResponse = await teacherAPI.createContent({
+          title: result.data.lesson?.title || topic,
+          description:
+            result.data.lesson?.summary
+            || `Generated from Weekly Prep: ${material.title}`,
           subject,
-          lessonType: 'full',
-          includeActivities: true,
-          includeAssessment: true,
-          includeQuiz: true,
-          includeFlashcards: true,
-          includeInfographic: false,
-          additionalContext,
-        },
-        (progress) => setFullLessonProgress(progress)
-      );
+          contentType: 'LESSON',
+          lessonContent: result.data.lesson,
+          quizContent: result.data.quiz || undefined,
+          flashcardContent: result.data.flashcards || undefined,
+          infographicUrl: result.data.infographic?.imageUrl || undefined,
+          sourceType: 'TEXT',
+          extractedText: `weekly_prep_material_id:${material.id}`,
+        });
 
-      if (!result?.success || !result?.data?.lesson) {
-        throw new Error(result?.error || 'Failed to generate full lesson');
+        if (!saveResponse?.success || !saveResponse?.data?.id) {
+          throw new Error(saveResponse?.error || 'Failed to save lesson');
+        }
+
+        setExistingFullLessonId(saveResponse.data.id);
+        navigate(buildPath(`/teacher/content/${saveResponse.data.id}`));
+      } else {
+        const payload = buildWeeklyMaterialGenerationPayload();
+        if (!payload) throw new Error('Missing material context');
+
+        setFullLessonProgress({
+          step: 'generating',
+          message: `Generating ${materialTypeLabel}...`,
+          progress: 35,
+        });
+
+        const generated = await teacherAPI.generateFromWeeklyMaterial(payload);
+        const createdId = generated?.data?.id;
+        if (!generated?.success || !createdId) {
+          throw new Error(generated?.error || `Failed to generate ${materialTypeLabel}`);
+        }
+
+        setFullLessonProgress({
+          step: 'completed',
+          message: `${materialTypeLabel} ready. Opening in My Content...`,
+          progress: 100,
+        });
+        navigate(buildPath(`/teacher/content/${createdId}`));
       }
-
-      const saveResponse = await teacherAPI.createContent({
-        title: result.data.lesson?.title || topic,
-        description:
-          result.data.lesson?.summary
-          || `Generated from Weekly Prep: ${material.title}`,
-        subject,
-        contentType: 'LESSON',
-        lessonContent: result.data.lesson,
-        quizContent: result.data.quiz || undefined,
-        flashcardContent: result.data.flashcards || undefined,
-        infographicUrl: result.data.infographic?.imageUrl || undefined,
-        sourceType: 'TEXT',
-        extractedText: `weekly_prep_material_id:${material.id}`,
-      });
-
-      if (!saveResponse?.success || !saveResponse?.data?.id) {
-        throw new Error(saveResponse?.error || 'Failed to save lesson');
-      }
-
-      setExistingFullLessonId(saveResponse.data.id);
-      navigate(buildPath(`/teacher/content/${saveResponse.data.id}`));
     } catch (err) {
-      setFullLessonError(err?.message || 'Failed to create full lesson.');
+      setFullLessonError(err?.message || 'Failed to generate content.');
     } finally {
       setIsCreatingFullLesson(false);
     }
@@ -421,21 +469,25 @@ const MaterialDetailSlideOver = ({
                   disabled={isCreatingFullLesson || isCheckingExistingLesson || !material}
                   className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white border border-indigo-700 text-xs font-semibold hover:bg-indigo-700 transition-colors disabled:opacity-60"
                   title={
-                    existingFullLessonId
+                    isLessonMaterial && existingFullLessonId
                       ? t('weeklyPrep.viewFullLessonHint', 'Open the previously generated full lesson')
-                      : t('weeklyPrep.createFullLessonHint', 'Creates a full lesson in My Content for PDF/PPTX export')
+                      : isLessonMaterial
+                        ? t('weeklyPrep.createFullLessonHint', 'Creates a full lesson in My Content for PDF/PPTX export')
+                        : `Generate a custom ${materialTypeLabel} in My Content`
                   }
                 >
                   {isCheckingExistingLesson || isCreatingFullLesson ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : (
-                    <BookOpen className="w-3.5 h-3.5" />
+                    isLessonMaterial ? <BookOpen className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />
                   )}
                   {isCheckingExistingLesson
                     ? t('weeklyPrep.checkingFullLesson', 'Checking...')
-                    : existingFullLessonId
+                    : isLessonMaterial && existingFullLessonId
                       ? t('weeklyPrep.viewFullLesson', 'View Full Lesson')
-                      : t('weeklyPrep.createFullLesson', 'Create Full Lesson')}
+                      : isLessonMaterial
+                        ? t('weeklyPrep.createFullLesson', 'Create Full Lesson')
+                        : `Generate ${materialTypeLabel}`}
                 </button>
               </div>
 

@@ -3,6 +3,7 @@ import { useParams, useNavigate, useBeforeUnload, useBlocker } from 'react-route
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import {
+  ArrowLeft,
   Loader2,
   CheckCircle2,
   Mic,
@@ -662,6 +663,14 @@ const WeeklyPrepReviewPage = () => {
         animate={{ opacity: 1, y: 0 }}
         className="flex items-center gap-3 mb-6"
       >
+        <button
+          onClick={() => navigate(buildPath('/teacher/agent/chat'))}
+          className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white text-teacher-ink/70 border border-teacher-ink/10 text-sm font-medium hover:bg-teacher-ink/5 hover:text-teacher-ink transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Assistant
+        </button>
+
         <div className="flex-1 min-w-0">
           <h1 className="text-xl font-bold text-teacher-ink tracking-tight">{prep.weekLabel}</h1>
           <p className="text-xs text-teacher-ink/40 mt-0.5">

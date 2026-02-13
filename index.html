@@ -79,6 +79,13 @@
     })();
   </script>
 
+  <!-- Early analytics stub — queues events before scripts load -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    window.gtag = gtag;
+  </script>
+
   <!-- Deferred Analytics Loader - Loads after page is interactive -->
   <script>
     (function() {
@@ -107,9 +114,7 @@
         gtagScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-CK4F5PJYR1';
         document.head.appendChild(gtagScript);
 
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        window.gtag = gtag;
+        // dataLayer and gtag() stub already defined above — just queue config
         gtag('js', new Date());
         gtag('config', 'G-CK4F5PJYR1');
 

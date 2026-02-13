@@ -1,11 +1,11 @@
 import { LayoutGrid, List } from 'lucide-react';
 
-const STORAGE_KEY = 'weeklyPrepViewMode';
+const DEFAULT_STORAGE_KEY = 'weeklyPrepViewMode';
 
-const ViewModeToggle = ({ value, onChange }) => {
+const ViewModeToggle = ({ value, onChange, storageKey = DEFAULT_STORAGE_KEY }) => {
   const setMode = (next) => {
     try {
-      localStorage.setItem(STORAGE_KEY, next);
+      localStorage.setItem(storageKey, next);
     } catch {
       // ignore storage failures (private mode, etc.)
     }
@@ -45,4 +45,3 @@ const ViewModeToggle = ({ value, onChange }) => {
 };
 
 export default ViewModeToggle;
-

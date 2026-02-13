@@ -17,6 +17,8 @@ import {
 } from 'lucide-react';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import agentAPI from '../../services/api/agentAPI';
+import ViewModeToggle from '../../components/teacher/agent/ViewModeToggle';
+import MonthlyWeeklyPrepCalendarView from '../../components/teacher/agent/MonthlyWeeklyPrepCalendarView';
 
 const STATUS_CONFIG = {
   GENERATING: { icon: Loader2, label: 'Generating...', color: 'text-blue-600 bg-blue-50 border-blue-200', spin: true },
@@ -29,6 +31,8 @@ const STATUS_CONFIG = {
 const isTierGateError = (err) =>
   err?.code === 'PRO_REQUIRED' || err?.code === 'SUBSCRIPTION_REQUIRED';
 
+const HUB_VIEW_MODE_KEY = 'weeklyPrepHubViewMode';
+
 const WeeklyPrepPage = () => {
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
@@ -39,7 +43,15 @@ const WeeklyPrepPage = () => {
   const [lockedWeeks, setLockedWeeks] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
+  const [busyWeekKey, setBusyWeekKey] = useState(null);
   const [calendarUpgradeMessage, setCalendarUpgradeMessage] = useState('');
+  const [viewMode, setViewMode] = useState(() => {
+    try {
+      return localStorage.getItem(HUB_VIEW_MODE_KEY) || 'list';
+    } catch {
+      return 'list';
+    }
+  });
 
   useEffect(() => {
     loadPreps();
@@ -85,6 +97,37 @@ const WeeklyPrepPage = () => {
 
   const handlePrepClick = (prepId) => {
     navigate(buildPath(`/teacher/agent/weekly-prep/${prepId}`));
+  };
+
+  const handleWeekClick = async ({ weekStartDate, weekKey, prep }) => {
+    if (isCreating) return;
+    setCalendarUpgradeMessage('');
+
+    if (prep?.id) {
+      navigate(buildPath(`/teacher/agent/weekly-prep/${prep.id}`));
+      return;
+    }
+
+    setIsCreating(true);
+    setBusyWeekKey(weekKey || null);
+    try {
+      const res = await agentAPI.createWeeklyPrep({
+        weekStartDate: weekStartDate?.toISOString(),
+      });
+      const data = res?.data ?? res;
+      await loadPreps();
+      navigate(buildPath(`/teacher/agent/weekly-prep/${data.prepId}`));
+    } catch (err) {
+      console.error('Failed to create weekly prep for week', err);
+      if (isTierGateError(err)) {
+        setCalendarUpgradeMessage(
+          err?.message || 'Teacher Unlimited is required to generate Week 2 and beyond.'
+        );
+      }
+    } finally {
+      setBusyWeekKey(null);
+      setIsCreating(false);
+    }
   };
 
   if (isLoading) {
@@ -151,18 +194,27 @@ const WeeklyPrepPage = () => {
               </div>
             </div>
 
-            <button
-              onClick={handleCreate}
-              disabled={isCreating}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-teacher-chalk font-semibold text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all disabled:opacity-60 disabled:hover:translate-y-0"
-            >
-              {isCreating ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Plus className="w-4 h-4" />
-              )}
-              {t('weeklyPrep.planMyWeek', 'Plan My Week')}
-            </button>
+            <div className="flex items-center gap-3">
+              <div className="hidden sm:block">
+                <ViewModeToggle
+                  value={viewMode}
+                  onChange={setViewMode}
+                  storageKey={HUB_VIEW_MODE_KEY}
+                />
+              </div>
+              <button
+                onClick={handleCreate}
+                disabled={isCreating}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-teacher-chalk font-semibold text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all disabled:opacity-60 disabled:hover:translate-y-0"
+              >
+                {isCreating ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Plus className="w-4 h-4" />
+                )}
+                {t('weeklyPrep.planMyWeek', 'Plan My Week')}
+              </button>
+            </div>
           </div>
           {/* Accent line */}
           <div className="h-0.5 bg-gradient-to-r from-teacher-terracotta via-teacher-gold via-50% via-teacher-sage to-teacher-plum opacity-40" />
@@ -216,8 +268,26 @@ const WeeklyPrepPage = () => {
           </motion.div>
         )}
 
-        {/* Empty state */}
-        {preps.length === 0 && (
+        {/* Mobile view mode toggle */}
+        <div className="sm:hidden mb-4">
+          <ViewModeToggle
+            value={viewMode}
+            onChange={setViewMode}
+            storageKey={HUB_VIEW_MODE_KEY}
+          />
+        </div>
+
+        {viewMode === 'calendar' ? (
+          <MonthlyWeeklyPrepCalendarView
+            preps={preps}
+            isBusy={isCreating}
+            busyWeekKey={busyWeekKey}
+            onWeekClick={handleWeekClick}
+          />
+        ) : (
+          <>
+            {/* Empty state */}
+            {preps.length === 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -249,10 +319,10 @@ const WeeklyPrepPage = () => {
               {t('weeklyPrep.planMyWeek', 'Plan My Week')}
             </button>
           </motion.div>
-        )}
+            )}
 
-        {/* Prep list */}
-        {preps.length > 0 && (
+            {/* Prep list */}
+            {preps.length > 0 && (
           <AnimatePresence>
             <div className="space-y-3">
               {preps.map((prep, i) => {
@@ -328,6 +398,8 @@ const WeeklyPrepPage = () => {
               })}
             </div>
           </AnimatePresence>
+            )}
+          </>
         )}
       </div>
     </div>

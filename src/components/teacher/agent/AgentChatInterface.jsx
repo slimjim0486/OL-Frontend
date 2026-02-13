@@ -9,6 +9,7 @@ import {
   ArrowRight,
   ClipboardList,
   Target,
+  FileText,
 } from 'lucide-react';
 import AgentMessageBubble from './AgentMessageBubble';
 import AgentInputBar from './AgentInputBar';
@@ -19,6 +20,7 @@ const EMPTY_SUGGESTIONS = [
   { key: 'flashcards', icon: Layers, color: 'text-teacher-sage', template: 'Make flashcards for ' },
   { key: 'subPlan', icon: ClipboardList, color: 'text-teacher-terracotta', template: 'Create a sub plan for ' },
   { key: 'iep', icon: Target, color: 'text-teacher-plum', template: 'Write IEP goals for a student who ' },
+  { key: 'reviewLesson', icon: FileText, color: 'text-teacher-chalk', action: 'review_lesson', label: 'Review lesson' },
 ];
 
 const AgentChatInterface = ({
@@ -27,6 +29,7 @@ const AgentChatInterface = ({
   onSendMessage,
   onPlanMyWeek,
   onPrefillMessage,
+  onOpenLessonReview,
   prefillDraft,
   onOpenWeeklyPrep,
   isLoading = false,
@@ -176,6 +179,10 @@ const AgentChatInterface = ({
                   <button
                     key={sug.key}
                     onClick={() => {
+                      if (sug.action === 'review_lesson') {
+                        onOpenLessonReview?.();
+                        return;
+                      }
                       if (onPrefillMessage) {
                         onPrefillMessage(sug.template || '');
                         return;
@@ -187,7 +194,7 @@ const AgentChatInterface = ({
                     <Icon className={`w-4 h-4 ${sug.color}`} />
                     {t(
                       `agent.chat.suggestions.${sug.key}`,
-                      sug.key.charAt(0).toUpperCase() + sug.key.slice(1)
+                      sug.label || (sug.key.charAt(0).toUpperCase() + sug.key.slice(1))
                     )}
                   </button>
                 );

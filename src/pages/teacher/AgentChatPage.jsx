@@ -2,10 +2,11 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Menu, Loader2, Calendar, ChevronDown, Shield, Clock } from 'lucide-react';
+import { Menu, Loader2, Calendar, ChevronDown, Shield, Clock, FileText } from 'lucide-react';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import AgentChatInterface from '../../components/teacher/agent/AgentChatInterface';
 import SessionSidebar from '../../components/teacher/agent/SessionSidebar';
+import LessonReviewModal from '../../components/teacher/agent/LessonReviewModal';
 import { agentAPI } from '../../services/api/agentAPI';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
@@ -81,6 +82,8 @@ const AgentChatPage = () => {
   const [autopilotModalOpen, setAutopilotModalOpen] = useState(false);
   const [savingAutonomy, setSavingAutonomy] = useState(false);
   const [inputPrefillDraft, setInputPrefillDraft] = useState(null);
+  const [lessonReviewModalOpen, setLessonReviewModalOpen] = useState(false);
+  const [lessonReviewRefreshing, setLessonReviewRefreshing] = useState(false);
   const ensureSessionPromiseRef = useRef(null);
   const calendarNavigationInFlightRef = useRef(false);
   const [autopilotForm, setAutopilotForm] = useState(() => {
@@ -413,6 +416,28 @@ const AgentChatPage = () => {
     }));
     void ensureSession();
   }, [ensureSession]);
+
+  const handleOpenLessonReview = useCallback(async () => {
+    if (isSending) return;
+    const activeSession = await ensureSession();
+    if (!activeSession?.id) return;
+    setLessonReviewModalOpen(true);
+  }, [ensureSession, isSending]);
+
+  const refreshCurrentSession = useCallback(async (id) => {
+    if (!id) return;
+    setLessonReviewRefreshing(true);
+    try {
+      const res = await agentAPI.getSession(id);
+      const data = res?.data ?? res;
+      setSession(data?.session || null);
+      loadSessions();
+    } catch {
+      // ignore
+    } finally {
+      setLessonReviewRefreshing(false);
+    }
+  }, [loadSessions]);
 
   const handleTakeToCalendar = useCallback(async (actionResult, opts = {}) => {
     const preferFreshPrep = Boolean(opts?.preferFreshPrep);
@@ -768,11 +793,35 @@ const AgentChatPage = () => {
                 <Calendar className="w-4 h-4 text-teacher-chalk" />
               </button>
               <button
+                onClick={handleOpenLessonReview}
+                disabled={isSending || lessonReviewRefreshing}
+                className="sm:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-teacher-ink/10 bg-white text-teacher-ink hover:border-teacher-chalk/30 hover:shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                aria-label={t('agent.chat.reviewLesson', 'Review lesson')}
+              >
+                {lessonReviewRefreshing ? (
+                  <Loader2 className="w-4 h-4 text-teacher-chalk animate-spin" />
+                ) : (
+                  <FileText className="w-4 h-4 text-teacher-chalk" />
+                )}
+              </button>
+              <button
                 onClick={handleOpenWeeklyPrepClick}
                 className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-teacher-ink/10 bg-white text-sm font-semibold text-teacher-ink hover:border-teacher-chalk/30 hover:shadow-sm transition-all"
               >
                 <Calendar className="w-4 h-4 text-teacher-chalk" />
                 {t('nav.weeklyPrep', 'Weekly Prep')}
+              </button>
+              <button
+                onClick={handleOpenLessonReview}
+                disabled={isSending || lessonReviewRefreshing}
+                className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-teacher-ink/10 bg-white text-sm font-semibold text-teacher-ink hover:border-teacher-chalk/30 hover:shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+              >
+                {lessonReviewRefreshing ? (
+                  <Loader2 className="w-4 h-4 text-teacher-chalk animate-spin" />
+                ) : (
+                  <FileText className="w-4 h-4 text-teacher-chalk" />
+                )}
+                {t('agent.chat.reviewLesson', 'Review lesson')}
               </button>
               <button
                 onClick={handlePlanMyWeekClick}
@@ -798,6 +847,7 @@ const AgentChatPage = () => {
                 onSendMessage={handleSendMessage}
                 onPlanMyWeek={handlePlanMyWeekClick}
                 onPrefillMessage={handlePrefillMessage}
+                onOpenLessonReview={handleOpenLessonReview}
                 prefillDraft={inputPrefillDraft}
                 onOpenWeeklyPrep={handleOpenWeeklyPrepClick}
                 isLoading={isSending}
@@ -814,6 +864,15 @@ const AgentChatPage = () => {
           )}
         </div>
       </div>
+
+      <LessonReviewModal
+        isOpen={lessonReviewModalOpen}
+        onClose={() => setLessonReviewModalOpen(false)}
+        sessionId={session?.id || sessionId}
+        onComplete={({ sessionId: completedSessionId }) => {
+          void refreshCurrentSession(completedSessionId || session?.id || sessionId);
+        }}
+      />
 
       {/* Autopilot consent + schedule modal */}
       <AnimatePresence>

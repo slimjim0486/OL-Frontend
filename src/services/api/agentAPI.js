@@ -42,6 +42,12 @@ export const agentAPI = {
       { content },
       { timeout: AGENT_TIMEOUT }
     ),
+  reviewLesson: (sessionId, data) =>
+    teacherAPI.post(
+      `/agent/chat/sessions/${sessionId}/review-lesson`,
+      data,
+      { timeout: AGENT_TIMEOUT }
+    ),
 
   // Feedback
   sendFeedback: (data) => teacherAPI.post('/agent/feedback', data),

@@ -39,12 +39,12 @@ const ActionResultCard = ({ actionResult, onApprove, onEdit, onRegenerate, onTak
     >
       {/* Type badge header */}
       <div className="flex items-center gap-2 px-4 py-2.5 border-b border-gray-100 bg-gray-50/50">
-        <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium ${config.color}`}>
+        <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-sm font-medium ${config.color}`}>
           <TypeIcon className="w-3.5 h-3.5" />
           {t(`agent.contentTypes.${actionResult.type}`, config.label)}
         </div>
         {actionResult.contentId && (
-          <span className="text-xs text-gray-400 ml-auto">
+          <span className="text-sm text-gray-400 ml-auto">
             #{actionResult.contentId.slice(-6)}
           </span>
         )}
@@ -52,7 +52,7 @@ const ActionResultCard = ({ actionResult, onApprove, onEdit, onRegenerate, onTak
 
       {/* Preview content */}
       <div className="px-4 py-3">
-        <p className="text-sm text-gray-700 leading-relaxed line-clamp-4">
+        <p className="text-base text-gray-700 leading-relaxed line-clamp-4">
           {actionResult.preview || actionResult.content}
         </p>
       </div>
@@ -68,7 +68,7 @@ const ActionResultCard = ({ actionResult, onApprove, onEdit, onRegenerate, onTak
               }
               onApprove?.(actionResult);
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-medium hover:bg-indigo-100 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-sm font-medium hover:bg-indigo-100 transition-colors"
           >
             <Calendar className="w-3.5 h-3.5" />
             {t('agent.chat.takeMeToCalendar', 'Take me to calendar')}
@@ -77,21 +77,21 @@ const ActionResultCard = ({ actionResult, onApprove, onEdit, onRegenerate, onTak
           <>
             <button
               onClick={() => onApprove?.(actionResult)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium hover:bg-emerald-100 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-sm font-medium hover:bg-emerald-100 transition-colors"
             >
               <ThumbsUp className="w-3.5 h-3.5" />
               {t('agent.actions.approve', 'Approve')}
             </button>
             <button
               onClick={() => onEdit?.(actionResult)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-medium hover:bg-blue-100 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-sm font-medium hover:bg-blue-100 transition-colors"
             >
               <Pencil className="w-3.5 h-3.5" />
               {t('agent.actions.edit', 'Edit')}
             </button>
             <button
               onClick={() => onRegenerate?.(actionResult)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-medium hover:bg-amber-100 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-sm font-medium hover:bg-amber-100 transition-colors"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               {t('agent.actions.regenerate', 'Regenerate')}

@@ -7,7 +7,7 @@ import React, { useMemo } from 'react';
 const AgentMarkdown = ({ content }) => {
   const blocks = useMemo(() => parseMarkdownLite(content), [content]);
   if (!blocks.length) return null;
-  return <div className="text-sm leading-relaxed text-gray-800">{blocks}</div>;
+  return <div className="text-base leading-relaxed text-gray-800">{blocks}</div>;
 };
 
 function parseMarkdownLite(input) {
@@ -333,13 +333,13 @@ const TableBlock = ({ table }) => {
 
   return (
     <div className="my-3 overflow-x-auto rounded-xl border border-teacher-chalk/20 bg-white/95 shadow-sm">
-      <table className="min-w-full text-sm border-separate border-spacing-0">
+      <table className="min-w-full text-base border-separate border-spacing-0">
         <thead>
           <tr className="bg-gradient-to-r from-teacher-chalk/10 to-teacher-sage/10">
             {table.headers.map((cell, colIdx) => (
               <th
                 key={`th-${colIdx}`}
-                className={`px-3 py-2 text-xs font-semibold text-teacher-ink border-b border-teacher-chalk/20 ${alignClass(table.alignments[colIdx])} ${
+                className={`px-3 py-2 text-sm font-semibold text-teacher-ink border-b border-teacher-chalk/20 ${alignClass(table.alignments[colIdx])} ${
                   colIdx > 0 ? 'border-l border-teacher-chalk/10' : ''
                 }`}
               >
@@ -363,7 +363,7 @@ const TableBlock = ({ table }) => {
                     }`}
                   >
                     {isFirstCol && tone ? (
-                      <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${tone}`}>
+                      <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${tone}`}>
                         {renderInline(row[colIdx] ?? '')}
                       </span>
                     ) : (
@@ -383,11 +383,11 @@ const TableBlock = ({ table }) => {
 const CodeBlock = ({ language, code }) => (
   <div className="my-3 overflow-x-auto rounded-xl border border-gray-800 bg-gray-900 shadow-sm">
     {language ? (
-      <div className="border-b border-gray-700 px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-gray-300">
+      <div className="border-b border-gray-700 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-gray-300">
         {language}
       </div>
     ) : null}
-    <pre className={`m-0 p-3 text-[12px] leading-5 text-gray-100 font-mono ${language ? 'pt-2' : ''}`}>
+    <pre className={`m-0 p-3 text-sm leading-5 text-gray-100 font-mono ${language ? 'pt-2' : ''}`}>
       <code>{code}</code>
     </pre>
   </div>
@@ -396,13 +396,13 @@ const CodeBlock = ({ language, code }) => (
 function headingClassName(level) {
   switch (level) {
     case 1:
-      return 'text-base font-bold mt-3 mb-2 first:mt-0 text-gray-900';
+      return 'text-lg font-bold mt-3 mb-2 first:mt-0 text-gray-900';
     case 2:
-      return 'text-sm font-bold mt-3 mb-2 first:mt-0 text-gray-900';
+      return 'text-base font-bold mt-3 mb-2 first:mt-0 text-gray-900';
     case 3:
-      return 'text-sm font-semibold mt-3 mb-2 first:mt-0 text-gray-900';
+      return 'text-base font-semibold mt-3 mb-2 first:mt-0 text-gray-900';
     default:
-      return 'text-sm font-semibold mt-3 mb-2 first:mt-0 text-gray-900';
+      return 'text-base font-semibold mt-3 mb-2 first:mt-0 text-gray-900';
   }
 }
 
@@ -473,7 +473,7 @@ function renderInline(text) {
         out.push(
           <code
             key={`code-${i}-${j}`}
-            className="font-mono text-[12px] bg-gray-100 px-1 py-0.5 rounded text-gray-900"
+            className="font-mono text-sm bg-gray-100 px-1 py-0.5 rounded text-gray-900"
           >
             {inner}
           </code>

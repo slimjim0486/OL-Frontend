@@ -85,10 +85,10 @@ const AgentChatInterface = ({
               className="w-16 h-16 rounded-2xl mb-4 shadow-lg shadow-teacher-chalk/15 object-cover"
             />
 
-            <h3 className="text-lg font-semibold text-teacher-ink mb-1">
+            <h3 className="text-xl font-semibold text-teacher-ink mb-1">
               {t('agent.chat.emptyTitle', "Hi! I'm Ollie, your teaching assistant")}
             </h3>
-            <p className="text-sm text-teacher-inkLight mb-6 max-w-sm">
+            <p className="text-base text-teacher-inkLight mb-6 max-w-sm">
               {t(
                 'agent.chat.emptyDescription',
                 "I can plan your week and create lessons, quizzes, flashcards, and more — all tailored to your classroom."
@@ -99,10 +99,10 @@ const AgentChatInterface = ({
             {showAutonomyPrompt && (
               <div className="w-full max-w-md mb-5 text-left">
                 <div className="rounded-2xl border border-teacher-chalk/15 bg-gradient-to-br from-teacher-chalk/5 to-teacher-sage/5 p-4">
-                  <div className="text-xs font-semibold text-teacher-ink">
+                  <div className="text-sm font-semibold text-teacher-ink">
                     {t('agent.chat.autonomyPromptTitle', 'How hands-off should I be for planning?')}
                   </div>
-                  <div className="text-[11px] text-teacher-inkLight mt-1">
+                  <div className="text-xs text-teacher-inkLight mt-1">
                     {t(
                       'agent.chat.autonomyPromptBody',
                       'You can change this anytime from the chat header or with /mode.'
@@ -117,14 +117,14 @@ const AgentChatInterface = ({
                         className="w-full text-left px-3 py-2 rounded-xl bg-white border border-teacher-ink/8 hover:border-teacher-chalk/30 hover:shadow-sm transition-all"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <div className="text-sm font-semibold text-teacher-ink">{opt.label}</div>
+                          <div className="text-base font-semibold text-teacher-ink">{opt.label}</div>
                           {agent?.planningAutonomy === opt.value && (
-                            <span className="text-[10px] font-semibold text-teacher-chalk bg-teacher-chalk/10 px-2 py-0.5 rounded-full">
+                            <span className="text-xs font-semibold text-teacher-chalk bg-teacher-chalk/10 px-2 py-0.5 rounded-full">
                               {t('agent.chat.current', 'Current')}
                             </span>
                           )}
                         </div>
-                        <div className="text-xs text-teacher-inkLight mt-0.5">{opt.description}</div>
+                        <div className="text-sm text-teacher-inkLight mt-0.5">{opt.description}</div>
                       </button>
                     ))}
                   </div>
@@ -132,7 +132,7 @@ const AgentChatInterface = ({
                   <div className="mt-3 flex items-center justify-end">
                     <button
                       onClick={() => onDismissAutonomyPrompt?.()}
-                      className="text-xs font-semibold text-teacher-inkLight hover:text-teacher-ink underline underline-offset-2"
+                      className="text-sm font-semibold text-teacher-inkLight hover:text-teacher-ink underline underline-offset-2"
                     >
                       {t('agent.chat.autonomyNotNow', 'Not now')}
                     </button>
@@ -151,14 +151,14 @@ const AgentChatInterface = ({
                   }
                   handleSend('Plan my week');
                 }}
-                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-br from-teacher-chalk to-teacher-chalkLight text-white text-sm font-semibold shadow-sm hover:shadow-md hover:shadow-teacher-chalk/20 transition-all"
+                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-br from-teacher-chalk to-teacher-chalkLight text-white text-base font-semibold shadow-sm hover:shadow-md hover:shadow-teacher-chalk/20 transition-all"
               >
                 <Calendar className="w-4 h-4" />
                 {t('agent.chat.planMyWeek', 'Plan my week')}
               </button>
               <button
                 onClick={() => onOpenWeeklyPrep?.()}
-                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-teacher-ink/10 bg-white text-sm font-semibold text-teacher-ink hover:border-teacher-chalk/30 hover:shadow-sm transition-all"
+                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-teacher-ink/10 bg-white text-base font-semibold text-teacher-ink hover:border-teacher-chalk/30 hover:shadow-sm transition-all"
               >
                 {t('agent.chat.openWeeklyPrep', 'Open Weekly Prep')}
                 <ArrowRight className="w-4 h-4" />
@@ -166,7 +166,7 @@ const AgentChatInterface = ({
             </div>
 
             {/* Secondary suggestions */}
-            <div className="text-xs text-teacher-inkLight mb-2">
+            <div className="text-sm text-teacher-inkLight mb-2">
               {t('agent.chat.tryThese', 'Or try:')}
             </div>
             <div className="flex flex-wrap gap-2 justify-center">
@@ -182,7 +182,7 @@ const AgentChatInterface = ({
                       }
                       handleSend(sug.template || '');
                     }}
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-teacher-ink/8 bg-white text-sm font-medium text-teacher-ink hover:border-teacher-chalk/30 hover:shadow-sm transition-all"
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-teacher-ink/8 bg-white text-base font-medium text-teacher-ink hover:border-teacher-chalk/30 hover:shadow-sm transition-all"
                   >
                     <Icon className={`w-4 h-4 ${sug.color}`} />
                     {t(
@@ -243,7 +243,7 @@ const AgentChatInterface = ({
         <div className="px-4 pb-2">
           <button
             onClick={() => onTakeToCalendar(latestWeeklyPrepAction)}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-sm font-semibold hover:bg-indigo-100 transition-colors"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-base font-semibold hover:bg-indigo-100 transition-colors"
           >
             <Calendar className="w-4 h-4" />
             {t('agent.chat.takeMeToCalendar', 'Take me to calendar')}

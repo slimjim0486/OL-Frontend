@@ -79,7 +79,7 @@ const AgentMessageBubble = ({ message, onApprove, onEdit, onRegenerate, onTakeTo
       <div className={`max-w-[80%] ${isUser ? '' : ''}`}>
         {/* Bubble */}
         <div
-          className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+          className={`rounded-2xl px-4 py-3 text-base leading-relaxed ${
             isUser
               ? 'bg-gray-800 text-white rounded-br-md'
               : 'bg-white border border-gray-200 text-gray-800 rounded-bl-md shadow-sm'
@@ -106,7 +106,7 @@ const AgentMessageBubble = ({ message, onApprove, onEdit, onRegenerate, onTakeTo
         {showCalendarShortcut && (
           <button
             onClick={() => onTakeToCalendar?.(message.actionResult || null)}
-            className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold hover:bg-indigo-100 transition-colors"
+            className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-sm font-semibold hover:bg-indigo-100 transition-colors"
           >
             <Calendar className="w-3.5 h-3.5" />
             {t('agent.chat.takeMeToCalendar', 'Take me to calendar')}
@@ -116,7 +116,7 @@ const AgentMessageBubble = ({ message, onApprove, onEdit, onRegenerate, onTakeTo
         {/* Timestamp */}
         {timeLabel && (
           <span
-            className={`block mt-1 text-[10px] text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity ${
+            className={`block mt-1 text-xs text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity ${
               isUser ? 'text-right' : 'text-left'
             }`}
           >

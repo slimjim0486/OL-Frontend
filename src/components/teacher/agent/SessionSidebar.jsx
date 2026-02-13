@@ -42,7 +42,7 @@ const SessionSidebar = ({
         <button
           onClick={onNewSession}
           disabled={isLoading}
-          className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-teacher-chalk to-teacher-chalkLight text-white text-sm font-medium hover:shadow-lg hover:shadow-teacher-chalk/20 disabled:opacity-50 transition-all"
+          className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-teacher-chalk to-teacher-chalkLight text-white text-base font-medium hover:shadow-lg hover:shadow-teacher-chalk/20 disabled:opacity-50 transition-all"
         >
           <Plus className="w-4 h-4" />
           {t('agent.sessions.newChat', 'New Chat')}
@@ -60,7 +60,7 @@ const SessionSidebar = ({
         {!isLoading && sessions.length === 0 && (
           <div className="px-4 py-8 text-center">
             <MessageSquare className="w-8 h-8 text-teacher-inkLight/20 mx-auto mb-2" />
-            <p className="text-sm text-teacher-inkLight/50">
+            <p className="text-base text-teacher-inkLight/50">
               {t('agent.sessions.empty', 'No conversations yet')}
             </p>
           </div>
@@ -99,18 +99,18 @@ const SessionSidebar = ({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <h4
-                        className={`text-sm font-medium truncate ${
+                        className={`text-base font-medium truncate ${
                           isActive ? 'text-teacher-chalk' : 'text-teacher-ink'
                         }`}
                       >
                         {title}
                       </h4>
-                      <span className="text-[10px] text-teacher-inkLight/50 whitespace-nowrap flex-shrink-0">
+                      <span className="text-xs text-teacher-inkLight/50 whitespace-nowrap flex-shrink-0">
                         {time}
                       </span>
                     </div>
                     {preview && (
-                      <p className="text-xs text-teacher-inkLight/50 truncate mt-0.5">{preview}</p>
+                      <p className="text-sm text-teacher-inkLight/50 truncate mt-0.5">{preview}</p>
                     )}
                   </div>
                 </div>

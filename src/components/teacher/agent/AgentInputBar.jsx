@@ -44,7 +44,7 @@ const AgentInputBar = ({ onSend, isLoading = false, disabled = false, prefillDra
           onKeyDown={handleKeyDown}
           placeholder={t('agent.chat.placeholder', 'Ask Ollie anything...')}
           disabled={isLoading || disabled}
-          className="flex-1 px-4 py-2.5 rounded-xl border border-teacher-ink/10 bg-teacher-paper/50 text-sm text-teacher-ink placeholder:text-teacher-inkLight/50 focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40 disabled:opacity-50 transition-all"
+          className="flex-1 px-4 py-2.5 rounded-xl border border-teacher-ink/10 bg-teacher-paper/50 text-base text-teacher-ink placeholder:text-teacher-inkLight/50 focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40 disabled:opacity-50 transition-all"
         />
         <button
           onClick={handleSubmit}

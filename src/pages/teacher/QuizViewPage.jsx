@@ -15,6 +15,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
+import { trackPurchase, getDownloadPrice } from '../../utils/analytics';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import ExportLoadingModal from '../../components/teacher/ExportLoadingModal';
 import DownloadPaywallModal from '../../components/teacher/DownloadPaywallModal';
@@ -796,8 +797,17 @@ export default function QuizViewPage() {
     const paramContentId = params.get('contentId');
     if (paramContentId && paramContentId !== id) return;
     const checkoutSessionId = params.get('session_id');
+    const purchasedProduct = params.get('productType');
 
     downloadSuccessHandledRef.current = true;
+
+    // Track purchase event across all analytics platforms
+    trackPurchase({
+      transactionId: checkoutSessionId || `dl_${id}_${Date.now()}`,
+      value: getDownloadPrice(purchasedProduct),
+      type: 'download',
+      productType: purchasedProduct,
+    });
 
     const cleanUrl = new URL(window.location.href);
     DOWNLOAD_QUERY_PARAMS.forEach(param => cleanUrl.searchParams.delete(param));

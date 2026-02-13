@@ -12,6 +12,7 @@ import {
   Calendar,
   ExternalLink,
 } from 'lucide-react';
+import { trackPurchase, getSubscriptionPrice } from '../../utils/analytics';
 
 const PRICING = {
   pdf: 199,
@@ -83,6 +84,28 @@ const TeacherBillingPage = () => {
     fetchSubscription();
   }, []);
 
+  // Handle Stripe checkout success redirect
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('success') === 'true') {
+      const tier = params.get('tier') || 'BASIC';
+      const plan = params.get('plan') || 'monthly';
+      trackPurchase({
+        transactionId: `teacher_${tier}_${Date.now()}`,
+        value: getSubscriptionPrice('teacher', plan === 'annual'),
+        type: 'subscription',
+        productType: `teacher_${tier}`,
+        plan,
+      });
+      // Clean URL params
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('success');
+      cleanUrl.searchParams.delete('tier');
+      cleanUrl.searchParams.delete('plan');
+      window.history.replaceState(null, '', cleanUrl.toString());
+    }
+  }, []);
+
   const currentTier = subscriptionInfo?.tier || teacher?.subscriptionTier || 'FREE';
   const isSubscriber = currentTier !== 'FREE' && (
     teacher?.subscriptionStatus === 'ACTIVE' ||
@@ -102,15 +125,25 @@ const TeacherBillingPage = () => {
     setLoading(true);
     setError(null);
     try {
-      const redirectUrl = window.location.href;
       const resolvedTier = typeof maybePlan === 'string' ? tierOrPlan : 'BASIC';
       const resolvedPlan = typeof maybePlan === 'string' ? maybePlan : tierOrPlan;
+      const billingPlan = resolvedPlan === 'annual' ? 'annual' : 'monthly';
+
+      const base = new URL(window.location.href);
+      base.searchParams.delete('success');
+      base.searchParams.delete('tier');
+      base.searchParams.delete('plan');
+      const successUrl = new URL(base.toString());
+      successUrl.searchParams.set('success', 'true');
+      successUrl.searchParams.set('tier', resolvedTier);
+      successUrl.searchParams.set('plan', billingPlan);
+      const cancelUrl = base.toString();
 
       const response = await teacherAPI.createTeacherCheckout(
         resolvedTier,
-        resolvedPlan === 'annual' ? 'annual' : 'monthly',
-        redirectUrl,
-        redirectUrl
+        billingPlan,
+        successUrl.toString(),
+        cancelUrl
       );
       const url = response?.data?.url || response?.url;
       if (url) {

@@ -144,7 +144,7 @@ function WebPaywall({ isOpen, onClose, onPurchaseComplete }) {
 
     try {
       const currentUrl = window.location.origin;
-      const successUrl = `${currentUrl}/${lang || 'en'}/parent/billing?success=true`;
+      const successUrl = `${currentUrl}/${lang || 'en'}/parent/billing?success=true&tier=${selectedPlan}&plan=${isAnnual ? 'annual' : 'monthly'}`;
       const cancelUrl = `${currentUrl}/${lang || 'en'}/parent/billing?cancelled=true`;
 
       const response = await subscriptionAPI.createCheckoutSession(

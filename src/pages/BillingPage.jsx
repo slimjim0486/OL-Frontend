@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { subscriptionAPI } from '../services/api/subscriptionAPI';
+import { trackPurchase, getSubscriptionPrice } from '../utils/analytics';
 import './BillingPage.css';
 
 // Plan feature icons
@@ -81,7 +82,7 @@ const BillingPage = () => {
       const response = await subscriptionAPI.createCheckoutSession(
         tier,
         isAnnual,
-        `${baseUrl}/parent/billing?success=true`,
+        `${baseUrl}/parent/billing?success=true&tier=${tier}&plan=${isAnnual ? 'annual' : 'monthly'}`,
         `${baseUrl}/parent/billing?cancelled=true`
       );
 
@@ -187,6 +188,16 @@ const BillingPage = () => {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('success') === 'true') {
+      const tier = params.get('tier') || 'FAMILY';
+      const plan = params.get('plan') || 'monthly';
+      const isAnnual = plan === 'annual';
+      trackPurchase({
+        transactionId: `family_${tier}_${Date.now()}`,
+        value: getSubscriptionPrice(tier, isAnnual),
+        type: 'subscription',
+        productType: tier,
+        plan,
+      });
       setActionMessage({
         type: 'success',
         text: t('billing.checkoutSuccess'),

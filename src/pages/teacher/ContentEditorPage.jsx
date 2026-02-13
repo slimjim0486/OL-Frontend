@@ -12,6 +12,7 @@ import SaveAsTemplateModal from '../../components/teacher/SaveAsTemplateModal';
 import ShareContentModal from '../../components/teacher/sharing/ShareContentModal';
 import RemixAttribution from '../../components/teacher/sharing/RemixAttribution';
 import WeeklyPrepMaterialContent from '../../components/teacher/agent/WeeklyPrepMaterialContent';
+import { trackPurchase, getDownloadPrice } from '../../utils/analytics';
 import './ContentEditorPage.css';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import {
@@ -1277,6 +1278,14 @@ export default function ContentEditorPage() {
     const checkoutSessionId = params.get('session_id');
 
     downloadSuccessHandledRef.current = true;
+
+    // Track purchase event across all analytics platforms
+    trackPurchase({
+      transactionId: checkoutSessionId || `dl_${id}_${Date.now()}`,
+      value: getDownloadPrice(purchasedProduct),
+      type: 'download',
+      productType: purchasedProduct,
+    });
 
     const cleanUrl = new URL(window.location.href);
     DOWNLOAD_QUERY_PARAMS.forEach(param => cleanUrl.searchParams.delete(param));

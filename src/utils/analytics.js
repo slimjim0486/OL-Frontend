@@ -58,7 +58,28 @@ export function trackPurchase({
   plan,
   items = [],
 }) {
-  // GA4 / Google Ads via dataLayer (picked up by GTM)
+  const ecommerceItems = items.length
+    ? items
+    : [
+        {
+          item_name: productType || type,
+          item_category: type,
+          price: value,
+          quantity: 1,
+        },
+      ];
+
+  // GA4 direct (gtag.js) — sends to GA4 which auto-forwards to Google Ads
+  if (typeof window.gtag === 'function') {
+    window.gtag('event', 'purchase', {
+      transaction_id: transactionId,
+      value,
+      currency,
+      items: ecommerceItems,
+    });
+  }
+
+  // GTM dataLayer (for any additional GTM tags)
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({ ecommerce: null }); // Clear previous ecommerce data
   window.dataLayer.push({
@@ -67,16 +88,7 @@ export function trackPurchase({
       transaction_id: transactionId,
       value,
       currency,
-      items: items.length
-        ? items
-        : [
-            {
-              item_name: productType || type,
-              item_category: type,
-              price: value,
-              quantity: 1,
-            },
-          ],
+      items: ecommerceItems,
     },
     purchase_type: type,
     product_type: productType,

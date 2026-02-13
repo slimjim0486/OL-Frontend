@@ -374,8 +374,64 @@ function FlashcardsView({ data, compact }) {
 }
 
 function ActivityView({ data }) {
-  const materials = asArr(data?.materials).map(asText).filter(Boolean);
-  const instructions = asArr(data?.instructions).map(asText).filter(Boolean);
+  const sections = asArr(data?.sections).filter(isObj);
+
+  const listFromText = (value) => {
+    const text = asText(value).trim();
+    if (!text) return [];
+    const lines = text
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    if (lines.length < 2) return [];
+    return lines
+      .map((line) => line.replace(/^[-*]\s+/, '').replace(/^\d+[.)]\s+/, '').trim())
+      .filter(Boolean);
+  };
+
+  const getSection = (...patterns) => sections.find((section) => {
+    const title = asText(section?.title).toLowerCase();
+    return patterns.some((pattern) => pattern.test(title));
+  });
+
+  const explicitMaterials = asArr(data?.materials).map(asText).filter(Boolean);
+  const materialsFromActivities = sections.flatMap((section) =>
+    asArr(section?.activities).flatMap((activity) =>
+      isObj(activity) ? asArr(activity.materials).map(asText).filter(Boolean) : []
+    )
+  );
+  const materialsSection = getSection(/material/);
+  const materialsFromSectionList = listFromText(materialsSection?.content);
+  const materialsFromSectionText = asText(materialsSection?.content)
+    ? [asText(materialsSection?.content)]
+    : [];
+  const materials = Array.from(new Set([
+    ...explicitMaterials,
+    ...materialsFromActivities,
+    ...(materialsFromSectionList.length ? materialsFromSectionList : materialsFromSectionText),
+  ].filter(Boolean)));
+
+  const explicitInstructions = asArr(data?.instructions).map(asText).filter(Boolean);
+  const procedureSection = getSection(/procedure/, /step/, /instruction/);
+  const overviewSection = getSection(/overview/, /hook/);
+  const instructionsFromSectionList = listFromText(procedureSection?.content);
+  const instructionsFromSectionText = asText(procedureSection?.content)
+    ? [asText(procedureSection?.content)]
+    : [];
+  const instructions = Array.from(new Set([
+    ...explicitInstructions,
+    ...(instructionsFromSectionList.length ? instructionsFromSectionList : instructionsFromSectionText),
+    ...(!procedureSection && asText(overviewSection?.content) ? [asText(overviewSection?.content)] : []),
+  ].filter(Boolean)));
+
+  const explicitExtensions = asText(data?.extensions);
+  const differentiationSection = getSection(/differentiation/, /extension/);
+  const debriefSection = getSection(/debrief/, /discussion/);
+  const extensions = explicitExtensions || [
+    asText(differentiationSection?.content),
+    asText(debriefSection?.content),
+  ].filter(Boolean).join('\n\n');
+
   return (
     <div>
       <div className="flex flex-wrap gap-2 mb-3">
@@ -404,7 +460,7 @@ function ActivityView({ data }) {
       </Section>
 
       <Section title="Extensions">
-        <AgentMarkdown content={asText(data?.extensions)} />
+        <AgentMarkdown content={extensions} />
       </Section>
     </div>
   );
@@ -530,4 +586,3 @@ export default function WeeklyPrepMaterialContent({
       );
   }
 }
-

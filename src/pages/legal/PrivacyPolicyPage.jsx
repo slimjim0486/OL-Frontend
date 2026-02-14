@@ -210,7 +210,7 @@ const PrivacyPolicyPage = () => {
           {/* Important Notice */}
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-6 mb-8">
             <p className="text-amber-800">
-              <strong>IMPORTANT:</strong> Orbit Learn serves K-8 students (pre-K through 8th grade). We take children's privacy extremely seriously.
+              <strong>IMPORTANT:</strong> Orbit Learn serves students of all ages. We take children's privacy extremely seriously.
               Please review our dedicated <strong>Children's Privacy Policy</strong> and <strong>Parental Rights</strong> sections below.
             </p>
           </div>

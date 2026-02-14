@@ -27,7 +27,7 @@ const organizationSchema = {
   "name": "Orbit Learn",
   "url": "https://orbitlearn.app",
   "logo": "https://orbitlearn.app/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png",
-  "description": "AI-powered personalized tutoring platform for K-8 students. Meet Ollie, your child's friendly AI tutor that adapts lessons to their unique learning style.",
+  "description": "AI-powered personalized tutoring platform for students. Meet Ollie, your child's friendly AI tutor that adapts lessons to their unique learning style.",
   "sameAs": [
     "https://www.facebook.com/orbitlearn",
     "https://www.instagram.com/orbitlearn",
@@ -64,7 +64,7 @@ const softwareAppSchema = {
     "bestRating": "5",
     "worstRating": "1"
   },
-  "description": "Personalized AI tutoring that adapts to your child's learning style. Interactive lessons, flashcards, quizzes, and progress tracking for K-8 students."
+  "description": "Personalized AI tutoring that adapts to your child's learning style. Interactive lessons, flashcards, quizzes, and progress tracking for students of all ages."
 };
 
 // Individual Reviews Schema for GEO (AI citations)
@@ -72,7 +72,7 @@ const reviewsSchema = {
   "@context": "https://schema.org",
   "@type": "Product",
   "name": "Orbit Learn",
-  "description": "AI-powered personalized tutoring platform for K-8 students",
+  "description": "AI-powered personalized tutoring platform for students",
   "brand": {
     "@type": "Brand",
     "name": "Orbit Learn"
@@ -217,7 +217,7 @@ const faqSchema = {
       "name": "What is Orbit Learn?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Orbit Learn is an AI-powered educational platform designed for K-8 students (pre-K through 8th grade). It features Ollie, a friendly AI tutor that creates personalized lessons, interactive flashcards, and adaptive quizzes based on your child's unique learning style and pace. Parents can upload any learning material (worksheets, textbook pages, or curriculum documents), and Ollie transforms them into engaging, age-appropriate content. The platform includes a parent dashboard for tracking progress, setting learning goals, and ensuring a safe learning environment. Orbit Learn is COPPA compliant and serves families across the UAE, Saudi Arabia, Qatar, Kuwait, and beyond."
+        "text": "Orbit Learn is an AI-powered educational platform for students of all ages. It features Ollie, a friendly AI tutor that creates personalized lessons, interactive flashcards, and adaptive quizzes based on your child's unique learning style and pace. Parents can upload any learning material (worksheets, textbook pages, or curriculum documents), and Ollie transforms them into engaging, age-appropriate content. The platform includes a parent dashboard for tracking progress, setting learning goals, and ensuring a safe learning environment. Orbit Learn is COPPA compliant and serves families across the United States, Canada, UAE, Saudi Arabia, Qatar, Kuwait, and beyond."
       }
     },
     {
@@ -225,7 +225,7 @@ const faqSchema = {
       "name": "What ages is Orbit Learn designed for?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Orbit Learn is designed for K-8 students, covering pre-K through 8th grade. The platform automatically adapts content difficulty, vocabulary, and visual presentation based on each child's age and grade level. Younger learners (pre-K through 2nd grade) receive more visual content with larger text and simpler explanations, while older students (3rd through 8th grade) get more detailed content with advanced concepts. Parents can add multiple children to one account, and each child gets their own personalized learning profile with age-appropriate content."
+        "text": "Orbit Learn is designed for students of all ages, from Pre-K through 12th grade. The platform automatically adapts content difficulty, vocabulary, and visual presentation based on each child's age and grade level. Younger learners receive more visual content with larger text and simpler explanations, while older students get more detailed content with advanced concepts. Parents can add multiple children to one account, and each child gets their own personalized learning profile with age-appropriate content."
       }
     },
     {
@@ -249,7 +249,7 @@ const faqSchema = {
       "name": "What subjects does Orbit Learn cover?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Orbit Learn supports all K-8 subjects including Math, Science, English Language Arts, Social Studies, and Reading Comprehension. The platform is curriculum-agnostic, meaning it works with any educational content you upload—whether it's Common Core aligned materials, UK National Curriculum, UAE MOE standards, or homeschool curriculum. Simply upload a worksheet, textbook page, or lesson plan, and Ollie transforms it into personalized lessons, flashcards, and quizzes. The AI adapts the content to your child's grade level and learning style automatically."
+        "text": "Orbit Learn supports all subjects including Math, Science, English Language Arts, Social Studies, and Reading Comprehension. The platform is curriculum-agnostic, meaning it works with any educational content you upload—whether it's Common Core aligned materials, UK National Curriculum, UAE MOE standards, or homeschool curriculum. Simply upload a worksheet, textbook page, or lesson plan, and Ollie transforms it into personalized lessons, flashcards, and quizzes. The AI adapts the content to your child's grade level and learning style automatically."
       }
     },
     {
@@ -316,7 +316,7 @@ const videoSchema = {
   "@context": "https://schema.org",
   "@type": "VideoObject",
   "name": "How Orbit Learn Works - AI Tutoring for Kids",
-  "description": "See how Orbit Learn's AI tutor Ollie transforms any lesson into personalized flashcards, quizzes, and study guides in under 60 seconds. Safe, COPPA-compliant AI education for K-8 students.",
+  "description": "See how Orbit Learn's AI tutor Ollie transforms any lesson into personalized flashcards, quizzes, and study guides in under 60 seconds. Safe, COPPA-compliant AI education for students.",
   "thumbnailUrl": "https://orbitlearn.app/assets/images/video-poster.jpg",
   "uploadDate": "2025-01-16",
   "duration": "PT39S",
@@ -339,7 +339,7 @@ const localBusinessSchema = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
   "name": "Orbit Learn",
-  "description": "AI-powered educational platform for K-8 students, headquartered in Sharjah, UAE. Serving families across the Gulf region with personalized AI tutoring.",
+  "description": "AI-powered educational platform headquartered in Sharjah, UAE. Serving families and teachers across the Gulf region with personalized AI tutoring.",
   "url": "https://orbitlearn.app",
   "logo": "https://orbitlearn.app/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png",
   "image": "https://orbitlearn.app/assets/images/og-image-home.png",
@@ -422,14 +422,14 @@ const HomePage = () => {
     <div className="min-h-screen bg-white font-sans text-gray-900">
       {/* SEO Meta Tags */}
       <Helmet>
-        <title>Orbit Learn | AI Tutor for K-8 Students | Personalized Learning</title>
+        <title>Orbit Learn | Your 24/7 Teaching Assistant</title>
         <meta name="description" content="Meet Ollie, your child's friendly AI tutor! Orbit Learn provides personalized lessons, interactive flashcards, and quizzes that adapt to your child's unique learning style. COPPA compliant and parent-approved." />
         <meta name="keywords" content="AI tutor for kids, personalized learning, children's education, homework help, online tutoring, educational app, learning platform, kids education, AI learning, adaptive learning" />
 
         {/* Open Graph / Facebook */}
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://orbitlearn.app/" />
-        <meta property="og:title" content="Orbit Learn | AI Tutor for K-8 Students" />
+        <meta property="og:title" content="Orbit Learn | Your 24/7 Teaching Assistant" />
         <meta property="og:description" content="Meet Ollie, your child's friendly AI tutor! Personalized lessons that adapt to your child's unique learning style." />
         <meta property="og:image" content="https://orbitlearn.app/assets/images/og-image-home.png" />
         <meta property="og:site_name" content="Orbit Learn" />
@@ -437,7 +437,7 @@ const HomePage = () => {
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:url" content="https://orbitlearn.app/" />
-        <meta name="twitter:title" content="Orbit Learn | AI Tutor for K-8 Students" />
+        <meta name="twitter:title" content="Orbit Learn | Your 24/7 Teaching Assistant" />
         <meta name="twitter:description" content="Meet Ollie, your child's friendly AI tutor! Personalized lessons that adapt to your child's unique learning style." />
         <meta name="twitter:image" content="https://orbitlearn.app/assets/images/og-image-home.png" />
 

@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan My Week | AI Weekly Lesson Plans for Teachers | Orbit Learn</title>
+    <meta name="description" content="One click generates a full week of differentiated lesson plans, warm-ups, worksheets, and exit tickets for teachers. Free to generate. No credit card required.">
+    <meta name="keywords" content="weekly lesson plan generator, plan my week, AI lesson plans, weekly planning for teachers, differentiated lesson plans, lesson planner, teacher weekly prep, automated lesson planning">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Plan My Week | Full Week of Lesson Plans in One Click">
+    <meta property="og:description" content="AI generates warm-ups, lessons, worksheets & exit tickets for every subject, every day — differentiated for 4 student levels. Free to try.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://orbitlearn.app/plan-my-week">
+    <meta property="og:image" content="https://orbitlearn.app/assets/og/plan-my-week-og.png">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Plan My Week | Full Week of Lesson Plans in One Click">
+    <meta name="twitter:description" content="AI generates warm-ups, lessons, worksheets & exit tickets for every subject, every day. Free to try.">
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://orbitlearn.app/plan-my-week">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/assets/images/optimized/logo-80.png">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Schema.org Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Orbit Learn Plan My Week",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web",
+        "url": "https://orbitlearn.app/plan-my-week",
+        "description": "AI-powered weekly lesson plan generator that creates a full week of differentiated materials for teachers with one click.",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD",
+            "description": "Free to generate, pay per download"
+        },
+        "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingValue": "4.9",
+            "ratingCount": "428"
+        },
+        "featureList": [
+            "One-click full week generation",
+            "4-tier differentiated materials",
+            "Warm-ups, lessons, worksheets, exit tickets",
+            "Standards-aligned content",
+            "Style learning and personalization",
+            "Export to PDF and PowerPoint"
+        ]
+    }
+    </script>
+
+    <!-- FAQ Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "What does Plan My Week generate?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Plan My Week generates a complete set of teaching materials for Monday through Friday. For core subjects (Math, ELA, Science), you get 4 materials per day: a warm-up activity, a full lesson plan, a practice worksheet, and an exit ticket. For other subjects, you get 2-3 materials per day. Everything is curriculum-aligned and differentiated for your student groups."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "How does differentiation work?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "If you've set up student groups in your classroom profile, every material is automatically generated in up to 4 differentiated versions: above grade level, on grade level, below grade level, and ELL-scaffolded. Each version adjusts complexity, vocabulary, scaffolding, and support levels while covering the same learning objectives."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "How long does it take to generate a full week?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "A typical weekly package with 20-30 materials generates in 3-5 minutes. You can watch materials appear in real-time as they're generated. The AI works through each day sequentially, so you can start reviewing Monday's materials while the rest of the week is still being created."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Is Plan My Week really free?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Yes, generating materials is completely free with no limits. You can generate as many weekly plans as you want. You only pay when you want to download or export materials: lesson plans are $1.49 per PDF, quizzes are $0.99, and PowerPoint exports are $1.99. No subscription required to generate."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Does the AI learn my teaching style?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Yes. Ollie, your AI Teaching Agent, tracks 7 dimensions of your teaching style — lesson length, detail level, vocabulary, scaffolding, formality, question count, and structure preference. After about 5 interactions it starts adapting, and after 20 it knows your style well. You can also approve, edit, or regenerate materials to train it further."
+                }
+            }
+        ]
+    }
+    </script>
+
+    <style>
+        :root {
+            --forest: #2D5A3D;
+            --forest-dark: #1E3D29;
+            --forest-light: #3A7350;
+            --gold: #C4A962;
+            --gold-light: #E8D9A8;
+            --cream: #FAF8F3;
+            --cream-dark: #F0EDE4;
+            --charcoal: #2C2C2C;
+            --charcoal-light: #4A4A4A;
+            --white: #FFFFFF;
+            --indigo: #4F46E5;
+            --indigo-light: #EEF2FF;
+            --indigo-dark: #3730A3;
+            --blue: #3B82F6;
+
+            --font-display: 'Fraunces', Georgia, serif;
+            --font-body: 'Source Sans 3', -apple-system, sans-serif;
+
+            --shadow-soft: 0 4px 20px rgba(45, 90, 61, 0.08);
+            --shadow-medium: 0 8px 40px rgba(45, 90, 61, 0.12);
+            --shadow-strong: 0 12px 60px rgba(45, 90, 61, 0.16);
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-xl: 32px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-body);
+            font-size: 17px;
+            line-height: 1.6;
+            color: var(--charcoal);
+            background: var(--cream);
+            overflow-x: hidden;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            padding: 16px 32px; font-family: var(--font-body); font-size: 16px; font-weight: 600;
+            text-decoration: none; border-radius: var(--radius-md); border: none; cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-primary { background: var(--forest); color: var(--white); box-shadow: 0 4px 16px rgba(45, 90, 61, 0.3); }
+        .btn-primary:hover { background: var(--forest-dark); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(45, 90, 61, 0.4); }
+        .btn-secondary { background: var(--white); color: var(--forest); border: 2px solid var(--forest); }
+        .btn-secondary:hover { background: var(--forest); color: var(--white); }
+        .btn-large { padding: 20px 40px; font-size: 18px; border-radius: var(--radius-lg); }
+
+        /* Header */
+        .header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(250, 248, 243, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(45, 90, 61, 0.1); }
+        .header-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+        .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--forest); }
+        .logo-icon { width: 40px; height: 40px; border-radius: 10px; overflow: hidden; }
+        .logo-icon img { width: 100%; height: 100%; object-fit: cover; }
+        .logo-text { font-family: var(--font-display); font-size: 22px; font-weight: 600; }
+        .header-nav { display: flex; align-items: center; gap: 32px; }
+        .header-nav a { color: var(--charcoal); text-decoration: none; font-size: 15px; font-weight: 500; transition: color 0.2s; }
+        .header-nav a:hover { color: var(--forest); }
+        .header-cta { padding: 12px 24px; font-size: 15px; }
+
+        /* Hero */
+        .hero { padding: 140px 0 100px; position: relative; overflow: hidden; }
+        .hero::before { content: ''; position: absolute; top: -50%; right: -20%; width: 800px; height: 800px; background: radial-gradient(circle, rgba(79, 70, 229, 0.08) 0%, transparent 70%); pointer-events: none; }
+        .hero-content { position: relative; z-index: 1; text-align: center; max-width: 900px; margin: 0 auto; }
+        .hero-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--indigo-light); border-radius: 100px; font-size: 14px; font-weight: 600; color: var(--indigo); margin-bottom: 24px; animation: fadeInUp 0.6s ease-out; }
+        .hero h1 { font-family: var(--font-display); font-size: clamp(36px, 5vw, 56px); font-weight: 600; line-height: 1.15; color: var(--forest-dark); margin-bottom: 24px; animation: fadeInUp 0.6s ease-out 0.1s both; }
+        .hero h1 span { color: var(--indigo); font-style: italic; }
+        .hero-subtitle { font-size: 20px; color: var(--charcoal-light); max-width: 680px; margin: 0 auto 40px; animation: fadeInUp 0.6s ease-out 0.2s both; }
+        .hero-cta-group { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin-bottom: 32px; animation: fadeInUp 0.6s ease-out 0.3s both; }
+        .hero-note { font-size: 14px; color: var(--charcoal-light); animation: fadeInUp 0.6s ease-out 0.4s both; }
+        .hero-note strong { color: var(--forest); }
+
+        /* Trust */
+        .trust-section { padding: 48px 0; background: var(--white); border-top: 1px solid rgba(45, 90, 61, 0.08); border-bottom: 1px solid rgba(45, 90, 61, 0.08); }
+        .trust-content { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 48px; }
+        .trust-item { display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .trust-number { font-family: var(--font-display); font-size: 36px; font-weight: 600; color: var(--forest); line-height: 1; }
+        .trust-label { font-size: 14px; color: var(--charcoal-light); margin-top: 4px; }
+        .trust-divider { width: 1px; height: 48px; background: rgba(45, 90, 61, 0.15); }
+
+        /* Weekly Preview */
+        .preview-section { padding: 100px 0; background: var(--cream); }
+        .preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+        .preview-mockup { background: var(--white); border-radius: var(--radius-xl); box-shadow: var(--shadow-strong); overflow: hidden; border: 1px solid rgba(45, 90, 61, 0.1); }
+        .mockup-header { background: var(--indigo); padding: 16px 20px; display: flex; align-items: center; gap: 12px; }
+        .mockup-dots { display: flex; gap: 6px; }
+        .mockup-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.3); }
+        .mockup-title { color: var(--white); font-size: 14px; font-weight: 500; flex: 1; text-align: center; margin-right: 40px; }
+        .mockup-content { padding: 24px; }
+
+        /* Day tabs mockup */
+        .day-tabs { display: flex; gap: 4px; margin-bottom: 20px; }
+        .day-tab { flex: 1; padding: 10px 8px; text-align: center; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; background: var(--cream); color: var(--charcoal-light); }
+        .day-tab.active { background: var(--indigo); color: white; }
+
+        /* Material cards mockup */
+        .material-row { display: flex; gap: 8px; margin-bottom: 8px; }
+        .material-chip { flex: 1; padding: 12px; border-radius: var(--radius-sm); font-size: 12px; text-align: center; }
+        .material-chip.warmup { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+        .material-chip.lesson { background: var(--indigo-light); color: var(--indigo); border: 1px solid #C7D2FE; }
+        .material-chip.worksheet { background: #DCFCE7; color: #166534; border: 1px solid #BBF7D0; }
+        .material-chip.exit { background: #FCE7F3; color: #9D174D; border: 1px solid #FBCFE8; }
+        .material-label { font-weight: 600; display: block; margin-bottom: 2px; }
+        .material-subject { font-size: 11px; opacity: 0.8; }
+
+        /* Diff badges */
+        .diff-row { display: flex; gap: 6px; margin-top: 16px; padding: 12px; background: var(--cream); border-radius: var(--radius-sm); }
+        .diff-badge { padding: 4px 10px; border-radius: 100px; font-size: 11px; font-weight: 600; }
+        .diff-above { background: #DBEAFE; color: #1E40AF; }
+        .diff-on { background: #DCFCE7; color: #166534; }
+        .diff-below { background: #FEF3C7; color: #92400E; }
+        .diff-ell { background: #F3E8FF; color: #6B21A8; }
+        .diff-label { font-size: 11px; color: var(--charcoal-light); font-weight: 500; line-height: 2; margin-right: auto; }
+
+        .preview-info h2 { font-family: var(--font-display); font-size: clamp(28px, 3vw, 40px); font-weight: 600; color: var(--forest-dark); margin-bottom: 20px; line-height: 1.2; }
+        .preview-info > p { font-size: 18px; color: var(--charcoal-light); margin-bottom: 32px; }
+        .feature-list { list-style: none; margin-bottom: 32px; }
+        .feature-list li { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px; font-size: 16px; }
+        .feature-icon { width: 24px; height: 24px; background: rgba(79, 70, 229, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+        .feature-icon svg { width: 14px; height: 14px; color: var(--indigo); }
+
+        /* What You Get */
+        .materials-section { padding: 100px 0; background: var(--forest-dark); color: var(--white); }
+        .materials-section .section-header { text-align: center; max-width: 700px; margin: 0 auto 60px; }
+        .materials-section h2 { font-family: var(--font-display); font-size: clamp(28px, 4vw, 40px); font-weight: 600; margin-bottom: 16px; }
+        .materials-section > .container > .section-header > p { font-size: 18px; opacity: 0.9; }
+        .materials-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .material-card { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-md); padding: 28px 20px; text-align: center; transition: all 0.3s ease; }
+        .material-card:hover { background: rgba(255,255,255,0.12); transform: translateY(-4px); }
+        .material-card-icon { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 28px; }
+        .material-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+        .material-card p { font-size: 14px; opacity: 0.8; line-height: 1.5; }
+
+        /* How It Works */
+        .how-section { padding: 120px 0; background: var(--white); }
+        .section-header { text-align: center; max-width: 700px; margin: 0 auto 80px; }
+        .section-label { display: inline-block; padding: 6px 14px; background: rgba(79, 70, 229, 0.1); border-radius: 100px; font-size: 13px; font-weight: 600; color: var(--indigo); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+        .section-header h2 { font-family: var(--font-display); font-size: clamp(32px, 4vw, 44px); font-weight: 600; color: var(--forest-dark); margin-bottom: 16px; line-height: 1.2; }
+        .section-header p { font-size: 18px; color: var(--charcoal-light); }
+        .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; position: relative; }
+        .steps-grid::before { content: ''; position: absolute; top: 48px; left: 12%; right: 12%; height: 2px; background: linear-gradient(90deg, var(--indigo-light), var(--indigo), var(--indigo-light)); z-index: 0; }
+        .step-card { text-align: center; position: relative; z-index: 1; }
+        .step-number { width: 96px; height: 96px; background: var(--cream); border: 3px solid var(--indigo); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; font-family: var(--font-display); font-size: 36px; font-weight: 600; color: var(--indigo); }
+        .step-card h3 { font-family: var(--font-display); font-size: 18px; font-weight: 600; color: var(--forest-dark); margin-bottom: 12px; }
+        .step-card p { font-size: 14px; color: var(--charcoal-light); max-width: 220px; margin: 0 auto; }
+
+        /* Differentiation Deep Dive */
+        .diff-section { padding: 100px 0; background: var(--cream); }
+        .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+        .diff-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .diff-card { background: var(--white); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 90, 61, 0.08); }
+        .diff-card-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .diff-card h4 { font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--forest-dark); margin-bottom: 8px; }
+        .diff-card p { font-size: 13px; color: var(--charcoal-light); line-height: 1.5; }
+
+        /* Testimonials */
+        .testimonials-section { padding: 120px 0; background: var(--white); }
+        .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 32px; }
+        .testimonial-card { background: var(--cream); border-radius: var(--radius-lg); padding: 36px; box-shadow: var(--shadow-soft); border: 1px solid rgba(45, 90, 61, 0.08); }
+        .testimonial-stars { color: var(--gold); font-size: 18px; margin-bottom: 16px; letter-spacing: 2px; }
+        .testimonial-text { font-size: 17px; line-height: 1.7; color: var(--charcoal); margin-bottom: 24px; font-style: italic; }
+        .testimonial-author { display: flex; align-items: center; gap: 14px; }
+        .testimonial-avatar { width: 48px; height: 48px; background: linear-gradient(135deg, var(--indigo), var(--forest)); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--white); font-weight: 600; font-size: 18px; }
+        .testimonial-info h4 { font-weight: 600; color: var(--forest-dark); margin-bottom: 2px; }
+        .testimonial-info p { font-size: 14px; color: var(--charcoal-light); }
+
+        /* Pricing */
+        .pricing-section { padding: 120px 0; background: var(--cream); }
+        .pricing-highlight { text-align: center; max-width: 700px; margin: 0 auto 48px; padding: 40px; background: var(--white); border-radius: var(--radius-xl); box-shadow: var(--shadow-soft); }
+        .pricing-highlight h3 { font-family: var(--font-display); font-size: 28px; font-weight: 600; color: var(--forest-dark); margin-bottom: 12px; }
+        .pricing-highlight p { font-size: 18px; color: var(--charcoal-light); margin-bottom: 24px; }
+        .pricing-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+        .price-tag { background: var(--cream); padding: 12px 20px; border-radius: var(--radius-md); text-align: center; min-width: 140px; }
+        .price-tag-name { font-size: 13px; font-weight: 600; color: var(--charcoal); margin-bottom: 2px; }
+        .price-tag-amount { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--indigo); }
+        .price-tag-unit { font-size: 12px; color: var(--charcoal-light); }
+
+        /* FAQ */
+        .faq-section { padding: 120px 0; background: var(--white); }
+        .faq-grid { max-width: 800px; margin: 0 auto; }
+        .faq-item { border-bottom: 1px solid var(--cream-dark); }
+        .faq-question { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 24px 0; background: none; border: none; cursor: pointer; text-align: left; font-family: var(--font-display); font-size: 18px; font-weight: 500; color: var(--forest-dark); transition: color 0.3s ease; }
+        .faq-question:hover { color: var(--indigo); }
+        .faq-icon { width: 32px; height: 32px; background: var(--indigo-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.3s ease; color: var(--indigo); }
+        .faq-item.active .faq-icon { background: var(--indigo); color: var(--white); transform: rotate(45deg); }
+        .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s ease; }
+        .faq-item.active .faq-answer { max-height: 400px; padding-bottom: 24px; }
+        .faq-answer p { font-size: 16px; color: var(--charcoal-light); line-height: 1.7; }
+
+        /* Final CTA */
+        .final-cta { padding: 120px 0; background: linear-gradient(135deg, var(--indigo) 0%, var(--forest) 100%); color: var(--white); text-align: center; }
+        .final-cta-content { max-width: 700px; margin: 0 auto; }
+        .final-cta h2 { font-family: var(--font-display); font-size: clamp(32px, 4vw, 48px); font-weight: 600; margin-bottom: 20px; line-height: 1.2; }
+        .final-cta p { font-size: 20px; opacity: 0.9; margin-bottom: 40px; }
+        .final-cta .btn-primary { background: var(--white); color: var(--indigo); }
+        .final-cta .btn-primary:hover { background: var(--cream); transform: translateY(-2px); }
+        .final-cta-note { margin-top: 20px; font-size: 14px; opacity: 0.8; }
+
+        /* Footer */
+        .footer { padding: 48px 0; background: var(--charcoal); color: var(--white); }
+        .footer-content { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px; }
+        .footer-logo { display: flex; align-items: center; gap: 10px; color: var(--white); text-decoration: none; }
+        .footer-logo-icon { width: 32px; height: 32px; border-radius: 8px; overflow: hidden; }
+        .footer-logo-icon img { width: 100%; height: 100%; object-fit: cover; }
+        .footer-logo-text { font-family: var(--font-display); font-size: 18px; font-weight: 600; }
+        .footer-links { display: flex; gap: 32px; }
+        .footer-links a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 14px; transition: color 0.3s ease; }
+        .footer-links a:hover { color: var(--white); }
+        .footer-copy { font-size: 14px; color: rgba(255,255,255,0.5); }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 1024px) {
+            .steps-grid { grid-template-columns: repeat(2, 1fr); }
+            .steps-grid::before { display: none; }
+            .materials-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 968px) {
+            .preview-grid, .diff-grid { grid-template-columns: 1fr; gap: 48px; }
+            .header-nav { display: none; }
+        }
+        @media (max-width: 768px) {
+            .header-inner { height: 64px; }
+            .hero { padding: 100px 0 60px; }
+            .trust-content { gap: 32px; }
+            .trust-divider { display: none; }
+            .footer-content { flex-direction: column; text-align: center; }
+            .footer-links { flex-wrap: wrap; justify-content: center; }
+        }
+        @media (max-width: 480px) {
+            .hero-cta-group { flex-direction: column; }
+            .btn-large { width: 100%; }
+            .testimonials-grid, .steps-grid, .materials-grid { grid-template-columns: 1fr; }
+            .day-tabs { flex-wrap: wrap; }
+            .material-row { flex-direction: column; }
+            .diff-cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-inner">
+                <a href="/" class="logo">
+                    <div class="logo-icon"><img src="/assets/images/optimized/logo-160.png" alt="Orbit Learn"></div>
+                    <span class="logo-text">Orbit Learn</span>
+                </a>
+                <nav class="header-nav">
+                    <a href="/teacher">All Teacher Tools</a>
+                    <a href="/iep-goal-generator">IEP Goals</a>
+                    <a href="/substitute-teacher-plans">Sub Plans</a>
+                    <a href="/pricing">Pricing</a>
+                </nav>
+                <a href="/teacher/signup" class="btn btn-primary header-cta">Try Free</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    AI Weekly Lesson Plan Generator
+                </div>
+                <h1>One Click. <span>Full Week.</span> Monday-Ready.</h1>
+                <p class="hero-subtitle">
+                    Click Plan My Week and Ollie generates warm-ups, lessons, worksheets, and exit tickets
+                    for every subject, every day — differentiated for every student group. Free to generate.
+                </p>
+                <div class="hero-cta-group">
+                    <a href="/teacher/signup" class="btn btn-primary btn-large">
+                        Try Plan My Week Free
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                    <a href="#preview" class="btn btn-secondary btn-large">See What You Get</a>
+                </div>
+                <p class="hero-note"><strong>Generate unlimited</strong> — No credit card required — Pay per download only</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust -->
+    <section class="trust-section">
+        <div class="container">
+            <div class="trust-content">
+                <div class="trust-item">
+                    <div class="trust-number">7+</div>
+                    <div class="trust-label">Hours Saved Per Week</div>
+                </div>
+                <div class="trust-divider"></div>
+                <div class="trust-item">
+                    <div class="trust-number">20-30</div>
+                    <div class="trust-label">Materials Per Week</div>
+                </div>
+                <div class="trust-divider"></div>
+                <div class="trust-item">
+                    <div class="trust-number">4</div>
+                    <div class="trust-label">Differentiation Levels</div>
+                </div>
+                <div class="trust-divider"></div>
+                <div class="trust-item">
+                    <div class="trust-number">K-12</div>
+                    <div class="trust-label">All Subjects Covered</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Weekly Preview -->
+    <section class="preview-section" id="preview">
+        <div class="container">
+            <div class="preview-grid">
+                <div class="preview-mockup">
+                    <div class="mockup-header">
+                        <div class="mockup-dots"><div class="mockup-dot"></div><div class="mockup-dot"></div><div class="mockup-dot"></div></div>
+                        <div class="mockup-title">Plan My Week — 3rd Grade</div>
+                    </div>
+                    <div class="mockup-content">
+                        <div class="day-tabs">
+                            <div class="day-tab active">Mon</div>
+                            <div class="day-tab">Tue</div>
+                            <div class="day-tab">Wed</div>
+                            <div class="day-tab">Thu</div>
+                            <div class="day-tab">Fri</div>
+                        </div>
+                        <div style="font-size:12px;font-weight:600;color:var(--charcoal-light);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Math — Multiplication Strategies</div>
+                        <div class="material-row">
+                            <div class="material-chip warmup"><span class="material-label">Warm-Up</span><span class="material-subject">5 min</span></div>
+                            <div class="material-chip lesson"><span class="material-label">Lesson</span><span class="material-subject">30 min</span></div>
+                        </div>
+                        <div class="material-row">
+                            <div class="material-chip worksheet"><span class="material-label">Worksheet</span><span class="material-subject">15 min</span></div>
+                            <div class="material-chip exit"><span class="material-label">Exit Ticket</span><span class="material-subject">5 min</span></div>
+                        </div>
+                        <div style="font-size:12px;font-weight:600;color:var(--charcoal-light);text-transform:uppercase;letter-spacing:0.5px;margin:16px 0 8px">ELA — Character Traits</div>
+                        <div class="material-row">
+                            <div class="material-chip warmup"><span class="material-label">Warm-Up</span><span class="material-subject">5 min</span></div>
+                            <div class="material-chip lesson"><span class="material-label">Lesson</span><span class="material-subject">35 min</span></div>
+                        </div>
+                        <div class="material-row">
+                            <div class="material-chip worksheet"><span class="material-label">Worksheet</span><span class="material-subject">15 min</span></div>
+                            <div class="material-chip exit"><span class="material-label">Exit Ticket</span><span class="material-subject">5 min</span></div>
+                        </div>
+                        <div class="diff-row">
+                            <span class="diff-label">Differentiated:</span>
+                            <span class="diff-badge diff-above">Above</span>
+                            <span class="diff-badge diff-on">On Level</span>
+                            <span class="diff-badge diff-below">Below</span>
+                            <span class="diff-badge diff-ell">ELL</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="preview-info">
+                    <h2>Your Entire Week, Generated in Minutes</h2>
+                    <p>Ollie knows your classroom, your curriculum, and your teaching style. One click generates everything you need for Monday through Friday.</p>
+                    <ul class="feature-list">
+                        <li><span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>4 materials per subject per day</strong> — Warm-up, lesson, worksheet, exit ticket</span></li>
+                        <li><span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Auto-differentiated</strong> — Above grade, on level, below grade, ELL scaffolded</span></li>
+                        <li><span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Standards-aligned</strong> — Mapped to Common Core, NGSS, and state standards</span></li>
+                        <li><span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Style-matched</strong> — Adapts to your lesson length, formality, and detail preferences</span></li>
+                        <li><span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Review and approve</strong> — Edit, regenerate, or approve each material individually</span></li>
+                    </ul>
+                    <a href="/teacher/signup" class="btn btn-primary">Plan Your First Week Free</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- What's in a Week -->
+    <section class="materials-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>What's in a Weekly Package</h2>
+                <p style="font-size:18px;opacity:0.9">Every material is curriculum-aligned, age-appropriate, and ready to use the moment you approve it.</p>
+            </div>
+            <div class="materials-grid">
+                <div class="material-card">
+                    <div class="material-card-icon" style="background:rgba(251,191,36,0.15)">&#9728;</div>
+                    <h3>Warm-Ups</h3>
+                    <p>5-minute bell-ringer activities that activate prior knowledge and engage students immediately.</p>
+                </div>
+                <div class="material-card">
+                    <div class="material-card-icon" style="background:rgba(79,70,229,0.15)">&#128218;</div>
+                    <h3>Lesson Plans</h3>
+                    <p>Complete lessons with objectives, instruction steps, guided practice, and independent work.</p>
+                </div>
+                <div class="material-card">
+                    <div class="material-card-icon" style="background:rgba(34,197,94,0.15)">&#128221;</div>
+                    <h3>Worksheets</h3>
+                    <p>Practice activities with scaffolded difficulty, word problems, and creative exercises.</p>
+                </div>
+                <div class="material-card">
+                    <div class="material-card-icon" style="background:rgba(236,72,153,0.15)">&#127919;</div>
+                    <h3>Exit Tickets</h3>
+                    <p>Quick formative assessments to check understanding before students leave class.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-section" id="how-it-works">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">How It Works</span>
+                <h2>From Zero to Monday-Ready in 3 Steps</h2>
+                <p>The first time takes 5 minutes to set up. After that, it's truly one click.</p>
+            </div>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>Tell Ollie About Your Class</h3>
+                    <p>Grade level, subjects, student groups, schedule. One-time setup through a quick chat.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>Click Plan My Week</h3>
+                    <p>One button. Ollie plans the week based on your curriculum, pacing, and standards.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Review & Approve</h3>
+                    <p>Browse by day. Approve, edit, or regenerate individual materials. Approve all when ready.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h3>Teach Your Week</h3>
+                    <p>Download PDFs or present directly. Ollie learns from your edits and improves next week.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Differentiation -->
+    <section class="diff-section">
+        <div class="container">
+            <div class="diff-grid">
+                <div>
+                    <span class="section-label">Automatic Differentiation</span>
+                    <h2 style="font-family:var(--font-display);font-size:clamp(28px,3vw,40px);font-weight:600;color:var(--forest-dark);margin:16px 0 20px;line-height:1.2">4 Levels of Differentiation. Zero Extra Hours.</h2>
+                    <p style="font-size:18px;color:var(--charcoal-light);margin-bottom:32px">If you've set up student groups in your classroom profile, every single material is automatically created in up to 4 differentiated versions. Same learning objectives. Adjusted complexity.</p>
+                    <a href="/teacher/signup" class="btn btn-primary">Start Differentiating Automatically</a>
+                </div>
+                <div class="diff-cards">
+                    <div class="diff-card">
+                        <div class="diff-card-label" style="color:#1E40AF">Above Grade Level</div>
+                        <h4>Extended Complexity</h4>
+                        <p>Higher-order thinking questions, extended vocabulary, challenge problems, deeper analysis tasks.</p>
+                    </div>
+                    <div class="diff-card">
+                        <div class="diff-card-label" style="color:#166534">On Grade Level</div>
+                        <h4>Standard Materials</h4>
+                        <p>Grade-appropriate content aligned to standards with balanced scaffolding and practice.</p>
+                    </div>
+                    <div class="diff-card">
+                        <div class="diff-card-label" style="color:#92400E">Below Grade Level</div>
+                        <h4>Additional Support</h4>
+                        <p>Simplified language, visual aids, step-by-step guidance, reduced complexity while maintaining core objectives.</p>
+                    </div>
+                    <div class="diff-card">
+                        <div class="diff-card-label" style="color:#6B21A8">ELL Scaffolded</div>
+                        <h4>Language Support</h4>
+                        <p>Vocabulary previews, sentence frames, visual supports, bilingual cues, and simplified instructions.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Teacher Reviews</span>
+                <h2>What Teachers Say About Plan My Week</h2>
+            </div>
+            <div class="testimonials-grid">
+                <div class="testimonial-card">
+                    <div class="testimonial-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                    <p class="testimonial-text">"I used to spend every Sunday afternoon planning. Now I click Plan My Week on Friday, review it Saturday morning with coffee, and my Sundays are mine again. This is the tool I've been waiting for."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">SM</div>
+                        <div class="testimonial-info"><h4>Sarah M.</h4><p>3rd Grade, Ohio</p></div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <div class="testimonial-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                    <p class="testimonial-text">"The differentiation blew my mind. I have 4 student groups and every worksheet comes in 4 versions. What used to take me 3 hours happens automatically. My inclusion students are getting better materials than ever."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">RJ</div>
+                        <div class="testimonial-info"><h4>Rachel J.</h4><p>5th Grade, Texas</p></div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <div class="testimonial-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                    <p class="testimonial-text">"After about 3 weeks, Ollie started matching my teaching style perfectly. The lesson plans it generates now feel like something I would have written — but in a fraction of the time. It genuinely learns."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">MT</div>
+                        <div class="testimonial-info"><h4>Marcus T.</h4><p>7th Grade Science, Georgia</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="pricing-section" id="pricing">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Simple Pricing</span>
+                <h2>Generate Unlimited. Pay Per Download.</h2>
+            </div>
+            <div class="pricing-highlight">
+                <h3>Generate as much as you want, forever. Free.</h3>
+                <p>No limits on generating weekly plans, lesson plans, or any materials. You only pay when you want to download or export a file.</p>
+                <a href="/teacher/signup" class="btn btn-primary btn-large">Start Planning Free</a>
+                <div class="pricing-row">
+                    <div class="price-tag"><div class="price-tag-name">Lesson Plan</div><div class="price-tag-amount">$1.49</div><div class="price-tag-unit">per PDF</div></div>
+                    <div class="price-tag"><div class="price-tag-name">Quiz</div><div class="price-tag-amount">$0.99</div><div class="price-tag-unit">per PDF</div></div>
+                    <div class="price-tag"><div class="price-tag-name">Worksheet</div><div class="price-tag-amount">$0.99</div><div class="price-tag-unit">per PDF</div></div>
+                    <div class="price-tag"><div class="price-tag-name">PowerPoint</div><div class="price-tag-amount">$1.99</div><div class="price-tag-unit">per export</div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section" id="faq">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">FAQs</span>
+                <h2>Common Questions About Plan My Week</h2>
+            </div>
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <button class="faq-question">What does Plan My Week generate?<span class="faq-icon">+</span></button>
+                    <div class="faq-answer"><p>Plan My Week generates a complete set of materials for Monday through Friday. For core subjects (Math, ELA, Science), you get 4 materials per day: a warm-up, a lesson plan, a practice worksheet, and an exit ticket. For other subjects, you get 2-3 materials. Everything is standards-aligned and differentiated for your student groups.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">How does automatic differentiation work?<span class="faq-icon">+</span></button>
+                    <div class="faq-answer"><p>If you set up student groups in your classroom profile, every material is automatically generated in up to 4 versions: above grade level, on grade level, below grade level, and ELL-scaffolded. Each version covers the same objectives but adjusts complexity, vocabulary, scaffolding, and support levels.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">How long does it take to generate a full week?<span class="faq-icon">+</span></button>
+                    <div class="faq-answer"><p>A typical weekly package with 20-30 materials generates in 3-5 minutes. Materials appear in real-time as they're created, so you can start reviewing Monday while the rest of the week is still being generated.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Is it really free to generate?<span class="faq-icon">+</span></button>
+                    <div class="faq-answer"><p>Yes. Generating materials is completely free with no limits. You can create as many weekly plans as you want. Payment is only required when you download or export a file: lesson plans are $1.49 per PDF, quizzes and worksheets are $0.99, and PowerPoint exports are $1.99. No subscription needed to generate.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Does the AI learn my teaching style?<span class="faq-icon">+</span></button>
+                    <div class="faq-answer"><p>Yes. Ollie tracks 7 dimensions of your teaching style — lesson length, detail level, vocabulary, scaffolding, formality, question count, and structure preference. After about 5 interactions it starts adapting, and after 20 it knows your preferences well. You can also approve, edit, or regenerate materials to refine its understanding.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">What subjects and grade levels are supported?<span class="faq-icon">+</span></button>
+                    <div class="faq-answer"><p>Plan My Week supports all subjects including Math, ELA, Reading, Writing, Science, Social Studies, Art, Music, and more. Materials are aligned to Common Core, NGSS, and state-specific standards. You set up your schedule once and Ollie plans around it.</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta">
+        <div class="container">
+            <div class="final-cta-content">
+                <h2>Your Sundays Are Waiting</h2>
+                <p>Join thousands of teachers who plan their entire week in one click. Free to generate. No credit card required.</p>
+                <a href="/teacher/signup" class="btn btn-primary btn-large">
+                    Try Plan My Week Free
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+                <p class="final-cta-note">Free to generate · Pay per download only · No credit card required</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <a href="/" class="footer-logo">
+                    <div class="footer-logo-icon"><img src="/assets/images/optimized/logo-80.png" alt="Orbit Learn"></div>
+                    <span class="footer-logo-text">Orbit Learn</span>
+                </a>
+                <div class="footer-links">
+                    <a href="/teacher">Teacher Tools</a>
+                    <a href="/iep-goal-generator">IEP Goals</a>
+                    <a href="/substitute-teacher-plans">Sub Plans</a>
+                    <a href="/pricing">Pricing</a>
+                    <a href="/privacy-policy">Privacy</a>
+                    <a href="/terms">Terms</a>
+                </div>
+                <div class="footer-copy">&copy; 2026 Orbit Learn. All rights reserved.</div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.querySelectorAll('.faq-question').forEach(button => {
+            button.addEventListener('click', () => {
+                const item = button.parentElement;
+                const isActive = item.classList.contains('active');
+                document.querySelectorAll('.faq-item').forEach(faq => faq.classList.remove('active'));
+                if (!isActive) item.classList.add('active');
+            });
+        });
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+        const header = document.querySelector('.header');
+        window.addEventListener('scroll', () => {
+            header.style.boxShadow = window.scrollY > 50 ? '0 2px 20px rgba(45, 90, 61, 0.1)' : 'none';
+        });
+    </script>
+</body>
+</html>

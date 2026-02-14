@@ -1480,7 +1480,7 @@ You have more influence over that relationship than any headline or study. Use i
     slug: 'child-safety-ai-learning-guide',
     title: 'Child Safety and AI Learning: What Every Parent Needs to Know',
     metaTitle: 'Child Safety & AI Learning: A Parent\'s Complete Guide | Orbit Learn',
-    metaDescription: 'Discover how AI-powered learning can be safe for K-8 students. Learn about data privacy, content filtering, and how Orbit Learn protects your child.',
+    metaDescription: 'Discover how AI-powered learning can be safe for students. Learn about data privacy, content filtering, and how Orbit Learn protects your child.',
     excerpt: 'When you hand your child a tablet with an AI-powered learning app, a question lingers in the back of your mind: Is this actually safe? You are not alone.',
     author: 'Orbit Learn Team',
     publishedAt: '2024-12-28',
@@ -1703,7 +1703,7 @@ Your child's safety and education are too important for anything less than compl
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
       headline: 'Child Safety and AI Learning: What Every Parent Needs to Know',
-      description: 'Discover how AI-powered learning can be safe for K-8 students. Learn about data privacy, content filtering, and how Orbit Learn protects your child.',
+      description: 'Discover how AI-powered learning can be safe for students. Learn about data privacy, content filtering, and how Orbit Learn protects your child.',
       author: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -3380,7 +3380,7 @@ Your child deserves that same transformation. Not to become neurotypical—that 
     updatedAt: '2026-01-22',
     readingTime: '11 min read',
     category: 'Teacher Productivity',
-    tags: ['substitute plans', 'emergency sub plans', 'teacher productivity', 'K-8 education', 'AI tools for teachers'],
+    tags: ['substitute plans', 'emergency sub plans', 'teacher productivity', 'AI tools for teachers'],
     featuredImage: '/images/blog/substitute-plans-teacher.jpg',
     featuredImageAlt: 'Teacher looking at phone in early morning light, coffee cup nearby, representing the moment of waking up sick and needing substitute plans',
     content: `

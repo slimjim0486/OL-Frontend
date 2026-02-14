@@ -19,7 +19,7 @@ const PROFANITY_LIST = [
   'hate you', 'kill', 'die', 'murder', 'blood', 'gore',
 ];
 
-// Inappropriate topics for K-8 students
+// Inappropriate topics for students
 const INAPPROPRIATE_PATTERNS = [
   /\b(violence|violent|weapon|gun|knife|sword|fight|attack|murder|kill|death|dead|die|blood|gore)\b/gi,
   /\b(alcohol|beer|wine|drunk|drug|cigarette|smoke|vape|weed|marijuana)\b/gi,

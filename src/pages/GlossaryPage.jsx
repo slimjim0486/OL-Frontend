@@ -68,7 +68,7 @@ const glossaryTerms = [
     term: 'Curriculum',
     definition: 'The subjects, topics, and content taught at a school or in an educational program. Orbit Learn is curriculum-agnostic, meaning it works with any curriculum including Common Core, UK National Curriculum, UAE MOE standards, IB, and homeschool curricula.',
     category: 'Education',
-    related: ['K-8', 'Standards-Aligned', 'Learning Objectives'],
+    related: ['K-12', 'Standards-Aligned', 'Learning Objectives'],
   },
   {
     term: 'Differentiated Instruction',
@@ -89,8 +89,8 @@ const glossaryTerms = [
     related: ['Quiz', 'Progress Tracking', 'Mastery Learning'],
   },
   {
-    term: 'K-8',
-    definition: 'An educational designation covering Kindergarten through 8th grade, typically students ages 5-14. Orbit Learn serves K-8 students (including pre-K) with age-appropriate content that adapts to each grade level\'s standards and cognitive development.',
+    term: 'K-12',
+    definition: 'An educational designation covering Kindergarten through 12th grade, encompassing the full range of primary and secondary education. Orbit Learn serves K-12 students (including pre-K) with age-appropriate content that adapts to each grade level\'s standards and cognitive development.',
     category: 'Education',
     related: ['Curriculum', 'Grade Level', 'Age-Appropriate Content'],
   },
@@ -134,7 +134,7 @@ const glossaryTerms = [
     term: 'Standards-Aligned',
     definition: 'Educational content that matches official learning standards such as Common Core, Next Generation Science Standards, or regional curriculum requirements. Orbit Learn can process standards-aligned content from any curriculum.',
     category: 'Education',
-    related: ['Curriculum', 'Learning Objectives', 'K-8'],
+    related: ['Curriculum', 'Learning Objectives', 'K-12'],
   },
   {
     term: 'Study Guide',
@@ -146,7 +146,7 @@ const glossaryTerms = [
   // Safety & Privacy Terms
   {
     term: 'Age-Appropriate Content',
-    definition: 'Educational material specifically designed or filtered to be suitable for children of particular ages. Orbit Learn uses multi-layer AI safety filters to ensure all content is appropriate for K-8 students.',
+    definition: 'Educational material specifically designed or filtered to be suitable for children of particular ages. Orbit Learn uses multi-layer AI safety filters to ensure all content is appropriate for students of all ages.',
     category: 'Safety & Privacy',
     related: ['Content Filtering', 'COPPA', 'Parental Controls'],
   },
@@ -208,7 +208,7 @@ const glossaryTerms = [
   // Orbit Learn Specific Terms
   {
     term: 'Ollie',
-    definition: 'Orbit Learn\'s friendly AI tutor character designed specifically for K-8 students. Ollie creates personalized lessons, answers questions, provides encouragement, and adapts to each child\'s learning style. Ollie is available 24/7 and trained exclusively on educational content.',
+    definition: 'Orbit Learn\'s friendly AI tutor character designed specifically for students. Ollie creates personalized lessons, answers questions, provides encouragement, and adapts to each child\'s learning style. Ollie is available 24/7 and trained exclusively on educational content.',
     category: 'Orbit Learn',
     related: ['AI Tutor', 'Adaptive Learning', 'Personalized Learning'],
   },
@@ -309,7 +309,7 @@ const GlossaryPage = () => {
     "@context": "https://schema.org",
     "@type": "DefinedTermSet",
     "name": "Orbit Learn Educational Glossary",
-    "description": "Comprehensive glossary of educational technology, AI learning, and child safety terms used in Orbit Learn's K-8 educational platform.",
+    "description": "Comprehensive glossary of educational technology, AI learning, and child safety terms used in Orbit Learn's educational platform.",
     "url": "https://orbitlearn.app/glossary",
     "inDefinedTermSet": "https://orbitlearn.app/glossary",
     "hasDefinedTerm": glossaryTerms.map(item => ({
@@ -352,18 +352,18 @@ const GlossaryPage = () => {
         <title>Educational Glossary | AI Learning & EdTech Terms | Orbit Learn</title>
         <meta
           name="description"
-          content="Comprehensive glossary of educational technology terms including AI tutoring, adaptive learning, COPPA compliance, and K-8 education concepts. Learn what terms like personalized learning, spaced repetition, and content filtering mean."
+          content="Comprehensive glossary of educational technology terms including AI tutoring, adaptive learning, COPPA compliance, and K-12 education concepts. Learn what terms like personalized learning, spaced repetition, and content filtering mean."
         />
         <meta
           name="keywords"
-          content="educational glossary, AI learning terms, edtech definitions, COPPA explained, adaptive learning definition, K-8 education, personalized learning, AI tutor, educational technology"
+          content="educational glossary, AI learning terms, edtech definitions, COPPA explained, adaptive learning definition, K-12 education, personalized learning, AI tutor, educational technology"
         />
 
         {/* Open Graph */}
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://orbitlearn.app/glossary" />
         <meta property="og:title" content="Educational Glossary | AI Learning & EdTech Terms | Orbit Learn" />
-        <meta property="og:description" content="Comprehensive glossary of educational technology terms including AI tutoring, adaptive learning, COPPA compliance, and K-8 education concepts." />
+        <meta property="og:description" content="Comprehensive glossary of educational technology terms including AI tutoring, adaptive learning, COPPA compliance, and K-12 education concepts." />
 
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" />

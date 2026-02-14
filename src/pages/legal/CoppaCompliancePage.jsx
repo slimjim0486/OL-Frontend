@@ -16,7 +16,7 @@ const CoppaCompliancePage = () => {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "COPPA Compliance & Children's Privacy Policy",
-    "description": "Learn how Orbit Learn protects children's privacy under COPPA. Our Children's Privacy Policy explains data collection, parental consent, and safety measures for K-8 students.",
+    "description": "Learn how Orbit Learn protects children's privacy under COPPA. Our Children's Privacy Policy explains data collection, parental consent, and safety measures for students.",
     "url": "https://orbitlearn.app/coppa",
     "datePublished": "2025-12-13",
     "dateModified": lastUpdated.replace(/(\w+)\s(\d+),\s(\d+)/, (_, month, day, year) => {
@@ -88,7 +88,7 @@ const CoppaCompliancePage = () => {
       {/* SEO Meta Tags */}
       <Helmet>
         <title>COPPA Compliance & Children's Privacy | Orbit Learn</title>
-        <meta name="description" content="Learn how Orbit Learn protects children's privacy under COPPA. Our Children's Privacy Policy explains data collection, parental consent, and safety measures for K-8 students." />
+        <meta name="description" content="Learn how Orbit Learn protects children's privacy under COPPA. Our Children's Privacy Policy explains data collection, parental consent, and safety measures for students." />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href="https://orbitlearn.app/coppa" />
 
@@ -199,7 +199,7 @@ const CoppaCompliancePage = () => {
                     <li><strong>Have actual knowledge that they are collecting personal information from children under 13</strong></li>
                   </ol>
                   <p className="text-gray-600">
-                    Orbit Learn is designed for K-8 students (pre-K through 8th grade) and is therefore a child-directed service subject to COPPA requirements.
+                    Orbit Learn is designed for students and is therefore a child-directed service subject to COPPA requirements.
                   </p>
 
                   <div className="bg-green-50 rounded-lg p-4 mt-4">

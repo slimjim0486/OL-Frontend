@@ -2522,7 +2522,7 @@ const GamesPage = () => {
                 <ComingSoonCard
                   title="Pictionary Prompt Generator"
                   description="Instant drawing prompts for vocabulary practice, review days, or sub plans."
-                  badge="K-8"
+                  badge="K-12"
                 />
               </div>
             </motion.section>

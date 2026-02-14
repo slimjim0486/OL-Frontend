@@ -208,7 +208,7 @@
     "title": "Every",
     "titleHighlight": "Subject",
     "titleEnd": "Covered",
-    "subtitle": "Works with any K-8 curriculum and learning material",
+    "subtitle": "Works with any curriculum and learning material",
     "list": [
       { "name": "Math", "description": "Numbers, shapes, and problem-solving" },
       { "name": "Science", "description": "Explore the world around us" },
@@ -242,7 +242,7 @@
       "aiPowered": "AI-powered",
       "instantGeneration": "content in under 60 seconds",
       "gradeAppropriate": "Ages 4-12",
-      "k8": "Pre-K through 8th grade",
+      "k8": "Pre-K through 12th grade",
       "anySubject": "Math, Science, Reading & more",
       "anyCurriculum": "works with any curriculum"
     }
@@ -287,7 +287,7 @@
     "button": "Try Free Now"
   },
   "footer": {
-    "tagline": "Making learning fun and accessible for every K-8 student with the power of AI.",
+    "tagline": "Making learning fun and accessible for every student with the power of AI.",
     "product": "Product",
     "company": "Company",
     "legal": "Legal",
@@ -312,7 +312,7 @@
       "freeDownload": "FREE DOWNLOAD",
       "parent": {
         "title": "Free Curriculum Guide",
-        "description": "Grade-by-grade milestones & expert tips for K-8 parents.",
+        "description": "Grade-by-grade milestones & expert tips for parents.",
         "buttonText": "Get Free Guide",
         "successText": "Your guide is ready!"
       },

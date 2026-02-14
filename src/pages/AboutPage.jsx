@@ -57,7 +57,7 @@ const faqSchema = {
       "name": "What is Orbit Learn's mission?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Our mission is to make education personalized and engaging for every K-8 student. We believe traditional one-size-fits-all education leaves too many kids behind or bored. Orbit Learn uses AI to transform any educational material—textbooks, worksheets, notes—into interactive lessons, quizzes, and flashcards tailored to each child's age, interests, and learning style. We're here to make learning an adventure every child wants to go on."
+        "text": "Our mission is to make education personalized and engaging for every student. We believe traditional one-size-fits-all education leaves too many kids behind or bored. Orbit Learn uses AI to transform any educational material—textbooks, worksheets, notes—into interactive lessons, quizzes, and flashcards tailored to each child's age, interests, and learning style. We're here to make learning an adventure every child wants to go on."
       }
     },
     {
@@ -255,7 +255,7 @@ const AboutPage = () => {
   const stats = [
     { value: '5+', label: 'Hours saved weekly', sublabel: 'per family on homework' },
     { value: '6', label: 'Curricula supported', sublabel: 'IB, British, American & more' },
-    { value: 'K-8', label: 'Grade levels', sublabel: 'Ages 4-14 covered' },
+    { value: 'K-12', label: 'Grade levels', sublabel: 'All ages covered' },
   ];
 
   return (
@@ -270,13 +270,13 @@ const AboutPage = () => {
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://orbitlearn.app/about" />
         <meta property="og:title" content="About Orbit Learn | AI-Powered Learning for Kids" />
-        <meta property="og:description" content="Our mission is to make education personalized and engaging for every K-8 student." />
+        <meta property="og:description" content="Our mission is to make education personalized and engaging for every student." />
         <meta property="og:image" content="https://orbitlearn.app/assets/images/og-image-home.png" />
 
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="About Orbit Learn | AI-Powered Learning for Kids" />
-        <meta name="twitter:description" content="Our mission is to make education personalized and engaging for every K-8 student." />
+        <meta name="twitter:description" content="Our mission is to make education personalized and engaging for every student." />
 
         <link rel="canonical" href="https://orbitlearn.app/about" />
         <meta name="robots" content="index, follow" />
@@ -365,7 +365,7 @@ const AboutPage = () => {
             className="text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed font-light"
           >
             We transform any educational content into personalized learning experiences
-            that help K-8 students thrive. Powered by AI, designed with care, trusted by families.
+            that help students thrive. Powered by AI, designed with care, trusted by families.
           </motion.p>
         </motion.div>
       </section>

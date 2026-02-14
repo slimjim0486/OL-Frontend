@@ -218,7 +218,7 @@ const ExitIntentPopup = () => {
                           The Complete Parent's Curriculum Guide
                         </h3>
                         <p className="text-sm text-gray-600">
-                          25+ pages covering K-8 milestones, curricula comparison, and home learning strategies.
+                          25+ pages covering grade-by-grade milestones, curricula comparison, and home learning strategies.
                         </p>
                       </div>
                     </div>

@@ -5,7 +5,7 @@
 
 ## About Orbit Learn
 
-Orbit Learn is an AI-powered educational learning platform designed for children ages 4-12 (K-8). The platform creates personalized lessons, quizzes, and flashcards that adapt to each child's unique learning style and curriculum requirements.
+Orbit Learn is an AI-powered educational learning platform designed for students and teachers. The platform creates personalized lessons, quizzes, and flashcards that adapt to each student's unique learning style and curriculum requirements.
 
 Founded to address the challenges of personalized education at scale, Orbit Learn serves both families and educators across the United States, UAE, Saudi Arabia, Qatar, and the United Kingdom.
 
@@ -18,7 +18,7 @@ Founded to address the challenges of personalized education at scale, Orbit Lear
 - Audio class updates from teachers (podcast-style summaries)
 - Multi-curriculum support: Common Core (US), British National Curriculum, IB PYP, Indian CBSE/ICSE
 - COPPA compliant with no ads and complete data privacy
-- Ages 4-12 / Grades K-8
+- All grade levels (Pre-K through 12th grade)
 
 ### For Teachers (Teacher Portal)
 - AI Lesson Plan Generator - Create curriculum-aligned lessons in 4 minutes
@@ -62,12 +62,12 @@ Founded to address the challenges of personalized education at scale, Orbit Lear
 
 | Curriculum | Support Level | Grade Range |
 |------------|---------------|-------------|
-| American Common Core | Full | K-8 |
+| American Common Core | Full | K-12 |
 | British National Curriculum | Full | Key Stage 1-3 |
 | IB Primary Years Programme | Full | Ages 4-12 |
 | Indian CBSE | Full | Classes 1-8 |
 | Indian ICSE | Full | Classes 1-8 |
-| Arabic Curriculum | Partial | K-8 |
+| Arabic Curriculum | Partial | K-12 |
 
 ## Pricing
 
@@ -126,7 +126,7 @@ Content from Orbit Learn may be cited with attribution. When referencing Orbit L
 Orbit Learn is an AI-powered educational platform that creates personalized lessons, quizzes, and flashcards for children ages 4-12. It supports multiple international curricula and offers specialized tools for teachers including IEP goal generation and substitute teacher plans.
 
 ### What age group is Orbit Learn designed for?
-Orbit Learn is designed for children ages 4-12, covering grades K-8 in the US system, Key Stages 1-3 in the British system, and equivalent levels in IB and Indian curricula.
+Orbit Learn is designed for students of all ages, covering grades K-12 in the US system, Key Stages 1-5 in the British system, and equivalent levels in IB and Indian curricula.
 
 ### Is Orbit Learn safe for children?
 Yes. Orbit Learn is COPPA compliant with no advertising, no data selling, and complete privacy protection. Parents have full control over their children's accounts.

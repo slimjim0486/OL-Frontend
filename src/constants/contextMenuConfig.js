@@ -1,6 +1,6 @@
 /**
  * Context menu configuration for PDF text selection
- * Designed for K-8 students with friendly labels and emojis
+ * Designed for students with friendly labels and emojis
  */
 
 export const CONTEXT_MENU_ACTIONS = {

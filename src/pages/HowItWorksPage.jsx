@@ -42,7 +42,7 @@ const howToSchema = {
   "@context": "https://schema.org",
   "@type": "HowTo",
   "name": "How to Use Orbit Learn for Personalized Education",
-  "description": "Learn how Orbit Learn transforms any educational content into personalized lessons, quizzes, and flashcards for K-8 students.",
+  "description": "Learn how Orbit Learn transforms any educational content into personalized lessons, quizzes, and flashcards for students.",
   "step": [
     {
       "@type": "HowToStep",
@@ -289,7 +289,7 @@ const HowItWorksPage = () => {
     },
     {
       question: "What age groups does Orbit Learn support?",
-      answer: "Orbit Learn is designed for K-8 students (ages 4-14). Our AI automatically adjusts the language complexity, examples, and teaching style based on your child's age and grade level."
+      answer: "Orbit Learn is designed for students of all ages, from Pre-K through 12th grade. Our AI automatically adjusts the language complexity, examples, and teaching style based on your child's age and grade level."
     },
     {
       question: "Can I use content from any curriculum?",
@@ -314,7 +314,7 @@ const HowItWorksPage = () => {
       {/* SEO */}
       <Helmet>
         <title>How Orbit Learn Works | AI-Powered Personalized Learning</title>
-        <meta name="description" content="Discover how Orbit Learn transforms any educational content into personalized lessons, quizzes, and flashcards. Upload worksheets, textbooks, or videos and watch AI create engaging learning materials for your K-8 child." />
+        <meta name="description" content="Discover how Orbit Learn transforms any educational content into personalized lessons, quizzes, and flashcards. Upload worksheets, textbooks, or videos and watch AI create engaging learning materials for your child." />
         <meta name="keywords" content="how Orbit Learn works, AI learning platform, personalized education, upload worksheets, create flashcards, AI tutor for kids" />
 
         <meta property="og:type" content="website" />

@@ -23,14 +23,14 @@ const faqData = [
   {
     id: 'what-is-orbit-learn',
     question: 'What is Orbit Learn?',
-    answer: `Orbit Learn is an AI-powered educational platform designed for K-8 students (pre-K through 8th grade). It features Ollie, a friendly AI tutor that creates personalized lessons, interactive flashcards, and adaptive quizzes based on your child's unique learning style and pace. Parents can upload any learning material (worksheets, textbook pages, or curriculum documents), and Ollie transforms them into engaging, age-appropriate content. The platform includes a parent dashboard for tracking progress, setting learning goals, and ensuring a safe learning environment. Orbit Learn is COPPA compliant and serves families across the UAE, Saudi Arabia, Qatar, Kuwait, and beyond.`,
+    answer: `Orbit Learn is an AI-powered educational platform for students of all ages. It features Ollie, a friendly AI tutor that creates personalized lessons, interactive flashcards, and adaptive quizzes based on your child's unique learning style and pace. Parents can upload any learning material (worksheets, textbook pages, or curriculum documents), and Ollie transforms them into engaging, age-appropriate content. The platform includes a parent dashboard for tracking progress, setting learning goals, and ensuring a safe learning environment. Orbit Learn is COPPA compliant and serves families across the United States, Canada, UAE, Saudi Arabia, Qatar, Kuwait, and beyond.`,
     category: 'general',
     icon: Sparkles,
   },
   {
     id: 'what-ages',
     question: 'What ages is Orbit Learn designed for?',
-    answer: `Orbit Learn is designed for K-8 students, covering pre-K through 8th grade. The platform automatically adapts content difficulty, vocabulary, and visual presentation based on each child's age and grade level. Younger learners (pre-K through 2nd grade) receive more visual content with larger text and simpler explanations, while older students (3rd through 8th grade) get more detailed content with advanced concepts. Parents can add multiple children to one account, and each child gets their own personalized learning profile with age-appropriate content.`,
+    answer: `Orbit Learn is designed for students of all ages, from Pre-K through 12th grade. The platform automatically adapts content difficulty, vocabulary, and visual presentation based on each child's age and grade level. Younger learners receive more visual content with larger text and simpler explanations, while older students get more detailed content with advanced concepts. Parents can add multiple children to one account, and each child gets their own personalized learning profile with age-appropriate content.`,
     category: 'general',
     icon: BookOpen,
   },
@@ -51,7 +51,7 @@ const faqData = [
   {
     id: 'what-subjects',
     question: 'What subjects does Orbit Learn cover?',
-    answer: `Orbit Learn supports all K-8 subjects including Math, Science, English Language Arts, Social Studies, and Reading Comprehension. The platform is curriculum-agnostic, meaning it works with any educational content you upload—whether it's Common Core aligned materials, UK National Curriculum, UAE MOE standards, or homeschool curriculum. Simply upload a worksheet, textbook page, or lesson plan, and Ollie transforms it into personalized lessons, flashcards, and quizzes. The AI adapts the content to your child's grade level and learning style automatically.`,
+    answer: `Orbit Learn supports all subjects including Math, Science, English Language Arts, Social Studies, and Reading Comprehension. The platform is curriculum-agnostic, meaning it works with any educational content you upload—whether it's Common Core aligned materials, UK National Curriculum, UAE MOE standards, or homeschool curriculum. Simply upload a worksheet, textbook page, or lesson plan, and Ollie transforms it into personalized lessons, flashcards, and quizzes. The AI adapts the content to your child's grade level and learning style automatically.`,
     category: 'general',
     icon: BookOpen,
   },
@@ -246,20 +246,20 @@ const FAQPage = () => {
       {/* SEO Meta Tags */}
       <Helmet>
         <title>FAQ - Frequently Asked Questions | Orbit Learn</title>
-        <meta name="description" content="Find answers to common questions about Orbit Learn, the AI-powered educational platform for K-8 students. Learn about pricing, safety, features, and how to get started." />
+        <meta name="description" content="Find answers to common questions about Orbit Learn, the AI-powered educational platform for students and teachers. Learn about pricing, safety, features, and how to get started." />
         <meta name="keywords" content="Orbit Learn FAQ, AI tutor questions, kids learning app help, educational app FAQ, Orbit Learn pricing, is AI safe for kids, homeschool app questions" />
 
         {/* Open Graph */}
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://orbitlearn.app/faq" />
         <meta property="og:title" content="FAQ - Frequently Asked Questions | Orbit Learn" />
-        <meta property="og:description" content="Find answers to common questions about Orbit Learn, the AI-powered educational platform for K-8 students." />
+        <meta property="og:description" content="Find answers to common questions about Orbit Learn, the AI-powered educational platform for students and teachers." />
         <meta property="og:site_name" content="Orbit Learn" />
 
         {/* Twitter */}
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content="FAQ - Frequently Asked Questions | Orbit Learn" />
-        <meta name="twitter:description" content="Find answers to common questions about Orbit Learn, the AI-powered educational platform for K-8 students." />
+        <meta name="twitter:description" content="Find answers to common questions about Orbit Learn, the AI-powered educational platform for students and teachers." />
 
         {/* Additional SEO */}
         <link rel="canonical" href="https://orbitlearn.app/faq" />

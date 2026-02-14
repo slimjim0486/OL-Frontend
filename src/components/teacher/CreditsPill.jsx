@@ -58,7 +58,7 @@ const CreditsPill = ({
             {isUnlimitedPlan ? t('header.unlimitedDownloads', 'Unlimited Downloads') : t('header.freeToCreate', 'Free to Create')}
           </span>
           <span className="text-[10px] text-teacher-inkLight">
-            {isUnlimitedPlan ? t('header.allExports', 'All exports included') : t('header.payPerDownload', 'Pay per download')}
+            {isUnlimitedPlan ? t('header.allExports', 'All exports included') : t('header.exportWhenReady', 'Export when you\'re ready')}
           </span>
         </div>
       </Link>

@@ -322,11 +322,11 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
                 <p className="text-xs text-teacher-inkLight">
                   {isUnlimitedPlan
                     ? t('sidebar.unlimitedDownloads', 'Unlimited downloads in all formats.')
-                    : t('sidebar.payPerDownload', 'Create and preview free. Downloads from $1.99.')}
+                    : t('sidebar.createFreeMessage', 'Create unlimited lessons, quizzes & more — completely free.')}
                 </p>
                 <div className="flex items-center justify-between text-xs mt-3">
                   <span className="text-teacher-inkLight">
-                    {isUnlimitedPlan ? t('sidebar.active', 'Active') : t('sidebar.payPer', 'Pay per download')}
+                    {isUnlimitedPlan ? t('sidebar.active', 'Active') : t('sidebar.freeToCreate', 'Free to create')}
                   </span>
                   <Link
                     to={buildPath('/teacher/billing')}

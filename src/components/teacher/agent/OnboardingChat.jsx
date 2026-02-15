@@ -34,7 +34,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
   const STEP_PROMPTS = {
     identity: "Hi! I'm Ollie, your teaching assistant. I'd love to get to know you so I can help you create better content for your students.\n\nTell me about yourself — what school do you teach at, and what grades and subjects do you teach?",
     classroom: "Great, thanks for sharing that! Now let me learn about your classroom.\n\nHow many students do you have? Do you use any grouping system (like leveled groups, table groups, etc.)? Any important things I should know about your classroom setup?",
-    curriculum: "Perfect! One last thing — where are your classes right now?\n\nFor each subject, share what you've already covered, what you're teaching now, and what is coming up next. Add standards if you have them.",
+    curriculum: "Perfect! One last thing — what are you teaching right now?\n\nYou can answer for just one subject to start. If you want, also share what's coming up next. (Or you can skip for now.)",
     confirmation: "Here's a summary of what I've learned about you. Does everything look right? You can say \"looks good\" to finish, or tell me what needs to be changed.",
   };
 
@@ -223,6 +223,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
   const [curriculumDrafts, setCurriculumDrafts] = useState([
     createCurriculumDraft(),
   ]);
+  const [curriculumDetailsOpen, setCurriculumDetailsOpen] = useState({});
 
   // Reset drafts when step changes (keeps the UI predictable and avoids stale fields)
   useEffect(() => {
@@ -239,6 +240,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
           ? uniqueSubjects.map((subject) => createCurriculumDraft(subject))
           : [createCurriculumDraft()]
       );
+      setCurriculumDetailsOpen({});
     }
   }, [step, identityDraft.subjectsTaught]);
 
@@ -579,7 +581,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
         {step === 'curriculum' && (
           <div className="space-y-3">
             <div className="text-xs text-gray-600">
-              Subjects from your profile are prefilled. Add or edit as needed, then capture current and upcoming topics.
+              Optional. Subjects from your profile are prefilled. Add what you're teaching now (and optionally what's next). You can fill just one subject and continue.
             </div>
 
             <div className="space-y-3">
@@ -612,19 +614,7 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
                     )}
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <input
-                      type="number"
-                      min="1"
-                      value={d.currentWeek}
-                      onChange={(e) => setCurriculumDrafts((prev) => {
-                        const next = [...prev];
-                        next[idx] = { ...next[idx], currentWeek: e.target.value };
-                        return next;
-                      })}
-                      placeholder="Current week (optional)"
-                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <input
                       type="text"
                       value={d.currentTopic}
@@ -633,47 +623,72 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
                         next[idx] = { ...next[idx], currentTopic: e.target.value };
                         return next;
                       })}
-                      placeholder="Current unit/topic (e.g., fractions)"
-                      className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40 sm:col-span-2"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <textarea
-                      rows={3}
-                      value={d.coveredTopics}
-                      onChange={(e) => setCurriculumDrafts((prev) => {
-                        const next = [...prev];
-                        next[idx] = { ...next[idx], coveredTopics: e.target.value };
-                        return next;
-                      })}
-                      placeholder="Covered topics (optional, one per line)"
+                      placeholder="What are you teaching right now? (e.g., fractions)"
                       className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
                     />
-                    <textarea
-                      rows={3}
+                    <input
+                      type="text"
                       value={d.upNextTopics}
                       onChange={(e) => setCurriculumDrafts((prev) => {
                         const next = [...prev];
                         next[idx] = { ...next[idx], upNextTopics: e.target.value };
                         return next;
                       })}
-                      placeholder="Up next (optional, one per line)"
+                      placeholder="What's coming up next? (optional)"
                       className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
                     />
                   </div>
 
-                  <textarea
-                    rows={2}
-                    value={d.standardsTaught}
-                    onChange={(e) => setCurriculumDrafts((prev) => {
-                      const next = [...prev];
-                      next[idx] = { ...next[idx], standardsTaught: e.target.value };
-                      return next;
-                    })}
-                    placeholder="Standards taught (optional, one per line)"
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 font-mono text-xs bg-white focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => setCurriculumDetailsOpen((p) => ({ ...p, [idx]: !p[idx] }))}
+                    className="text-xs font-semibold text-teacher-chalk hover:text-teacher-chalkLight"
+                  >
+                    {curriculumDetailsOpen[idx] ? 'Hide details' : 'Add more details (optional)'}
+                  </button>
+
+                  {curriculumDetailsOpen[idx] && (
+                    <div className="space-y-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input
+                          type="number"
+                          min="1"
+                          value={d.currentWeek}
+                          onChange={(e) => setCurriculumDrafts((prev) => {
+                            const next = [...prev];
+                            next[idx] = { ...next[idx], currentWeek: e.target.value };
+                            return next;
+                          })}
+                          placeholder="Current week (optional)"
+                          className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
+                        />
+                      </div>
+
+                      <textarea
+                        rows={3}
+                        value={d.coveredTopics}
+                        onChange={(e) => setCurriculumDrafts((prev) => {
+                          const next = [...prev];
+                          next[idx] = { ...next[idx], coveredTopics: e.target.value };
+                          return next;
+                        })}
+                        placeholder="Covered topics (optional, one per line)"
+                        className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
+                      />
+
+                      <textarea
+                        rows={2}
+                        value={d.standardsTaught}
+                        onChange={(e) => setCurriculumDrafts((prev) => {
+                          const next = [...prev];
+                          next[idx] = { ...next[idx], standardsTaught: e.target.value };
+                          return next;
+                        })}
+                        placeholder="Standards taught (optional, one per line)"
+                        className="w-full px-3 py-2 rounded-xl border border-gray-200 font-mono text-xs bg-white focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40"
+                      />
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -689,12 +704,28 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
 
             <button
               type="button"
-              onClick={() => sendText(buildCurriculumMessage())}
+              onClick={() => {
+                const msg = buildCurriculumMessage();
+                if (!msg) {
+                  sendText('skip curriculum');
+                  return;
+                }
+                sendText(msg);
+              }}
               disabled={isLoading}
               className="w-full px-4 py-2.5 rounded-xl bg-teacher-chalk text-white text-sm font-semibold hover:bg-teacher-chalkLight disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
             >
               <Check className="w-4 h-4" />
-              Use these answers
+              Continue
+            </button>
+
+            <button
+              type="button"
+              onClick={() => sendText('skip curriculum')}
+              disabled={isLoading}
+              className="w-full px-4 py-2 rounded-xl bg-white border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 disabled:opacity-50 transition-colors"
+            >
+              Skip for now
             </button>
           </div>
         )}
@@ -705,7 +736,9 @@ const OnboardingChat = ({ currentStep = 'identity', progress = 0, onComplete }) 
   return (
     <div className="flex flex-col h-full">
       {/* Progress bar */}
-      <SetupProgressBar currentStep={step} progress={pct} />
+      <div className="sticky top-0 z-30 bg-teacher-cream/95 backdrop-blur border-b border-black/5">
+        <SetupProgressBar currentStep={step} progress={pct} />
+      </div>
 
       {/* Messages area */}
       <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">

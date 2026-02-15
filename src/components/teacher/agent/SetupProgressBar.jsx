@@ -23,7 +23,7 @@ const SetupProgressBar = ({ currentStep = 'identity', progress = 0 }) => {
       {/* Animated progress bar */}
       <div className="relative h-1.5 bg-gray-200 rounded-full mb-8 mx-8">
         <motion.div
-          className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500"
+          className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-teacher-chalk to-teacher-chalkLight"
           initial={{ width: 0 }}
           animate={{ width: `${progress}%` }}
           transition={{ duration: 0.6, ease: 'easeOut' }}
@@ -35,7 +35,7 @@ const SetupProgressBar = ({ currentStep = 'identity', progress = 0 }) => {
         {/* Connecting lines */}
         <div className="absolute top-5 left-[12%] right-[12%] h-0.5 bg-gray-200 -z-0" />
         <div
-          className="absolute top-5 left-[12%] h-0.5 bg-gradient-to-r from-indigo-500 to-purple-500 -z-0 transition-all duration-500"
+          className="absolute top-5 left-[12%] h-0.5 bg-gradient-to-r from-teacher-chalk to-teacher-chalkLight -z-0 transition-all duration-500"
           style={{ width: `${Math.min(100, (currentIndex / (STEPS.length - 1)) * 100)}%` }}
         />
 
@@ -50,9 +50,9 @@ const SetupProgressBar = ({ currentStep = 'identity', progress = 0 }) => {
               <motion.div
                 className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-colors duration-300 ${
                   isCompleted
-                    ? 'bg-gradient-to-br from-indigo-500 to-purple-500 border-indigo-500 text-white'
+                    ? 'bg-gradient-to-br from-teacher-chalk to-teacher-chalkLight border-teacher-chalk text-white'
                     : isCurrent
-                    ? 'bg-white border-indigo-500 text-indigo-600 shadow-md shadow-indigo-200'
+                    ? 'bg-white border-teacher-chalk text-teacher-chalk shadow-md shadow-teacher-chalk/20'
                     : 'bg-gray-100 border-gray-300 text-gray-400'
                 }`}
                 animate={isCurrent ? { scale: [1, 1.08, 1] } : {}}
@@ -68,9 +68,9 @@ const SetupProgressBar = ({ currentStep = 'identity', progress = 0 }) => {
               <span
                 className={`mt-2 text-xs font-medium text-center ${
                   isCompleted
-                    ? 'text-indigo-600'
+                    ? 'text-teacher-chalk'
                     : isCurrent
-                    ? 'text-indigo-700 font-semibold'
+                    ? 'text-teacher-chalk font-semibold'
                     : 'text-gray-400'
                 }`}
               >

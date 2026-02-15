@@ -46,18 +46,20 @@ const WeeklyPrepCalendarView = ({
     <>
       <motion.div
         layout
-        className="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden h-[calc(100vh-260px)] min-h-[460px]"
+        className="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden h-[calc(100dvh-260px)] min-h-[460px]"
       >
-        <div className="grid grid-cols-1 md:grid-cols-5 h-full">
-          {dayData.map((d) => (
-            <CalendarDayColumn
-              key={d.dayOfWeek}
-              dayOfWeek={d.dayOfWeek}
-              dayDate={d.dayDate}
-              materials={d.materials}
-              onMaterialClick={(m) => setSelectedId(m.id)}
-            />
-          ))}
+        <div className="h-full overflow-x-auto md:overflow-x-hidden overscroll-contain snap-x snap-mandatory">
+          <div className="grid h-full grid-flow-col auto-cols-[minmax(280px,1fr)] md:grid-flow-row md:auto-cols-auto md:grid-cols-5">
+            {dayData.map((d) => (
+              <CalendarDayColumn
+                key={d.dayOfWeek}
+                dayOfWeek={d.dayOfWeek}
+                dayDate={d.dayDate}
+                materials={d.materials}
+                onMaterialClick={(m) => setSelectedId(m.id)}
+              />
+            ))}
+          </div>
         </div>
       </motion.div>
 

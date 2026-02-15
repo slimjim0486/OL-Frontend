@@ -34,7 +34,7 @@ const AgentInputBar = ({ onSend, isLoading = false, disabled = false, prefillDra
   };
 
   return (
-    <div className="flex-shrink-0 bg-white/95 backdrop-blur-sm px-4 py-3 border-t border-teacher-ink/8">
+    <div className="flex-shrink-0 sticky bottom-0 z-30 bg-white/95 backdrop-blur-sm px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] border-t border-teacher-ink/8">
       <div className="flex items-center gap-2">
         <input
           ref={inputRef}

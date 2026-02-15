@@ -117,6 +117,27 @@ const TeacherLayout = ({
     };
   }, [mobileMenuOpen]);
 
+  // iOS Safari can mis-measure viewport height when browser chrome shows/hides.
+  // Use VisualViewport when available to keep fixed-height experiences (like chat) stable.
+  useEffect(() => {
+    if (!hideFooter) return;
+    const setVvh = () => {
+      const vv = window.visualViewport;
+      const height = Math.round((vv?.height || window.innerHeight || 0) * 100) / 100;
+      if (height) document.documentElement.style.setProperty('--teacher-vvh', `${height}px`);
+    };
+
+    setVvh();
+    window.addEventListener('resize', setVvh);
+    window.visualViewport?.addEventListener('resize', setVvh);
+    window.visualViewport?.addEventListener('scroll', setVvh);
+    return () => {
+      window.removeEventListener('resize', setVvh);
+      window.visualViewport?.removeEventListener('resize', setVvh);
+      window.visualViewport?.removeEventListener('scroll', setVvh);
+    };
+  }, [hideFooter]);
+
   // Generate breadcrumbs from current path
   const generateBreadcrumbs = () => {
     if (customBreadcrumbs) return customBreadcrumbs;
@@ -260,7 +281,10 @@ const TeacherLayout = ({
   // ============================================================================
   if (useModernLayout) {
     return (
-      <div className={`teacher-portal flex ${hideFooter ? 'h-dvh' : 'min-h-screen'}`}>
+      <div
+        className={`teacher-portal flex ${hideFooter ? 'min-h-0' : 'min-h-screen'}`}
+        style={hideFooter ? { height: 'var(--teacher-vvh, 100dvh)' } : undefined}
+      >
         {/* Desktop Sidebar - hidden on mobile */}
         <div className="hidden lg:block flex-shrink-0">
           <TeacherSidebar

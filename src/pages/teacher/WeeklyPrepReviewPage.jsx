@@ -589,7 +589,8 @@ const WeeklyPrepReviewPage = () => {
     : materialsByDay;
 
   return (
-    <div className={`${viewMode === 'calendar' ? 'max-w-7xl' : 'max-w-4xl'} mx-auto px-4 sm:px-6 py-6`}>
+    <div className="bg-teacher-cream min-h-dvh">
+      <div className={`${viewMode === 'calendar' ? 'max-w-7xl' : 'max-w-4xl'} mx-auto px-4 sm:px-6 py-6`}>
       {/* Edit modal */}
       {editingMaterial && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -673,63 +674,69 @@ const WeeklyPrepReviewPage = () => {
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex items-center gap-3 mb-6"
+        className="flex flex-col sm:flex-row sm:items-center gap-3 mb-6"
       >
-        <button
-          onClick={() => navigate(buildPath('/teacher/agent/chat'))}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white text-teacher-ink/70 border border-teacher-ink/10 text-sm font-medium hover:bg-teacher-ink/5 hover:text-teacher-ink transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Assistant
-        </button>
+        <div className="flex items-center gap-3 w-full min-w-0">
+          <button
+            onClick={() => navigate(buildPath('/teacher/agent/chat'))}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white text-teacher-ink/70 border border-teacher-ink/10 text-sm font-medium hover:bg-teacher-ink/5 hover:text-teacher-ink transition-colors flex-shrink-0"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Assistant</span>
+          </button>
 
-        <div className="flex-1 min-w-0">
-          <h1 className="text-xl font-bold text-teacher-ink tracking-tight">{prep.weekLabel}</h1>
-          <p className="text-xs text-teacher-ink/40 mt-0.5">
-            {prep.totalMaterials} {t('weeklyPrep.materials', 'materials')}
-            {prep.schoolYear && ` · ${prep.schoolYear}`}
-          </p>
+          <div className="flex-1 min-w-0">
+            <h1 className="text-xl font-bold text-teacher-ink tracking-tight truncate">{prep.weekLabel}</h1>
+            <p className="text-xs text-teacher-ink/40 mt-0.5 truncate">
+              {prep.totalMaterials} {t('weeklyPrep.materials', 'materials')}
+              {prep.schoolYear && ` · ${prep.schoolYear}`}
+            </p>
+          </div>
+
+          <div className="flex-shrink-0">
+            <ViewModeToggle value={viewMode} onChange={setViewMode} />
+          </div>
         </div>
 
-        {/* Approve all button */}
-        {hasGeneratedMaterials && !allApproved && (
+        <div className="flex flex-wrap items-center gap-2 w-full justify-end">
+          {/* Approve all button */}
+          {hasGeneratedMaterials && !allApproved && (
+            <button
+              onClick={handleApproveAll}
+              disabled={isApprovingAll}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-sm font-medium hover:bg-emerald-100 transition-colors disabled:opacity-50"
+            >
+              {isApprovingAll ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4" />
+              )}
+              {t('weeklyPrep.approveAll', 'Approve All')}
+            </button>
+          )}
+
           <button
-            onClick={handleApproveAll}
-            disabled={isApprovingAll}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-sm font-medium hover:bg-emerald-100 transition-colors disabled:opacity-50"
+            onClick={handleFinalizeWeek}
+            disabled={isFinalizingWeek || reviewableMaterialsCount === 0}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-sm font-medium hover:bg-indigo-100 transition-colors disabled:opacity-50"
           >
-            {isApprovingAll ? (
+            {isFinalizingWeek ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
               <CheckCircle2 className="w-4 h-4" />
             )}
-            {t('weeklyPrep.approveAll', 'Approve All')}
+            {pendingApprovalCount > 0
+              ? t('weeklyPrep.finalizeWithPending', 'Finalize Week ({{count}} left)', { count: pendingApprovalCount })
+              : t('weeklyPrep.finalizeWeek', 'Finalize Week')}
           </button>
-        )}
 
-        <button
-          onClick={handleFinalizeWeek}
-          disabled={isFinalizingWeek || reviewableMaterialsCount === 0}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-sm font-medium hover:bg-indigo-100 transition-colors disabled:opacity-50"
-        >
-          {isFinalizingWeek ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <CheckCircle2 className="w-4 h-4" />
+          {allApproved && (
+            <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 text-sm font-medium">
+              <CheckCircle2 className="w-4 h-4" />
+              {t('weeklyPrep.allApproved', 'All Approved')}
+            </div>
           )}
-          {pendingApprovalCount > 0
-            ? t('weeklyPrep.finalizeWithPending', 'Finalize Week ({{count}} left)', { count: pendingApprovalCount })
-            : t('weeklyPrep.finalizeWeek', 'Finalize Week')}
-        </button>
-
-        {allApproved && (
-          <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 text-sm font-medium">
-            <CheckCircle2 className="w-4 h-4" />
-            {t('weeklyPrep.allApproved', 'All Approved')}
-          </div>
-        )}
-
-        <ViewModeToggle value={viewMode} onChange={setViewMode} />
+        </div>
       </motion.div>
 
       {prep.status === 'GENERATING' && (
@@ -983,6 +990,7 @@ const WeeklyPrepReviewPage = () => {
           </p>
         </motion.div>
       )}
+      </div>
     </div>
   );
 };

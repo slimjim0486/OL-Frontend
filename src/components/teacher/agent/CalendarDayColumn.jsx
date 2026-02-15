@@ -30,7 +30,7 @@ const CalendarDayColumn = ({
   const allApproved = totalCount > 0 && approvedCount === totalCount;
 
   return (
-    <div className="flex flex-col min-w-0 border-r border-gray-200 last:border-r-0">
+    <div className="flex flex-col min-w-0 border-r border-gray-200 last:border-r-0 snap-start">
       <div className={`sticky top-0 z-10 px-3 py-3 border-b border-gray-200 ${
         allApproved ? 'bg-emerald-50/70' : 'bg-white'
       }`}>
@@ -77,4 +77,3 @@ const CalendarDayColumn = ({
 };
 
 export default CalendarDayColumn;
-

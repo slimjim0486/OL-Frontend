@@ -538,19 +538,9 @@ const AgentChatPage = () => {
         }
       }
 
-      // If no prep exists yet, create one so "Plan my week" is truly one click to calendar.
-      try {
-        const res = await agentAPI.createWeeklyPrep();
-        const data = res?.data ?? res;
-        const createdPrepId = data?.prepId;
-        if (createdPrepId) {
-          navigate(buildPath(`/teacher/agent/weekly-prep/${createdPrepId}`));
-          return;
-        }
-      } catch {
-        // ignore (fallback below)
-      }
-
+      // Don't auto-create a new weekly prep from chat navigation.
+      // On free tiers this can accidentally consume the single free week. Let the user
+      // opt-in explicitly from the Weekly Prep hub.
       navigate(buildPath('/teacher/agent/weekly-prep'));
     } finally {
       calendarNavigationInFlightRef.current = false;
@@ -809,7 +799,7 @@ const AgentChatPage = () => {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -6, scale: 0.98 }}
                         transition={{ duration: 0.15 }}
-                        className="absolute right-0 mt-2 w-80 rounded-xl border border-teacher-ink/10 bg-white shadow-teacher-lg overflow-hidden z-20"
+                        className="absolute right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-teacher-ink/10 bg-white shadow-teacher-lg overflow-hidden z-20"
                       >
                         <div className="px-4 py-3 border-b border-teacher-ink/5 bg-teacher-paper/50">
                           <div className="text-sm font-semibold text-teacher-ink">

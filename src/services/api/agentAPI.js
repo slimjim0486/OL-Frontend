@@ -58,6 +58,7 @@ export const agentAPI = {
   // Scheduling
   getScheduling: () => teacherAPI.get('/agent/scheduling'),
   updateScheduling: (data) => teacherAPI.patch('/agent/scheduling', data),
+  getAutopilotStatus: () => teacherAPI.get('/agent/autopilot/status'),
 
   // Weekly Prep
   createWeeklyPrep: (data = {}) => teacherAPI.post('/agent/weekly-prep', data),

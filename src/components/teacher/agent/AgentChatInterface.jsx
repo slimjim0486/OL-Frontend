@@ -209,6 +209,7 @@ const AgentChatInterface = ({
             <AgentMessageBubble
               key={msg.id || msg.createdAt}
               message={msg}
+              onSendMessage={handleSend}
               onApprove={onApprove}
               onEdit={onEdit}
               onRegenerate={onRegenerate}

@@ -40,6 +40,46 @@ const DAY_OPTIONS = [
   { value: 'SATURDAY', label: 'Saturday' },
 ];
 
+const FALLBACK_TIMEZONES = [
+  'America/New_York',
+  'America/Chicago',
+  'America/Denver',
+  'America/Los_Angeles',
+  'America/Phoenix',
+  'America/Anchorage',
+  'Pacific/Honolulu',
+  'Europe/London',
+];
+
+function getTimeZoneOptions() {
+  try {
+    if (typeof Intl !== 'undefined' && typeof Intl.supportedValuesOf === 'function') {
+      const values = Intl.supportedValuesOf('timeZone');
+      if (Array.isArray(values) && values.length) return values;
+    }
+  } catch {
+    // ignore
+  }
+  return FALLBACK_TIMEZONES;
+}
+
+function formatInTimeZone(iso, tz) {
+  if (!iso) return '';
+  try {
+    const dt = new Date(iso);
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: tz || 'America/New_York',
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(dt);
+  } catch {
+    return '';
+  }
+}
+
 const CALENDAR_NAVIGATION_MESSAGE_PATTERNS = [
   /\btool\s+used:\s*calendar\s+navigation\b/i,
   /\bi[''`’]?(?:m| am)\s+taking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:calendar|schedule)\b/i,
@@ -81,6 +121,8 @@ const AgentChatPage = () => {
   const [autonomyMenuOpen, setAutonomyMenuOpen] = useState(false);
   const [autopilotModalOpen, setAutopilotModalOpen] = useState(false);
   const [savingAutonomy, setSavingAutonomy] = useState(false);
+  const [autopilotStatus, setAutopilotStatus] = useState(null);
+  const [autopilotStatusLoading, setAutopilotStatusLoading] = useState(false);
   const [inputPrefillDraft, setInputPrefillDraft] = useState(null);
   const [lessonReviewModalOpen, setLessonReviewModalOpen] = useState(false);
   const [lessonReviewRefreshing, setLessonReviewRefreshing] = useState(false);
@@ -95,6 +137,7 @@ const AgentChatPage = () => {
     }
     return { preferredPlanningDay: 'SUNDAY', preferredDeliveryTime: '07:00', timezone: tz };
   });
+  const timeZoneOptions = useMemo(() => getTimeZoneOptions(), []);
 
   // Redirect to setup if onboarding not complete
   useEffect(() => {
@@ -124,6 +167,19 @@ const AgentChatPage = () => {
       setAgent(data?.agent || null);
     } catch {
       // ignore
+    }
+  }, []);
+
+  const refreshAutopilotStatus = useCallback(async () => {
+    setAutopilotStatusLoading(true);
+    try {
+      const res = await agentAPI.getAutopilotStatus();
+      const data = res?.data ?? res;
+      setAutopilotStatus(data || null);
+    } catch {
+      setAutopilotStatus(null);
+    } finally {
+      setAutopilotStatusLoading(false);
     }
   }, []);
 
@@ -214,6 +270,7 @@ const AgentChatPage = () => {
         };
       });
       setAutopilotModalOpen(true);
+      void refreshAutopilotStatus();
       setAutonomyMenuOpen(false);
       return;
     }
@@ -252,6 +309,7 @@ const AgentChatPage = () => {
       });
       const data = res?.data ?? res;
       setAgent(data?.agent || agent);
+      void refreshAutopilotStatus();
       setAutopilotModalOpen(false);
       setAutonomyMenuOpen(false);
     } catch {
@@ -260,6 +318,11 @@ const AgentChatPage = () => {
       setSavingAutonomy(false);
     }
   }, [agent, autopilotForm, savingAutonomy]);
+
+  useEffect(() => {
+    if (!autopilotModalOpen) return;
+    void refreshAutopilotStatus();
+  }, [autopilotModalOpen, refreshAutopilotStatus]);
 
   // Load an existing session (only after onboarding check passes)
   useEffect(() => {
@@ -935,6 +998,38 @@ const AgentChatPage = () => {
                   </div>
                 </div>
 
+                <div className="rounded-xl border border-teacher-ink/10 bg-white p-3">
+                  <div className="text-sm font-semibold text-teacher-ink">
+                    {t('agent.autopilot.statusTitle', 'Autopilot status')}
+                  </div>
+                  <div className="mt-1 text-xs text-teacher-inkLight">
+                    {autopilotStatusLoading
+                      ? t('agent.autopilot.statusLoading', 'Loading...')
+                      : (
+                        <>
+                          <div>
+                            <span className="font-semibold text-teacher-inkLight">
+                              {t('agent.autopilot.nextRun', 'Next run')}
+                              {': '}
+                            </span>
+                            {autopilotStatus?.nextRunAt
+                              ? `${formatInTimeZone(autopilotStatus.nextRunAt, autopilotForm.timezone)} (${autopilotForm.timezone})`
+                              : t('agent.autopilot.nextRunUnset', 'Not scheduled yet')}
+                          </div>
+                          <div className="mt-0.5">
+                            <span className="font-semibold text-teacher-inkLight">
+                              {t('agent.autopilot.lastGenerated', 'Last generated')}
+                              {': '}
+                            </span>
+                            {autopilotStatus?.lastScheduledPrep?.createdAt
+                              ? `${formatInTimeZone(autopilotStatus.lastScheduledPrep.createdAt, autopilotForm.timezone)}`
+                              : t('agent.autopilot.lastGeneratedNone', 'No scheduled preps yet')}
+                          </div>
+                        </>
+                      )}
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label className="block">
                     <div className="text-sm font-semibold text-teacher-ink mb-1">
@@ -976,8 +1071,14 @@ const AgentChatPage = () => {
                     value={autopilotForm.timezone}
                     onChange={(e) => setAutopilotForm((p) => ({ ...p, timezone: e.target.value }))}
                     placeholder="America/New_York"
+                    list="timezones"
                     className="w-full px-3 py-2 rounded-lg border border-teacher-ink/10 bg-white text-base focus:outline-none focus:ring-2 focus:ring-teacher-chalk/20"
                   />
+                  <datalist id="timezones">
+                    {(timeZoneOptions || []).slice(0, 400).map((tz) => (
+                      <option key={tz} value={tz} />
+                    ))}
+                  </datalist>
                   <div className="text-xs text-teacher-inkLight mt-1">
                     {t('agent.autopilot.timezoneHint', 'Tip: your browser timezone is pre-filled.')}
                   </div>

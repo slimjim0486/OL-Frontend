@@ -51,7 +51,7 @@ function looksLikeCompletedWeeklyPlan(message) {
   return (hasWeeklyPlanHeading && hasPlanStructure) || (mentionsPlanner && hasPlanStructure);
 }
 
-const AgentMessageBubble = ({ message, onApprove, onEdit, onRegenerate, onTakeToCalendar }) => {
+const AgentMessageBubble = ({ message, onSendMessage, onApprove, onEdit, onRegenerate, onTakeToCalendar }) => {
   const { t } = useTranslation('teacher');
   const isUser = message.role === 'user';
   const timeLabel = useMemo(() => formatRelativeTime(message.createdAt), [message.createdAt]);
@@ -96,6 +96,7 @@ const AgentMessageBubble = ({ message, onApprove, onEdit, onRegenerate, onTakeTo
         {message.actionResult && message.actionResult.type !== 'lesson_review' && (
           <ActionResultCard
             actionResult={message.actionResult}
+            onSendMessage={onSendMessage}
             onApprove={onApprove}
             onEdit={onEdit}
             onRegenerate={onRegenerate}

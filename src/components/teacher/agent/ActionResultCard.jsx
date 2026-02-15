@@ -20,16 +20,18 @@ const TYPE_CONFIG = {
   sub_plan: { icon: ClipboardList, label: 'Sub Plan', color: 'bg-purple-50 text-purple-700 border-purple-200' },
   iep: { icon: Target, label: 'IEP Goals', color: 'bg-rose-50 text-rose-700 border-rose-200' },
   weekly_prep: { icon: Calendar, label: 'Weekly Prep', color: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
+  coach_weekly_prep_prompt: { icon: Calendar, label: 'Weekly Planning', color: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
   lesson_review: { icon: FileBarChart, label: 'Lesson Review', color: 'bg-slate-50 text-slate-700 border-slate-200' },
 };
 
-const ActionResultCard = ({ actionResult, onApprove, onEdit, onRegenerate, onTakeToCalendar }) => {
+const ActionResultCard = ({ actionResult, onSendMessage, onApprove, onEdit, onRegenerate, onTakeToCalendar }) => {
   const { t } = useTranslation('teacher');
 
   if (!actionResult) return null;
 
   const isWeeklyPrep = actionResult.type === 'weekly_prep';
   const isLessonReview = actionResult.type === 'lesson_review';
+  const isCoachWeeklyPrompt = actionResult.type === 'coach_weekly_prep_prompt';
   const config = TYPE_CONFIG[actionResult.type] || TYPE_CONFIG.lesson;
   const TypeIcon = config.icon;
 
@@ -55,14 +57,41 @@ const ActionResultCard = ({ actionResult, onApprove, onEdit, onRegenerate, onTak
 
       {/* Preview content */}
       <div className="px-4 py-3">
-        <p className="text-base text-gray-700 leading-relaxed line-clamp-4">
-          {actionResult.preview || actionResult.content}
-        </p>
+        {isCoachWeeklyPrompt ? (
+          <div className="text-base text-gray-700 leading-relaxed">
+            {actionResult.preview || t('agent.coachPlanning.pickOne', 'Pick one to continue:')}
+          </div>
+        ) : (
+          <p className="text-base text-gray-700 leading-relaxed line-clamp-4">
+            {actionResult.preview || actionResult.content}
+          </p>
+        )}
       </div>
 
       {/* Action buttons */}
       <div className="flex items-center gap-2 px-4 py-3 border-t border-gray-100 bg-gray-50/30">
-        {isWeeklyPrep ? (
+        {isCoachWeeklyPrompt ? (
+          <div className="flex flex-wrap gap-2">
+            {Array.isArray(actionResult?.content?.options) &&
+              actionResult.content.options.map((opt) => (
+                <button
+                  key={opt.id || opt.label}
+                  onClick={() => {
+                    if (opt.takeToCalendar) {
+                      onTakeToCalendar?.({ type: 'weekly_prep' });
+                      return;
+                    }
+                    if (opt.send) {
+                      onSendMessage?.(opt.send);
+                    }
+                  }}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-gray-800 border border-gray-200 text-sm font-semibold hover:bg-gray-50 transition-colors"
+                >
+                  {opt.label}
+                </button>
+              ))}
+          </div>
+        ) : isWeeklyPrep ? (
           <button
             onClick={() => {
               if (onTakeToCalendar) {

@@ -928,7 +928,7 @@ const AgentChatPage = () => {
                       <div className="mt-0.5 text-teacher-inkLight">
                         {t(
                           'agent.autopilot.safetyBody',
-                          "Autopilot won't send emails or create external commitments without your confirmation."
+                          "Autopilot won't email parents/students or create external commitments without your confirmation. It may notify you when Weekly Prep is ready."
                         )}
                       </div>
                     </div>

@@ -93,7 +93,7 @@ const AgentMessageBubble = ({ message, onApprove, onEdit, onRegenerate, onTakeTo
         </div>
 
         {/* Action result card (for content generation) */}
-        {message.actionResult && (
+        {message.actionResult && message.actionResult.type !== 'lesson_review' && (
           <ActionResultCard
             actionResult={message.actionResult}
             onApprove={onApprove}

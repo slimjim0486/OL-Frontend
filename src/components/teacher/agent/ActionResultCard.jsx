@@ -7,6 +7,7 @@ import {
   ClipboardList,
   Target,
   Calendar,
+  FileBarChart,
   ThumbsUp,
   Pencil,
   RefreshCw,
@@ -19,6 +20,7 @@ const TYPE_CONFIG = {
   sub_plan: { icon: ClipboardList, label: 'Sub Plan', color: 'bg-purple-50 text-purple-700 border-purple-200' },
   iep: { icon: Target, label: 'IEP Goals', color: 'bg-rose-50 text-rose-700 border-rose-200' },
   weekly_prep: { icon: Calendar, label: 'Weekly Prep', color: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
+  lesson_review: { icon: FileBarChart, label: 'Lesson Review', color: 'bg-slate-50 text-slate-700 border-slate-200' },
 };
 
 const ActionResultCard = ({ actionResult, onApprove, onEdit, onRegenerate, onTakeToCalendar }) => {
@@ -27,6 +29,7 @@ const ActionResultCard = ({ actionResult, onApprove, onEdit, onRegenerate, onTak
   if (!actionResult) return null;
 
   const isWeeklyPrep = actionResult.type === 'weekly_prep';
+  const isLessonReview = actionResult.type === 'lesson_review';
   const config = TYPE_CONFIG[actionResult.type] || TYPE_CONFIG.lesson;
   const TypeIcon = config.icon;
 
@@ -73,7 +76,7 @@ const ActionResultCard = ({ actionResult, onApprove, onEdit, onRegenerate, onTak
             <Calendar className="w-3.5 h-3.5" />
             {t('agent.chat.takeMeToCalendar', 'Take me to calendar')}
           </button>
-        ) : (
+        ) : isLessonReview ? null : (
           <>
             <button
               onClick={() => onApprove?.(actionResult)}

@@ -24,12 +24,14 @@ const TeacherVoiceInput = ({ isOpen, onClose, onTranscription }) => {
       formData.append('language', 'en');
 
       const token = teacherTokenManager.getAccessToken() || localStorage.getItem('teacher_auth_token');
+      const tokenValue = typeof token === 'string' ? token.trim() : '';
+      const headers = tokenValue && tokenValue !== 'null' && tokenValue !== 'undefined'
+        ? { Authorization: `Bearer ${tokenValue}` }
+        : {};
 
       const response = await fetch(`${API_BASE_URL}/api/voice/transcribe`, {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers,
         body: formData,
       });
 

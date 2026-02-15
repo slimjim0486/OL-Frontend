@@ -12,6 +12,13 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 let teacherAccessToken = null;
 let teacherRefreshToken = null;
 
+function isLikelyJwt(token) {
+  if (typeof token !== 'string') return false;
+  const t = token.trim();
+  if (!t || t === 'null' || t === 'undefined') return false;
+  return t.split('.').length === 3;
+}
+
 // Check if localStorage is available
 let localStorageAvailable = true;
 try {
@@ -68,11 +75,16 @@ export const teacherTokenManager = {
     const storedAccessToken = safeGetItem('teacher_auth_token');
     const storedRefreshToken = safeGetItem('teacher_refresh_token');
 
-    if (storedAccessToken) {
-      teacherAccessToken = storedAccessToken;
+    if (isLikelyJwt(storedAccessToken)) {
+      teacherAccessToken = storedAccessToken.trim();
+    } else if (storedAccessToken) {
+      safeRemoveItem('teacher_auth_token');
     }
-    if (storedRefreshToken) {
-      teacherRefreshToken = storedRefreshToken;
+
+    if (isLikelyJwt(storedRefreshToken)) {
+      teacherRefreshToken = storedRefreshToken.trim();
+    } else if (storedRefreshToken) {
+      safeRemoveItem('teacher_refresh_token');
     }
 
     return {
@@ -85,18 +97,19 @@ export const teacherTokenManager = {
   },
 
   getRefreshToken() {
-    if (teacherRefreshToken) return teacherRefreshToken;
-    return safeGetItem('teacher_refresh_token');
+    if (isLikelyJwt(teacherRefreshToken)) return teacherRefreshToken;
+    const stored = safeGetItem('teacher_refresh_token');
+    return isLikelyJwt(stored) ? stored.trim() : null;
   },
 
   setTokens({ token, refreshToken }) {
-    if (token) {
-      teacherAccessToken = token;
-      safeSetItem('teacher_auth_token', token);
+    if (isLikelyJwt(token)) {
+      teacherAccessToken = token.trim();
+      safeSetItem('teacher_auth_token', teacherAccessToken);
     }
-    if (refreshToken) {
-      teacherRefreshToken = refreshToken;
-      safeSetItem('teacher_refresh_token', refreshToken);
+    if (isLikelyJwt(refreshToken)) {
+      teacherRefreshToken = refreshToken.trim();
+      safeSetItem('teacher_refresh_token', teacherRefreshToken);
     }
   },
 
@@ -239,7 +252,7 @@ async function teacherRequest(endpoint, options = {}, retryCount = 0) {
   };
 
   const token = teacherTokenManager.getAccessToken();
-  if (token) {
+  if (isLikelyJwt(token)) {
     headers.Authorization = `Bearer ${token}`;
   }
 
@@ -1353,11 +1366,14 @@ export const teacherAPI = {
     const trySSEGeneration = async () => {
       // Helper function to make the SSE request
       const makeRequest = async (token) => {
+        const headers = {
+          'Content-Type': 'application/json',
+          ...(isLikelyJwt(token) ? { Authorization: `Bearer ${token}` } : {}),
+        };
         const response = await fetch(`${API_BASE_URL}/api/teacher/content/generate/full-lesson`, {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
+            ...headers,
           },
           credentials: 'include',
           body: JSON.stringify(data),
@@ -1624,14 +1640,22 @@ export const teacherAPI = {
     if (options.paperSize) params.append('paperSize', options.paperSize);
     if (options.colorScheme) params.append('colorScheme', options.colorScheme);
 
-    const token = teacherTokenManager.getAccessToken();
-    const response = await fetch(`${API_BASE_URL}/api/teacher/export/${contentId}?${params}`, {
+    const makeRequest = async (token) => fetch(`${API_BASE_URL}/api/teacher/export/${contentId}?${params}`, {
       method: 'GET',
       headers: {
-        Authorization: `Bearer ${token}`,
+        ...(isLikelyJwt(token) ? { Authorization: `Bearer ${token}` } : {}),
       },
       credentials: 'include',
     });
+
+    let token = teacherTokenManager.getAccessToken();
+    let response = await makeRequest(token);
+
+    if (response.status === 401) {
+      await teacherTokenManager.refreshAccessToken();
+      token = teacherTokenManager.getAccessToken();
+      response = await makeRequest(token);
+    }
 
     if (!response.ok) {
       throw new Error('Failed to export content');
@@ -1656,14 +1680,22 @@ export const teacherAPI = {
     if (options.includeTeacherNotes !== undefined) params.append('includeTeacherNotes', options.includeTeacherNotes);
     if (options.includeInfographic !== undefined) params.append('includeInfographic', options.includeInfographic);
 
-    const token = teacherTokenManager.getAccessToken();
-    const response = await fetch(`${API_BASE_URL}/api/teacher/export/${contentId}/pptx?${params}`, {
+    const makeRequest = async (token) => fetch(`${API_BASE_URL}/api/teacher/export/${contentId}/pptx?${params}`, {
       method: 'GET',
       headers: {
-        Authorization: `Bearer ${token}`,
+        ...(isLikelyJwt(token) ? { Authorization: `Bearer ${token}` } : {}),
       },
       credentials: 'include',
     });
+
+    let token = teacherTokenManager.getAccessToken();
+    let response = await makeRequest(token);
+
+    if (response.status === 401) {
+      await teacherTokenManager.refreshAccessToken();
+      token = teacherTokenManager.getAccessToken();
+      response = await makeRequest(token);
+    }
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
@@ -1682,16 +1714,24 @@ export const teacherAPI = {
    * @returns {Promise<Blob>} PDF blob
    */
   exportBatchPDF: async (contentIds, options = {}) => {
-    const token = teacherTokenManager.getAccessToken();
-    const response = await fetch(`${API_BASE_URL}/api/teacher/export/batch`, {
+    const makeRequest = async (token) => fetch(`${API_BASE_URL}/api/teacher/export/batch`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
+        ...(isLikelyJwt(token) ? { Authorization: `Bearer ${token}` } : {}),
       },
       credentials: 'include',
       body: JSON.stringify({ contentIds, options }),
     });
+
+    let token = teacherTokenManager.getAccessToken();
+    let response = await makeRequest(token);
+
+    if (response.status === 401) {
+      await teacherTokenManager.refreshAccessToken();
+      token = teacherTokenManager.getAccessToken();
+      response = await makeRequest(token);
+    }
 
     if (!response.ok) {
       throw new Error('Failed to export content');
@@ -2395,19 +2435,27 @@ export const teacherAPI = {
    * @param {Object} options - { format: 'csv' | 'json', includeOriginalText, includeTeacherNotes }
    */
   exportGradingResults: async (jobId, options) => {
-    const token = teacherTokenManager.getAccessToken();
-    const response = await fetch(
+    const makeRequest = async (token) => fetch(
       `${API_BASE_URL}/api/teacher/grading/jobs/${jobId}/export`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(isLikelyJwt(token) ? { Authorization: `Bearer ${token}` } : {}),
         },
         credentials: 'include',
         body: JSON.stringify(options),
       }
     );
+
+    let token = teacherTokenManager.getAccessToken();
+    let response = await makeRequest(token);
+
+    if (response.status === 401) {
+      await teacherTokenManager.refreshAccessToken();
+      token = teacherTokenManager.getAccessToken();
+      response = await makeRequest(token);
+    }
 
     if (!response.ok) {
       const error = new Error('Export failed');

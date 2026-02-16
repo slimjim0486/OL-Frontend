@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Check, User, School, BookOpen, Rocket } from 'lucide-react';
 
+// Legacy 4-step progress bar — used only for teachers who started the old onboarding flow
 const STEPS = [
   { key: 'identity', icon: User, labelKey: 'agent.setup.steps.identity' },
   { key: 'classroom', icon: School, labelKey: 'agent.setup.steps.classroom' },
@@ -43,7 +44,6 @@ const SetupProgressBar = ({ currentStep = 'identity', progress = 0 }) => {
           const Icon = step.icon;
           const isCompleted = index < currentIndex;
           const isCurrent = index === currentIndex;
-          const isFuture = index > currentIndex;
 
           return (
             <div key={step.key} className="flex flex-col items-center z-10">

@@ -64,7 +64,7 @@ const addDays = (d, days) => {
   return x;
 };
 
-const buildGoogleCalendarUrl = ({ title, details, date }) => {
+const buildGoogleCalendarUrl = ({ title, details, date, location }) => {
   // All-day event: end date is next day (exclusive).
   const start = fmtYmd(date);
   const end = fmtYmd(addDays(date, 1));
@@ -73,11 +73,12 @@ const buildGoogleCalendarUrl = ({ title, details, date }) => {
     text: title || 'Weekly Prep Material',
     details: details || '',
     dates: `${start}/${end}`,
+    ...(location ? { location } : {}),
   });
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 };
 
-const buildIcs = ({ title, details, date }) => {
+const buildIcs = ({ title, details, date, location, url }) => {
   const uid = `weekly-prep-${Date.now()}@orbit-learn`;
   const dtstamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
   const dtstart = fmtYmd(date);
@@ -101,6 +102,8 @@ const buildIcs = ({ title, details, date }) => {
     `DTEND;VALUE=DATE:${dtend}`,
     `SUMMARY:${esc(title || 'Weekly Prep Material')}`,
     details ? `DESCRIPTION:${esc(details)}` : null,
+    location ? `LOCATION:${esc(location)}` : null,
+    url ? `URL:${String(url)}` : null,
     'END:VEVENT',
     'END:VCALENDAR',
     '',
@@ -360,22 +363,53 @@ const MaterialDetailSlideOver = ({
     return Number.isNaN(d.getTime()) ? new Date() : d;
   }, [material?.dayDate]);
 
-  const googleHref = useMemo(() => {
-    if (!material) return '#';
-    const details = [
+  const materialDeepLink = useMemo(() => {
+    if (!material) return '';
+
+    try {
+      const origin = window.location.origin;
+      const current = new URL(window.location.href);
+      const prepId = material.weeklyPrepId;
+      const targetPath = prepId
+        ? buildPath(`/teacher/agent/weekly-prep/${prepId}`)
+        : `${current.pathname}${current.search}`;
+      const targetUrl = new URL(targetPath, origin);
+      if (material.id) targetUrl.searchParams.set('materialId', material.id);
+      return targetUrl.toString();
+    } catch {
+      return '';
+    }
+  }, [buildPath, material]);
+
+  const eventDetails = useMemo(() => {
+    if (!material) return '';
+
+    return [
       material.subject ? `Subject: ${material.subject}` : null,
       material.materialType ? `Type: ${material.materialType}` : null,
+      materialDeepLink ? `Open in Orbit Learn: ${materialDeepLink}` : null,
     ].filter(Boolean).join('\n');
-    return buildGoogleCalendarUrl({ title: material.title, details, date: eventDate });
-  }, [eventDate, material]);
+  }, [material, materialDeepLink]);
+
+  const googleHref = useMemo(() => {
+    if (!material) return '#';
+    return buildGoogleCalendarUrl({
+      title: material.title,
+      details: eventDetails,
+      date: eventDate,
+      location: materialDeepLink || undefined,
+    });
+  }, [eventDate, eventDetails, material, materialDeepLink]);
 
   const downloadIcs = () => {
     if (!material) return;
-    const details = [
-      material.subject ? `Subject: ${material.subject}` : null,
-      material.materialType ? `Type: ${material.materialType}` : null,
-    ].filter(Boolean).join('\n');
-    const ics = buildIcs({ title: material.title, details, date: eventDate });
+    const ics = buildIcs({
+      title: material.title,
+      details: eventDetails,
+      date: eventDate,
+      location: materialDeepLink || undefined,
+      url: materialDeepLink || undefined,
+    });
     const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

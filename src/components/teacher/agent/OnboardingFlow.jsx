@@ -2,7 +2,7 @@ import { useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, BookOpen, Brain, Sparkles, MessageSquare, Loader2 } from 'lucide-react';
+import { ArrowRight, CalendarDays, MessageSquare, Loader2 } from 'lucide-react';
 import Confetti from 'react-confetti';
 import { agentAPI } from '../../../services/api/agentAPI';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
@@ -102,26 +102,25 @@ const OnboardingFlow = ({ onComplete }) => {
 
       // Auto-redirect after celebration
       setTimeout(() => {
-        if (intent === 'skip') {
-          navigate(buildPath('/teacher/agent/chat'), { replace: true });
-        } else {
-          // Navigate to chat with a pre-loaded intent message
-          const intentMessages = {
-            lesson: currentTopic
-              ? `Generate a lesson plan about ${currentTopic}`
-              : 'Generate a lesson plan',
-            quiz: currentTopic
-              ? `Generate a quiz about ${currentTopic}`
-              : 'Generate a quiz',
-            flashcards: currentTopic
-              ? `Generate flashcards about ${currentTopic}`
-              : 'Generate flashcards',
-          };
-          const message = intentMessages[intent] || '';
+        if (intent === 'plan_week') {
+          // Go to chat with a week-planning message
+          const message = currentTopic
+            ? `Help me plan my week. I'm teaching ${currentTopic} this week.`
+            : 'Help me plan my week.';
           navigate(buildPath('/teacher/agent/chat'), {
             replace: true,
             state: { initialMessage: message },
           });
+        } else {
+          // "chat" intent — go straight to chat
+          if (currentTopic) {
+            navigate(buildPath('/teacher/agent/chat'), {
+              replace: true,
+              state: { initialMessage: `I'm teaching ${currentTopic} this week. What should I focus on?` },
+            });
+          } else {
+            navigate(buildPath('/teacher/agent/chat'), { replace: true });
+          }
         }
         onComplete?.();
       }, 1800);
@@ -163,9 +162,7 @@ const OnboardingFlow = ({ onComplete }) => {
             You're all set!
           </h2>
           <p className="text-[#3D4F66] text-lg">
-            {pendingIntent === 'skip'
-              ? "Let's get started, " + firstName + '!'
-              : 'Generating your first content...'}
+            {"Let's start planning, " + firstName + '!'}
           </p>
         </motion.div>
       </div>
@@ -373,71 +370,42 @@ const OnboardingFlow = ({ onComplete }) => {
                   />
                 </div>
 
-                {/* Action cards */}
-                <div className="space-y-3 mb-6">
-                  {[
-                    {
-                      intent: 'lesson',
-                      icon: BookOpen,
-                      label: 'Generate a lesson plan',
-                      description: 'A complete lesson with objectives and activities',
-                    },
-                    {
-                      intent: 'quiz',
-                      icon: Brain,
-                      label: 'Generate a quiz',
-                      description: 'Assessment questions tailored to your grade',
-                    },
-                    {
-                      intent: 'flashcards',
-                      icon: Sparkles,
-                      label: 'Generate flashcards',
-                      description: 'Key terms and concepts for review',
-                    },
-                  ].map(({ intent, icon: Icon, label, description }) => (
-                    <button
-                      key={intent}
-                      type="button"
-                      onClick={() => completeSetup(intent)}
-                      disabled={isSubmitting}
-                      className="w-full flex items-center gap-4 p-4 rounded-xl border-2 border-gray-200 bg-white hover:border-[#2D5A4A]/30 hover:bg-[#2D5A4A]/[0.02] transition-all duration-200 text-left group disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      <div className="w-10 h-10 rounded-lg bg-[#2D5A4A]/5 flex items-center justify-center flex-shrink-0 group-hover:bg-[#2D5A4A]/10 transition-colors">
-                        <Icon className="w-5 h-5 text-[#2D5A4A]" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="text-sm font-semibold text-[#1E2A3A]">{label}</div>
-                        <div className="text-xs text-[#3D4F66]">{description}</div>
-                      </div>
-                      {isSubmitting && pendingIntent === intent ? (
-                        <Loader2 className="w-5 h-5 text-[#2D5A4A] animate-spin flex-shrink-0" />
-                      ) : (
-                        <ArrowRight className="w-5 h-5 text-gray-300 group-hover:text-[#2D5A4A] transition-colors flex-shrink-0" />
-                      )}
-                    </button>
-                  ))}
-                </div>
+                {/* Primary CTA — Plan My Week */}
+                <button
+                  type="button"
+                  onClick={() => completeSetup('plan_week')}
+                  disabled={isSubmitting}
+                  className="w-full py-3.5 rounded-2xl text-base font-bold transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed bg-gradient-to-r from-[#D4A853] to-[#E8C97A] text-[#1E2A3A] border-2 border-[#B8923F] hover:shadow-lg hover:shadow-[#D4A853]/20 active:translate-y-[1px]"
+                  style={{ boxShadow: '0 4px 0 #B8923F' }}
+                >
+                  {isSubmitting && pendingIntent === 'plan_week' ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <CalendarDays className="w-5 h-5" />
+                  )}
+                  Plan my week with Ollie
+                </button>
 
                 {/* Divider */}
-                <div className="flex items-center gap-3 mb-4">
+                <div className="flex items-center gap-3 my-5">
                   <div className="flex-1 h-px bg-gray-200" />
                   <span className="text-xs text-gray-400 font-medium">or</span>
                   <div className="flex-1 h-px bg-gray-200" />
                 </div>
 
-                {/* Skip link */}
+                {/* Secondary — Chat */}
                 <button
                   type="button"
-                  onClick={() => completeSetup('skip')}
+                  onClick={() => completeSetup('chat')}
                   disabled={isSubmitting}
-                  className="w-full py-3 rounded-xl text-sm font-medium text-[#3D4F66] hover:text-[#1E2A3A] hover:bg-gray-50 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full py-3 rounded-xl text-sm font-medium text-[#3D4F66] hover:text-[#1E2A3A] hover:bg-gray-50 border-2 border-gray-200 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                 >
-                  {isSubmitting && pendingIntent === 'skip' ? (
+                  {isSubmitting && pendingIntent === 'chat' ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
                     <MessageSquare className="w-4 h-4" />
                   )}
-                  Skip — take me straight to chat
+                  Take me to chat — I'll explore from there
                 </button>
 
                 {/* Error */}

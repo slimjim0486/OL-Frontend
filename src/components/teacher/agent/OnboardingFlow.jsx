@@ -29,6 +29,15 @@ const SUBJECTS = [
   { value: 'OTHER', label: 'Other' },
 ];
 
+const CURRICULA = [
+  { value: 'AMERICAN', label: 'American (Common Core)' },
+  { value: 'BRITISH', label: 'British National Curriculum' },
+  { value: 'IB', label: 'IB PYP / MYP' },
+  { value: 'INDIAN_CBSE', label: 'CBSE' },
+  { value: 'INDIAN_ICSE', label: 'ICSE' },
+  { value: 'ARABIC', label: 'Arabic' },
+];
+
 const slideVariants = {
   enter: (direction) => ({ x: direction > 0 ? 300 : -300, opacity: 0 }),
   center: { x: 0, opacity: 1 },
@@ -51,6 +60,8 @@ const OnboardingFlow = ({ onComplete }) => {
   const [selectedGrades, setSelectedGrades] = useState([]);
   const [selectedSubjects, setSelectedSubjects] = useState([]);
   const [showAllSubjects, setShowAllSubjects] = useState(false);
+  const [curriculum, setCurriculum] = useState('AMERICAN');
+  const [studentCount, setStudentCount] = useState('');
 
   // Step 2 state
   const [currentTopic, setCurrentTopic] = useState('');
@@ -95,6 +106,8 @@ const OnboardingFlow = ({ onComplete }) => {
         firstName: firstName.trim(),
         gradesTaught: selectedGrades,
         subjectsTaught: selectedSubjects,
+        curriculumType: curriculum || undefined,
+        studentCount: studentCount ? parseInt(studentCount, 10) : undefined,
         currentTopic: currentTopic.trim() || undefined,
       });
 
@@ -129,7 +142,7 @@ const OnboardingFlow = ({ onComplete }) => {
       setIsSubmitting(false);
       setShowCelebration(false);
     }
-  }, [firstName, selectedGrades, selectedSubjects, currentTopic, navigate, buildPath, onComplete]);
+  }, [firstName, selectedGrades, selectedSubjects, curriculum, studentCount, currentTopic, navigate, buildPath, onComplete]);
 
   // ── Celebration Screen ──
   if (showCelebration) {
@@ -266,7 +279,7 @@ const OnboardingFlow = ({ onComplete }) => {
                 </div>
 
                 {/* Subject chips */}
-                <div className="mb-8">
+                <div className="mb-6">
                   <label className="block text-sm font-semibold text-[#1E2A3A] mb-2">
                     What subjects do you teach?
                   </label>
@@ -294,6 +307,38 @@ const OnboardingFlow = ({ onComplete }) => {
                         More...
                       </button>
                     )}
+                  </div>
+                </div>
+
+                {/* Curriculum & student count */}
+                <div className="grid grid-cols-2 gap-3 mb-8">
+                  <div>
+                    <label className="block text-xs font-medium text-[#3D4F66] mb-1.5">
+                      Curriculum
+                    </label>
+                    <select
+                      value={curriculum}
+                      onChange={(e) => setCurriculum(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl border-2 border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2D5A4A]/20 focus:border-[#2D5A4A] transition-all"
+                    >
+                      {CURRICULA.map((c) => (
+                        <option key={c.value} value={c.value}>{c.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[#3D4F66] mb-1.5">
+                      Students in class
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="200"
+                      value={studentCount}
+                      onChange={(e) => setStudentCount(e.target.value)}
+                      placeholder="e.g., 25"
+                      className="w-full px-3 py-2.5 rounded-xl border-2 border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2D5A4A]/20 focus:border-[#2D5A4A] transition-all placeholder:text-gray-400"
+                    />
                   </div>
                 </div>
 

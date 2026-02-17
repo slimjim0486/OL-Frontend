@@ -29,6 +29,8 @@ const WEEKDAY_SEQUENCE_RE = /\bmon(?:day)?\b[\s\S]{0,600}\btue(?:sday)?\b[\s\S]{
 const LESSON_PLANNER_RE = /tool\s+used:\s*lesson\s+planner/i;
 const CALENDAR_NAV_TOOL_RE = /tool\s+used:\s*calendar\s+navigation/i;
 const TAKING_TO_CALENDAR_RE = /taking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?calendar/i;
+const TAKING_TO_LESSON_RE = /taking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:new\s+)?lesson/i;
+const OPENING_LESSON_RE = /opening\s+(?:your\s+)?(?:new\s+)?lesson/i;
 const CALENDAR_CTA_RE = /\btake\s+me\s+to\s+calendar\b/i;
 
 function looksLikeCompletedWeeklyPlan(message) {
@@ -40,7 +42,10 @@ function looksLikeCompletedWeeklyPlan(message) {
 
   const hasCalendarNavigationLanguage =
     CALENDAR_NAV_TOOL_RE.test(text) ||
+    LESSON_PLANNER_RE.test(text) ||
     TAKING_TO_CALENDAR_RE.test(text) ||
+    TAKING_TO_LESSON_RE.test(text) ||
+    OPENING_LESSON_RE.test(text) ||
     CALENDAR_CTA_RE.test(text);
   if (hasCalendarNavigationLanguage) return true;
 

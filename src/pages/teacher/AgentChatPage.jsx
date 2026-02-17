@@ -82,16 +82,65 @@ function formatInTimeZone(iso, tz) {
 
 const CALENDAR_NAVIGATION_MESSAGE_PATTERNS = [
   /\btool\s+used:\s*calendar\s+navigation\b/i,
+  /\btool\s+used:\s*lesson\s+planner\b/i,
+  /\bcalendar\s+is\s+ready[\s\S]{0,30}\bopening\b/i,
   /\bi[''`’]?(?:m| am)\s+taking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:calendar|schedule)\b/i,
   /\btaking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:calendar|schedule)\b/i,
+  /\bi[''`’]?(?:m| am)\s+taking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:new\s+)?lesson\b/i,
+  /\btaking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:new\s+)?lesson\b/i,
+  /\bbringing\s+you\s+to\s+(?:your\s+)?(?:calendar|schedule|new\s+lesson)\b/i,
+  /\bsending\s+you\s+to\s+(?:your\s+)?(?:calendar|schedule|new\s+lesson)\b/i,
+  /\bjumping\s+you\s+to\s+(?:your\s+)?(?:calendar|schedule|new\s+lesson)\b/i,
   /\bi[''`’]?(?:m| am)\s+heading\s+there\s+now\b/i,
   /\bi[''`’]?(?:m| am)\s+using\s+the\s+calendar\s+tool\b/i,
   /\busing\s+the\s+calendar\s+tool\b/i,
-  /\bopening\s+(?:your\s+)?calendar\b/i,
+  /\bopening\s+(?:up\s+)?(?:your\s+)?calendar\b/i,
+  /\bopening\s+(?:your\s+)?(?:new\s+)?lesson\b/i,
+  /\bopening\s+(?:the\s+)?(?:calendar|schedule|planner)\s+(?:page|view|tab)\b/i,
   /\[\s*opening\s+(?:your\s+)?calendar[^\]]*\]/i,
   /\bpull(?:ing)?\s+up\s+your\s+(?:calendar|schedule|view)\b/i,
   /\bget\s+you\s+over\s+to\s+your\s+(?:calendar|schedule)\b/i,
 ];
+const QUIZ_NAVIGATION_MESSAGE_PATTERNS = [
+  /\btool\s+used:\s*quiz\b/i,
+  /\btool\s+used:\s*quiz\s+generator\b/i,
+  /\bquiz\s+is\s+ready[\s\S]{0,30}\bopening\b/i,
+  /\bopening\s+(?:up\s+)?(?:your\s+)?(?:new\s+)?quiz\b/i,
+  /\bopening\s+(?:the\s+)?quiz\s+(?:page|view|tab)\b/i,
+  /\btaking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:new\s+)?quiz\b/i,
+  /\bbringing\s+you\s+to\s+(?:your\s+)?(?:new\s+)?quiz\b/i,
+  /\bsending\s+you\s+to\s+(?:your\s+)?(?:new\s+)?quiz\b/i,
+  /\bjumping\s+you\s+to\s+(?:your\s+)?(?:new\s+)?quiz\b/i,
+  /\btake\s+me\s+to\s+(?:the\s+)?quiz\b/i,
+  /\bgo\s+to\s+(?:the\s+)?quiz\b/i,
+  /\bquiz\s+page\b/i,
+  /\bquiz\s+tab\b/i,
+];
+const FLASHCARDS_NAVIGATION_MESSAGE_PATTERNS = [
+  /\btool\s+used:\s*flashcards?\b/i,
+  /\btool\s+used:\s*flashcard\s+generator\b/i,
+  /\bflashcards?\s+are\s+ready[\s\S]{0,30}\bopening\b/i,
+  /\bopening\s+(?:up\s+)?(?:your\s+)?(?:new\s+)?flashcards?\b/i,
+  /\bopening\s+(?:the\s+)?flashcards?\s+(?:page|view|tab)\b/i,
+  /\btaking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:new\s+)?flashcards?\b/i,
+  /\bbringing\s+you\s+to\s+(?:your\s+)?(?:new\s+)?flashcards?\b/i,
+  /\bsending\s+you\s+to\s+(?:your\s+)?(?:new\s+)?flashcards?\b/i,
+  /\bjumping\s+you\s+to\s+(?:your\s+)?(?:new\s+)?flashcards?\b/i,
+  /\btake\s+me\s+to\s+(?:the\s+)?flashcards?\b/i,
+  /\bgo\s+to\s+(?:the\s+)?flashcards?\b/i,
+  /\bflashcards?\s+page\b/i,
+  /\bflashcards?\s+tab\b/i,
+];
+const NAV_ACTION_RE =
+  /\b(?:take me to|go to|open(?: up)?(?:\s+(?:it|that|this|the|my|to|me|page|tab|screen|view|quiz|flashcards?|cards?))?|show(?: me)?|bring me to|bring me over to|navigate to|navigate me to|head to|jump to|pull up|send me to|get me to|launch|route me to|drop me in|move me to|pop open|redirect me to)\b/;
+const DEFERRED_NAV_RE =
+  /\b(?:when|once|after|as soon as)\b[\s\S]{0,60}\b(?:done|ready|finish(?:ed)?|complete(?:d)?)\b/;
+const PAGE_CONTEXT_RE = /\b(?:page|tab|screen|view|hub|section|there)\b/;
+const NON_NAV_CONTENT_RE = /\b(?:example|examples|idea|ideas|template|templates|tips?|guide|guides)\b/;
+const QUIZ_TARGET_RE =
+  /\b(?:quiz(?:zes)?|test|assessment|exit ticket|question set|practice quiz|quiz page|quiz tab)\b/;
+const FLASHCARD_TARGET_RE =
+  /\b(?:flashcards?|flash cards?|study cards?|review cards?|flashcard deck|study deck|vocab(?:ulary)? cards?|card set|flashcards? page|flashcards? tab)\b/;
 const PLAN_MY_WEEK_PREFILL = 'Help me plan this week';
 const OPEN_WEEKLY_PREP_NEW_SESSION_PREFILL =
   'Help me plan my week with Ollie first, then open Weekly Prep.';
@@ -100,6 +149,37 @@ function shouldAutoNavigateToCalendar(content) {
   const text = String(content || '').trim();
   if (!text) return false;
   return CALENDAR_NAVIGATION_MESSAGE_PATTERNS.some((pattern) => pattern.test(text));
+}
+
+function shouldAutoNavigateToQuiz(content) {
+  const text = String(content || '').trim();
+  if (!text) return false;
+  return QUIZ_NAVIGATION_MESSAGE_PATTERNS.some((pattern) => pattern.test(text));
+}
+
+function shouldAutoNavigateToFlashcards(content) {
+  const text = String(content || '').trim();
+  if (!text) return false;
+  return FLASHCARDS_NAVIGATION_MESSAGE_PATTERNS.some((pattern) => pattern.test(text));
+}
+
+function detectDirectNavigationTarget(content, plannerIntent) {
+  if (plannerIntent?.isNavigation) return 'weekly_prep';
+
+  const normalized = String(content || '')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^\w\s']/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const hasActionCue = NAV_ACTION_RE.test(normalized) || DEFERRED_NAV_RE.test(normalized);
+  const hasPageCue = PAGE_CONTEXT_RE.test(normalized);
+  if (NON_NAV_CONTENT_RE.test(normalized) && !hasPageCue) return null;
+  if (!normalized || (!hasActionCue && !hasPageCue)) return null;
+
+  if (QUIZ_TARGET_RE.test(normalized)) return 'quiz';
+  if (FLASHCARD_TARGET_RE.test(normalized)) return 'flashcards';
+  return null;
 }
 
 const AgentChatPage = () => {
@@ -394,7 +474,7 @@ const AgentChatPage = () => {
     const normalizedContent = String(content || '').trim();
     if (isSending || !normalizedContent) return;
     const navigationIntent = detectPlannerNavigationIntent(normalizedContent);
-    const forceCalendarRedirect = navigationIntent.isNavigation;
+    const directNavigationTarget = detectDirectNavigationTarget(normalizedContent, navigationIntent);
     const activeSession = await ensureSession();
     if (!activeSession?.id) return;
 
@@ -413,12 +493,18 @@ const AgentChatPage = () => {
       const res = await agentAPI.sendMessage(activeSession.id, normalizedContent);
       const data = res?.data ?? res;
       const rawAssistantMessage = data.message || 'Got it!';
+      const forcedAssistantMessage =
+        directNavigationTarget === 'weekly_prep'
+          ? t('agent.chat.calendarRedirecting', 'Opening your calendar now.')
+          : directNavigationTarget === 'quiz'
+            ? t('agent.chat.quizRedirecting', 'Opening your quiz now.')
+            : directNavigationTarget === 'flashcards'
+              ? t('agent.chat.flashcardsRedirecting', 'Opening your flashcards now.')
+              : null;
       const assistantMsg = {
         id: data.messageId || `assistant-${Date.now()}`,
         role: 'assistant',
-        content: forceCalendarRedirect
-          ? t('agent.chat.calendarRedirecting', 'Opening your calendar now.')
-          : rawAssistantMessage,
+        content: forcedAssistantMessage || rawAssistantMessage,
         actionResult: data.actionResult,
         createdAt: new Date().toISOString(),
       };
@@ -432,13 +518,23 @@ const AgentChatPage = () => {
       });
 
       const shouldNavigateToCalendar =
-        forceCalendarRedirect ||
+        directNavigationTarget === 'weekly_prep' ||
         assistantMsg.actionResult?.type === 'weekly_prep' ||
         shouldAutoNavigateToCalendar(rawAssistantMessage);
+      const shouldNavigateToQuiz =
+        directNavigationTarget === 'quiz' ||
+        shouldAutoNavigateToQuiz(rawAssistantMessage);
+      const shouldNavigateToFlashcards =
+        directNavigationTarget === 'flashcards' ||
+        shouldAutoNavigateToFlashcards(rawAssistantMessage);
       if (shouldNavigateToCalendar) {
         void handleTakeToCalendar(assistantMsg.actionResult || null, {
           preferFreshPrep: navigationIntent.forceFresh,
         });
+      } else if (shouldNavigateToQuiz) {
+        void handleTakeToQuiz(assistantMsg.actionResult || null);
+      } else if (shouldNavigateToFlashcards) {
+        void handleTakeToFlashcards(assistantMsg.actionResult || null);
       }
 
       // Update sidebar list immediately (loadSessions will also refresh from server)
@@ -514,7 +610,9 @@ const AgentChatPage = () => {
     }
 
     try {
-      const prepId = actionResult?.contentId || actionResult?.content?.prepId;
+      const prepId = actionResult?.type === 'weekly_prep'
+        ? (actionResult?.contentId || actionResult?.content?.prepId)
+        : null;
       if (prepId) {
         navigate(buildPath(`/teacher/agent/weekly-prep/${prepId}`));
         return;
@@ -571,6 +669,28 @@ const AgentChatPage = () => {
     }
 
     navigate(buildPath('/teacher/agent/weekly-prep'));
+  }, [navigate, buildPath]);
+
+  const handleTakeToQuiz = useCallback((actionResult) => {
+    const quizId = actionResult?.type === 'quiz'
+      ? (actionResult?.contentId || actionResult?.content?.id)
+      : null;
+    if (quizId) {
+      navigate(buildPath(`/teacher/quiz/${quizId}`));
+      return;
+    }
+    navigate(buildPath('/teacher/quiz'));
+  }, [navigate, buildPath]);
+
+  const handleTakeToFlashcards = useCallback((actionResult) => {
+    const flashcardId = actionResult?.type === 'flashcards'
+      ? (actionResult?.contentId || actionResult?.content?.id)
+      : null;
+    if (flashcardId) {
+      navigate(buildPath(`/teacher/flashcards/${flashcardId}`));
+      return;
+    }
+    navigate(buildPath('/teacher/flashcards'));
   }, [navigate, buildPath]);
 
   const hasReviewedWithAgentInSession = useMemo(

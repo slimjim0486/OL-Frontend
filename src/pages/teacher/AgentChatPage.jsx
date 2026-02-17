@@ -178,6 +178,10 @@ const SUBPLAN_TARGET_RE =
 const PLAN_MY_WEEK_PREFILL = 'Help me plan this week';
 const OPEN_WEEKLY_PREP_NEW_SESSION_PREFILL =
   'Help me plan my week with Ollie first, then open Weekly Prep.';
+const WEEKLY_PREP_DISCUSSION_PROMPT_TYPES = new Set([
+  'coach_weekly_prep_prompt',
+  'planner_weekly_prep_prompt',
+]);
 
 function shouldAutoNavigateToCalendar(content) {
   const text = String(content || '').trim();
@@ -541,8 +545,10 @@ const AgentChatPage = () => {
       const res = await agentAPI.sendMessage(activeSession.id, normalizedContent);
       const data = res?.data ?? res;
       const rawAssistantMessage = data.message || 'Got it!';
+      const assistantActionType = data?.actionResult?.type || '';
+      const isWeeklyPrepDiscussionPrompt = WEEKLY_PREP_DISCUSSION_PROMPT_TYPES.has(assistantActionType);
       const forcedAssistantMessage =
-        directNavigationTarget === 'weekly_prep'
+        directNavigationTarget === 'weekly_prep' && !isWeeklyPrepDiscussionPrompt
           ? t('agent.chat.calendarRedirecting', 'Opening your calendar now.')
           : directNavigationTarget === 'quiz'
             ? t('agent.chat.quizRedirecting', 'Opening your quiz now.')
@@ -570,9 +576,9 @@ const AgentChatPage = () => {
       });
 
       const shouldNavigateToCalendar =
-        directNavigationTarget === 'weekly_prep' ||
+        (!isWeeklyPrepDiscussionPrompt && directNavigationTarget === 'weekly_prep') ||
         assistantMsg.actionResult?.type === 'weekly_prep' ||
-        shouldAutoNavigateToCalendar(rawAssistantMessage);
+        (!isWeeklyPrepDiscussionPrompt && shouldAutoNavigateToCalendar(rawAssistantMessage));
       const shouldNavigateToQuiz =
         directNavigationTarget === 'quiz' ||
         shouldAutoNavigateToQuiz(rawAssistantMessage);

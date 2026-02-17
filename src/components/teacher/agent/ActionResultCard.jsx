@@ -21,6 +21,7 @@ const TYPE_CONFIG = {
   iep: { icon: Target, label: 'IEP Goals', color: 'bg-rose-50 text-rose-700 border-rose-200' },
   weekly_prep: { icon: Calendar, label: 'Weekly Prep', color: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
   coach_weekly_prep_prompt: { icon: Calendar, label: 'Weekly Planning', color: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+  planner_weekly_prep_prompt: { icon: Calendar, label: 'Weekly Planning', color: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
   lesson_review: { icon: FileBarChart, label: 'Lesson Review', color: 'bg-slate-50 text-slate-700 border-slate-200' },
 };
 
@@ -31,7 +32,7 @@ const ActionResultCard = ({ actionResult, onSendMessage, onApprove, onEdit, onRe
 
   const isWeeklyPrep = actionResult.type === 'weekly_prep';
   const isLessonReview = actionResult.type === 'lesson_review';
-  const isCoachWeeklyPrompt = actionResult.type === 'coach_weekly_prep_prompt';
+  const hasPromptOptions = Array.isArray(actionResult?.content?.options);
   const config = TYPE_CONFIG[actionResult.type] || TYPE_CONFIG.lesson;
   const TypeIcon = config.icon;
 
@@ -57,7 +58,7 @@ const ActionResultCard = ({ actionResult, onSendMessage, onApprove, onEdit, onRe
 
       {/* Preview content */}
       <div className="px-4 py-3">
-        {isCoachWeeklyPrompt ? (
+        {hasPromptOptions ? (
           <div className="text-base text-gray-700 leading-relaxed">
             {actionResult.preview || t('agent.coachPlanning.pickOne', 'Pick one to continue:')}
           </div>
@@ -70,7 +71,7 @@ const ActionResultCard = ({ actionResult, onSendMessage, onApprove, onEdit, onRe
 
       {/* Action buttons */}
       <div className="flex items-center gap-2 px-4 py-3 border-t border-gray-100 bg-gray-50/30">
-        {isCoachWeeklyPrompt ? (
+        {hasPromptOptions ? (
           <div className="flex flex-wrap gap-2">
             {Array.isArray(actionResult?.content?.options) &&
               actionResult.content.options.map((opt) => (

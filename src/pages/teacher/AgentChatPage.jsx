@@ -131,6 +131,36 @@ const FLASHCARDS_NAVIGATION_MESSAGE_PATTERNS = [
   /\bflashcards?\s+page\b/i,
   /\bflashcards?\s+tab\b/i,
 ];
+const IEP_NAVIGATION_MESSAGE_PATTERNS = [
+  /\btool\s+used:\s*iep\b/i,
+  /\btool\s+used:\s*iep\s+goal(?:s)?\b/i,
+  /\biep(?:\s+goal(?:s)?)?\s+is\s+ready[\s\S]{0,30}\bopening\b/i,
+  /\bopening\s+(?:up\s+)?(?:your\s+)?(?:new\s+)?iep(?:\s+goal(?:s)?)?\b/i,
+  /\bopening\s+(?:the\s+)?iep(?:\s+goal(?:s)?)?\s+(?:page|view|tab)\b/i,
+  /\btaking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:new\s+)?iep(?:\s+goal(?:s)?)?\b/i,
+  /\bbringing\s+you\s+to\s+(?:your\s+)?(?:new\s+)?iep(?:\s+goal(?:s)?)?\b/i,
+  /\bsending\s+you\s+to\s+(?:your\s+)?(?:new\s+)?iep(?:\s+goal(?:s)?)?\b/i,
+  /\bjumping\s+you\s+to\s+(?:your\s+)?(?:new\s+)?iep(?:\s+goal(?:s)?)?\b/i,
+  /\btake\s+me\s+to\s+(?:the\s+)?iep(?:\s+goal(?:s)?)?\b/i,
+  /\bgo\s+to\s+(?:the\s+)?iep(?:\s+goal(?:s)?)?\b/i,
+  /\biep(?:\s+goal(?:s)?)?\s+page\b/i,
+  /\biep(?:\s+goal(?:s)?)?\s+tab\b/i,
+];
+const SUBPLAN_NAVIGATION_MESSAGE_PATTERNS = [
+  /\btool\s+used:\s*sub\s*plan\b/i,
+  /\btool\s+used:\s*substitute\s+plan\b/i,
+  /\bsub(?:stitute)?\s+plan(?:s)?\s+is\s+ready[\s\S]{0,30}\bopening\b/i,
+  /\bopening\s+(?:up\s+)?(?:your\s+)?(?:new\s+)?sub(?:stitute)?\s+plan(?:s)?\b/i,
+  /\bopening\s+(?:the\s+)?sub(?:stitute)?\s+plan(?:s)?\s+(?:page|view|tab)\b/i,
+  /\btaking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:new\s+)?sub(?:stitute)?\s+plan(?:s)?\b/i,
+  /\bbringing\s+you\s+to\s+(?:your\s+)?(?:new\s+)?sub(?:stitute)?\s+plan(?:s)?\b/i,
+  /\bsending\s+you\s+to\s+(?:your\s+)?(?:new\s+)?sub(?:stitute)?\s+plan(?:s)?\b/i,
+  /\bjumping\s+you\s+to\s+(?:your\s+)?(?:new\s+)?sub(?:stitute)?\s+plan(?:s)?\b/i,
+  /\btake\s+me\s+to\s+(?:the\s+)?sub(?:stitute)?\s+plan(?:s)?\b/i,
+  /\bgo\s+to\s+(?:the\s+)?sub(?:stitute)?\s+plan(?:s)?\b/i,
+  /\bsub(?:stitute)?\s+plan(?:s)?\s+page\b/i,
+  /\bsub(?:stitute)?\s+plan(?:s)?\s+tab\b/i,
+];
 const NAV_ACTION_RE =
   /\b(?:take me to|go to|open(?: up)?(?:\s+(?:it|that|this|the|my|to|me|page|tab|screen|view|quiz|flashcards?|cards?))?|show(?: me)?|bring me to|bring me over to|navigate to|navigate me to|head to|jump to|pull up|send me to|get me to|launch|route me to|drop me in|move me to|pop open|redirect me to)\b/;
 const DEFERRED_NAV_RE =
@@ -141,6 +171,10 @@ const QUIZ_TARGET_RE =
   /\b(?:quiz(?:zes)?|test|assessment|exit ticket|question set|practice quiz|quiz page|quiz tab)\b/;
 const FLASHCARD_TARGET_RE =
   /\b(?:flashcards?|flash cards?|study cards?|review cards?|flashcard deck|study deck|vocab(?:ulary)? cards?|card set|flashcards? page|flashcards? tab)\b/;
+const IEP_TARGET_RE =
+  /\b(?:iep(?:\s+goal(?:s)?)?|individualized?\s+education\s+plan(?:\s+goal(?:s)?)?|special\s+ed(?:ucation)?\s+goal(?:s)?)\b/;
+const SUBPLAN_TARGET_RE =
+  /\b(?:sub(?:stitute)?\s+plan(?:s)?|sub\s+plan(?:s)?|coverage\s+plan(?:s)?|absence\s+plan(?:s)?)\b/;
 const PLAN_MY_WEEK_PREFILL = 'Help me plan this week';
 const OPEN_WEEKLY_PREP_NEW_SESSION_PREFILL =
   'Help me plan my week with Ollie first, then open Weekly Prep.';
@@ -163,6 +197,18 @@ function shouldAutoNavigateToFlashcards(content) {
   return FLASHCARDS_NAVIGATION_MESSAGE_PATTERNS.some((pattern) => pattern.test(text));
 }
 
+function shouldAutoNavigateToIep(content) {
+  const text = String(content || '').trim();
+  if (!text) return false;
+  return IEP_NAVIGATION_MESSAGE_PATTERNS.some((pattern) => pattern.test(text));
+}
+
+function shouldAutoNavigateToSubPlan(content) {
+  const text = String(content || '').trim();
+  if (!text) return false;
+  return SUBPLAN_NAVIGATION_MESSAGE_PATTERNS.some((pattern) => pattern.test(text));
+}
+
 function detectDirectNavigationTarget(content, plannerIntent) {
   if (plannerIntent?.isNavigation) return 'weekly_prep';
 
@@ -179,6 +225,8 @@ function detectDirectNavigationTarget(content, plannerIntent) {
 
   if (QUIZ_TARGET_RE.test(normalized)) return 'quiz';
   if (FLASHCARD_TARGET_RE.test(normalized)) return 'flashcards';
+  if (IEP_TARGET_RE.test(normalized)) return 'iep';
+  if (SUBPLAN_TARGET_RE.test(normalized)) return 'sub_plan';
   return null;
 }
 
@@ -500,6 +548,10 @@ const AgentChatPage = () => {
             ? t('agent.chat.quizRedirecting', 'Opening your quiz now.')
             : directNavigationTarget === 'flashcards'
               ? t('agent.chat.flashcardsRedirecting', 'Opening your flashcards now.')
+              : directNavigationTarget === 'iep'
+                ? t('agent.chat.iepRedirecting', 'Opening your IEP goals now.')
+                : directNavigationTarget === 'sub_plan'
+                  ? t('agent.chat.subPlanRedirecting', 'Opening your sub plans now.')
               : null;
       const assistantMsg = {
         id: data.messageId || `assistant-${Date.now()}`,
@@ -527,6 +579,12 @@ const AgentChatPage = () => {
       const shouldNavigateToFlashcards =
         directNavigationTarget === 'flashcards' ||
         shouldAutoNavigateToFlashcards(rawAssistantMessage);
+      const shouldNavigateToIep =
+        directNavigationTarget === 'iep' ||
+        shouldAutoNavigateToIep(rawAssistantMessage);
+      const shouldNavigateToSubPlan =
+        directNavigationTarget === 'sub_plan' ||
+        shouldAutoNavigateToSubPlan(rawAssistantMessage);
       if (shouldNavigateToCalendar) {
         void handleTakeToCalendar(assistantMsg.actionResult || null, {
           preferFreshPrep: navigationIntent.forceFresh,
@@ -535,6 +593,10 @@ const AgentChatPage = () => {
         void handleTakeToQuiz(assistantMsg.actionResult || null);
       } else if (shouldNavigateToFlashcards) {
         void handleTakeToFlashcards(assistantMsg.actionResult || null);
+      } else if (shouldNavigateToIep) {
+        void handleTakeToIep(assistantMsg.actionResult || null);
+      } else if (shouldNavigateToSubPlan) {
+        void handleTakeToSubPlan(assistantMsg.actionResult || null);
       }
 
       // Update sidebar list immediately (loadSessions will also refresh from server)
@@ -691,6 +753,28 @@ const AgentChatPage = () => {
       return;
     }
     navigate(buildPath('/teacher/flashcards'));
+  }, [navigate, buildPath]);
+
+  const handleTakeToIep = useCallback((actionResult) => {
+    const iepId = actionResult?.type === 'iep'
+      ? (actionResult?.contentId || actionResult?.content?.id)
+      : null;
+    if (iepId) {
+      navigate(buildPath(`/teacher/iep-goals/${iepId}`));
+      return;
+    }
+    navigate(buildPath('/teacher/iep-goals'));
+  }, [navigate, buildPath]);
+
+  const handleTakeToSubPlan = useCallback((actionResult) => {
+    const subPlanId = actionResult?.type === 'sub_plan'
+      ? (actionResult?.contentId || actionResult?.content?.id)
+      : null;
+    if (subPlanId) {
+      navigate(buildPath(`/teacher/sub-plans/${subPlanId}`));
+      return;
+    }
+    navigate(buildPath('/teacher/sub-plans'));
   }, [navigate, buildPath]);
 
   const hasReviewedWithAgentInSession = useMemo(

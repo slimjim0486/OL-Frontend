@@ -32,6 +32,7 @@ const TAKING_TO_CALENDAR_RE = /taking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?calen
 const TAKING_TO_LESSON_RE = /taking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:new\s+)?lesson/i;
 const OPENING_LESSON_RE = /opening\s+(?:your\s+)?(?:new\s+)?lesson/i;
 const CALENDAR_CTA_RE = /\btake\s+me\s+to\s+calendar\b/i;
+const GENERATE_IEP_GOALS_REPLY_RE = /^\s*generate\s+iep\s+goals?\s*$/i;
 
 function looksLikeCompletedWeeklyPlan(message) {
   if (!message || message.role === 'user') return false;
@@ -56,7 +57,7 @@ function looksLikeCompletedWeeklyPlan(message) {
   return (hasWeeklyPlanHeading && hasPlanStructure) || (mentionsPlanner && hasPlanStructure);
 }
 
-const AgentMessageBubble = ({ message, isLatest = false, onSendMessage, onApprove, onEdit, onRegenerate, onTakeToCalendar }) => {
+const AgentMessageBubble = ({ message, isLatest = false, onSendMessage, onApprove, onEdit, onRegenerate, onTakeToCalendar, onTakeToIep }) => {
   const { t } = useTranslation('teacher');
   const isUser = message.role === 'user';
   const timeLabel = useMemo(() => formatRelativeTime(message.createdAt), [message.createdAt]);
@@ -125,7 +126,13 @@ const AgentMessageBubble = ({ message, isLatest = false, onSendMessage, onApprov
             {message.suggestedReplies.map((reply) => (
               <button
                 key={reply}
-                onClick={() => onSendMessage?.(reply)}
+                onClick={() => {
+                  if (GENERATE_IEP_GOALS_REPLY_RE.test(String(reply || ''))) {
+                    onTakeToIep?.(null);
+                    return;
+                  }
+                  onSendMessage?.(reply);
+                }}
                 className="px-3 py-1.5 rounded-full border border-teacher-chalk/20 bg-teacher-chalk/5 text-sm font-medium text-teacher-chalk hover:bg-teacher-chalk/10 active:scale-[0.97] transition-all"
               >
                 {reply}

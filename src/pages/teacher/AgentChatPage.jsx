@@ -1058,6 +1058,7 @@ const AgentChatPage = () => {
                 onEdit={handleEditAction}
                 onRegenerate={handleRegenerateAction}
                 onTakeToCalendar={handleTakeToCalendar}
+                onTakeToIep={handleTakeToIep}
               />
             </div>
           )}

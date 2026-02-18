@@ -24,6 +24,7 @@ const AgentChatInterface = ({
   onEdit,
   onRegenerate,
   onTakeToCalendar,
+  onTakeToIep,
 }) => {
   const { t } = useTranslation('teacher');
   const scrollRef = useRef(null);
@@ -144,6 +145,7 @@ const AgentChatInterface = ({
               onEdit={onEdit}
               onRegenerate={onRegenerate}
               onTakeToCalendar={onTakeToCalendar}
+              onTakeToIep={onTakeToIep}
             />
           ))}
         </AnimatePresence>

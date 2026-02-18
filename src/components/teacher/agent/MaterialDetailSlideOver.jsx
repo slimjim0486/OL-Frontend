@@ -640,7 +640,7 @@ const MaterialDetailSlideOver = ({
                                     : `Get Full ${materialTypeLabel}`}
                       </span>
                       {!existingFullLessonId && (
-                        <span className="text-[10px] font-normal opacity-70">
+                        <span className="text-xs font-normal opacity-70">
                           PDF and PowerPoint ready
                         </span>
                       )}
@@ -651,7 +651,7 @@ const MaterialDetailSlideOver = ({
                   {!existingFullLessonId && (
                     <div className="mt-2 flex items-center gap-2 px-3 py-2.5 rounded-lg bg-blue-50/60 border border-blue-100">
                       <Sparkles className="w-3.5 h-3.5 text-blue-500 flex-shrink-0" />
-                      <span className="text-[11px] text-blue-700 leading-snug">
+                      <span className="text-xs text-blue-700 leading-snug">
                         {isLessonMaterial
                           ? 'The full version includes scripted instructions, differentiated activities, vocabulary exercises, and assessment rubrics.'
                           : `The full ${materialTypeLabel.toLowerCase()} includes complete content formatted for printing and classroom use.`}

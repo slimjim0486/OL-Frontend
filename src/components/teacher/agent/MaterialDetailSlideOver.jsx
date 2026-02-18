@@ -731,27 +731,34 @@ const MaterialDetailSlideOver = ({
                   className="bg-white rounded-2xl shadow-2xl mx-4 max-w-sm w-full overflow-hidden"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="text-center px-6 pt-8 pb-6">
+                  <div className="text-center px-6 pt-7 pb-6">
                     {/* Success icon */}
-                    <div className="w-14 h-14 rounded-full bg-emerald-50 border-2 border-emerald-200 flex items-center justify-center mx-auto mb-4">
+                    <div className="w-14 h-14 rounded-full bg-emerald-50 border-2 border-emerald-200 flex items-center justify-center mx-auto mb-3">
                       <Check className="w-7 h-7 text-emerald-600" />
                     </div>
                     <h3 className="text-lg font-bold text-gray-900">
                       Your {materialTypeLabel} is ready
                     </h3>
                     <p className="text-sm text-gray-500 mt-1">
-                      Saved to My Content — download it for classroom use
+                      Saved to My Content — download or upgrade for unlimited access
                     </p>
 
-                    {/* Export options */}
-                    <div className="mt-6 space-y-2.5">
+                    {/* Primary: Teacher Unlimited nudge */}
+                    <div className="mt-5 rounded-xl border-2 border-teacher-chalk/20 bg-teacher-chalk/[0.03] p-4 text-left">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-bold text-teacher-ink">Teacher Unlimited</span>
+                        <span className="text-sm font-bold text-teacher-chalk">$14.99/mo</span>
+                      </div>
+                      <p className="text-xs text-teacher-inkLight mb-3">
+                        Unlimited downloads in all formats — PDF, PowerPoint, quizzes, flashcards. No per-download fees.
+                      </p>
                       <button
                         type="button"
                         onClick={() => {
                           setShowGeneratedModal(false);
-                          navigate(buildPath(`/teacher/content/${generatedContentId}?export=pdf`));
+                          navigate(buildPath('/teacher/billing'));
                         }}
-                        className="w-full flex items-center justify-center gap-2.5 px-5 py-3 rounded-2xl text-sm font-bold transition-all hover:brightness-105 active:translate-y-[1px]"
+                        className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold transition-all hover:brightness-105 active:translate-y-[1px]"
                         style={{
                           background: 'linear-gradient(135deg, #D4A853, #E8C97A)',
                           border: '2px solid #B8923F',
@@ -759,19 +766,42 @@ const MaterialDetailSlideOver = ({
                           color: '#1E2A3A',
                         }}
                       >
-                        <FileDown className="w-4 h-4" />
-                        Download PDF — $1.49
+                        <Sparkles className="w-4 h-4" />
+                        Upgrade to Unlimited
+                      </button>
+                    </div>
+
+                    {/* Secondary: Per-download options */}
+                    <div className="mt-4 flex items-center gap-3">
+                      <div className="flex-1 h-px bg-gray-200" />
+                      <span className="text-[10px] font-medium text-gray-400 uppercase tracking-wider">or download this one</span>
+                      <div className="flex-1 h-px bg-gray-200" />
+                    </div>
+
+                    <div className="mt-3 flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowGeneratedModal(false);
+                          navigate(buildPath(`/teacher/content/${generatedContentId}`));
+                        }}
+                        className="flex-1 flex flex-col items-center gap-0.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 transition-all"
+                      >
+                        <FileDown className="w-3.5 h-3.5 mb-0.5" />
+                        <span>PDF Only</span>
+                        <span className="text-[10px] font-normal text-gray-400">$1.99</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => {
                           setShowGeneratedModal(false);
-                          navigate(buildPath(`/teacher/content/${generatedContentId}?export=pptx`));
+                          navigate(buildPath(`/teacher/content/${generatedContentId}`));
                         }}
-                        className="w-full flex items-center justify-center gap-2.5 px-5 py-3 rounded-2xl text-sm font-semibold bg-white border-2 border-gray-200 text-gray-800 hover:bg-gray-50 transition-all"
+                        className="flex-1 flex flex-col items-center gap-0.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 transition-all"
                       >
-                        <Presentation className="w-4 h-4" />
-                        Download PowerPoint — $1.99
+                        <Presentation className="w-3.5 h-3.5 mb-0.5" />
+                        <span>Full Bundle</span>
+                        <span className="text-[10px] font-normal text-gray-400">$2.99</span>
                       </button>
                     </div>
 

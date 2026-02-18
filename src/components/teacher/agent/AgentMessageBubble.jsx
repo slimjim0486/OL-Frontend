@@ -128,7 +128,7 @@ const AgentMessageBubble = ({ message, isLatest = false, onSendMessage, onApprov
                 key={reply}
                 onClick={() => {
                   if (GENERATE_IEP_GOALS_REPLY_RE.test(String(reply || ''))) {
-                    onTakeToIep?.(null);
+                    onSendMessage?.('Generate IEP goals based on our conversation.');
                     return;
                   }
                   onSendMessage?.(reply);

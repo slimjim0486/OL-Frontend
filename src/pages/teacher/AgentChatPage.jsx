@@ -233,6 +233,52 @@ function detectDirectNavigationTarget(content, plannerIntent) {
   return null;
 }
 
+function truncateForPrefill(text, maxLength = 1600) {
+  const value = String(text || '').trim();
+  if (!value) return '';
+  if (value.length <= maxLength) return value;
+  return `${value.slice(0, maxLength - 1).trim()}…`;
+}
+
+function buildIepPrefillState(actionResult, sessionMessages) {
+  const content =
+    actionResult?.content && typeof actionResult.content === 'object' && !Array.isArray(actionResult.content)
+      ? actionResult.content
+      : {};
+
+  const prefillData = {};
+  if (content.gradeLevel) prefillData.gradeLevel = String(content.gradeLevel);
+  if (content.disabilityCategory) prefillData.disabilityCategory = String(content.disabilityCategory);
+  if (content.subjectArea) prefillData.subjectArea = String(content.subjectArea);
+  if (content.presentLevels) prefillData.presentLevels = truncateForPrefill(content.presentLevels);
+  if (content.studentIdentifier || content.studentName) {
+    prefillData.studentName = String(content.studentIdentifier || content.studentName);
+  }
+  if (content.additionalContext) {
+    prefillData.additionalContext = truncateForPrefill(content.additionalContext);
+  }
+
+  const prefillPrompt = (Array.isArray(sessionMessages) ? sessionMessages : [])
+    .slice(-10)
+    .map((msg) => {
+      const role = msg?.role === 'user' ? 'Teacher' : 'Ollie';
+      const text = String(msg?.content || '').trim();
+      if (!text) return '';
+      return `${role}: ${text}`;
+    })
+    .filter(Boolean)
+    .join('\n');
+
+  return {
+    fromAgentChat: true,
+    openCreateModal: true,
+    iepPrefill: {
+      prefillData,
+      prefillPrompt: truncateForPrefill(prefillPrompt, 2600),
+    },
+  };
+}
+
 const AgentChatPage = () => {
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
@@ -566,6 +612,7 @@ const AgentChatPage = () => {
         directNavigationTarget === 'flashcards' ||
         shouldAutoNavigateToFlashcards(rawAssistantMessage);
       const shouldNavigateToIep =
+        assistantMsg.actionResult?.type === 'iep' ||
         directNavigationTarget === 'iep' ||
         shouldAutoNavigateToIep(rawAssistantMessage);
       const shouldNavigateToSubPlan =
@@ -749,8 +796,10 @@ const AgentChatPage = () => {
       navigate(buildPath(`/teacher/iep-goals/${iepId}`));
       return;
     }
-    navigate(buildPath('/teacher/iep-goals'));
-  }, [navigate, buildPath]);
+    navigate(buildPath('/teacher/iep-goals'), {
+      state: buildIepPrefillState(actionResult, session?.messages),
+    });
+  }, [navigate, buildPath, session?.messages]);
 
   const handleTakeToSubPlan = useCallback((actionResult) => {
     const subPlanId = actionResult?.type === 'sub_plan'

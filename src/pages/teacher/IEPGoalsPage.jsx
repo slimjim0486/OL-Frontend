@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
@@ -114,6 +114,113 @@ const ACCOMMODATION_ICONS = {
   timing: Clock,
 };
 
+const IEP_DISABILITY_KEYWORDS = [
+  ['AUTISM_SPECTRUM', ['autism', 'autistic', 'asd']],
+  ['OTHER_HEALTH_IMPAIRMENT', ['adhd', 'attention', 'ohi']],
+  ['SPECIFIC_LEARNING_DISABILITY', ['sld', 'specific learning disability', 'dyslexia', 'dysgraphia', 'dyscalculia']],
+  ['SPEECH_LANGUAGE_IMPAIRMENT', ['speech', 'language impairment', 'articulation']],
+  ['INTELLECTUAL_DISABILITY', ['intellectual disability']],
+  ['EMOTIONAL_DISTURBANCE', ['emotional disturbance', 'emotional support']],
+  ['DEVELOPMENTAL_DELAY', ['developmental delay']],
+  ['MULTIPLE_DISABILITIES', ['multiple disabilities']],
+  ['HEARING_IMPAIRMENT', ['hearing impairment', 'deaf']],
+  ['VISUAL_IMPAIRMENT', ['visual impairment', 'blind']],
+  ['ORTHOPEDIC_IMPAIRMENT', ['orthopedic']],
+  ['TRAUMATIC_BRAIN_INJURY', ['traumatic brain injury', 'tbi']],
+  ['DEAF_BLINDNESS', ['deaf blind', 'deaf-blind']],
+];
+
+const IEP_SUBJECT_KEYWORDS = [
+  ['READING_COMPREHENSION', ['reading comprehension', 'comprehension', 'main idea', 'inference']],
+  ['READING_FLUENCY', ['reading fluency', 'fluency']],
+  ['WRITTEN_EXPRESSION', ['written expression', 'writing', 'written']],
+  ['MATH_CALCULATION', ['math calculation', 'calculation', 'compute', 'computation']],
+  ['MATH_PROBLEM_SOLVING', ['math problem solving', 'problem solving', 'word problem']],
+  ['SPEECH_ARTICULATION', ['speech articulation', 'articulation']],
+  ['EXPRESSIVE_LANGUAGE', ['expressive language', 'expressive']],
+  ['RECEPTIVE_LANGUAGE', ['receptive language', 'receptive']],
+  ['SOCIAL_SKILLS', ['social skills', 'social interaction']],
+  ['BEHAVIOR_SELF_REGULATION', ['self regulation', 'self-regulation', 'behavior']],
+  ['EXECUTIVE_FUNCTIONING', ['executive functioning', 'organization', 'attention', 'focus']],
+  ['FINE_MOTOR', ['fine motor']],
+  ['GROSS_MOTOR', ['gross motor']],
+  ['ADAPTIVE_LIVING_SKILLS', ['adaptive', 'daily living']],
+  ['TRANSITION_VOCATIONAL', ['transition', 'vocational']],
+];
+
+function normalizeIepText(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function inferEnumFromKeywords(text, keywordMap, allowedValues = null) {
+  const normalized = normalizeIepText(text);
+  if (!normalized) return '';
+  for (const [value, keywords] of keywordMap) {
+    if (Array.isArray(allowedValues) && !allowedValues.includes(value)) continue;
+    if (keywords.some((keyword) => normalized.includes(keyword))) {
+      return value;
+    }
+  }
+  return '';
+}
+
+function inferGradeLevel(text) {
+  const normalized = normalizeIepText(text);
+  if (!normalized) return '';
+  const gradeMatch = normalized.match(/\b(?:grade|gr)\s*(pre-k|k|kindergarten|\d{1,2})\b/);
+  if (!gradeMatch) return '';
+  const rawGrade = gradeMatch[1];
+  if (rawGrade === 'kindergarten') return 'K';
+  if (rawGrade === 'pre-k') return 'Pre-K';
+  return rawGrade.toUpperCase();
+}
+
+function truncateIepText(value, maxLength = 1500) {
+  const text = String(value || '').trim();
+  if (!text) return '';
+  if (text.length <= maxLength) return text;
+  return `${text.slice(0, maxLength - 1).trim()}…`;
+}
+
+function buildIepAgentPrefill(agentState, disabilityCategories, subjectAreas) {
+  const prefillPayload =
+    agentState?.iepPrefill && typeof agentState.iepPrefill === 'object'
+      ? agentState.iepPrefill
+      : {};
+  const prefillData =
+    prefillPayload?.prefillData && typeof prefillPayload.prefillData === 'object'
+      ? prefillPayload.prefillData
+      : {};
+  const prefillPrompt = String(prefillPayload?.prefillPrompt || '');
+  const inferenceText = `${String(prefillData.presentLevels || '')}\n${prefillPrompt}`.trim();
+  const allowedDisabilityValues = (Array.isArray(disabilityCategories) ? disabilityCategories : [])
+    .map((item) => item?.value)
+    .filter(Boolean);
+  const allowedSubjectValues = (Array.isArray(subjectAreas) ? subjectAreas : [])
+    .map((item) => item?.value)
+    .filter(Boolean);
+
+  return {
+    gradeLevel: String(prefillData.gradeLevel || inferGradeLevel(inferenceText) || ''),
+    disabilityCategory:
+      String(
+        prefillData.disabilityCategory ||
+        inferEnumFromKeywords(inferenceText, IEP_DISABILITY_KEYWORDS, allowedDisabilityValues)
+      ),
+    subjectArea:
+      String(
+        prefillData.subjectArea ||
+        inferEnumFromKeywords(inferenceText, IEP_SUBJECT_KEYWORDS, allowedSubjectValues)
+      ),
+    presentLevels: truncateIepText(prefillData.presentLevels || prefillPrompt),
+    studentName: String(prefillData.studentName || ''),
+    additionalContext: truncateIepText(prefillData.additionalContext || prefillPrompt, 2000),
+  };
+}
+
 // ============================================================================
 // CREATE IEP GOALS MODAL - Redesigned Compact Wizard
 // ============================================================================
@@ -129,6 +236,7 @@ const CreateIEPGoalsModal = ({
   disabilityCategories,
   subjectAreas,
   quota,
+  isDownloadPricing,
   isTrialActive,
   onClose,
   onGenerateGoals,
@@ -654,6 +762,8 @@ const CreateIEPGoalsModal = ({
 const IEPGoalsPage = () => {
   const { teacher, quota, refreshQuota } = useTeacherAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const agentPrefillAppliedRef = useRef(false);
 
   // Credit limit modal hook
   const {
@@ -710,6 +820,29 @@ const IEPGoalsPage = () => {
     loadReferenceData();
     loadIEPSessions();
   }, []);
+
+  useEffect(() => {
+    const state = location.state;
+    if (!state?.fromAgentChat || agentPrefillAppliedRef.current || loadingReferenceData) {
+      return;
+    }
+
+    const nextFormData = buildIepAgentPrefill(state, disabilityCategories, subjectAreas);
+    setFormData((prev) => ({ ...prev, ...nextFormData }));
+    setGeneratedData(null);
+    setSelectedGoals([]);
+    setSelectedAccommodations([]);
+    setShowCreateModal(Boolean(state.openCreateModal));
+    agentPrefillAppliedRef.current = true;
+    navigate(location.pathname, { replace: true, state: {} });
+  }, [
+    location.state,
+    location.pathname,
+    loadingReferenceData,
+    disabilityCategories,
+    subjectAreas,
+    navigate,
+  ]);
 
   const loadReferenceData = async () => {
     try {
@@ -1216,6 +1349,7 @@ const IEPGoalsPage = () => {
               disabilityCategories={disabilityCategories}
               subjectAreas={subjectAreas}
               quota={quota}
+              isDownloadPricing={isDownloadPricing}
               isTrialActive={isTrialActive}
               onClose={handleCloseModal}
               onGenerateGoals={handleGenerateGoals}

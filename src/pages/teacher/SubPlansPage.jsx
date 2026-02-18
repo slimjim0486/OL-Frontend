@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDropzone } from 'react-dropzone';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
@@ -84,6 +84,141 @@ const TIME_PERIODS = [
   { value: 'full_day', label: 'Full Day' },
 ];
 
+const SUBPLAN_SUBJECT_HINTS = [
+  { value: 'Math', patterns: [/\bmath|mathematics|maths\b/i] },
+  { value: 'Science', patterns: [/\bscience\b/i] },
+  { value: 'English', patterns: [/\benglish|ela|language arts|reading|writing|literature\b/i] },
+  { value: 'Social Studies', patterns: [/\bsocial studies|history|geography|civics\b/i] },
+  { value: 'Arabic', patterns: [/\barabic\b/i] },
+  { value: 'Islamic Studies', patterns: [/\bislamic studies|quran\b/i] },
+];
+
+const todayDateInput = () => new Date().toISOString().split('T')[0];
+
+const createSubPlanFormState = (overrides = {}) => ({
+  title: '',
+  date: todayDateInput(),
+  gradeLevel: '',
+  subject: '',
+  lessonIds: [],
+  timePeriod: 'full_day',
+  classroomNotes: '',
+  emergencyProcedures: '',
+  helpfulStudents: '',
+  ...overrides,
+});
+
+function normalizeSubPlanText(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function truncateSubPlanText(value, maxLength = 1200) {
+  const text = String(value || '').trim();
+  if (!text) return '';
+  if (text.length <= maxLength) return text;
+  return `${text.slice(0, maxLength - 1).trim()}…`;
+}
+
+function inferSubPlanSubject(text) {
+  const normalized = normalizeSubPlanText(text);
+  if (!normalized) return '';
+  const matched = SUBPLAN_SUBJECT_HINTS.find((hint) =>
+    hint.patterns.some((pattern) => pattern.test(normalized))
+  );
+  return matched?.value || '';
+}
+
+function inferSubPlanGradeLevel(text) {
+  const normalized = normalizeSubPlanText(text);
+  if (!normalized) return '';
+  const gradeMatch = normalized.match(/\b(?:grade|gr)\s*(k|kindergarten|pre-k|\d{1,2})\b/);
+  if (!gradeMatch) return '';
+  const raw = gradeMatch[1];
+  if (raw === 'kindergarten' || raw === 'k') return 'K';
+  if (raw === 'pre-k') return 'Pre-K';
+  return raw;
+}
+
+function toDateInput(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function inferSubPlanDate(text) {
+  const normalized = normalizeSubPlanText(text);
+  if (!normalized) return '';
+
+  const isoMatch = normalized.match(/\b(20\d{2}-\d{1,2}-\d{1,2})\b/);
+  if (isoMatch?.[1]) {
+    const parsed = new Date(isoMatch[1]);
+    if (!Number.isNaN(parsed.getTime())) return toDateInput(parsed);
+  }
+
+  const mdYMatch = normalized.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
+  if (mdYMatch) {
+    const now = new Date();
+    const month = Number(mdYMatch[1]);
+    const day = Number(mdYMatch[2]);
+    const year = mdYMatch[3]
+      ? Number(mdYMatch[3].length === 2 ? `20${mdYMatch[3]}` : mdYMatch[3])
+      : now.getFullYear();
+    const parsed = new Date(year, month - 1, day);
+    if (!Number.isNaN(parsed.getTime())) return toDateInput(parsed);
+  }
+
+  const now = new Date();
+  if (/\btoday\b/.test(normalized)) return toDateInput(now);
+  if (/\btomorrow\b/.test(normalized)) {
+    const d = new Date(now);
+    d.setDate(d.getDate() + 1);
+    return toDateInput(d);
+  }
+  return '';
+}
+
+function inferSubPlanTimePeriod(text) {
+  const normalized = normalizeSubPlanText(text);
+  if (!normalized) return '';
+  if (normalized.includes('morning') || /\bam\b/.test(normalized)) return 'morning';
+  if (normalized.includes('afternoon') || /\bpm\b/.test(normalized)) return 'afternoon';
+  if (normalized.includes('full day') || normalized.includes('all day')) return 'full_day';
+  return '';
+}
+
+function buildSubPlanAgentPrefill(agentState) {
+  const prefillPayload =
+    agentState?.subPlanPrefill && typeof agentState.subPlanPrefill === 'object'
+      ? agentState.subPlanPrefill
+      : {};
+  const prefillData =
+    prefillPayload?.prefillData && typeof prefillPayload.prefillData === 'object'
+      ? prefillPayload.prefillData
+      : {};
+  const prefillPrompt = String(prefillPayload?.prefillPrompt || '');
+  const inferenceText = `${String(prefillData.additionalContext || '')}\n${prefillPrompt}`.trim();
+  const subject = String(prefillData.subject || inferSubPlanSubject(inferenceText) || '');
+  const date = String(prefillData.date || inferSubPlanDate(inferenceText) || todayDateInput()).slice(0, 10);
+
+  return createSubPlanFormState({
+    title: String(prefillData.title || `Sub Plan - ${subject || 'Class'}`),
+    date,
+    gradeLevel: String(prefillData.gradeLevel || inferSubPlanGradeLevel(inferenceText) || ''),
+    subject,
+    timePeriod: String(prefillData.timePeriod || inferSubPlanTimePeriod(inferenceText) || 'full_day'),
+    classroomNotes: truncateSubPlanText(
+      prefillData.classroomNotes || prefillData.additionalContext || prefillPrompt
+    ),
+    emergencyProcedures: truncateSubPlanText(prefillData.emergencyProcedures || ''),
+    helpfulStudents: truncateSubPlanText(prefillData.helpfulStudents || '', 600),
+    lessonIds: Array.isArray(prefillData.lessonIds) ? prefillData.lessonIds : [],
+  });
+}
+
 // ============================================================================
 // CREATE SUB PLAN MODAL - Redesigned Compact Wizard
 // ============================================================================
@@ -101,6 +236,7 @@ const CreateSubPlanModal = ({
   getRootProps,
   getInputProps,
   quota,
+  isDownloadPricing,
   isTrialActive,
   onClose,
   onToggleLessonSelection,
@@ -680,6 +816,8 @@ const CreateSubPlanModal = ({
 const SubPlansPage = () => {
   const { teacher, quota, refreshQuota } = useTeacherAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const agentPrefillAppliedRef = useRef(false);
 
   // Credit limit modal hook
   const {
@@ -705,17 +843,7 @@ const SubPlansPage = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
 
   // Form state
-  const [formData, setFormData] = useState({
-    title: '',
-    date: '',
-    gradeLevel: '',
-    subject: '',
-    lessonIds: [],
-    timePeriod: 'full_day',
-    classroomNotes: '',
-    emergencyProcedures: '',
-    helpfulStudents: '',
-  });
+  const [formData, setFormData] = useState(createSubPlanFormState());
 
   // Lessons for selection
   const [availableLessons, setAvailableLessons] = useState([]);
@@ -778,17 +906,7 @@ const SubPlansPage = () => {
   };
 
   const handleCreateNew = () => {
-    setFormData({
-      title: '',
-      date: new Date().toISOString().split('T')[0],
-      gradeLevel: '',
-      subject: '',
-      lessonIds: [],
-      timePeriod: 'full_day',
-      classroomNotes: '',
-      emergencyProcedures: '',
-      helpfulStudents: '',
-    });
+    setFormData(createSubPlanFormState());
     setShowCreateModal(true);
   };
 
@@ -895,6 +1013,22 @@ const SubPlansPage = () => {
     maxSize: 50 * 1024 * 1024,
     disabled: fileProcessing || generating,
   });
+
+  useEffect(() => {
+    const state = location.state;
+    if (!state?.fromAgentChat || agentPrefillAppliedRef.current) {
+      return;
+    }
+
+    const nextForm = buildSubPlanAgentPrefill(state);
+    setFormData(nextForm);
+    setUploadedFile(null);
+    setExtractedContent(null);
+    setFileError(null);
+    setShowCreateModal(Boolean(state.openCreateModal));
+    agentPrefillAppliedRef.current = true;
+    navigate(location.pathname, { replace: true, state: {} });
+  }, [location.state, location.pathname, navigate]);
 
   // Estimate credits for sub plan generation
   const estimateSubPlanCredits = () => {
@@ -1838,6 +1972,7 @@ const SubPlansPage = () => {
               getRootProps={getRootProps}
               getInputProps={getInputProps}
               quota={quota}
+              isDownloadPricing={isDownloadPricing}
               isTrialActive={isTrialActive}
               onClose={handleCloseModal}
               onToggleLessonSelection={toggleLessonSelection}

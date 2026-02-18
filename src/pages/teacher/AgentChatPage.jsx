@@ -240,6 +240,20 @@ function truncateForPrefill(text, maxLength = 1600) {
   return `${value.slice(0, maxLength - 1).trim()}…`;
 }
 
+function buildConversationPrefillPrompt(sessionMessages, maxLength = 2600) {
+  const prompt = (Array.isArray(sessionMessages) ? sessionMessages : [])
+    .slice(-10)
+    .map((msg) => {
+      const role = msg?.role === 'user' ? 'Teacher' : 'Ollie';
+      const text = String(msg?.content || '').trim();
+      if (!text) return '';
+      return `${role}: ${text}`;
+    })
+    .filter(Boolean)
+    .join('\n');
+  return truncateForPrefill(prompt, maxLength);
+}
+
 function buildIepPrefillState(actionResult, sessionMessages) {
   const content =
     actionResult?.content && typeof actionResult.content === 'object' && !Array.isArray(actionResult.content)
@@ -258,23 +272,43 @@ function buildIepPrefillState(actionResult, sessionMessages) {
     prefillData.additionalContext = truncateForPrefill(content.additionalContext);
   }
 
-  const prefillPrompt = (Array.isArray(sessionMessages) ? sessionMessages : [])
-    .slice(-10)
-    .map((msg) => {
-      const role = msg?.role === 'user' ? 'Teacher' : 'Ollie';
-      const text = String(msg?.content || '').trim();
-      if (!text) return '';
-      return `${role}: ${text}`;
-    })
-    .filter(Boolean)
-    .join('\n');
+  const prefillPrompt = buildConversationPrefillPrompt(sessionMessages);
 
   return {
     fromAgentChat: true,
     openCreateModal: true,
     iepPrefill: {
       prefillData,
-      prefillPrompt: truncateForPrefill(prefillPrompt, 2600),
+      prefillPrompt,
+    },
+  };
+}
+
+function buildSubPlanPrefillState(actionResult, sessionMessages) {
+  const content =
+    actionResult?.content && typeof actionResult.content === 'object' && !Array.isArray(actionResult.content)
+      ? actionResult.content
+      : {};
+
+  const prefillData = {};
+  if (content.title) prefillData.title = String(content.title);
+  if (content.date) prefillData.date = String(content.date).slice(0, 10);
+  if (content.gradeLevel) prefillData.gradeLevel = String(content.gradeLevel);
+  if (content.subject) prefillData.subject = String(content.subject);
+  if (content.timePeriod) prefillData.timePeriod = String(content.timePeriod);
+  if (content.classroomNotes) prefillData.classroomNotes = truncateForPrefill(content.classroomNotes, 1200);
+  if (content.emergencyProcedures) prefillData.emergencyProcedures = truncateForPrefill(content.emergencyProcedures, 1200);
+  if (content.helpfulStudents) prefillData.helpfulStudents = truncateForPrefill(content.helpfulStudents, 600);
+  if (content.additionalNotes) prefillData.additionalContext = truncateForPrefill(content.additionalNotes, 1500);
+
+  const prefillPrompt = buildConversationPrefillPrompt(sessionMessages);
+
+  return {
+    fromAgentChat: true,
+    openCreateModal: true,
+    subPlanPrefill: {
+      prefillData,
+      prefillPrompt,
     },
   };
 }
@@ -616,6 +650,7 @@ const AgentChatPage = () => {
         directNavigationTarget === 'iep' ||
         shouldAutoNavigateToIep(rawAssistantMessage);
       const shouldNavigateToSubPlan =
+        assistantMsg.actionResult?.type === 'sub_plan' ||
         directNavigationTarget === 'sub_plan' ||
         shouldAutoNavigateToSubPlan(rawAssistantMessage);
       if (shouldNavigateToCalendar) {
@@ -809,8 +844,10 @@ const AgentChatPage = () => {
       navigate(buildPath(`/teacher/sub-plans/${subPlanId}`));
       return;
     }
-    navigate(buildPath('/teacher/sub-plans'));
-  }, [navigate, buildPath]);
+    navigate(buildPath('/teacher/sub-plans'), {
+      state: buildSubPlanPrefillState(actionResult, session?.messages),
+    });
+  }, [navigate, buildPath, session?.messages]);
 
   const hasReviewedWithAgentInSession = useMemo(
     () => Array.isArray(session?.messages) && session.messages.some((msg) => msg?.role === 'assistant'),

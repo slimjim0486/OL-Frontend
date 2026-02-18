@@ -21,6 +21,8 @@ import {
   Gamepad2,
   Home,
   Check,
+  FileDown,
+  Presentation,
 } from 'lucide-react';
 import WeeklyPrepMaterialContent from './WeeklyPrepMaterialContent';
 import teacherAPI from '../../../services/api/teacherAPI';
@@ -130,6 +132,21 @@ const MaterialDetailSlideOver = ({
   const [existingFullLessonId, setExistingFullLessonId] = useState(null);
   const [fullLessonProgress, setFullLessonProgress] = useState(null);
   const [fullLessonError, setFullLessonError] = useState('');
+  const [showCtaPulse, setShowCtaPulse] = useState(false);
+  const [generatedContentId, setGeneratedContentId] = useState(null);
+  const [showGeneratedModal, setShowGeneratedModal] = useState(false);
+
+  // Delayed pulse animation on CTA after 2 seconds of viewing
+  useEffect(() => {
+    if (!isOpen) {
+      setShowCtaPulse(false);
+      setShowGeneratedModal(false);
+      setGeneratedContentId(null);
+      return;
+    }
+    const timer = setTimeout(() => setShowCtaPulse(true), 2000);
+    return () => clearTimeout(timer);
+  }, [isOpen]);
 
   const config = TYPE_CONFIG[material?.materialType] || TYPE_CONFIG.ACTIVITY;
   const statusBadge = STATUS_BADGE[material?.status] || STATUS_BADGE.PENDING;
@@ -326,7 +343,8 @@ const MaterialDetailSlideOver = ({
         }
 
         setExistingFullLessonId(saveResponse.data.id);
-        navigate(buildPath(`/teacher/content/${saveResponse.data.id}`));
+        setGeneratedContentId(saveResponse.data.id);
+        setShowGeneratedModal(true);
       } else {
         const payload = buildWeeklyMaterialGenerationPayload();
         if (!payload) throw new Error('Missing material context');
@@ -345,10 +363,11 @@ const MaterialDetailSlideOver = ({
 
         setFullLessonProgress({
           step: 'completed',
-          message: `${materialTypeLabel} ready. Opening in My Content...`,
+          message: `${materialTypeLabel} ready!`,
           progress: 100,
         });
-        navigate(buildPath(`/teacher/content/${createdId}`));
+        setGeneratedContentId(createdId);
+        setShowGeneratedModal(true);
       }
     } catch (err) {
       setFullLessonError(err?.message || 'Failed to generate content.');
@@ -425,6 +444,13 @@ const MaterialDetailSlideOver = ({
     <AnimatePresence>
       {isOpen && material && (
         <div className="fixed inset-0 z-50">
+          {/* Pulse animation keyframes for Gold CTA */}
+          <style>{`
+            @keyframes goldCtaPulse {
+              0%, 100% { box-shadow: 0 4px 0 #B8923F; }
+              50% { box-shadow: 0 4px 0 #B8923F, 0 0 0 6px rgba(212, 168, 83, 0.25); }
+            }
+          `}</style>
           <motion.div
             className="absolute inset-0 bg-black/40"
             initial={{ opacity: 0 }}
@@ -496,33 +522,6 @@ const MaterialDetailSlideOver = ({
                   <Download className="w-3.5 h-3.5" />
                   Download .ics
                 </button>
-
-                <button
-                  type="button"
-                  onClick={handleCreateFullLesson}
-                  disabled={isCreatingFullLesson || isCheckingExistingLesson || !material}
-                  className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white border border-indigo-700 text-xs font-semibold hover:bg-indigo-700 transition-colors disabled:opacity-60"
-                  title={
-                    isLessonMaterial && existingFullLessonId
-                      ? t('weeklyPrep.viewFullLessonHint', 'Open the previously generated full lesson')
-                      : isLessonMaterial
-                        ? t('weeklyPrep.createFullLessonHint', 'Creates a full lesson in My Content for PDF/PPTX export')
-                        : `Generate a custom ${materialTypeLabel} in My Content`
-                  }
-                >
-                  {isCheckingExistingLesson || isCreatingFullLesson ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    isLessonMaterial ? <BookOpen className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />
-                  )}
-                  {isCheckingExistingLesson
-                    ? t('weeklyPrep.checkingFullLesson', 'Checking...')
-                    : isLessonMaterial && existingFullLessonId
-                      ? t('weeklyPrep.viewFullLesson', 'View Full Lesson')
-                      : isLessonMaterial
-                        ? t('weeklyPrep.createFullLesson', 'Create Full Lesson')
-                        : `Generate ${materialTypeLabel}`}
-                </button>
               </div>
 
               {(fullLessonProgress?.message || fullLessonError) && (
@@ -575,14 +574,91 @@ const MaterialDetailSlideOver = ({
                   {t('weeklyPrep.failedMessage', 'This material failed to generate. Try regenerating it.')}
                 </p>
               ) : displayContent ? (
-                <div className="text-sm text-gray-800 leading-relaxed">
-                  <WeeklyPrepMaterialContent
-                    materialType={material.materialType}
-                    content={displayContent}
-                    compact={false}
-                    showRawFallback={true}
-                  />
-                </div>
+                <>
+                  {/* Outline Preview label */}
+                  <div className="flex items-center gap-2 mb-3 pb-3 border-b border-dashed border-amber-300/60">
+                    <span className="px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 text-[11px] font-semibold uppercase tracking-wider border border-amber-200">
+                      Outline Preview
+                    </span>
+                    <span className="text-xs text-gray-400">
+                      Quick overview — generate the full version for classroom-ready content
+                    </span>
+                  </div>
+
+                  {/* Truncated content with fade */}
+                  <div className="relative max-h-[280px] overflow-hidden">
+                    <div className="text-sm text-gray-800 leading-relaxed">
+                      <WeeklyPrepMaterialContent
+                        materialType={material.materialType}
+                        content={displayContent}
+                        compact={true}
+                        showRawFallback={true}
+                        previewMode={true}
+                      />
+                    </div>
+                    {/* Gradient fade overlay */}
+                    <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-white via-white/95 to-transparent pointer-events-none" />
+                  </div>
+
+                  {/* Gold CTA in the fade zone */}
+                  <div className="relative -mt-4 pt-4 pb-2 text-center">
+                    <button
+                      type="button"
+                      onClick={handleCreateFullLesson}
+                      disabled={isCreatingFullLesson || isCheckingExistingLesson || !material}
+                      className="w-full flex flex-col items-center justify-center gap-0.5 px-6 py-3.5 rounded-2xl text-sm font-bold transition-all disabled:opacity-60 hover:brightness-105 active:translate-y-[2px] active:shadow-none"
+                      style={{
+                        background: 'linear-gradient(135deg, #D4A853, #E8C97A)',
+                        border: '2px solid #B8923F',
+                        boxShadow: showCtaPulse && !isCreatingFullLesson
+                          ? undefined
+                          : '0 4px 0 #B8923F',
+                        color: '#1E2A3A',
+                        animation: showCtaPulse && !isCreatingFullLesson
+                          ? 'goldCtaPulse 1.5s ease-in-out 2'
+                          : 'none',
+                      }}
+                    >
+                      <span className="flex items-center gap-2">
+                        {isCheckingExistingLesson || isCreatingFullLesson ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <Sparkles className="w-4 h-4" />
+                        )}
+                        {isCheckingExistingLesson
+                          ? 'Checking...'
+                          : existingFullLessonId
+                            ? 'Open Full Version'
+                            : isLessonMaterial
+                              ? 'Get Printable Lesson Plan'
+                              : material?.materialType === 'QUIZ'
+                                ? 'Get Printable Quiz'
+                                : material?.materialType === 'WORKSHEET'
+                                  ? 'Get Printable Worksheet'
+                                  : material?.materialType === 'FLASHCARDS'
+                                    ? 'Get Printable Flashcards'
+                                    : `Get Full ${materialTypeLabel}`}
+                      </span>
+                      {!existingFullLessonId && (
+                        <span className="text-[10px] font-normal opacity-70">
+                          PDF and PowerPoint ready
+                        </span>
+                      )}
+                    </button>
+                  </div>
+
+                  {/* Content gap indicator */}
+                  {!existingFullLessonId && (
+                    <div className="mt-2 flex items-center gap-2 px-3 py-2.5 rounded-lg bg-blue-50/60 border border-blue-100">
+                      <Sparkles className="w-3.5 h-3.5 text-blue-500 flex-shrink-0" />
+                      <span className="text-[11px] text-blue-700 leading-snug">
+                        {isLessonMaterial
+                          ? 'The full version includes scripted instructions, differentiated activities, vocabulary exercises, and assessment rubrics.'
+                          : `The full ${materialTypeLabel.toLowerCase()} includes complete content formatted for printing and classroom use.`}
+                      </span>
+                    </div>
+                  )}
+                </>
               ) : (
                 <p className="text-sm text-gray-400 italic">
                   {t('weeklyPrep.noContent', 'No content available for this version.')}
@@ -633,6 +709,88 @@ const MaterialDetailSlideOver = ({
               </div>
             )}
           </motion.aside>
+
+          {/* Post-generation success + export modal */}
+          <AnimatePresence>
+            {showGeneratedModal && generatedContentId && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="absolute inset-0 z-10 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+                onClick={() => {
+                  setShowGeneratedModal(false);
+                  navigate(buildPath(`/teacher/content/${generatedContentId}`));
+                }}
+              >
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                  transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+                  className="bg-white rounded-2xl shadow-2xl mx-4 max-w-sm w-full overflow-hidden"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="text-center px-6 pt-8 pb-6">
+                    {/* Success icon */}
+                    <div className="w-14 h-14 rounded-full bg-emerald-50 border-2 border-emerald-200 flex items-center justify-center mx-auto mb-4">
+                      <Check className="w-7 h-7 text-emerald-600" />
+                    </div>
+                    <h3 className="text-lg font-bold text-gray-900">
+                      Your {materialTypeLabel} is ready
+                    </h3>
+                    <p className="text-sm text-gray-500 mt-1">
+                      Saved to My Content — download it for classroom use
+                    </p>
+
+                    {/* Export options */}
+                    <div className="mt-6 space-y-2.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowGeneratedModal(false);
+                          navigate(buildPath(`/teacher/content/${generatedContentId}?export=pdf`));
+                        }}
+                        className="w-full flex items-center justify-center gap-2.5 px-5 py-3 rounded-2xl text-sm font-bold transition-all hover:brightness-105 active:translate-y-[1px]"
+                        style={{
+                          background: 'linear-gradient(135deg, #D4A853, #E8C97A)',
+                          border: '2px solid #B8923F',
+                          boxShadow: '0 3px 0 #B8923F',
+                          color: '#1E2A3A',
+                        }}
+                      >
+                        <FileDown className="w-4 h-4" />
+                        Download PDF — $1.49
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowGeneratedModal(false);
+                          navigate(buildPath(`/teacher/content/${generatedContentId}?export=pptx`));
+                        }}
+                        className="w-full flex items-center justify-center gap-2.5 px-5 py-3 rounded-2xl text-sm font-semibold bg-white border-2 border-gray-200 text-gray-800 hover:bg-gray-50 transition-all"
+                      >
+                        <Presentation className="w-4 h-4" />
+                        Download PowerPoint — $1.99
+                      </button>
+                    </div>
+
+                    {/* Escape hatch */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowGeneratedModal(false);
+                        navigate(buildPath(`/teacher/content/${generatedContentId}`));
+                      }}
+                      className="mt-4 text-xs text-gray-400 underline underline-offset-2 hover:text-gray-600 transition-colors"
+                    >
+                      View in My Content first
+                    </button>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       )}
     </AnimatePresence>

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { FileText } from 'lucide-react';
 import AgentMarkdown from './AgentMarkdown';
 
 const isObj = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
@@ -13,13 +14,14 @@ const asText = (v) => {
   return '';
 };
 
-const Section = ({ title, children }) => {
+const Section = ({ title, children, previewMode = false }) => {
   if (!children) return null;
   return (
     <section className="mb-4 last:mb-0">
       {title ? (
         <h4 className="text-xs font-semibold tracking-wide text-gray-500 uppercase mb-2">
           {title}
+          {previewMode && <span className="font-normal text-gray-300 ml-1.5">(outline)</span>}
         </h4>
       ) : null}
       {children}
@@ -44,7 +46,7 @@ const KeyValue = ({ label, value }) => {
   );
 };
 
-function WarmUpView({ data, compact }) {
+function WarmUpView({ data, compact, previewMode }) {
   const questions = asArr(data?.questions);
   const shown = compact ? questions.slice(0, 3) : questions;
 
@@ -55,11 +57,11 @@ function WarmUpView({ data, compact }) {
         {asText(data?.focus) ? <Pill className="border-gray-200 bg-gray-50 text-gray-700">{asText(data.focus)}</Pill> : null}
       </div>
 
-      <Section title="Instructions">
+      <Section title="Instructions" previewMode={previewMode}>
         <AgentMarkdown content={asText(data?.instructions)} />
       </Section>
 
-      <Section title="Questions">
+      <Section title="Questions" previewMode={previewMode}>
         {shown.length ? (
           <ol className="list-decimal pl-5 space-y-2">
             {shown.map((q, idx) => {
@@ -90,7 +92,7 @@ function WarmUpView({ data, compact }) {
   );
 }
 
-function LessonView({ data }) {
+function LessonView({ data, compact, previewMode }) {
   const objectives = asArr(data?.objectives).map(asText).filter(Boolean);
   const materials = asArr(data?.materials).map(asText).filter(Boolean);
   const vocab = asArr(data?.vocabulary).filter(isObj);
@@ -103,7 +105,7 @@ function LessonView({ data }) {
         {asText(data?.gradeLevel) ? <Pill className="border-gray-200 bg-gray-50 text-gray-700">{asText(data.gradeLevel)}</Pill> : null}
       </div>
 
-      <Section title="Objectives">
+      <Section title="Objectives" previewMode={previewMode}>
         {objectives.length ? (
           <ul className="list-disc pl-5 space-y-1 text-sm text-gray-800">
             {objectives.map((o, idx) => <li key={idx}>{o}</li>)}
@@ -113,7 +115,7 @@ function LessonView({ data }) {
         )}
       </Section>
 
-      <Section title="Materials">
+      <Section title="Materials" previewMode={previewMode}>
         {materials.length ? (
           <ul className="list-disc pl-5 space-y-1 text-sm text-gray-800">
             {materials.map((m, idx) => <li key={idx}>{m}</li>)}
@@ -123,7 +125,7 @@ function LessonView({ data }) {
         )}
       </Section>
 
-      <Section title="Procedure">
+      <Section title="Procedure" previewMode={previewMode}>
         <div className="space-y-3">
           {asText(procedure?.intro) ? (
             <div>
@@ -158,7 +160,7 @@ function LessonView({ data }) {
         </div>
       </Section>
 
-      <Section title="Vocabulary">
+      <Section title="Vocabulary" previewMode={previewMode}>
         {vocab.length ? (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -183,14 +185,14 @@ function LessonView({ data }) {
         )}
       </Section>
 
-      <Section title="Assessment">
+      <Section title="Assessment" previewMode={previewMode}>
         <AgentMarkdown content={asText(data?.assessmentStrategy)} />
       </Section>
     </div>
   );
 }
 
-function WorksheetView({ data, compact }) {
+function WorksheetView({ data, compact, previewMode }) {
   const problems = asArr(data?.problems).filter((p) => isObj(p) || typeof p === 'string');
   const shown = compact ? problems.slice(0, 4) : problems;
 
@@ -241,7 +243,7 @@ function WorksheetView({ data, compact }) {
   );
 }
 
-function ExitTicketView({ data }) {
+function ExitTicketView({ data, compact, previewMode }) {
   const questions = asArr(data?.questions);
   return (
     <div>
@@ -274,7 +276,7 @@ function ExitTicketView({ data }) {
   );
 }
 
-function QuizView({ data, compact }) {
+function QuizView({ data, compact, previewMode }) {
   const questions = asArr(data?.questions).filter(isObj);
   const shown = compact ? questions.slice(0, 3) : questions;
 
@@ -341,7 +343,7 @@ function QuizView({ data, compact }) {
   );
 }
 
-function FlashcardsView({ data, compact }) {
+function FlashcardsView({ data, compact, previewMode }) {
   const cards = asArr(data?.cards).filter(isObj);
   const shown = compact ? cards.slice(0, 4) : cards;
   return (
@@ -373,7 +375,7 @@ function FlashcardsView({ data, compact }) {
   );
 }
 
-function ActivityView({ data }) {
+function ActivityView({ data, compact, previewMode }) {
   const sections = asArr(data?.sections).filter(isObj);
 
   const listFromText = (value) => {
@@ -466,7 +468,7 @@ function ActivityView({ data }) {
   );
 }
 
-function HomeworkView({ data, compact }) {
+function HomeworkView({ data, compact, previewMode }) {
   const problems = asArr(data?.problems).filter((p) => isObj(p) || typeof p === 'string');
   const shown = compact ? problems.slice(0, 4) : problems;
   return (
@@ -521,6 +523,7 @@ export default function WeeklyPrepMaterialContent({
   content,
   compact = false,
   showRawFallback = true,
+  previewMode = false,
 }) {
   const normalized = useMemo(() => {
     // Some rows might store JSON as a string. Try to parse if it looks like JSON.
@@ -555,26 +558,35 @@ export default function WeeklyPrepMaterialContent({
 
   const data = normalized;
 
+  let viewNode = null;
   switch (materialType) {
     case 'WARM_UP':
-      return <WarmUpView data={data} compact={compact} />;
+      viewNode = <WarmUpView data={data} compact={compact} previewMode={previewMode} />;
+      break;
     case 'LESSON':
-      return <LessonView data={data} compact={compact} />;
+      viewNode = <LessonView data={data} compact={compact} previewMode={previewMode} />;
+      break;
     case 'WORKSHEET':
-      return <WorksheetView data={data} compact={compact} />;
+      viewNode = <WorksheetView data={data} compact={compact} previewMode={previewMode} />;
+      break;
     case 'EXIT_TICKET':
-      return <ExitTicketView data={data} compact={compact} />;
+      viewNode = <ExitTicketView data={data} compact={compact} previewMode={previewMode} />;
+      break;
     case 'QUIZ':
-      return <QuizView data={data} compact={compact} />;
+      viewNode = <QuizView data={data} compact={compact} previewMode={previewMode} />;
+      break;
     case 'FLASHCARDS':
-      return <FlashcardsView data={data} compact={compact} />;
+      viewNode = <FlashcardsView data={data} compact={compact} previewMode={previewMode} />;
+      break;
     case 'ACTIVITY':
-      return <ActivityView data={data} compact={compact} />;
+      viewNode = <ActivityView data={data} compact={compact} previewMode={previewMode} />;
+      break;
     case 'HOMEWORK':
-      return <HomeworkView data={data} compact={compact} />;
+      viewNode = <HomeworkView data={data} compact={compact} previewMode={previewMode} />;
+      break;
     default:
       if (!showRawFallback) return null;
-      return (
+      viewNode = (
         <div>
           <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
             <div className="text-xs font-semibold text-gray-700">Raw JSON</div>
@@ -585,4 +597,20 @@ export default function WeeklyPrepMaterialContent({
         </div>
       );
   }
+
+  if (!viewNode) return null;
+
+  if (previewMode) {
+    return (
+      <div className="border-l-[3px] border-dashed border-amber-300 pl-3 opacity-80">
+        <div className="flex items-center gap-1.5 mb-3 text-[10px] font-bold uppercase tracking-widest text-amber-600/60">
+          <FileText className="w-3 h-3" />
+          {(materialType || 'Material').replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())} Outline
+        </div>
+        {viewNode}
+      </div>
+    );
+  }
+
+  return viewNode;
 }

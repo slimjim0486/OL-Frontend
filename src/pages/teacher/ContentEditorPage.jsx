@@ -3316,6 +3316,78 @@ export default function ContentEditorPage() {
             onExportDrive={handleSaveToDrive}
           />
 
+          {/* Teacher Unlimited nudge — only for non-subscribers */}
+          {teacher && !['BASIC', 'PROFESSIONAL'].includes(teacher.subscriptionTier) && (
+            <div
+              style={{
+                borderRadius: '16px',
+                border: `2px solid ${colors.chalk}25`,
+                background: `linear-gradient(135deg, ${colors.chalk}08, ${colors.gold}06)`,
+                padding: '20px',
+                marginTop: '0',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+                <div
+                  style={{
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '10px',
+                    background: `linear-gradient(135deg, ${colors.chalk}, ${colors.chalkLight})`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    color: 'white',
+                  }}
+                >
+                  <SparklesIcon />
+                </div>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '14px', color: colors.ink }}>
+                    Teacher Unlimited
+                  </div>
+                  <div style={{ fontSize: '12px', color: colors.inkLight }}>
+                    $14.99/mo &middot; Cancel anytime
+                  </div>
+                </div>
+              </div>
+              <ul style={{ listStyle: 'none', padding: 0, margin: '12px 0 16px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                {['Unlimited downloads (all formats)', 'PDF, PowerPoint, Google Slides', 'All quizzes, flashcards & answer keys'].map((item) => (
+                  <li key={item} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: colors.ink }}>
+                    <Check style={{ width: '14px', height: '14px', color: colors.sage, flexShrink: 0 }} />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              <button
+                onClick={() => navigate(buildPath('/teacher/billing'))}
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  padding: '10px 16px',
+                  borderRadius: '12px',
+                  background: `linear-gradient(135deg, ${colors.gold}, ${colors.goldLight})`,
+                  border: `2px solid ${colors.goldDark}`,
+                  boxShadow: `0 3px 0 ${colors.goldDark}`,
+                  color: colors.ink,
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease',
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.filter = 'brightness(1.05)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.filter = 'none'; }}
+              >
+                <SparklesIcon />
+                Upgrade to Unlimited
+              </button>
+            </div>
+          )}
+
           {/* Quick Stats Card - Like SamplePreviewPage (Hidden on mobile - replaced by mobile action bar) */}
           {!isEditing && (
             <div className="teacher-card p-6 desktop-quick-stats">

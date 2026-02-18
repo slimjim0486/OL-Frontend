@@ -21,10 +21,9 @@ import {
   Gamepad2,
   Home,
   Check,
-  FileDown,
-  Presentation,
 } from 'lucide-react';
 import WeeklyPrepMaterialContent from './WeeklyPrepMaterialContent';
+import GenerationLoadingModal from '../GenerationLoadingModal';
 import teacherAPI from '../../../services/api/teacherAPI';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
@@ -294,7 +293,7 @@ const MaterialDetailSlideOver = ({
     }
 
     setIsCreatingFullLesson(true);
-    setFullLessonProgress(null);
+    setFullLessonProgress({ step: 'starting', message: 'Getting ready...', progress: 0, completedSteps: [] });
     setFullLessonError('');
 
     try {
@@ -316,7 +315,11 @@ const MaterialDetailSlideOver = ({
             includeInfographic: false,
             additionalContext,
           },
-          (progress) => setFullLessonProgress(progress)
+          (progress) => setFullLessonProgress(prev => ({
+              ...prev,
+              ...progress,
+              completedSteps: progress.completedSteps || prev?.completedSteps || [],
+            }))
         );
 
         if (!result?.success || !result?.data?.lesson) {
@@ -350,9 +353,10 @@ const MaterialDetailSlideOver = ({
         if (!payload) throw new Error('Missing material context');
 
         setFullLessonProgress({
-          step: 'generating',
+          step: 'generating_lesson',
           message: `Generating ${materialTypeLabel}...`,
-          progress: 35,
+          progress: 10,
+          completedSteps: [],
         });
 
         const generated = await teacherAPI.generateFromWeeklyMaterial(payload);
@@ -365,6 +369,7 @@ const MaterialDetailSlideOver = ({
           step: 'completed',
           message: `${materialTypeLabel} ready!`,
           progress: 100,
+          completedSteps: ['lesson'],
         });
         setGeneratedContentId(createdId);
         setShowGeneratedModal(true);
@@ -524,17 +529,11 @@ const MaterialDetailSlideOver = ({
                 </button>
               </div>
 
-              {(fullLessonProgress?.message || fullLessonError) && (
+              {fullLessonError && (
                 <div className="mt-3">
-                  {fullLessonError ? (
-                    <div className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
-                      {fullLessonError}
-                    </div>
-                  ) : (
-                    <div className="text-xs text-gray-600 bg-gray-50 border border-gray-100 rounded-lg px-3 py-2">
-                      {fullLessonProgress?.message || t('weeklyPrep.creatingLesson', 'Creating your lesson...')}
-                    </div>
-                  )}
+                  <div className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+                    {fullLessonError}
+                  </div>
                 </div>
               )}
             </div>
@@ -710,7 +709,21 @@ const MaterialDetailSlideOver = ({
             )}
           </motion.aside>
 
-          {/* Post-generation success + export modal */}
+          {/* Dynamic generation loading modal */}
+          <GenerationLoadingModal
+            isOpen={isCreatingFullLesson}
+            progress={fullLessonProgress?.progress || 0}
+            currentStep={fullLessonProgress?.step || 'starting'}
+            message={fullLessonProgress?.message || ''}
+            completedSteps={fullLessonProgress?.completedSteps || []}
+            contentType={isLessonMaterial ? 'full_lesson' : 'study_guide'}
+            includeQuiz={isLessonMaterial}
+            includeFlashcards={isLessonMaterial}
+            includeInfographic={false}
+            isRetrying={fullLessonProgress?.isRetrying || false}
+          />
+
+          {/* Post-generation success modal */}
           <AnimatePresence>
             {showGeneratedModal && generatedContentId && (
               <motion.div
@@ -718,10 +731,6 @@ const MaterialDetailSlideOver = ({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 className="absolute inset-0 z-10 flex items-center justify-center bg-black/50 backdrop-blur-sm"
-                onClick={() => {
-                  setShowGeneratedModal(false);
-                  navigate(buildPath(`/teacher/content/${generatedContentId}`));
-                }}
               >
                 <motion.div
                   initial={{ opacity: 0, scale: 0.9, y: 20 }}
@@ -732,90 +741,35 @@ const MaterialDetailSlideOver = ({
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="text-center px-6 pt-7 pb-6">
-                    {/* Success icon */}
                     <div className="w-14 h-14 rounded-full bg-emerald-50 border-2 border-emerald-200 flex items-center justify-center mx-auto mb-3">
                       <Check className="w-7 h-7 text-emerald-600" />
                     </div>
                     <h3 className="text-lg font-bold text-gray-900">
-                      Your {materialTypeLabel} is ready
+                      Your {materialTypeLabel} is ready!
                     </h3>
                     <p className="text-sm text-gray-500 mt-1">
-                      Saved to My Content — download or upgrade for unlimited access
+                      Saved to My Content with full formatting, activities, and assessments.
                     </p>
-
-                    {/* Primary: Teacher Unlimited nudge */}
-                    <div className="mt-5 rounded-xl border-2 border-teacher-chalk/20 bg-teacher-chalk/[0.03] p-4 text-left">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm font-bold text-teacher-ink">Teacher Unlimited</span>
-                        <span className="text-sm font-bold text-teacher-chalk">$14.99/mo</span>
-                      </div>
-                      <p className="text-xs text-teacher-inkLight mb-3">
-                        Unlimited downloads in all formats — PDF, PowerPoint, quizzes, flashcards. No per-download fees.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowGeneratedModal(false);
-                          navigate(buildPath('/teacher/billing'));
-                        }}
-                        className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold transition-all hover:brightness-105 active:translate-y-[1px]"
-                        style={{
-                          background: 'linear-gradient(135deg, #D4A853, #E8C97A)',
-                          border: '2px solid #B8923F',
-                          boxShadow: '0 3px 0 #B8923F',
-                          color: '#1E2A3A',
-                        }}
-                      >
-                        <Sparkles className="w-4 h-4" />
-                        Upgrade to Unlimited
-                      </button>
-                    </div>
-
-                    {/* Secondary: Per-download options */}
-                    <div className="mt-4 flex items-center gap-3">
-                      <div className="flex-1 h-px bg-gray-200" />
-                      <span className="text-[10px] font-medium text-gray-400 uppercase tracking-wider">or download this one</span>
-                      <div className="flex-1 h-px bg-gray-200" />
-                    </div>
-
-                    <div className="mt-3 flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowGeneratedModal(false);
-                          navigate(buildPath(`/teacher/content/${generatedContentId}`));
-                        }}
-                        className="flex-1 flex flex-col items-center gap-0.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 transition-all"
-                      >
-                        <FileDown className="w-3.5 h-3.5 mb-0.5" />
-                        <span>PDF Only</span>
-                        <span className="text-[10px] font-normal text-gray-400">$1.99</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowGeneratedModal(false);
-                          navigate(buildPath(`/teacher/content/${generatedContentId}`));
-                        }}
-                        className="flex-1 flex flex-col items-center gap-0.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 transition-all"
-                      >
-                        <Presentation className="w-3.5 h-3.5 mb-0.5" />
-                        <span>Full Bundle</span>
-                        <span className="text-[10px] font-normal text-gray-400">$2.99</span>
-                      </button>
-                    </div>
-
-                    {/* Escape hatch */}
                     <button
                       type="button"
                       onClick={() => {
                         setShowGeneratedModal(false);
                         navigate(buildPath(`/teacher/content/${generatedContentId}`));
                       }}
-                      className="mt-4 text-xs text-gray-400 underline underline-offset-2 hover:text-gray-600 transition-colors"
+                      className="mt-5 w-full flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold transition-all hover:brightness-105 active:translate-y-[1px]"
+                      style={{
+                        background: 'linear-gradient(135deg, #D4A853, #E8C97A)',
+                        border: '2px solid #B8923F',
+                        boxShadow: '0 3px 0 #B8923F',
+                        color: '#1E2A3A',
+                      }}
                     >
-                      View in My Content first
+                      <Sparkles className="w-4 h-4" />
+                      View Your {materialTypeLabel}
                     </button>
+                    <p className="mt-3 text-xs text-gray-400">
+                      PDF and PowerPoint downloads available from the content page
+                    </p>
                   </div>
                 </motion.div>
               </motion.div>

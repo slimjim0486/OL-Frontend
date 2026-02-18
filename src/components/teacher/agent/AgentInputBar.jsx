@@ -1,14 +1,18 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, forwardRef, useImperativeHandle } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowUp,
   Loader2,
 } from 'lucide-react';
 
-const AgentInputBar = ({ onSend, isLoading = false, disabled = false, prefillDraft = null }) => {
+const AgentInputBar = forwardRef(({ onSend, isLoading = false, disabled = false, prefillDraft = null }, ref) => {
   const { t } = useTranslation('teacher');
   const [inputValue, setInputValue] = useState('');
   const inputRef = useRef(null);
+
+  useImperativeHandle(ref, () => ({
+    focus: () => inputRef.current?.focus(),
+  }));
 
   useEffect(() => {
     const prefillText = prefillDraft?.text;
@@ -60,6 +64,8 @@ const AgentInputBar = ({ onSend, isLoading = false, disabled = false, prefillDra
       </div>
     </div>
   );
-};
+});
+
+AgentInputBar.displayName = 'AgentInputBar';
 
 export default AgentInputBar;

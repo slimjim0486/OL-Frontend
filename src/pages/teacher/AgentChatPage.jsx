@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Menu, Loader2, Calendar, ChevronDown, Shield, Clock, FileText } from 'lucide-react';
+import { Menu, Loader2, Calendar, ChevronDown, Shield, Clock } from 'lucide-react';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import AgentChatInterface from '../../components/teacher/agent/AgentChatInterface';
 import SessionSidebar from '../../components/teacher/agent/SessionSidebar';
@@ -175,7 +175,6 @@ const IEP_TARGET_RE =
   /\b(?:iep(?:\s+goal(?:s)?)?|individualized?\s+education\s+plan(?:\s+goal(?:s)?)?|special\s+ed(?:ucation)?\s+goal(?:s)?)\b/;
 const SUBPLAN_TARGET_RE =
   /\b(?:sub(?:stitute)?\s+plan(?:s)?|sub\s+plan(?:s)?|coverage\s+plan(?:s)?|absence\s+plan(?:s)?)\b/;
-const PLAN_MY_WEEK_PREFILL = 'Help me plan this week';
 const OPEN_WEEKLY_PREP_NEW_SESSION_PREFILL =
   'Help me plan my week with Ollie first, then open Weekly Prep.';
 const WEEKLY_PREP_DISCUSSION_PROMPT_TYPES = new Set([
@@ -260,6 +259,7 @@ const AgentChatPage = () => {
   const [lessonReviewRefreshing, setLessonReviewRefreshing] = useState(false);
   const ensureSessionPromiseRef = useRef(null);
   const calendarNavigationInFlightRef = useRef(false);
+  const inputBarRef = useRef(null);
   const [autopilotForm, setAutopilotForm] = useState(() => {
     let tz = 'America/New_York';
     try {
@@ -365,27 +365,6 @@ const AgentChatPage = () => {
     const match = AUTONOMY_OPTIONS.find((o) => o.value === currentAutonomy);
     return match?.label || 'Coach';
   }, [currentAutonomy]);
-
-  const shouldShowAutonomyPrompt =
-    !!agent &&
-    !agent.planningAutonomyAcknowledged &&
-    ((session?.messages || []).length === 0) &&
-    !isLoading &&
-    !isSending;
-
-  const dismissAutonomyPrompt = useCallback(async () => {
-    if (!agent || savingAutonomy) return;
-    setSavingAutonomy(true);
-    try {
-      const res = await agentAPI.updateIdentity({ planningAutonomyAcknowledged: true });
-      const data = res?.data ?? res;
-      setAgent(data?.agent || agent);
-    } catch {
-      // ignore
-    } finally {
-      setSavingAutonomy(false);
-    }
-  }, [agent, savingAutonomy]);
 
   const setAutonomyMode = useCallback(async (mode) => {
     if (!agent || savingAutonomy) return;
@@ -564,6 +543,7 @@ const AgentChatPage = () => {
         role: 'assistant',
         content: forcedAssistantMessage || rawAssistantMessage,
         actionResult: data.actionResult,
+        suggestedReplies: data.suggestedReplies || [],
         createdAt: new Date().toISOString(),
       };
       setSession((prev) => {
@@ -787,14 +767,6 @@ const AgentChatPage = () => {
     () => Array.isArray(session?.messages) && session.messages.some((msg) => msg?.role === 'assistant'),
     [session?.messages]
   );
-
-  const handlePlanMyWeekClick = useCallback(() => {
-    if (!hasReviewedWithAgentInSession) {
-      handlePrefillMessage(PLAN_MY_WEEK_PREFILL);
-      return;
-    }
-    void handleTakeToCalendar({ type: 'weekly_prep' });
-  }, [hasReviewedWithAgentInSession, handlePrefillMessage, handleTakeToCalendar]);
 
   const handleOpenWeeklyPrepClick = useCallback(() => {
     if (!hasReviewedWithAgentInSession) {
@@ -1048,6 +1020,7 @@ const AgentChatPage = () => {
                 </AnimatePresence>
               </div>
 
+              {/* Mobile: Weekly Prep icon */}
               <button
                 onClick={handleOpenWeeklyPrepClick}
                 className="sm:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-teacher-ink/10 bg-white text-teacher-ink hover:border-teacher-chalk/30 hover:shadow-sm transition-all"
@@ -1055,44 +1028,13 @@ const AgentChatPage = () => {
               >
                 <Calendar className="w-4 h-4 text-teacher-chalk" />
               </button>
-              <button
-                onClick={handleOpenLessonReview}
-                disabled={isSending || lessonReviewRefreshing}
-                className="sm:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-teacher-ink/10 bg-white text-teacher-ink hover:border-teacher-chalk/30 hover:shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                aria-label={t('agent.chat.reviewLesson', 'Review lesson')}
-              >
-                {lessonReviewRefreshing ? (
-                  <Loader2 className="w-4 h-4 text-teacher-chalk animate-spin" />
-                ) : (
-                  <FileText className="w-4 h-4 text-teacher-chalk" />
-                )}
-              </button>
+              {/* Desktop: Weekly Prep button */}
               <button
                 onClick={handleOpenWeeklyPrepClick}
                 className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-teacher-ink/10 bg-white text-sm font-semibold text-teacher-ink hover:border-teacher-chalk/30 hover:shadow-sm transition-all"
               >
                 <Calendar className="w-4 h-4 text-teacher-chalk" />
                 {t('nav.weeklyPrep', 'Weekly Prep')}
-              </button>
-              <button
-                onClick={handleOpenLessonReview}
-                disabled={isSending || lessonReviewRefreshing}
-                className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-teacher-ink/10 bg-white text-sm font-semibold text-teacher-ink hover:border-teacher-chalk/30 hover:shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-              >
-                {lessonReviewRefreshing ? (
-                  <Loader2 className="w-4 h-4 text-teacher-chalk animate-spin" />
-                ) : (
-                  <FileText className="w-4 h-4 text-teacher-chalk" />
-                )}
-                {t('agent.chat.reviewLesson', 'Review lesson')}
-              </button>
-              <button
-                onClick={handlePlanMyWeekClick}
-                disabled={isSending}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gradient-to-br from-teacher-chalk to-teacher-chalkLight text-white text-sm font-semibold shadow-sm hover:shadow-md hover:shadow-teacher-chalk/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-              >
-                <Calendar className="w-4 h-4" />
-                {t('agent.chat.planMyWeek', 'Plan my week')}
               </button>
             </div>
           </div>
@@ -1108,16 +1050,10 @@ const AgentChatPage = () => {
                 agent={agent}
                 session={session}
                 onSendMessage={handleSendMessage}
-                onPlanMyWeek={handlePlanMyWeekClick}
-                onPrefillMessage={handlePrefillMessage}
-                onOpenLessonReview={handleOpenLessonReview}
                 prefillDraft={inputPrefillDraft}
-                onOpenWeeklyPrep={handleOpenWeeklyPrepClick}
                 isLoading={isSending}
-                showAutonomyPrompt={shouldShowAutonomyPrompt}
-                autonomyOptions={AUTONOMY_OPTIONS}
-                onDismissAutonomyPrompt={dismissAutonomyPrompt}
-                onSelectAutonomy={setAutonomyMode}
+                onOpenAutonomyMenu={() => setAutonomyMenuOpen(true)}
+                inputBarRef={inputBarRef}
                 onApprove={handleApproveAction}
                 onEdit={handleEditAction}
                 onRegenerate={handleRegenerateAction}

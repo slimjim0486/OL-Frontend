@@ -56,7 +56,7 @@ function looksLikeCompletedWeeklyPlan(message) {
   return (hasWeeklyPlanHeading && hasPlanStructure) || (mentionsPlanner && hasPlanStructure);
 }
 
-const AgentMessageBubble = ({ message, onSendMessage, onApprove, onEdit, onRegenerate, onTakeToCalendar }) => {
+const AgentMessageBubble = ({ message, isLatest = false, onSendMessage, onApprove, onEdit, onRegenerate, onTakeToCalendar }) => {
   const { t } = useTranslation('teacher');
   const isUser = message.role === 'user';
   const timeLabel = useMemo(() => formatRelativeTime(message.createdAt), [message.createdAt]);
@@ -117,6 +117,21 @@ const AgentMessageBubble = ({ message, onSendMessage, onApprove, onEdit, onRegen
             <Calendar className="w-3.5 h-3.5" />
             {t('agent.chat.takeMeToCalendar', 'Take me to calendar')}
           </button>
+        )}
+
+        {/* Suggested reply chips -- only on latest assistant message */}
+        {!isUser && message.suggestedReplies?.length > 0 && isLatest && (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {message.suggestedReplies.map((reply) => (
+              <button
+                key={reply}
+                onClick={() => onSendMessage?.(reply)}
+                className="px-3 py-1.5 rounded-full border border-teacher-chalk/20 bg-teacher-chalk/5 text-sm font-medium text-teacher-chalk hover:bg-teacher-chalk/10 active:scale-[0.97] transition-all"
+              >
+                {reply}
+              </button>
+            ))}
+          </div>
         )}
 
         {/* Timestamp */}

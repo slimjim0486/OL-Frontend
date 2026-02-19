@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Menu, Loader2, Calendar, ChevronDown, Shield, Clock } from 'lucide-react';
+import { Menu, Loader2, Calendar, ChevronDown, Shield, Clock, Plus } from 'lucide-react';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import AgentChatInterface from '../../components/teacher/agent/AgentChatInterface';
 import SessionSidebar from '../../components/teacher/agent/SessionSidebar';
@@ -966,12 +966,19 @@ const AgentChatPage = () => {
         <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
           {/* Header bar (mobile + desktop) */}
           <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 px-4 py-2 border-b border-teacher-ink/8 bg-white/90 backdrop-blur-sm">
-            <div className="flex items-center gap-3 min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0">
               <button
                 onClick={() => setSidebarOpen(true)}
                 className="p-1.5 rounded-lg text-teacher-inkLight hover:bg-teacher-paper transition-colors lg:hidden"
               >
                 <Menu className="w-5 h-5" />
+              </button>
+              <button
+                onClick={handleNewSession}
+                className="p-1.5 rounded-lg text-teacher-chalk hover:bg-teacher-chalk/8 transition-colors lg:hidden"
+                aria-label={t('agent.sessions.newChat', 'New Chat')}
+              >
+                <Plus className="w-5 h-5" />
               </button>
               <span className="text-base font-medium text-teacher-ink truncate">
                 {session?.title || t('agent.sessions.untitled', 'Untitled chat')}

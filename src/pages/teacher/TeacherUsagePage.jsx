@@ -179,7 +179,7 @@ const TeacherUsagePage = () => {
     return (
       <TeacherLayout
         title="Plans & Downloads"
-        subtitle="Create and preview for free. Pay per download or choose Teacher Unlimited."
+        subtitle="Create and preview for free. Includes 3 free exports per month, then upgrade for unlimited."
       >
         <div className="teacher-card p-6 mb-8">
           <div className="flex items-center gap-3 mb-3">
@@ -188,15 +188,14 @@ const TeacherUsagePage = () => {
             </div>
             <div>
               <h3 className="text-lg font-bold text-teacher-ink">How pricing works</h3>
-              <p className="text-sm text-teacher-inkLight">Simple, pay only when you download.</p>
+              <p className="text-sm text-teacher-inkLight">Simple: free monthly exports, then unlimited plan.</p>
             </div>
           </div>
 
           <ul className="text-sm text-teacher-inkLight space-y-2">
             <li>✅ Generate and preview unlimited content for free</li>
-            <li>📄 PDF download: $1.99 per lesson</li>
-            <li>📦 Full bundle: $2.99 (PDF + quiz + answer key + flashcards + infographic + slides + PowerPoint)</li>
-            <li>⭐ Teacher Unlimited: $14.99/month or $119.88/year</li>
+            <li>🎁 3 free exports every month (PDF, PowerPoint, or Google Drive)</li>
+            <li>⭐ Teacher Unlimited: $9.99/month or $95.99/year</li>
             <li>🗓️ Includes Week 2+ calendar planning + unlimited downloads</li>
           </ul>
 
@@ -225,11 +224,11 @@ const TeacherUsagePage = () => {
                 <FileText className="w-5 h-5 text-teacher-chalk" />
               </div>
               <div>
-                <h4 className="font-semibold text-teacher-ink">PDF Only</h4>
-                <p className="text-xs text-teacher-inkLight">Lesson PDF download</p>
+                <h4 className="font-semibold text-teacher-ink">Free Exports</h4>
+                <p className="text-xs text-teacher-inkLight">Included every month</p>
               </div>
             </div>
-            <div className="text-2xl font-bold text-teacher-ink">$1.99</div>
+            <div className="text-2xl font-bold text-teacher-ink">3 / month</div>
           </div>
 
           <div className="teacher-card p-5 border border-teacher-gold/40 bg-teacher-gold/5">
@@ -238,11 +237,11 @@ const TeacherUsagePage = () => {
                 <Package className="w-5 h-5 text-teacher-gold" />
               </div>
               <div>
-                <h4 className="font-semibold text-teacher-ink">Full Bundle</h4>
+                <h4 className="font-semibold text-teacher-ink">Unlimited Monthly</h4>
                 <p className="text-xs text-teacher-inkLight">All formats included</p>
               </div>
             </div>
-            <div className="text-2xl font-bold text-teacher-ink">$2.99</div>
+            <div className="text-2xl font-bold text-teacher-ink">$9.99</div>
           </div>
 
           <div className="teacher-card p-5 border border-teacher-chalk/40">
@@ -255,8 +254,8 @@ const TeacherUsagePage = () => {
                 <p className="text-xs text-teacher-inkLight">Unlimited downloads + Week 2+ calendar</p>
               </div>
             </div>
-            <div className="text-2xl font-bold text-teacher-ink">$14.99/mo</div>
-            <div className="text-xs text-teacher-inkLight">$119.88/year available</div>
+            <div className="text-2xl font-bold text-teacher-ink">$95.99/yr</div>
+            <div className="text-xs text-teacher-inkLight">Save 20% vs monthly</div>
           </div>
         </div>
       </TeacherLayout>

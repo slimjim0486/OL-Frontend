@@ -4,63 +4,51 @@ import TeacherLayout from '../../components/teacher/TeacherLayout';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import {
-  FileText,
-  Package,
   Sparkles,
   CreditCard,
   CheckCircle2,
-  Calendar,
   ExternalLink,
+  Gift,
 } from 'lucide-react';
 import { trackPurchase, getSubscriptionPrice } from '../../utils/analytics';
 
 const PRICING = {
-  pdf: 199,
-  bundle: 299,
-  unlimited_monthly: 1499,
-  unlimited_annual: 11988,
+  free_downloads_monthly: 3,
+  unlimited_monthly: 999,
+  unlimited_annual: 9599,
 };
 
 const formatPrice = (cents) => `$${(cents / 100).toFixed(2)}`;
 
-// JSON-LD FAQ Schema for SEO/GEO - Teacher Pricing FAQs
 const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
     {
-      "@type": "Question",
-      "name": "How much does Orbit Learn for Teachers cost?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Orbit Learn is free to generate and preview unlimited lessons. Downloads are paid: $1.99 for a lesson PDF or $2.99 for the full bundle. Teacher Unlimited is $14.99/month or $119.88/year and includes unlimited downloads plus Week 2+ calendar planning."
-      }
+      '@type': 'Question',
+      name: 'How much does Orbit Learn for Teachers cost?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Orbit Learn is free to generate and preview unlimited lessons. You also get 3 free exports each month. For unlimited exports, Teacher Unlimited is $9.99/month or $95.99/year.',
+      },
     },
     {
-      "@type": "Question",
-      "name": "What is included in the full bundle?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "The bundle includes the lesson PDF, quiz + answer key, flashcards, infographic, Google Slides export, and PowerPoint export."
-      }
+      '@type': 'Question',
+      name: 'What counts toward my 3 free monthly exports?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Each export action counts toward your monthly free quota, including PDF, PowerPoint, and Google Drive exports.',
+      },
     },
     {
-      "@type": "Question",
-      "name": "When should I choose Teacher Unlimited?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "If you download five or more lessons in a month, Teacher Unlimited is the better value. Five bundles cost $14.95, which is essentially the same as $14.99/month, and Unlimited also unlocks Week 2+ calendar planning."
-      }
+      '@type': 'Question',
+      name: 'Can I cancel Teacher Unlimited anytime?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Yes. You can cancel anytime from the billing portal and keep access until the end of your billing period.',
+      },
     },
-    {
-      "@type": "Question",
-      "name": "Can I cancel my subscription anytime?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes. You can cancel anytime from the billing portal and keep access until the end of your billing period."
-      }
-    }
-  ]
+  ],
 };
 
 const TeacherBillingPage = () => {
@@ -84,7 +72,6 @@ const TeacherBillingPage = () => {
     fetchSubscription();
   }, []);
 
-  // Handle Stripe checkout success redirect
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('success') === 'true') {
@@ -97,7 +84,7 @@ const TeacherBillingPage = () => {
         productType: `teacher_${tier}`,
         plan,
       });
-      // Clean URL params
+
       const cleanUrl = new URL(window.location.href);
       cleanUrl.searchParams.delete('success');
       cleanUrl.searchParams.delete('tier');
@@ -116,10 +103,6 @@ const TeacherBillingPage = () => {
     ? new Date(subscriptionInfo.currentPeriodEnd)
     : null;
   const isAnnual = Boolean(subscriptionInfo?.isAnnual);
-
-  const planLabel = currentTier === 'PROFESSIONAL' || currentTier === 'BASIC'
-    ? 'Teacher Unlimited'
-    : 'Free to Create';
 
   const handleSubscribe = async (tierOrPlan, maybePlan) => {
     setLoading(true);
@@ -175,7 +158,7 @@ const TeacherBillingPage = () => {
   return (
     <TeacherLayout
       title="Plans & Billing"
-      subtitle="Create and preview for free. Exports are paid per download or included with Teacher Unlimited."
+      subtitle="Create and preview for free. Get 3 free exports monthly, then upgrade for unlimited."
     >
       <Helmet>
         <title>Teacher Pricing | Orbit Learn</title>
@@ -188,18 +171,17 @@ const TeacherBillingPage = () => {
         </div>
       )}
 
-      {/* Current Plan */}
       <div className="teacher-card p-6 mb-8">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
             <p className="text-sm text-teacher-inkLight">Current plan</p>
             <h2 className="text-2xl font-bold text-teacher-ink">
-              {isSubscriber ? planLabel : 'Free to Create'}
+              {isSubscriber ? 'Teacher Unlimited' : 'Free to Create'}
             </h2>
             <p className="text-sm text-teacher-inkLight mt-1">
               {isSubscriber
                 ? `Renews ${isAnnual ? 'annually' : 'monthly'}${currentPeriodEnd ? ` • Next billing ${currentPeriodEnd.toLocaleDateString()}` : ''}`
-                : 'Unlimited generation + full-quality previews'}
+                : `Includes ${PRICING.free_downloads_monthly} free exports each month`}
             </p>
           </div>
 
@@ -227,127 +209,92 @@ const TeacherBillingPage = () => {
         </div>
       </div>
 
-      {/* Pricing Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
-        {/* Pay per download */}
         <div className="teacher-card p-6">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-xl bg-teacher-chalk/10 flex items-center justify-center">
-              <FileText className="w-5 h-5 text-teacher-chalk" />
+              <Gift className="w-5 h-5 text-teacher-chalk" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-teacher-ink">Pay per download</h3>
-              <p className="text-sm text-teacher-inkLight">Perfect for occasional downloads</p>
+              <h3 className="text-lg font-bold text-teacher-ink">Free to Create</h3>
+              <p className="text-sm text-teacher-inkLight">No card required</p>
             </div>
           </div>
 
-          <div className="space-y-4">
-            <div className="flex items-center justify-between p-4 rounded-xl border border-teacher-ink/10">
-              <div>
-                <div className="font-semibold text-teacher-ink">PDF Only</div>
-                <div className="text-xs text-teacher-inkLight">Lesson PDF download</div>
-              </div>
-              <div className="text-lg font-bold text-teacher-ink">{formatPrice(PRICING.pdf)}</div>
+          <div className="space-y-3 text-sm text-teacher-ink">
+            <div className="p-4 rounded-xl border border-teacher-ink/10 bg-teacher-paper/40">
+              <div className="font-semibold">${PRICING.free_downloads_monthly} free exports/month</div>
+              <div className="text-xs text-teacher-inkLight mt-1">PDF, PowerPoint, and Google Drive exports included</div>
             </div>
 
-            <div className="flex items-center justify-between p-4 rounded-xl border border-teacher-gold/40 bg-teacher-gold/5">
-              <div>
-                <div className="font-semibold text-teacher-ink">Full Bundle</div>
-                <div className="text-xs text-teacher-inkLight">PDF + Quiz + Flashcards + Infographic + Slides + PowerPoint</div>
-              </div>
-              <div className="text-lg font-bold text-teacher-ink">{formatPrice(PRICING.bundle)}</div>
-            </div>
-          </div>
-
-          <div className="mt-4 text-sm text-teacher-inkLight">
-            Generation and previews are always free. Most teachers choose the bundle — it’s just $1 more for everything.
+            <ul className="space-y-2">
+              {[
+                'Unlimited generation and in-app previews',
+                'All 13+ teacher content types',
+                'Save everything to your library',
+              ].map((item) => (
+                <li key={item} className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-teacher-sage" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
-        {/* Subscriptions */}
         <div className="teacher-card p-6 border-2 border-teacher-chalk/40">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-xl bg-teacher-chalk/10 flex items-center justify-center">
-              <Package className="w-5 h-5 text-teacher-chalk" />
+              <CreditCard className="w-5 h-5 text-teacher-chalk" />
             </div>
             <div>
               <h3 className="text-lg font-bold text-teacher-ink">Teacher Unlimited</h3>
-              <p className="text-sm text-teacher-inkLight">Unlock Week 2+ calendar planning and unlimited downloads</p>
+              <p className="text-sm text-teacher-inkLight">Unlimited exports and downloads</p>
             </div>
           </div>
 
           {isSubscriber ? (
             <div className="mt-2 text-sm text-teacher-inkLight">
-              Manage Billing to upgrade, downgrade, or cancel your plan.
+              Manage Billing to update or cancel your plan.
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="p-4 rounded-xl border border-teacher-ink/10">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <div className="font-semibold text-teacher-ink">Teacher Unlimited</div>
-                    <div className="text-xs text-teacher-inkLight">Week 2+ calendar + unlimited downloads</div>
-                  </div>
-                  <div className="text-sm font-bold text-teacher-ink">{formatPrice(PRICING.unlimited_monthly)}/mo</div>
-                </div>
-
-                <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <button
-                    onClick={() => handleSubscribe('BASIC', 'monthly')}
-                    disabled={loading}
-                    className="flex flex-col items-start gap-1 p-4 rounded-xl border border-teacher-ink/10 hover:border-teacher-ink/30 transition"
-                  >
-                    <span className="text-xs text-teacher-inkLight">Monthly</span>
-                    <span className="text-lg font-bold text-teacher-ink">{formatPrice(PRICING.unlimited_monthly)}/mo</span>
-                  </button>
-                  <button
-                    onClick={() => handleSubscribe('BASIC', 'annual')}
-                    disabled={loading}
-                    className="relative flex flex-col items-start gap-1 p-4 rounded-xl border border-teacher-ink/10 hover:border-teacher-ink/30 transition"
-                  >
-                    <span className="absolute -top-2 right-3 text-[10px] font-bold bg-teacher-chalk text-white px-2 py-0.5 rounded-full">Save 33%</span>
-                    <span className="text-xs text-teacher-inkLight">Annual</span>
-                    <span className="text-lg font-bold text-teacher-ink">{formatPrice(PRICING.unlimited_annual)}/yr</span>
-                    <span className="text-[11px] text-teacher-inkLight">$9.99/mo equivalent</span>
-                  </button>
-                </div>
-
-                <ul className="mt-3 space-y-2 text-sm text-teacher-ink">
-                  {[
-                    'Week 2+ weekly calendar planning',
-                    'Unlimited downloads (all formats)',
-                    'All answer keys + infographics',
-                    'Google Slides + PowerPoint exports',
-                  ].map((item) => (
-                    <li key={item} className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-teacher-sage" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  onClick={() => handleSubscribe('BASIC', 'monthly')}
+                  disabled={loading}
+                  className="flex flex-col items-start gap-1 p-4 rounded-xl border border-teacher-ink/10 hover:border-teacher-ink/30 transition"
+                >
+                  <span className="text-xs text-teacher-inkLight">Monthly</span>
+                  <span className="text-lg font-bold text-teacher-ink">{formatPrice(PRICING.unlimited_monthly)}/mo</span>
+                </button>
+                <button
+                  onClick={() => handleSubscribe('BASIC', 'annual')}
+                  disabled={loading}
+                  className="relative flex flex-col items-start gap-1 p-4 rounded-xl border border-teacher-ink/10 hover:border-teacher-ink/30 transition"
+                >
+                  <span className="absolute -top-2 right-3 text-[10px] font-bold bg-teacher-chalk text-white px-2 py-0.5 rounded-full">Save 20%</span>
+                  <span className="text-xs text-teacher-inkLight">Annual</span>
+                  <span className="text-lg font-bold text-teacher-ink">{formatPrice(PRICING.unlimited_annual)}/yr</span>
+                  <span className="text-[11px] text-teacher-inkLight">$8.00/mo equivalent</span>
+                </button>
               </div>
 
-              <div className="text-sm text-teacher-inkLight">
-                <Calendar className="inline w-4 h-4 mr-2 text-teacher-inkLight" />
-                After 5 bundles, Teacher Unlimited is the better deal.
-              </div>
+              <ul className="mt-3 space-y-2 text-sm text-teacher-ink">
+                {[
+                  'Unlimited exports across all formats',
+                  'PDF, PowerPoint, and Google Drive exports',
+                  'Week 2+ weekly calendar planning',
+                  'All answer keys + infographics',
+                ].map((item) => (
+                  <li key={item} className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-teacher-sage" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
-        </div>
-      </div>
-
-      {/* Simple explanation */}
-      <div className="teacher-card p-6 bg-gradient-to-r from-teacher-paper to-white">
-        <div className="flex items-start gap-4">
-          <div className="w-10 h-10 rounded-xl bg-teacher-sage/10 flex items-center justify-center">
-            <CreditCard className="w-5 h-5 text-teacher-sage" />
-          </div>
-          <div>
-            <h4 className="text-lg font-semibold text-teacher-ink">Simple, transparent pricing</h4>
-            <p className="text-sm text-teacher-inkLight mt-1">
-              Generate and preview as much as you want for free. When you’re ready to export, choose a one-time download or start Teacher Unlimited.
-            </p>
-          </div>
         </div>
       </div>
     </TeacherLayout>

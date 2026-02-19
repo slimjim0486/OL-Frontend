@@ -69,7 +69,7 @@ const FAQ_ITEMS = [
     questions: [
       {
         q: 'How much do downloads cost?',
-        a: 'Generating and previewing content is free. Downloads are $1.99 for a lesson PDF or $2.99 for the full bundle. Unlimited downloads are $14.99/month or $99/year.',
+        a: 'Generating and previewing content is free. You get 3 free exports per month. After that, Teacher Unlimited is $9.99/month or $95.99/year for unlimited exports.',
       },
       {
         q: 'What is included in the full bundle?',
@@ -77,7 +77,7 @@ const FAQ_ITEMS = [
       },
       {
         q: 'When should I choose Unlimited downloads?',
-        a: 'If you download five or more lessons in a month, Unlimited is the better value. Five bundles cost $14.95, which is essentially the same as $14.99/month.',
+        a: 'If you regularly export more than 3 items per month, Unlimited is the better value and removes export limits.',
       },
       {
         q: 'How do I upgrade or manage my plan?',

@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  FileText,
-  Package,
   X,
-  Check,
   Sparkles,
+  Check,
+  CalendarClock,
 } from 'lucide-react';
 
 const formatPrice = (cents) => {
@@ -13,34 +12,41 @@ const formatPrice = (cents) => {
   return `$${(cents / 100).toFixed(2)}`;
 };
 
+const formatResetDate = (value) => {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+};
+
 const DownloadPaywallModal = ({
   isOpen,
   onClose,
   contentTitle,
   access,
-  requiredProduct,
   prices,
-  onPurchase,
   onSubscribe,
   loading = false,
 }) => {
   const [plan, setPlan] = useState('annual');
-  const pdfPrice = prices?.pdf ?? 199;
-  const bundlePrice = prices?.bundle ?? 299;
 
-  const monthlyPrice = prices?.subscription_monthly ?? 1499;
-  const annualPrice = prices?.subscription_annual ?? 11988;
+  const freeMonthlyLimit = access?.freeMonthlyLimit ?? 3;
+  const freeDownloadsUsed = access?.freeDownloadsUsed ?? freeMonthlyLimit;
+  const freeDownloadsRemaining = access?.freeDownloadsRemaining ?? 0;
+  const resetDateLabel = formatResetDate(access?.freeDownloadsResetAt);
 
-  const savingsPct =
-    typeof monthlyPrice === 'number' && typeof annualPrice === 'number' && monthlyPrice > 0
-      ? Math.max(0, Math.round((1 - annualPrice / (monthlyPrice * 12)) * 100))
-      : null;
+  const monthlyPrice = prices?.subscription_monthly ?? 999;
+  const annualPrice = prices?.subscription_annual ?? 9599;
+
+  const savingsPct = useMemo(() => {
+    if (typeof monthlyPrice !== 'number' || typeof annualPrice !== 'number' || monthlyPrice <= 0) {
+      return null;
+    }
+    return Math.max(0, Math.round((1 - annualPrice / (monthlyPrice * 12)) * 100));
+  }, [monthlyPrice, annualPrice]);
+
   const annualEquivalentMonthly =
     typeof annualPrice === 'number' ? Math.round(annualPrice / 12) : null;
-
-  const pdfDisabled = requiredProduct === 'BUNDLE';
-  const pdfOwned = access?.hasPdf;
-  const bundleOwned = access?.hasBundle;
 
   return (
     <AnimatePresence>
@@ -53,23 +59,19 @@ const DownloadPaywallModal = ({
           onClick={onClose}
         >
           <motion.div
-            className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-teacher-ink/10 overflow-hidden"
+            className="w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-teacher-ink/10 overflow-hidden"
             initial={{ scale: 0.95, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.98, opacity: 0, y: 10 }}
             transition={{ duration: 0.2 }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header */}
             <div className="p-6 border-b border-teacher-ink/10 bg-gradient-to-r from-teacher-paper to-white">
               <div className="flex items-start justify-between">
                 <div>
-                  <h2 className="text-2xl font-bold text-teacher-ink">Download your lesson</h2>
+                  <h2 className="text-2xl font-bold text-teacher-ink">Monthly free downloads used</h2>
                   <p className="text-sm text-teacher-inkLight mt-1">
-                    {contentTitle ? `“${contentTitle}”` : 'Choose a download option'}
-                  </p>
-                  <p className="text-xs text-teacher-inkLight mt-2">
-                    Generation and preview are free. Export/download is paid unless you have Teacher Unlimited.
+                    {contentTitle ? `“${contentTitle}”` : 'Upgrade to continue exporting'}
                   </p>
                 </div>
                 <button
@@ -82,76 +84,25 @@ const DownloadPaywallModal = ({
               </div>
             </div>
 
-            {/* Options */}
             <div className="p-6 space-y-5">
-              {/* PDF Only */}
-              <button
-                className={`w-full text-left rounded-2xl border-2 p-4 transition relative ${
-                  pdfDisabled
-                    ? 'border-teacher-ink/10 bg-teacher-paper/40 text-teacher-inkLight cursor-not-allowed'
-                    : 'border-teacher-ink/10 hover:border-teacher-ink/30 hover:shadow-sm'
-                }`}
-                onClick={() => !pdfDisabled && onPurchase?.('PDF')}
-                disabled={loading || pdfDisabled || pdfOwned}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-teacher-chalk/10 flex items-center justify-center">
-                      <FileText className="w-5 h-5 text-teacher-chalk" />
-                    </div>
-                    <div>
-                      <div className="font-semibold text-teacher-ink">PDF Only</div>
-                      <div className="text-xs text-teacher-inkLight">Lesson PDF download</div>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="font-bold text-teacher-ink">{formatPrice(pdfPrice)}</div>
-                    {pdfOwned && <div className="text-xs text-teacher-sage">Already owned</div>}
-                  </div>
+              <div className="rounded-2xl border border-teacher-ink/10 bg-teacher-paper/40 p-4">
+                <div className="text-sm text-teacher-inkLight">Free downloads this month</div>
+                <div className="mt-1 text-2xl font-bold text-teacher-ink">
+                  {freeDownloadsUsed} / {freeMonthlyLimit}
                 </div>
-                {pdfDisabled && (
-                  <p className="text-xs text-teacher-inkLight mt-2">
-                    This download requires the Full Bundle.
-                  </p>
+                <div className="mt-1 text-sm text-teacher-inkLight">
+                  {freeDownloadsRemaining > 0
+                    ? `${freeDownloadsRemaining} free download${freeDownloadsRemaining === 1 ? '' : 's'} remaining.`
+                    : 'No free downloads remaining this month.'}
+                </div>
+                {resetDateLabel && (
+                  <div className="mt-2 inline-flex items-center gap-1.5 text-xs text-teacher-inkLight">
+                    <CalendarClock className="w-3.5 h-3.5" />
+                    Resets on {resetDateLabel}
+                  </div>
                 )}
-              </button>
-
-              {/* Bundle */}
-              <button
-                className="w-full text-left rounded-2xl border-2 border-teacher-gold/50 bg-gradient-to-br from-teacher-gold/10 to-transparent p-4 relative hover:shadow-md transition"
-                onClick={() => onPurchase?.('BUNDLE')}
-                disabled={loading || bundleOwned}
-              >
-                <span className="absolute -top-3 left-6 px-2 py-0.5 text-[10px] font-bold bg-teacher-gold text-teacher-ink rounded-full shadow">
-                  ⭐ BEST VALUE
-                </span>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-teacher-gold/20 flex items-center justify-center">
-                      <Package className="w-5 h-5 text-teacher-gold" />
-                    </div>
-                    <div>
-                      <div className="font-semibold text-teacher-ink">Full Bundle</div>
-                      <div className="text-xs text-teacher-inkLight">
-                        PDF + Quiz + Answer Key + Flashcards + Infographic + Slides + PowerPoint
-                      </div>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="font-bold text-teacher-ink">{formatPrice(bundlePrice)}</div>
-                    {bundleOwned && <div className="text-xs text-teacher-sage">Already owned</div>}
-                  </div>
-                </div>
-              </button>
-
-              {/* Divider */}
-              <div className="flex items-center gap-3">
-                <div className="flex-1 h-px bg-teacher-ink/10" />
-                <span className="text-xs text-teacher-inkLight font-semibold">OR</span>
-                <div className="flex-1 h-px bg-teacher-ink/10" />
               </div>
 
-              {/* Subscription */}
               <div className="rounded-2xl border-2 border-teacher-chalk/40 p-5 bg-gradient-to-br from-teacher-chalk/5 to-transparent">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -160,7 +111,7 @@ const DownloadPaywallModal = ({
                       Teacher Unlimited
                     </h3>
                     <p className="text-xs text-teacher-inkLight mt-1">
-                      Unlimited downloads plus Week 2+ calendar planning.
+                      Unlimited downloads and exports across all formats.
                     </p>
                   </div>
                   <div className="text-xs text-teacher-sage font-semibold">Cancel anytime</div>
@@ -206,10 +157,10 @@ const DownloadPaywallModal = ({
 
                 <ul className="mt-4 space-y-1 text-xs text-teacher-ink">
                   {[
+                    'Unlimited downloads and exports',
+                    'PDF, PowerPoint, and Google Drive exports',
                     'Week 2+ weekly calendar planning',
-                    'Unlimited downloads (all formats)',
                     'All answer keys + infographics',
-                    'Google Slides + PowerPoint exports',
                   ].map((item) => (
                     <li key={item} className="flex items-center gap-2">
                       <Check className="w-3.5 h-3.5 text-teacher-sage" />

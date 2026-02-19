@@ -17,7 +17,7 @@ const TeacherFAQSection = () => {
     },
     {
       question: t('landing.faq.q2.question', 'Is weekly planning really free?'),
-      answer: t('landing.faq.q2.answer', 'Yes. All AI features are completely free -- agent memory, weekly prep, differentiation, all 13+ content types. You can generate and preview unlimited materials at no cost. You only pay when you download or export (PDF, PowerPoint). Single downloads start at $1.99, or go Unlimited for $14.99/month.'),
+      answer: t('landing.faq.q2.answer', 'Yes. All AI features are completely free -- agent memory, weekly prep, differentiation, all 13+ content types. You can generate and preview unlimited materials at no cost. You get 3 free exports each month (PDF, PowerPoint, or Google Drive), then you can upgrade to Teacher Unlimited for $9.99/month.'),
     },
     {
       question: t('landing.faq.q3.question', 'How does Ollie learn my teaching style?'),

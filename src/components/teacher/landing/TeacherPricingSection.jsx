@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Star, FileText, Crown, Check, ArrowRight } from 'lucide-react';
+import { Star, Gift, Crown, Check, ArrowRight } from 'lucide-react';
 
 const TeacherPricingSection = () => {
   const { t } = useTranslation('teacher');
@@ -26,27 +26,27 @@ const TeacherPricingSection = () => {
       popular: false,
     },
     {
-      name: t('landing.pricing.payg.name', 'Pay per Download'),
-      price: '$1.99',
-      period: t('landing.pricing.payg.period', '/download'),
-      tagline: t('landing.pricing.payg.tagline', 'Occasional downloads'),
-      icon: FileText,
+      name: t('landing.pricing.payg.name', 'Free Exports'),
+      price: '3',
+      period: t('landing.pricing.payg.period', '/month'),
+      tagline: t('landing.pricing.payg.tagline', 'Included on free plan'),
+      icon: Gift,
       color: '#2D5A4A',
       shadowColor: 'rgba(45,90,74,0.5)',
       features: [
-        t('landing.pricing.payg.feature1', 'Lesson PDF for $1.99'),
-        t('landing.pricing.payg.feature2', 'Full bundle for $2.99'),
-        t('landing.pricing.payg.feature3', 'No subscription required'),
+        t('landing.pricing.payg.feature1', '3 exports each month at no cost'),
+        t('landing.pricing.payg.feature2', 'Use PDF, PowerPoint, or Drive export'),
+        t('landing.pricing.payg.feature3', 'Resets every month'),
       ],
       cta: t('landing.pricing.payg.cta', 'Start Free'),
       ctaLink: '/teacher/signup',
       popular: false,
     },
     {
-      name: t('landing.pricing.unlimited.name', 'Teacher Seat'),
-      price: '$14.99',
+      name: t('landing.pricing.unlimited.name', 'Teacher Unlimited'),
+      price: '$9.99',
       period: t('landing.pricing.perMonth', '/mo'),
-      tagline: t('landing.pricing.unlimited.tagline', '$119.88/year (save 33%)'),
+      tagline: t('landing.pricing.unlimited.tagline', '$95.99/year (save 20%)'),
       icon: Crown,
       color: '#D4A853',
       shadowColor: 'rgba(212,168,83,0.5)',
@@ -55,7 +55,7 @@ const TeacherPricingSection = () => {
         t('landing.pricing.unlimited.feature2', 'Slides + PowerPoint exports'),
         t('landing.pricing.unlimited.feature3', 'Priority AI generation'),
       ],
-      cta: t('landing.pricing.unlimited.cta', 'Start Teacher Seat'),
+      cta: t('landing.pricing.unlimited.cta', 'Start Teacher Unlimited'),
       ctaLink: '/teacher/signup?plan=unlimited',
       popular: true,
     },
@@ -79,7 +79,7 @@ const TeacherPricingSection = () => {
           </h2>
 
           <p className="text-base text-teacher-inkLight max-w-lg mx-auto">
-            {t('landing.pricing.subheadline', 'All agent features are free -- memory, weekly prep, 13+ content types. Download one-off or add a teacher seat for unlimited exports.')}
+            {t('landing.pricing.subheadline', 'All agent features are free -- memory, weekly prep, 13+ content types. Get 3 free exports monthly or upgrade for unlimited exports.')}
           </p>
         </motion.div>
 
@@ -180,7 +180,7 @@ const TeacherPricingSection = () => {
           className="text-center"
         >
           <p className="text-sm text-teacher-inkLight">
-            {t('landing.pricing.footerNote1', 'Generate and preview for free • Pay only when you download • Cancel anytime')}
+            {t('landing.pricing.footerNote1', 'Generate and preview for free • 3 free exports/month • Upgrade for unlimited anytime')}
           </p>
         </motion.div>
       </div>

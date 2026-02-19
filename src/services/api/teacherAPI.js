@@ -707,7 +707,7 @@ export const teacherAPI = {
   },
 
   // ============================================
-  // DOWNLOAD ACCESS & PAYMENTS
+  // DOWNLOAD ACCESS
   // ============================================
 
   /**
@@ -718,7 +718,7 @@ export const teacherAPI = {
   },
 
   /**
-   * Create checkout session for a one-time download purchase
+   * Deprecated: one-time download purchases removed
    */
   createDownloadPurchase: async (contentId, productType, successUrl, cancelUrl) => {
     return teacherRequest('/checkout/purchase', {
@@ -733,7 +733,7 @@ export const teacherAPI = {
   },
 
   /**
-   * Confirm a one-time download purchase after redirect (webhook fallback)
+   * Deprecated: one-time download purchases removed
    */
   confirmDownloadPurchase: async (sessionId) => {
     return teacherRequest('/checkout/purchase/confirm', {

@@ -225,7 +225,7 @@ const TermsOfServicePage = () => {
                 <li><strong>AI-Powered Grading:</strong> Automated assessment with rubrics and feedback</li>
                 <li><strong>Batch Processing:</strong> Grade multiple student submissions simultaneously</li>
                 <li><strong>Custom Rubrics:</strong> Create and save grading criteria</li>
-                <li><strong>Seat and Download Billing:</strong> Free generation with pay-per-download or seat subscriptions</li>
+                <li><strong>Teacher Billing:</strong> Free generation with 3 free exports per month, then optional unlimited subscription plans</li>
               </ul>
 
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
@@ -442,7 +442,7 @@ const TermsOfServicePage = () => {
                 </table>
               </div>
 
-              <h3 className="text-md font-semibold text-gray-800 mb-3">7.2 Teacher Portal Pricing (Seat + Download)</h3>
+              <h3 className="text-md font-semibold text-gray-800 mb-3">7.2 Teacher Portal Pricing</h3>
               <div className="overflow-x-auto mb-6">
                 <table className="w-full text-sm border border-gray-200 rounded-lg overflow-hidden">
                   <thead className="bg-purple-50">
@@ -458,21 +458,15 @@ const TermsOfServicePage = () => {
                       <td className="px-4 py-3 font-medium">Free to Create</td>
                       <td className="px-4 py-3">$0</td>
                       <td className="px-4 py-3">$0</td>
-                      <td className="px-4 py-3">Unlimited generation + previews</td>
+                      <td className="px-4 py-3">Unlimited generation + previews + 3 monthly exports</td>
                     </tr>
                     <tr className="bg-gray-50">
-                      <td className="px-4 py-3 font-medium">Pay per Download</td>
-                      <td className="px-4 py-3">No subscription</td>
-                      <td className="px-4 py-3">No subscription</td>
-                      <td className="px-4 py-3">$1.99 PDF or $2.99 full bundle</td>
-                    </tr>
-                    <tr className="bg-white">
-                      <td className="px-4 py-3 font-medium">Teacher Seat</td>
-                      <td className="px-4 py-3">$14.99</td>
-                      <td className="px-4 py-3">$119.88 <span className="text-green-600 text-xs">(33% off)</span></td>
+                      <td className="px-4 py-3 font-medium">Teacher Unlimited</td>
+                      <td className="px-4 py-3">$9.99</td>
+                      <td className="px-4 py-3">$95.99 <span className="text-green-600 text-xs">(20% off)</span></td>
                       <td className="px-4 py-3">1 teacher seat + unlimited downloads</td>
                     </tr>
-                    <tr className="bg-gray-50">
+                    <tr className="bg-white">
                       <td className="px-4 py-3 font-medium">Teacher Pro Seat</td>
                       <td className="px-4 py-3">$29.99</td>
                       <td className="px-4 py-3">$239.88 <span className="text-green-600 text-xs">(33% off)</span></td>
@@ -513,7 +507,7 @@ const TermsOfServicePage = () => {
                   <h4 className="font-medium text-purple-900 mb-2">Teacher Portal</h4>
                   <ul className="list-disc pl-5 text-purple-800 space-y-1 text-sm">
                     <li>Seat limits apply for organization subscriptions</li>
-                    <li>Download charges apply when not on an active paid teacher seat</li>
+                    <li>Teacher accounts include 3 free exports per month when not on an active paid seat</li>
                     <li>Fair use and anti-abuse controls apply to all AI operations</li>
                   </ul>
                 </div>
@@ -528,7 +522,7 @@ const TermsOfServicePage = () => {
                   <li>Refund requests must be submitted via support@orbitlearn.app</li>
                   <li>Refunds processed within 10 business days</li>
                 </ul>
-                <p className="text-amber-800 mt-2"><strong>One-Time Downloads:</strong> Completed one-time download purchases are non-refundable except where required by law.</p>
+                <p className="text-amber-800 mt-2"><strong>Export Quota:</strong> Free monthly export allowances are non-transferable, reset monthly, and do not roll over.</p>
               </div>
             </SectionHeader>
 

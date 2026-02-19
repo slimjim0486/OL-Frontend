@@ -870,7 +870,7 @@ const TeacherSettingsPage = () => {
                       <p className="text-sm text-teacher-inkLight">
                         {isDownloadPricing
                           ? (teacher?.subscriptionTier === 'FREE'
-                            ? t('settings.account.subscription.downloads.free', 'Free to create • Pay per download')
+                            ? t('settings.account.subscription.downloads.free', 'Free to create • 3 free exports/month')
                             : teacher?.subscriptionTier === 'PROFESSIONAL'
                               ? t('settings.account.subscription.downloads.pro', 'Unlimited downloads + Pro features')
                               : t('settings.account.subscription.downloads.unlimited', 'Unlimited downloads included'))

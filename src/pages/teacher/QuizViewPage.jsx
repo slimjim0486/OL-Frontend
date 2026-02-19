@@ -997,7 +997,7 @@ export default function QuizViewPage() {
       try {
         const response = await teacherAPI.getDownloadAccess(id);
         const access = response.data || response;
-        const allowed = access?.isSubscriber || access?.hasPdf || access?.hasBundle;
+        const allowed = Boolean(access?.canDownload || access?.isSubscriber || access?.hasPdf || access?.hasBundle);
         if (allowed) {
           return { access, error: null };
         }
@@ -1031,7 +1031,7 @@ export default function QuizViewPage() {
       const response = await teacherAPI.getDownloadAccess(id);
       const access = response.data || response;
       const requiredProduct = getRequiredProductForExport(type);
-      const allowed = access.isSubscriber || (requiredProduct === 'PDF' ? access.hasPdf : access.hasBundle);
+      const allowed = Boolean(access?.canDownload || access?.isSubscriber || access?.hasPdf || access?.hasBundle);
 
       if (!allowed) {
         setPaywallContext({

@@ -33,7 +33,7 @@ const softwareAppSchema = {
     "@type": "Offer",
     "price": "0",
     "priceCurrency": "USD",
-    "description": "All AI features free. Downloads from $1.99 or unlimited for $14.99/month."
+    "description": "All AI features free. Includes 3 free exports monthly, or unlimited for $9.99/month."
   },
   "aggregateRating": {
     "@type": "AggregateRating",
@@ -218,7 +218,7 @@ const faqSchema = {
       "name": "Is weekly planning really free?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. All AI features are completely free — agent memory, weekly prep, differentiation, all 13+ content types. You can generate and preview unlimited materials at no cost. You only pay when you download or export (PDF, PowerPoint). Single downloads start at $1.99, or go Unlimited for $14.99/month."
+        "text": "Yes. All AI features are completely free — agent memory, weekly prep, differentiation, all 13+ content types. You can generate and preview unlimited materials at no cost. You get 3 free exports each month (PDF, PowerPoint, or Google Drive), then you can upgrade to Teacher Unlimited for $9.99/month."
       }
     },
     {
@@ -353,7 +353,7 @@ const TeacherLandingPage = () => {
       {/* Testimonials - Agent-focused */}
       <TeacherTestimonialsSection />
 
-      {/* Pricing - Free generation, pay for downloads */}
+      {/* Pricing - Free generation, 3 monthly exports, then unlimited */}
       <TeacherPricingSection />
 
       {/* FAQ - Agent-focused questions */}

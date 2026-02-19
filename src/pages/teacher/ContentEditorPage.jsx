@@ -1720,7 +1720,7 @@ export default function ContentEditorPage() {
       try {
         const response = await teacherAPI.getDownloadAccess(id);
         const access = response.data || response;
-        const allowed = access?.isSubscriber || (requiredProduct === 'PDF' ? access?.hasPdf : access?.hasBundle);
+        const allowed = Boolean(access?.canDownload || access?.isSubscriber || access?.hasPdf || access?.hasBundle);
         if (allowed) {
           return { access, error: null };
         }
@@ -1788,7 +1788,7 @@ export default function ContentEditorPage() {
       const response = await teacherAPI.getDownloadAccess(id);
       const access = response.data || response;
       const requiredProduct = getRequiredProductForExport(type);
-      const allowed = access.isSubscriber || (requiredProduct === 'PDF' ? access.hasPdf : access.hasBundle);
+      const allowed = Boolean(access?.canDownload || access?.isSubscriber || access?.hasPdf || access?.hasBundle);
 
       if (!allowed) {
         setPaywallContext({
@@ -3348,7 +3348,7 @@ export default function ContentEditorPage() {
                     Teacher Unlimited
                   </div>
                   <div style={{ fontSize: '12px', color: colors.inkLight }}>
-                    $14.99/mo &middot; Cancel anytime
+                    $9.99/mo &middot; Cancel anytime
                   </div>
                 </div>
               </div>

@@ -10,8 +10,8 @@ const DOWNLOAD_PRICES = {
 
 const SUBSCRIPTION_PRICES = {
   // Teacher
-  teacher_monthly: 14.99,
-  teacher_annual: 119.88,
+  teacher_monthly: 9.99,
+  teacher_annual: 95.99,
   // Family
   FAMILY_monthly: 7.99,
   FAMILY_annual: 57.99,

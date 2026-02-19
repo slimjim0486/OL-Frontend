@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
@@ -141,13 +141,84 @@ const LESSON_TYPES = [
   },
 ];
 
+const LESSON_SUBJECT_VALUES = new Set(SUBJECTS.map((s) => s.value));
+const LESSON_GRADE_VALUES = new Set(GRADE_LEVELS.map((g) => g.value));
+
+const truncateLessonPrefillText = (value, maxLength = 1800) => {
+  const text = String(value || '').trim();
+  if (!text) return '';
+  if (text.length <= maxLength) return text;
+  return `${text.slice(0, maxLength - 1).trim()}…`;
+};
+
+const normalizeLessonSubject = (value) => {
+  const raw = String(value || '').trim().toUpperCase();
+  if (!raw) return '';
+  if (LESSON_SUBJECT_VALUES.has(raw)) return raw;
+  if (/\b(?:MATH|MATHEMATICS|MATHS)\b/.test(raw)) return 'MATH';
+  if (/\bSCIENCE\b/.test(raw)) return 'SCIENCE';
+  if (/\b(?:ENGLISH|ELA|LANGUAGE_ARTS|READING|WRITING|LITERATURE)\b/.test(raw)) return 'ENGLISH';
+  if (/\b(?:SOCIAL[_\s]?STUDIES|HISTORY|GEOGRAPHY|CIVICS)\b/.test(raw)) return 'SOCIAL_STUDIES';
+  if (/\b(?:COMPUTER[_\s]?SCIENCE|CS)\b/.test(raw)) return 'COMPUTER_SCIENCE';
+  if (/\bPE|PHYSICAL[_\s]?EDUCATION\b/.test(raw)) return 'PHYSICAL_EDUCATION';
+  return '';
+};
+
+const normalizeLessonGradeLevel = (value) => {
+  const raw = String(value || '').trim().toUpperCase();
+  if (!raw) return '';
+  if (raw === 'K' || raw === 'KINDERGARTEN') return 'K';
+  const match = raw.match(/\b(?:GRADE|GR)?\s*(\d{1,2})\b/);
+  if (match?.[1] && LESSON_GRADE_VALUES.has(match[1])) return match[1];
+  if (LESSON_GRADE_VALUES.has(raw)) return raw;
+  return '';
+};
+
+const buildLessonAgentPrefill = (state) => {
+  const prefillPayload =
+    state?.lessonPrefill && typeof state.lessonPrefill === 'object'
+      ? state.lessonPrefill
+      : {};
+  const prefillData =
+    prefillPayload?.prefillData && typeof prefillPayload.prefillData === 'object'
+      ? prefillPayload.prefillData
+      : {};
+  const prefillPrompt = String(prefillPayload?.prefillPrompt || '').trim();
+  const teacherLines = prefillPrompt
+    .split('\n')
+    .filter((line) => /^teacher:\s*/i.test(line))
+    .map((line) => line.replace(/^teacher:\s*/i, '').trim())
+    .filter(Boolean);
+  const fallbackTopic = teacherLines[teacherLines.length - 1] || '';
+
+  const topic = String(prefillData.topic || prefillData.title || fallbackTopic).trim();
+  const subject = normalizeLessonSubject(prefillData.subject);
+  const gradeLevel = normalizeLessonGradeLevel(prefillData.gradeLevel);
+  const lessonType = String(prefillData.lessonType || '').toLowerCase() === 'full' ? 'full' : 'guide';
+  const additionalNotes =
+    truncateLessonPrefillText(prefillData.additionalNotes || prefillData.additionalContext || '') ||
+    truncateLessonPrefillText(prefillPrompt, 1800);
+
+  return {
+    topic,
+    subject,
+    gradeLevel,
+    curriculum: String(prefillData.curriculum || '').trim(),
+    lessonType,
+    objectives: Array.isArray(prefillData.objectives) ? prefillData.objectives : [],
+    additionalNotes,
+  };
+};
+
 const CreateContentPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const { buildPath } = useLocalizedPath();
   const { teacher, quota, refreshQuota, handleSessionExpired } = useTeacherAuth();
   const chatEndRef = useRef(null);
   const inputRef = useRef(null);
+  const agentPrefillAppliedRef = useRef(false);
 
   // Credit limit modal hook
   const {
@@ -267,6 +338,45 @@ const CreateContentPage = () => {
       loadTemplate();
     }
   }, [searchParams]);
+
+  useEffect(() => {
+    const state = location.state;
+    if (!state?.fromAgentChat || agentPrefillAppliedRef.current) return;
+
+    const prefill = buildLessonAgentPrefill(state);
+    if (!prefill.topic && !prefill.additionalNotes && !prefill.subject && !prefill.gradeLevel) {
+      agentPrefillAppliedRef.current = true;
+      navigate(location.pathname, { replace: true, state: {} });
+      return;
+    }
+
+    setLessonDetails((prev) => ({
+      ...prev,
+      ...prefill,
+    }));
+    setShowOptions(true);
+    setConversationStage('gathering');
+    setInputMode('chat');
+
+    if (prefill.topic) {
+      setMessages([
+        {
+          id: Date.now(),
+          sender: 'ollie',
+          text:
+            `I pulled your lesson request from chat.\n\n` +
+            `Topic: ${prefill.topic}\n` +
+            `${prefill.subject ? `Subject: ${prefill.subject}\n` : ''}` +
+            `${prefill.gradeLevel ? `Grade: ${prefill.gradeLevel}\n` : ''}` +
+            `Review the options below and click "Generate Lesson" when you're ready.`,
+          timestamp: new Date(),
+        },
+      ]);
+    }
+
+    agentPrefillAppliedRef.current = true;
+    navigate(location.pathname, { replace: true, state: {} });
+  }, [location.state, location.pathname, navigate]);
 
   // Apply template to lesson details and show in chat
   const applyTemplate = (template, isStarter = false) => {

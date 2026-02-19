@@ -305,6 +305,37 @@ function buildIepPrefillState(actionResult, sessionMessages) {
   };
 }
 
+function buildLessonPrefillState(actionResult, sessionMessages) {
+  const content =
+    actionResult?.content && typeof actionResult.content === 'object' && !Array.isArray(actionResult.content)
+      ? actionResult.content
+      : {};
+
+  const prefillData = {};
+  if (content.title) prefillData.topic = String(content.title);
+  if (content.subject) prefillData.subject = String(content.subject);
+  if (content.gradeLevel) prefillData.gradeLevel = String(content.gradeLevel);
+  if (content.curriculum) prefillData.curriculum = String(content.curriculum);
+  if (content.lessonType) prefillData.lessonType = String(content.lessonType);
+  if (content.summary) prefillData.additionalNotes = truncateForPrefill(content.summary, 1200);
+  if (Array.isArray(content.objectives) && content.objectives.length > 0) {
+    prefillData.objectives = content.objectives.map((objective) => String(objective || '')).filter(Boolean);
+  }
+
+  const prefillPrompt = buildConversationPrefillPrompt(sessionMessages);
+  if (!prefillData.additionalNotes && prefillPrompt) {
+    prefillData.additionalNotes = truncateForPrefill(prefillPrompt, 1500);
+  }
+
+  return {
+    fromAgentChat: true,
+    lessonPrefill: {
+      prefillData,
+      prefillPrompt,
+    },
+  };
+}
+
 function buildSubPlanPrefillState(actionResult, sessionMessages) {
   const content =
     actionResult?.content && typeof actionResult.content === 'object' && !Array.isArray(actionResult.content)
@@ -849,8 +880,10 @@ const AgentChatPage = () => {
       navigate(buildPath(`/teacher/content/${lessonId}`));
       return;
     }
-    navigate(buildPath('/teacher/content/create'));
-  }, [navigate, buildPath]);
+    navigate(buildPath('/teacher/content/create'), {
+      state: buildLessonPrefillState(actionResult, session?.messages),
+    });
+  }, [navigate, buildPath, session?.messages]);
 
   const handleTakeToFlashcards = useCallback((actionResult) => {
     const flashcardId = actionResult?.type === 'flashcards'

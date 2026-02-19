@@ -22,6 +22,7 @@ const TYPE_CONFIG = {
   weekly_prep: { icon: Calendar, label: 'Weekly Prep', color: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
   coach_weekly_prep_prompt: { icon: Calendar, label: 'Weekly Planning', color: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
   planner_weekly_prep_prompt: { icon: Calendar, label: 'Weekly Planning', color: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+  lesson_followup_prompt: { icon: BookOpen, label: 'Lesson Setup', color: 'bg-blue-50 text-blue-700 border-blue-200' },
   lesson_review: { icon: FileBarChart, label: 'Lesson Review', color: 'bg-slate-50 text-slate-700 border-slate-200' },
 };
 
@@ -32,6 +33,7 @@ const ActionResultCard = ({ actionResult, onSendMessage, onApprove, onEdit, onRe
 
   const isWeeklyPrep = actionResult.type === 'weekly_prep';
   const isLessonReview = actionResult.type === 'lesson_review';
+  const isLessonFollowUpPrompt = actionResult.type === 'lesson_followup_prompt';
   const hasPromptOptions = Array.isArray(actionResult?.content?.options);
   const config = TYPE_CONFIG[actionResult.type] || TYPE_CONFIG.lesson;
   const TypeIcon = config.icon;
@@ -106,7 +108,7 @@ const ActionResultCard = ({ actionResult, onSendMessage, onApprove, onEdit, onRe
             <Calendar className="w-3.5 h-3.5" />
             {t('agent.chat.takeMeToCalendar', 'Take me to calendar')}
           </button>
-        ) : isLessonReview ? null : (
+        ) : (isLessonReview || isLessonFollowUpPrompt) ? null : (
           <>
             <button
               onClick={() => onApprove?.(actionResult)}

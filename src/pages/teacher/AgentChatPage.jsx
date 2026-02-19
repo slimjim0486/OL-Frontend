@@ -529,18 +529,39 @@ const AgentChatPage = () => {
       const rawAssistantMessage = data.message || 'Got it!';
       const assistantActionType = data?.actionResult?.type || '';
       const isWeeklyPrepDiscussionPrompt = WEEKLY_PREP_DISCUSSION_PROMPT_TYPES.has(assistantActionType);
+      const isLessonFollowUpPrompt = assistantActionType === 'lesson_followup_prompt';
+      const actionNavigationTarget =
+        assistantActionType === 'weekly_prep'
+          ? 'weekly_prep'
+          : assistantActionType === 'lesson'
+            ? 'lesson'
+            : assistantActionType === 'quiz'
+              ? 'quiz'
+              : assistantActionType === 'flashcards'
+                ? 'flashcards'
+                : assistantActionType === 'iep'
+                  ? 'iep'
+                  : assistantActionType === 'sub_plan'
+                    ? 'sub_plan'
+                    : null;
+      const resolvedNavigationTarget =
+        directNavigationTarget === 'weekly_prep'
+          ? (isWeeklyPrepDiscussionPrompt ? actionNavigationTarget : 'weekly_prep')
+          : isLessonFollowUpPrompt
+            ? null
+            : (directNavigationTarget || actionNavigationTarget);
       const forcedAssistantMessage =
-        directNavigationTarget === 'weekly_prep' && !isWeeklyPrepDiscussionPrompt
+        resolvedNavigationTarget === 'weekly_prep'
           ? t('agent.chat.calendarRedirecting', 'Opening your calendar now.')
-          : directNavigationTarget === 'lesson'
+          : resolvedNavigationTarget === 'lesson'
             ? t('agent.chat.lessonRedirecting', 'Opening your lesson now.')
-          : directNavigationTarget === 'quiz'
+          : resolvedNavigationTarget === 'quiz'
             ? t('agent.chat.quizRedirecting', 'Opening your quiz now.')
-            : directNavigationTarget === 'flashcards'
+            : resolvedNavigationTarget === 'flashcards'
               ? t('agent.chat.flashcardsRedirecting', 'Opening your flashcards now.')
-              : directNavigationTarget === 'iep'
+              : resolvedNavigationTarget === 'iep'
                 ? t('agent.chat.iepRedirecting', 'Opening your IEP goals now.')
-                : directNavigationTarget === 'sub_plan'
+                : resolvedNavigationTarget === 'sub_plan'
                   ? t('agent.chat.subPlanRedirecting', 'Opening your sub plans now.')
               : null;
       const assistantMsg = {
@@ -560,37 +581,19 @@ const AgentChatPage = () => {
         };
       });
 
-      const shouldNavigateToCalendar =
-        (!isWeeklyPrepDiscussionPrompt && directNavigationTarget === 'weekly_prep') ||
-        assistantMsg.actionResult?.type === 'weekly_prep';
-      const shouldNavigateToLesson =
-        assistantMsg.actionResult?.type === 'lesson' ||
-        directNavigationTarget === 'lesson';
-      const shouldNavigateToQuiz =
-        assistantMsg.actionResult?.type === 'quiz' ||
-        directNavigationTarget === 'quiz';
-      const shouldNavigateToFlashcards =
-        assistantMsg.actionResult?.type === 'flashcards' ||
-        directNavigationTarget === 'flashcards';
-      const shouldNavigateToIep =
-        assistantMsg.actionResult?.type === 'iep' ||
-        directNavigationTarget === 'iep';
-      const shouldNavigateToSubPlan =
-        assistantMsg.actionResult?.type === 'sub_plan' ||
-        directNavigationTarget === 'sub_plan';
-      if (shouldNavigateToCalendar) {
+      if (resolvedNavigationTarget === 'weekly_prep') {
         void handleTakeToCalendar(assistantMsg.actionResult || null, {
           preferFreshPrep: navigationIntent.forceFresh,
         });
-      } else if (shouldNavigateToLesson) {
+      } else if (resolvedNavigationTarget === 'lesson') {
         void handleTakeToLesson(assistantMsg.actionResult || null);
-      } else if (shouldNavigateToQuiz) {
+      } else if (resolvedNavigationTarget === 'quiz') {
         void handleTakeToQuiz(assistantMsg.actionResult || null);
-      } else if (shouldNavigateToFlashcards) {
+      } else if (resolvedNavigationTarget === 'flashcards') {
         void handleTakeToFlashcards(assistantMsg.actionResult || null);
-      } else if (shouldNavigateToIep) {
+      } else if (resolvedNavigationTarget === 'iep') {
         void handleTakeToIep(assistantMsg.actionResult || null);
-      } else if (shouldNavigateToSubPlan) {
+      } else if (resolvedNavigationTarget === 'sub_plan') {
         void handleTakeToSubPlan(assistantMsg.actionResult || null);
       }
 

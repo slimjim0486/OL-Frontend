@@ -23,38 +23,11 @@ const formatRelativeTime = (dateStr) => {
   return `${diffDay}d ago`;
 };
 
-const WEEKLY_PLAN_TITLE_RE = /\bweekly\s+plan\b/i;
-const WEEKLY_TABLE_HEADER_RE = /\|\s*day\s*\|\s*topic\s*\|/i;
-const WEEKDAY_SEQUENCE_RE = /\bmon(?:day)?\b[\s\S]{0,600}\btue(?:sday)?\b[\s\S]{0,600}\bwed(?:nesday)?\b[\s\S]{0,600}\bthu(?:rsday)?\b[\s\S]{0,600}\bfri(?:day)?\b/i;
-const LESSON_PLANNER_RE = /tool\s+used:\s*lesson\s+planner/i;
-const CALENDAR_NAV_TOOL_RE = /tool\s+used:\s*calendar\s+navigation/i;
-const TAKING_TO_CALENDAR_RE = /taking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?calendar/i;
-const TAKING_TO_LESSON_RE = /taking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:new\s+)?lesson/i;
-const OPENING_LESSON_RE = /opening\s+(?:your\s+)?(?:new\s+)?lesson/i;
-const CALENDAR_CTA_RE = /\btake\s+me\s+to\s+calendar\b/i;
 const GENERATE_IEP_GOALS_REPLY_RE = /^\s*generate\s+iep\s+goals?\s*$/i;
 
 function looksLikeCompletedWeeklyPlan(message) {
   if (!message || message.role === 'user') return false;
-  if (message?.actionResult?.type === 'weekly_prep') return false;
-
-  const text = String(message.content || '');
-  if (!text.trim()) return false;
-
-  const hasCalendarNavigationLanguage =
-    CALENDAR_NAV_TOOL_RE.test(text) ||
-    LESSON_PLANNER_RE.test(text) ||
-    TAKING_TO_CALENDAR_RE.test(text) ||
-    TAKING_TO_LESSON_RE.test(text) ||
-    OPENING_LESSON_RE.test(text) ||
-    CALENDAR_CTA_RE.test(text);
-  if (hasCalendarNavigationLanguage) return true;
-
-  const hasWeeklyPlanHeading = WEEKLY_PLAN_TITLE_RE.test(text);
-  const hasPlanStructure = WEEKLY_TABLE_HEADER_RE.test(text) || WEEKDAY_SEQUENCE_RE.test(text);
-  const mentionsPlanner = LESSON_PLANNER_RE.test(text);
-
-  return (hasWeeklyPlanHeading && hasPlanStructure) || (mentionsPlanner && hasPlanStructure);
+  return message?.actionResult?.type === 'weekly_prep';
 }
 
 const AgentMessageBubble = ({ message, isLatest = false, onSendMessage, onApprove, onEdit, onRegenerate, onTakeToCalendar, onTakeToIep }) => {

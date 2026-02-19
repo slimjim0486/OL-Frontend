@@ -80,99 +80,6 @@ function formatInTimeZone(iso, tz) {
   }
 }
 
-const CALENDAR_NAVIGATION_MESSAGE_PATTERNS = [
-  /\btool\s+used:\s*calendar\s+navigation\b/i,
-  /\btool\s+used:\s*lesson\s+planner\b/i,
-  /\bcalendar\s+is\s+ready[\s\S]{0,30}\bopening\b/i,
-  /\bi[''`’]?(?:m| am)\s+taking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:calendar|schedule)\b/i,
-  /\btaking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:calendar|schedule)\b/i,
-  /\bbringing\s+you\s+to\s+(?:your\s+)?(?:calendar|schedule)\b/i,
-  /\bsending\s+you\s+to\s+(?:your\s+)?(?:calendar|schedule)\b/i,
-  /\bjumping\s+you\s+to\s+(?:your\s+)?(?:calendar|schedule)\b/i,
-  /\bi[''`’]?(?:m| am)\s+heading\s+there\s+now\b/i,
-  /\bi[''`’]?(?:m| am)\s+using\s+the\s+calendar\s+tool\b/i,
-  /\busing\s+the\s+calendar\s+tool\b/i,
-  /\bopening\s+(?:up\s+)?(?:your\s+)?calendar\b/i,
-  /\bopening\s+(?:the\s+)?(?:calendar|schedule|planner)\s+(?:page|view|tab)\b/i,
-  /\[\s*opening\s+(?:your\s+)?calendar[^\]]*\]/i,
-  /\bpull(?:ing)?\s+up\s+your\s+(?:calendar|schedule|view)\b/i,
-  /\bget\s+you\s+over\s+to\s+your\s+(?:calendar|schedule)\b/i,
-];
-const LESSON_NAVIGATION_MESSAGE_PATTERNS = [
-  /\btool\s+used:\s*lesson\b/i,
-  /\btool\s+used:\s*lesson\s+generator\b/i,
-  /\blesson\s+is\s+ready[\s\S]{0,30}\bopening\b/i,
-  /\bopening\s+(?:up\s+)?(?:your\s+)?(?:new\s+)?lesson\b/i,
-  /\bopening\s+(?:the\s+)?lesson\s+(?:page|view|tab|editor)\b/i,
-  /\btaking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:new\s+)?lesson\b/i,
-  /\bbringing\s+you\s+to\s+(?:your\s+)?(?:new\s+)?lesson\b/i,
-  /\bsending\s+you\s+to\s+(?:your\s+)?(?:new\s+)?lesson\b/i,
-  /\bjumping\s+you\s+to\s+(?:your\s+)?(?:new\s+)?lesson\b/i,
-  /\btake\s+me\s+to\s+(?:the\s+)?lesson\b/i,
-  /\bgo\s+to\s+(?:the\s+)?lesson\b/i,
-  /\blesson\s+page\b/i,
-  /\blesson\s+tab\b/i,
-];
-const QUIZ_NAVIGATION_MESSAGE_PATTERNS = [
-  /\btool\s+used:\s*quiz\b/i,
-  /\btool\s+used:\s*quiz\s+generator\b/i,
-  /\bquiz\s+is\s+ready[\s\S]{0,30}\bopening\b/i,
-  /\bopening\s+(?:up\s+)?(?:your\s+)?(?:new\s+)?quiz\b/i,
-  /\bopening\s+(?:the\s+)?quiz\s+(?:page|view|tab)\b/i,
-  /\btaking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:new\s+)?quiz\b/i,
-  /\bbringing\s+you\s+to\s+(?:your\s+)?(?:new\s+)?quiz\b/i,
-  /\bsending\s+you\s+to\s+(?:your\s+)?(?:new\s+)?quiz\b/i,
-  /\bjumping\s+you\s+to\s+(?:your\s+)?(?:new\s+)?quiz\b/i,
-  /\btake\s+me\s+to\s+(?:the\s+)?quiz\b/i,
-  /\bgo\s+to\s+(?:the\s+)?quiz\b/i,
-  /\bquiz\s+page\b/i,
-  /\bquiz\s+tab\b/i,
-];
-const FLASHCARDS_NAVIGATION_MESSAGE_PATTERNS = [
-  /\btool\s+used:\s*flashcards?\b/i,
-  /\btool\s+used:\s*flashcard\s+generator\b/i,
-  /\bflashcards?\s+are\s+ready[\s\S]{0,30}\bopening\b/i,
-  /\bopening\s+(?:up\s+)?(?:your\s+)?(?:new\s+)?flashcards?\b/i,
-  /\bopening\s+(?:the\s+)?flashcards?\s+(?:page|view|tab)\b/i,
-  /\btaking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:new\s+)?flashcards?\b/i,
-  /\bbringing\s+you\s+to\s+(?:your\s+)?(?:new\s+)?flashcards?\b/i,
-  /\bsending\s+you\s+to\s+(?:your\s+)?(?:new\s+)?flashcards?\b/i,
-  /\bjumping\s+you\s+to\s+(?:your\s+)?(?:new\s+)?flashcards?\b/i,
-  /\btake\s+me\s+to\s+(?:the\s+)?flashcards?\b/i,
-  /\bgo\s+to\s+(?:the\s+)?flashcards?\b/i,
-  /\bflashcards?\s+page\b/i,
-  /\bflashcards?\s+tab\b/i,
-];
-const IEP_NAVIGATION_MESSAGE_PATTERNS = [
-  /\btool\s+used:\s*iep\b/i,
-  /\btool\s+used:\s*iep\s+goal(?:s)?\b/i,
-  /\biep(?:\s+goal(?:s)?)?\s+is\s+ready[\s\S]{0,30}\bopening\b/i,
-  /\bopening\s+(?:up\s+)?(?:your\s+)?(?:new\s+)?iep(?:\s+goal(?:s)?)?\b/i,
-  /\bopening\s+(?:the\s+)?iep(?:\s+goal(?:s)?)?\s+(?:page|view|tab)\b/i,
-  /\btaking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:new\s+)?iep(?:\s+goal(?:s)?)?\b/i,
-  /\bbringing\s+you\s+to\s+(?:your\s+)?(?:new\s+)?iep(?:\s+goal(?:s)?)?\b/i,
-  /\bsending\s+you\s+to\s+(?:your\s+)?(?:new\s+)?iep(?:\s+goal(?:s)?)?\b/i,
-  /\bjumping\s+you\s+to\s+(?:your\s+)?(?:new\s+)?iep(?:\s+goal(?:s)?)?\b/i,
-  /\btake\s+me\s+to\s+(?:the\s+)?iep(?:\s+goal(?:s)?)?\b/i,
-  /\bgo\s+to\s+(?:the\s+)?iep(?:\s+goal(?:s)?)?\b/i,
-  /\biep(?:\s+goal(?:s)?)?\s+page\b/i,
-  /\biep(?:\s+goal(?:s)?)?\s+tab\b/i,
-];
-const SUBPLAN_NAVIGATION_MESSAGE_PATTERNS = [
-  /\btool\s+used:\s*sub\s*plan\b/i,
-  /\btool\s+used:\s*substitute\s+plan\b/i,
-  /\bsub(?:stitute)?\s+plan(?:s)?\s+is\s+ready[\s\S]{0,30}\bopening\b/i,
-  /\bopening\s+(?:up\s+)?(?:your\s+)?(?:new\s+)?sub(?:stitute)?\s+plan(?:s)?\b/i,
-  /\bopening\s+(?:the\s+)?sub(?:stitute)?\s+plan(?:s)?\s+(?:page|view|tab)\b/i,
-  /\btaking\s+you(?:\s+over)?\s+to\s+(?:your\s+)?(?:new\s+)?sub(?:stitute)?\s+plan(?:s)?\b/i,
-  /\bbringing\s+you\s+to\s+(?:your\s+)?(?:new\s+)?sub(?:stitute)?\s+plan(?:s)?\b/i,
-  /\bsending\s+you\s+to\s+(?:your\s+)?(?:new\s+)?sub(?:stitute)?\s+plan(?:s)?\b/i,
-  /\bjumping\s+you\s+to\s+(?:your\s+)?(?:new\s+)?sub(?:stitute)?\s+plan(?:s)?\b/i,
-  /\btake\s+me\s+to\s+(?:the\s+)?sub(?:stitute)?\s+plan(?:s)?\b/i,
-  /\bgo\s+to\s+(?:the\s+)?sub(?:stitute)?\s+plan(?:s)?\b/i,
-  /\bsub(?:stitute)?\s+plan(?:s)?\s+page\b/i,
-  /\bsub(?:stitute)?\s+plan(?:s)?\s+tab\b/i,
-];
 const NAV_ACTION_RE =
   /\b(?:take me to|go to|open(?: up)?(?:\s+(?:it|that|this|the|my|to|me|page|tab|screen|view|quiz|flashcards?|cards?))?|show(?: me)?|bring me to|bring me over to|navigate to|navigate me to|head to|jump to|pull up|send me to|get me to|launch|route me to|drop me in|move me to|pop open|redirect me to)\b/;
 const DEFERRED_NAV_RE =
@@ -195,42 +102,6 @@ const WEEKLY_PREP_DISCUSSION_PROMPT_TYPES = new Set([
   'coach_weekly_prep_prompt',
   'planner_weekly_prep_prompt',
 ]);
-
-function shouldAutoNavigateToCalendar(content) {
-  const text = String(content || '').trim();
-  if (!text) return false;
-  return CALENDAR_NAVIGATION_MESSAGE_PATTERNS.some((pattern) => pattern.test(text));
-}
-
-function shouldAutoNavigateToQuiz(content) {
-  const text = String(content || '').trim();
-  if (!text) return false;
-  return QUIZ_NAVIGATION_MESSAGE_PATTERNS.some((pattern) => pattern.test(text));
-}
-
-function shouldAutoNavigateToLesson(content) {
-  const text = String(content || '').trim();
-  if (!text) return false;
-  return LESSON_NAVIGATION_MESSAGE_PATTERNS.some((pattern) => pattern.test(text));
-}
-
-function shouldAutoNavigateToFlashcards(content) {
-  const text = String(content || '').trim();
-  if (!text) return false;
-  return FLASHCARDS_NAVIGATION_MESSAGE_PATTERNS.some((pattern) => pattern.test(text));
-}
-
-function shouldAutoNavigateToIep(content) {
-  const text = String(content || '').trim();
-  if (!text) return false;
-  return IEP_NAVIGATION_MESSAGE_PATTERNS.some((pattern) => pattern.test(text));
-}
-
-function shouldAutoNavigateToSubPlan(content) {
-  const text = String(content || '').trim();
-  if (!text) return false;
-  return SUBPLAN_NAVIGATION_MESSAGE_PATTERNS.some((pattern) => pattern.test(text));
-}
 
 function detectDirectNavigationTarget(content, plannerIntent) {
   if (plannerIntent?.isNavigation) return 'weekly_prep';
@@ -691,26 +562,22 @@ const AgentChatPage = () => {
 
       const shouldNavigateToCalendar =
         (!isWeeklyPrepDiscussionPrompt && directNavigationTarget === 'weekly_prep') ||
-        assistantMsg.actionResult?.type === 'weekly_prep' ||
-        (!isWeeklyPrepDiscussionPrompt && shouldAutoNavigateToCalendar(rawAssistantMessage));
+        assistantMsg.actionResult?.type === 'weekly_prep';
       const shouldNavigateToLesson =
         assistantMsg.actionResult?.type === 'lesson' ||
-        directNavigationTarget === 'lesson' ||
-        shouldAutoNavigateToLesson(rawAssistantMessage);
+        directNavigationTarget === 'lesson';
       const shouldNavigateToQuiz =
-        directNavigationTarget === 'quiz' ||
-        shouldAutoNavigateToQuiz(rawAssistantMessage);
+        assistantMsg.actionResult?.type === 'quiz' ||
+        directNavigationTarget === 'quiz';
       const shouldNavigateToFlashcards =
-        directNavigationTarget === 'flashcards' ||
-        shouldAutoNavigateToFlashcards(rawAssistantMessage);
+        assistantMsg.actionResult?.type === 'flashcards' ||
+        directNavigationTarget === 'flashcards';
       const shouldNavigateToIep =
         assistantMsg.actionResult?.type === 'iep' ||
-        directNavigationTarget === 'iep' ||
-        shouldAutoNavigateToIep(rawAssistantMessage);
+        directNavigationTarget === 'iep';
       const shouldNavigateToSubPlan =
         assistantMsg.actionResult?.type === 'sub_plan' ||
-        directNavigationTarget === 'sub_plan' ||
-        shouldAutoNavigateToSubPlan(rawAssistantMessage);
+        directNavigationTarget === 'sub_plan';
       if (shouldNavigateToCalendar) {
         void handleTakeToCalendar(assistantMsg.actionResult || null, {
           preferFreshPrep: navigationIntent.forceFresh,

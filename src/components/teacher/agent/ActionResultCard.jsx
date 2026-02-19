@@ -78,12 +78,12 @@ const ActionResultCard = ({ actionResult, onSendMessage, onApprove, onEdit, onRe
                 <button
                   key={opt.id || opt.label}
                   onClick={() => {
-                    if (opt.takeToCalendar) {
-                      onTakeToCalendar?.({ type: 'weekly_prep' });
-                      return;
-                    }
                     if (opt.send) {
                       onSendMessage?.(opt.send);
+                      return;
+                    }
+                    if (opt.takeToCalendar) {
+                      onTakeToCalendar?.({ type: 'weekly_prep' });
                     }
                   }}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-gray-800 border border-gray-200 text-sm font-semibold hover:bg-gray-50 transition-colors"

@@ -223,7 +223,7 @@ const TeacherBillingPage = () => {
 
           <div className="space-y-3 text-sm text-teacher-ink">
             <div className="p-4 rounded-xl border border-teacher-ink/10 bg-teacher-paper/40">
-              <div className="font-semibold">${PRICING.free_downloads_monthly} free exports/month</div>
+              <div className="font-semibold">{PRICING.free_downloads_monthly} free exports/month</div>
               <div className="text-xs text-teacher-inkLight mt-1">PDF, PowerPoint, and Google Drive exports included</div>
             </div>
 

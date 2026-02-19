@@ -28,8 +28,8 @@ const STATUS_CONFIG = {
   FAILED: { icon: AlertCircle, label: 'Failed', color: 'text-red-600 bg-red-50 border-red-200' },
 };
 
-const isTierGateError = (err) =>
-  err?.code === 'PRO_REQUIRED' || err?.code === 'SUBSCRIPTION_REQUIRED';
+const toErrorMessage = (err, fallback) =>
+  err?.message || fallback;
 
 const HUB_VIEW_MODE_KEY = 'weeklyPrepHubViewMode';
 
@@ -40,11 +40,10 @@ const WeeklyPrepPage = () => {
 
   const [preps, setPreps] = useState([]);
   const [total, setTotal] = useState(0);
-  const [lockedWeeks, setLockedWeeks] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
   const [busyWeekKey, setBusyWeekKey] = useState(null);
-  const [calendarUpgradeMessage, setCalendarUpgradeMessage] = useState('');
+  const [pageError, setPageError] = useState('');
   const [viewMode, setViewMode] = useState(() => {
     try {
       return localStorage.getItem(HUB_VIEW_MODE_KEY) || 'list';
@@ -63,14 +62,10 @@ const WeeklyPrepPage = () => {
       const data = res?.data ?? res;
       setPreps(data.preps || []);
       setTotal(data.total || 0);
-      setLockedWeeks(data.lockedWeeks || 0);
+      setPageError('');
     } catch (err) {
       console.error('Failed to load weekly preps', err);
-      if (isTierGateError(err)) {
-        setCalendarUpgradeMessage(
-          err?.message || 'Teacher Unlimited is required to access Week 2 and beyond.'
-        );
-      }
+      setPageError(toErrorMessage(err, 'Could not load weekly preps. Please try again.'));
     } finally {
       setIsLoading(false);
     }
@@ -78,7 +73,7 @@ const WeeklyPrepPage = () => {
 
   const handleCreate = async () => {
     if (isCreating) return;
-    setCalendarUpgradeMessage('');
+    setPageError('');
     setIsCreating(true);
     try {
       const res = await agentAPI.createWeeklyPrep();
@@ -86,11 +81,7 @@ const WeeklyPrepPage = () => {
       navigate(buildPath(`/teacher/agent/weekly-prep/${data.prepId}`));
     } catch (err) {
       console.error('Failed to create weekly prep', err);
-      if (isTierGateError(err)) {
-        setCalendarUpgradeMessage(
-          err?.message || 'Teacher Unlimited is required to generate Week 2 and beyond.'
-        );
-      }
+      setPageError(toErrorMessage(err, 'Could not create weekly prep. Please try again.'));
       setIsCreating(false);
     }
   };
@@ -101,7 +92,7 @@ const WeeklyPrepPage = () => {
 
   const handleWeekClick = async ({ weekStartDate, weekKey, prep }) => {
     if (isCreating) return;
-    setCalendarUpgradeMessage('');
+    setPageError('');
 
     if (prep?.id) {
       navigate(buildPath(`/teacher/agent/weekly-prep/${prep.id}`));
@@ -119,11 +110,7 @@ const WeeklyPrepPage = () => {
       navigate(buildPath(`/teacher/agent/weekly-prep/${data.prepId}`));
     } catch (err) {
       console.error('Failed to create weekly prep for week', err);
-      if (isTierGateError(err)) {
-        setCalendarUpgradeMessage(
-          err?.message || 'Teacher Unlimited is required to generate Week 2 and beyond.'
-        );
-      }
+      setPageError(toErrorMessage(err, 'Could not create weekly prep for this week. Please try again.'));
     } finally {
       setBusyWeekKey(null);
       setIsCreating(false);
@@ -237,13 +224,8 @@ const WeeklyPrepPage = () => {
                 Full week of warm-ups, lessons, worksheets & exit tickets
               </p>
               <p className="text-xs text-teacher-inkLight mt-1">
-                Week 1 calendar is free. Week 2+ calendars require Teacher Unlimited.
+                Weekly prep generation is available for all teacher accounts.
               </p>
-              {lockedWeeks > 0 && (
-                <p className="text-xs text-teacher-gold mt-1">
-                  {lockedWeeks} additional week{lockedWeeks > 1 ? 's are' : ' is'} locked in Teacher Unlimited.
-                </p>
-              )}
             </div>
           </div>
           <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-teacher-chalk/15 text-teacher-chalk text-xs font-medium">
@@ -252,19 +234,13 @@ const WeeklyPrepPage = () => {
           </div>
         </motion.div>
 
-        {calendarUpgradeMessage && (
+        {pageError && (
           <motion.div
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+            className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
           >
-            <p className="text-sm font-medium">{calendarUpgradeMessage}</p>
-            <button
-              onClick={() => navigate(buildPath('/teacher/billing'))}
-              className="px-3 py-1.5 rounded-lg bg-amber-900 text-white text-xs font-semibold hover:bg-amber-800 transition-colors w-fit"
-            >
-              View Teacher Unlimited
-            </button>
+            {pageError}
           </motion.div>
         )}
 

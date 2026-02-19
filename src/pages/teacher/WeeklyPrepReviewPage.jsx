@@ -20,7 +20,6 @@ import WeeklyPrepProgressBar from '../../components/teacher/agent/WeeklyPrepProg
 import DayAccordion from '../../components/teacher/agent/DayAccordion';
 import ViewModeToggle from '../../components/teacher/agent/ViewModeToggle';
 import WeeklyPrepCalendarView from '../../components/teacher/agent/WeeklyPrepCalendarView';
-import TeacherProRequiredCard from '../../components/teacher/TeacherProRequiredCard';
 
 const DAY_TABS = [
   { key: 0, label: 'Mon' },
@@ -124,6 +123,11 @@ const maybeParseJsonDraft = (text) => {
 const isTierGateError = (err) =>
   err?.code === 'PRO_REQUIRED' || err?.code === 'SUBSCRIPTION_REQUIRED';
 
+const toErrorMessage = (err, fallback) =>
+  typeof err?.message === 'string' && err.message.trim()
+    ? err.message
+    : fallback;
+
 const WeeklyPrepReviewPage = () => {
   const { t } = useTranslation('teacher');
   const { id } = useParams();
@@ -154,7 +158,7 @@ const WeeklyPrepReviewPage = () => {
   const [editError, setEditError] = useState('');
   const [isSavingEdit, setIsSavingEdit] = useState(false);
   const [finalizeError, setFinalizeError] = useState('');
-  const [calendarProRequired, setCalendarProRequired] = useState(false);
+  const [pageError, setPageError] = useState('');
 
   // Load full prep
   const loadPrep = useCallback(async () => {
@@ -163,17 +167,16 @@ const WeeklyPrepReviewPage = () => {
       const res = await agentAPI.getWeeklyPrep(id);
       const data = res?.data ?? res;
       setPrep(data.prep);
-      setCalendarProRequired(false);
+      setPageError('');
     } catch (err) {
-      if (isTierGateError(err)) {
-        setCalendarProRequired(true);
-        return;
-      }
       console.error('Failed to load weekly prep', err);
+      setPageError(
+        toErrorMessage(err, t('weeklyPrep.loadError', 'Could not load weekly prep. Please refresh and try again.'))
+      );
     } finally {
       setIsLoading(false);
     }
-  }, [id]);
+  }, [id, t]);
 
   useEffect(() => {
     loadPrep();
@@ -193,9 +196,6 @@ const WeeklyPrepReviewPage = () => {
             loadPrep(); // Reload full data when done
           }
         } catch (err) {
-          if (isTierGateError(err)) {
-            setCalendarProRequired(true);
-          }
           // ignore poll errors
         }
       }, 3000);
@@ -289,11 +289,10 @@ const WeeklyPrepReviewPage = () => {
       });
       await loadPrep();
     } catch (err) {
-      if (isTierGateError(err)) {
-        setCalendarProRequired(true);
-        return;
-      }
       console.error('Failed to regenerate material', err);
+      setFinalizeError(
+        toErrorMessage(err, t('weeklyPrep.regenError', 'Could not regenerate this material. Please try again.'))
+      );
     } finally {
       setRegeneratingIds((prev) => {
         const s = new Set(prev);
@@ -327,11 +326,10 @@ const WeeklyPrepReviewPage = () => {
         };
       });
     } catch (err) {
-      if (isTierGateError(err)) {
-        setCalendarProRequired(true);
-        return;
-      }
       console.error('Failed to approve material', err);
+      setFinalizeError(
+        toErrorMessage(err, t('weeklyPrep.approveError', 'Could not approve this material. Please try again.'))
+      );
     } finally {
       setApprovingIds((prev) => { const s = new Set(prev); s.delete(materialId); return s; });
     }
@@ -435,12 +433,8 @@ const WeeklyPrepReviewPage = () => {
       });
       closeEditor();
     } catch (err) {
-      if (isTierGateError(err)) {
-        setCalendarProRequired(true);
-        return;
-      }
       setEditError(
-        typeof err?.message === 'string'
+        typeof err?.message === 'string' && err.message.trim()
           ? err.message
           : t('weeklyPrep.editError', 'Could not save edits. Please try again.')
       );
@@ -456,11 +450,10 @@ const WeeklyPrepReviewPage = () => {
       await agentAPI.approveAllMaterials(id);
       await loadPrep();
     } catch (err) {
-      if (isTierGateError(err)) {
-        setCalendarProRequired(true);
-        return;
-      }
       console.error('Failed to approve all', err);
+      setFinalizeError(
+        toErrorMessage(err, t('weeklyPrep.approveAllError', 'Could not approve all materials. Please try again.'))
+      );
     } finally {
       setIsApprovingAll(false);
     }
@@ -501,10 +494,6 @@ const WeeklyPrepReviewPage = () => {
       await agentAPI.finalizeWeeklyPrep(id);
       await loadPrep();
     } catch (err) {
-      if (isTierGateError(err)) {
-        setCalendarProRequired(true);
-        return;
-      }
       if (err?.code === 'WEEKLY_PREP_PENDING_REVIEW') {
         const pending = err?.data?.data?.pendingMaterials || [];
         const previewItems = pending.slice(0, 12);
@@ -554,30 +543,12 @@ const WeeklyPrepReviewPage = () => {
     );
   }
 
-  if (calendarProRequired) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6">
-        <TeacherProRequiredCard
-          eyebrow="Weekly Prep Access"
-          title="Week 2+ calendar requires Teacher Unlimited"
-          description="Your first weekly calendar is free. Upgrade to generate and manage Week 2 and beyond."
-          checkoutTier="BASIC"
-          secondaryActionLabel="Compare Plans"
-          highlights={[
-            'Generate and manage calendars for every upcoming week.',
-            'Keep materials, edits, and approvals organized across multiple weeks.',
-            'Open the right week directly from chat without plan limits.',
-          ]}
-          footnote="Instant unlock after checkout. Your first weekly calendar remains free."
-        />
-      </div>
-    );
-  }
-
   if (!prep) {
     return (
       <div className="text-center py-16">
-        <p className="text-teacher-ink/50">{t('weeklyPrep.notFound', 'Weekly prep not found.')}</p>
+        <p className="text-teacher-ink/50">
+          {pageError || t('weeklyPrep.notFound', 'Weekly prep not found.')}
+        </p>
       </div>
     );
   }
@@ -793,6 +764,12 @@ const WeeklyPrepReviewPage = () => {
         </div>
       )}
 
+      {pageError && (
+        <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {pageError}
+        </div>
+      )}
+
       {/* Progress bar */}
       {(prep.status === 'GENERATING' || prep.status === 'READY') && (
         <div className="mb-6">
@@ -847,16 +824,13 @@ const WeeklyPrepReviewPage = () => {
           </div>
 
           {audioProRequired && (
-            <div className="mt-3 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm flex items-center justify-between gap-3">
+            <div className="mt-3 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm">
               <span>
-                Teacher Unlimited is required to generate parent audio updates.
+                {t(
+                  'weeklyPrep.audioPlanRequired',
+                  'Parent audio updates are not available on your current plan.'
+                )}
               </span>
-              <button
-                onClick={() => navigate(buildPath('/teacher/billing'))}
-                className="text-xs font-semibold text-amber-900 underline underline-offset-2"
-              >
-                View plans
-              </button>
             </div>
           )}
 

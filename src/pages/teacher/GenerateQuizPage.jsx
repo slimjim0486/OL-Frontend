@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
@@ -81,8 +81,29 @@ const DIFFICULTY_LEVELS = [
   { value: 'mixed', label: 'Mixed', description: 'Variety of difficulty levels' },
 ];
 
+function buildQuizAgentPrefill(state) {
+  const prefillPayload =
+    state?.quizPrefill && typeof state.quizPrefill === 'object' ? state.quizPrefill : null;
+  if (!prefillPayload) return {};
+  const prefillData =
+    prefillPayload?.prefillData && typeof prefillPayload.prefillData === 'object'
+      ? prefillPayload.prefillData
+      : {};
+  const prefillPrompt = String(prefillPayload?.prefillPrompt || '').trim();
+
+  return {
+    topic: String(prefillData.topic || '').trim(),
+    gradeLevel: String(prefillData.gradeLevel || '').trim(),
+    questionCount: prefillData.questionCount ? Number(prefillData.questionCount) : undefined,
+    difficulty: String(prefillData.difficulty || '').trim(),
+    questionTypes: Array.isArray(prefillData.questionTypes) ? prefillData.questionTypes : undefined,
+    additionalContext: prefillPrompt,
+  };
+}
+
 const GenerateQuizPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { buildPath } = useLocalizedPath();
   const { teacher, quota, refreshQuota } = useTeacherAuth();
   const fileInputRef = useRef(null);
@@ -136,6 +157,30 @@ const GenerateQuizPage = () => {
   useEffect(() => {
     loadExistingLessons();
   }, []);
+
+  // Apply prefill from agent chat navigation
+  useEffect(() => {
+    const state = location.state;
+    if (!state?.fromAgentChat) return;
+
+    const prefill = buildQuizAgentPrefill(state);
+    if (!prefill.topic && !prefill.gradeLevel && !prefill.additionalContext) return;
+
+    if (prefill.topic) {
+      setContent(prefill.topic);
+      setInputMode('text');
+    }
+    setQuizConfig((prev) => ({
+      ...prev,
+      ...(prefill.gradeLevel ? { gradeLevel: prefill.gradeLevel } : {}),
+      ...(prefill.questionCount ? { questionCount: prefill.questionCount } : {}),
+      ...(prefill.difficulty ? { difficulty: prefill.difficulty } : {}),
+      ...(prefill.questionTypes ? { questionTypes: prefill.questionTypes } : {}),
+    }));
+
+    // Clear location state to prevent re-applying on navigation
+    navigate(location.pathname, { replace: true, state: {} });
+  }, [location.state, location.pathname, navigate]);
 
   const parseLessonContent = (lessonContent) => {
     if (!lessonContent) return null;

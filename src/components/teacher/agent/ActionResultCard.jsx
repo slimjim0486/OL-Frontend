@@ -24,6 +24,12 @@ const TYPE_CONFIG = {
   planner_weekly_prep_prompt: { icon: Calendar, label: 'Weekly Planning', color: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
   lesson_followup_prompt: { icon: BookOpen, label: 'Lesson Setup', color: 'bg-blue-50 text-blue-700 border-blue-200' },
   lesson_review: { icon: FileBarChart, label: 'Lesson Review', color: 'bg-slate-50 text-slate-700 border-slate-200' },
+  quiz_followup_prompt: { icon: ClipboardCheck, label: 'Quiz Setup', color: 'bg-amber-50 text-amber-700 border-amber-200' },
+  flashcards_followup_prompt: { icon: Layers, label: 'Flashcards Setup', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  sub_plan_followup_prompt: { icon: ClipboardList, label: 'Sub Plan Setup', color: 'bg-purple-50 text-purple-700 border-purple-200' },
+  iep_followup_prompt: { icon: Target, label: 'IEP Setup', color: 'bg-rose-50 text-rose-700 border-rose-200' },
+  audio: { icon: BookOpen, label: 'Audio Updates', color: 'bg-teal-50 text-teal-700 border-teal-200' },
+  communications: { icon: BookOpen, label: 'Communications', color: 'bg-sky-50 text-sky-700 border-sky-200' },
 };
 
 const ActionResultCard = ({ actionResult, onSendMessage, onApprove, onEdit, onRegenerate, onTakeToCalendar }) => {
@@ -33,7 +39,15 @@ const ActionResultCard = ({ actionResult, onSendMessage, onApprove, onEdit, onRe
 
   const isWeeklyPrep = actionResult.type === 'weekly_prep';
   const isLessonReview = actionResult.type === 'lesson_review';
-  const isLessonFollowUpPrompt = actionResult.type === 'lesson_followup_prompt';
+  const isFollowUpPrompt =
+    actionResult.type === 'lesson_followup_prompt' ||
+    actionResult.type === 'quiz_followup_prompt' ||
+    actionResult.type === 'flashcards_followup_prompt' ||
+    actionResult.type === 'sub_plan_followup_prompt' ||
+    actionResult.type === 'iep_followup_prompt';
+  const isRedirect =
+    actionResult.type === 'audio' ||
+    actionResult.type === 'communications';
   const hasPromptOptions = Array.isArray(actionResult?.content?.options);
   const config = TYPE_CONFIG[actionResult.type] || TYPE_CONFIG.lesson;
   const TypeIcon = config.icon;
@@ -108,7 +122,7 @@ const ActionResultCard = ({ actionResult, onSendMessage, onApprove, onEdit, onRe
             <Calendar className="w-3.5 h-3.5" />
             {t('agent.chat.takeMeToCalendar', 'Take me to calendar')}
           </button>
-        ) : (isLessonReview || isLessonFollowUpPrompt) ? null : (
+        ) : (isLessonReview || isFollowUpPrompt || isRedirect) ? null : (
           <>
             <button
               onClick={() => onApprove?.(actionResult)}

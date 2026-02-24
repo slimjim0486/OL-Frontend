@@ -207,6 +207,57 @@ function buildLessonPrefillState(actionResult, sessionMessages) {
   };
 }
 
+function buildQuizPrefillState(actionResult, sessionMessages) {
+  const content =
+    actionResult?.content && typeof actionResult.content === 'object' && !Array.isArray(actionResult.content)
+      ? actionResult.content
+      : {};
+
+  const prefillData = {};
+  if (content.topic) prefillData.topic = String(content.topic);
+  if (content.subject) prefillData.subject = String(content.subject);
+  if (content.gradeLevel) prefillData.gradeLevel = String(content.gradeLevel);
+  if (content.questionCount) prefillData.questionCount = Number(content.questionCount);
+  if (content.difficulty) prefillData.difficulty = String(content.difficulty);
+  if (Array.isArray(content.questionTypes) && content.questionTypes.length > 0) {
+    prefillData.questionTypes = content.questionTypes.map((t) => String(t || '')).filter(Boolean);
+  }
+
+  const prefillPrompt = buildConversationPrefillPrompt(sessionMessages);
+
+  return {
+    fromAgentChat: true,
+    quizPrefill: {
+      prefillData,
+      prefillPrompt,
+    },
+  };
+}
+
+function buildFlashcardsPrefillState(actionResult, sessionMessages) {
+  const content =
+    actionResult?.content && typeof actionResult.content === 'object' && !Array.isArray(actionResult.content)
+      ? actionResult.content
+      : {};
+
+  const prefillData = {};
+  if (content.topic) prefillData.topic = String(content.topic);
+  if (content.subject) prefillData.subject = String(content.subject);
+  if (content.gradeLevel) prefillData.gradeLevel = String(content.gradeLevel);
+  if (content.cardCount) prefillData.cardCount = Number(content.cardCount);
+  if (content.includeHints !== undefined) prefillData.includeHints = Boolean(content.includeHints);
+
+  const prefillPrompt = buildConversationPrefillPrompt(sessionMessages);
+
+  return {
+    fromAgentChat: true,
+    flashcardsPrefill: {
+      prefillData,
+      prefillPrompt,
+    },
+  };
+}
+
 function buildSubPlanPrefillState(actionResult, sessionMessages) {
   const content =
     actionResult?.content && typeof actionResult.content === 'object' && !Array.isArray(actionResult.content)
@@ -529,41 +580,40 @@ const AgentChatPage = () => {
       const rawAssistantMessage = data.message || 'Got it!';
       const assistantActionType = data?.actionResult?.type || '';
       const isWeeklyPrepDiscussionPrompt = WEEKLY_PREP_DISCUSSION_PROMPT_TYPES.has(assistantActionType);
-      const isLessonFollowUpPrompt = assistantActionType === 'lesson_followup_prompt';
-      const actionNavigationTarget =
-        assistantActionType === 'weekly_prep'
-          ? 'weekly_prep'
-          : assistantActionType === 'lesson'
-            ? 'lesson'
-            : assistantActionType === 'quiz'
-              ? 'quiz'
-              : assistantActionType === 'flashcards'
-                ? 'flashcards'
-                : assistantActionType === 'iep'
-                  ? 'iep'
-                  : assistantActionType === 'sub_plan'
-                    ? 'sub_plan'
-                    : null;
+      const isFollowUpPrompt =
+        assistantActionType === 'lesson_followup_prompt' ||
+        assistantActionType === 'quiz_followup_prompt' ||
+        assistantActionType === 'flashcards_followup_prompt' ||
+        assistantActionType === 'sub_plan_followup_prompt' ||
+        assistantActionType === 'iep_followup_prompt';
+      const ACTION_NAV_MAP = {
+        weekly_prep: 'weekly_prep',
+        lesson: 'lesson',
+        quiz: 'quiz',
+        flashcards: 'flashcards',
+        iep: 'iep',
+        sub_plan: 'sub_plan',
+        audio: 'audio',
+        communications: 'communications',
+      };
+      const actionNavigationTarget = ACTION_NAV_MAP[assistantActionType] || null;
       const resolvedNavigationTarget =
         directNavigationTarget === 'weekly_prep'
           ? (isWeeklyPrepDiscussionPrompt ? actionNavigationTarget : 'weekly_prep')
-          : isLessonFollowUpPrompt
+          : isFollowUpPrompt
             ? null
             : (directNavigationTarget || actionNavigationTarget);
-      const forcedAssistantMessage =
-        resolvedNavigationTarget === 'weekly_prep'
-          ? t('agent.chat.calendarRedirecting', 'Opening your calendar now.')
-          : resolvedNavigationTarget === 'lesson'
-            ? t('agent.chat.lessonRedirecting', 'Opening your lesson now.')
-          : resolvedNavigationTarget === 'quiz'
-            ? t('agent.chat.quizRedirecting', 'Opening your quiz now.')
-            : resolvedNavigationTarget === 'flashcards'
-              ? t('agent.chat.flashcardsRedirecting', 'Opening your flashcards now.')
-              : resolvedNavigationTarget === 'iep'
-                ? t('agent.chat.iepRedirecting', 'Opening your IEP goals now.')
-                : resolvedNavigationTarget === 'sub_plan'
-                  ? t('agent.chat.subPlanRedirecting', 'Opening your sub plans now.')
-              : null;
+      const REDIRECT_MESSAGES = {
+        weekly_prep: t('agent.chat.calendarRedirecting', 'Opening your calendar now.'),
+        lesson: t('agent.chat.lessonRedirecting', 'Opening your lesson now.'),
+        quiz: t('agent.chat.quizRedirecting', 'Opening your quiz now.'),
+        flashcards: t('agent.chat.flashcardsRedirecting', 'Opening your flashcards now.'),
+        iep: t('agent.chat.iepRedirecting', 'Opening your IEP goals now.'),
+        sub_plan: t('agent.chat.subPlanRedirecting', 'Opening your sub plans now.'),
+        audio: t('agent.chat.audioRedirecting', 'Opening Audio Updates now.'),
+        communications: t('agent.chat.communicationsRedirecting', 'Opening Communications now.'),
+      };
+      const forcedAssistantMessage = REDIRECT_MESSAGES[resolvedNavigationTarget] || null;
       const assistantMsg = {
         id: data.messageId || `assistant-${Date.now()}`,
         role: 'assistant',
@@ -595,6 +645,11 @@ const AgentChatPage = () => {
         void handleTakeToIep(assistantMsg.actionResult || null);
       } else if (resolvedNavigationTarget === 'sub_plan') {
         void handleTakeToSubPlan(assistantMsg.actionResult || null);
+      } else if (resolvedNavigationTarget === 'audio') {
+        navigate(buildPath('/teacher/audio-updates'));
+      } else if (resolvedNavigationTarget === 'communications') {
+        const tab = assistantMsg.actionResult?.content?.tab;
+        navigate(buildPath('/teacher/communications'), tab ? { state: { tab } } : undefined);
       }
 
       // Update sidebar list immediately (loadSessions will also refresh from server)
@@ -739,8 +794,10 @@ const AgentChatPage = () => {
       navigate(buildPath(`/teacher/quiz/${quizId}`));
       return;
     }
-    navigate(buildPath('/teacher/quiz'));
-  }, [navigate, buildPath]);
+    navigate(buildPath('/teacher/generate/quiz'), {
+      state: buildQuizPrefillState(actionResult, session?.messages),
+    });
+  }, [navigate, buildPath, session?.messages]);
 
   const handleTakeToLesson = useCallback((actionResult) => {
     const lessonId = actionResult?.type === 'lesson'
@@ -763,8 +820,10 @@ const AgentChatPage = () => {
       navigate(buildPath(`/teacher/flashcards/${flashcardId}`));
       return;
     }
-    navigate(buildPath('/teacher/flashcards'));
-  }, [navigate, buildPath]);
+    navigate(buildPath('/teacher/generate/flashcards'), {
+      state: buildFlashcardsPrefillState(actionResult, session?.messages),
+    });
+  }, [navigate, buildPath, session?.messages]);
 
   const handleTakeToIep = useCallback((actionResult) => {
     const iepId = actionResult?.type === 'iep'

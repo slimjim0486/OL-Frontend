@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
@@ -135,8 +135,28 @@ const FlashcardPreview = ({ card, index, showBack, onFlip }) => {
   );
 };
 
+function buildFlashcardsAgentPrefill(state) {
+  const prefillPayload =
+    state?.flashcardsPrefill && typeof state.flashcardsPrefill === 'object' ? state.flashcardsPrefill : null;
+  if (!prefillPayload) return {};
+  const prefillData =
+    prefillPayload?.prefillData && typeof prefillPayload.prefillData === 'object'
+      ? prefillPayload.prefillData
+      : {};
+  const prefillPrompt = String(prefillPayload?.prefillPrompt || '').trim();
+
+  return {
+    topic: String(prefillData.topic || '').trim(),
+    gradeLevel: String(prefillData.gradeLevel || '').trim(),
+    cardCount: prefillData.cardCount ? Number(prefillData.cardCount) : undefined,
+    includeHints: prefillData.includeHints,
+    additionalContext: prefillPrompt,
+  };
+}
+
 const GenerateFlashcardsPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { buildPath } = useLocalizedPath();
   const { teacher, quota, refreshQuota } = useTeacherAuth();
   const fileInputRef = useRef(null);
@@ -194,6 +214,29 @@ const GenerateFlashcardsPage = () => {
   useEffect(() => {
     loadExistingLessons();
   }, []);
+
+  // Apply prefill from agent chat navigation
+  useEffect(() => {
+    const state = location.state;
+    if (!state?.fromAgentChat) return;
+
+    const prefill = buildFlashcardsAgentPrefill(state);
+    if (!prefill.topic && !prefill.gradeLevel && !prefill.additionalContext) return;
+
+    if (prefill.topic) {
+      setContent(prefill.topic);
+      setInputMode('text');
+    }
+    setFlashcardConfig((prev) => ({
+      ...prev,
+      ...(prefill.gradeLevel ? { gradeLevel: prefill.gradeLevel } : {}),
+      ...(prefill.cardCount ? { cardCount: prefill.cardCount } : {}),
+      ...(prefill.includeHints !== undefined ? { includeHints: prefill.includeHints } : {}),
+    }));
+
+    // Clear location state to prevent re-applying on navigation
+    navigate(location.pathname, { replace: true, state: {} });
+  }, [location.state, location.pathname, navigate]);
 
   const loadExistingLessons = async () => {
     try {

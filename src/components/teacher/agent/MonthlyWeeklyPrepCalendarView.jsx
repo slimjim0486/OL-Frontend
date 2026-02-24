@@ -98,7 +98,7 @@ const MonthlyWeeklyPrepCalendarView = ({
         <div className="min-w-0">
           <div className="text-sm font-semibold text-teacher-ink">Monthly View</div>
           <div className="text-xs text-teacher-ink/45 mt-0.5">
-            Click a week to open its plan (or generate it).
+            Click a week to review its plan.
           </div>
         </div>
 
@@ -139,86 +139,94 @@ const MonthlyWeeklyPrepCalendarView = ({
       </div>
 
       <div className="divide-y divide-teacher-ink/6">
-        {weeks.map((weekStart) => {
-          const weekKey = ymdUTC(weekStart);
-          const prep = prepByWeekStartKey.get(weekKey) || null;
-          const days = [0, 1, 2, 3, 4].map((i) => addDaysUTC(weekStart, i));
-          const weekHasToday = days.some((d) => ymdUTC(d) === todayKey);
-          const isRowBusy = Boolean(busyWeekKey && busyWeekKey === weekKey);
+        {/* Only render weeks that have a generated prep */}
+        {weeks.filter((weekStart) => prepByWeekStartKey.has(ymdUTC(weekStart))).length === 0 ? (
+          <div className="px-5 py-12 text-center">
+            <div className="text-sm text-teacher-ink/40 font-medium">
+              No weekly preps in {formatMonthLabelUTC(viewMonth)}
+            </div>
+            <div className="text-xs text-teacher-ink/30 mt-1">
+              Click "Plan My Week" to generate your first prep.
+            </div>
+          </div>
+        ) : (
+          weeks
+            .filter((weekStart) => prepByWeekStartKey.has(ymdUTC(weekStart)))
+            .map((weekStart) => {
+              const weekKey = ymdUTC(weekStart);
+              const prep = prepByWeekStartKey.get(weekKey);
+              const days = [0, 1, 2, 3, 4].map((i) => addDaysUTC(weekStart, i));
+              const weekHasToday = days.some((d) => ymdUTC(d) === todayKey);
+              const isRowBusy = Boolean(busyWeekKey && busyWeekKey === weekKey);
 
-          const friday = days[4];
-          const rangeLabel = `${formatDayLabelUTC(weekStart)} - ${formatDayLabelUTC(friday)}`;
+              const friday = days[4];
+              const rangeLabel = `${formatDayLabelUTC(weekStart)} - ${formatDayLabelUTC(friday)}`;
 
-          return (
-            <motion.button
-              key={weekKey}
-              type="button"
-              onClick={() => onWeekClick?.({ weekStartDate: weekStart, weekKey, prep })}
-              disabled={isBusy}
-              whileHover={{ scale: 1.003 }}
-              whileTap={{ scale: 0.995 }}
-              className={`w-full text-left px-4 sm:px-5 py-4 transition-colors ${
-                weekHasToday ? 'bg-teacher-sage/[0.06]' : 'bg-white hover:bg-teacher-ink/[0.02]'
-              } disabled:opacity-60`}
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <div className="text-sm font-semibold text-teacher-ink truncate">
-                      {prep?.weekLabel || `Week of ${formatDayLabelUTC(weekStart)}`}
+              return (
+                <motion.button
+                  key={weekKey}
+                  type="button"
+                  onClick={() => onWeekClick?.({ weekStartDate: weekStart, weekKey, prep })}
+                  disabled={isBusy}
+                  whileHover={{ scale: 1.003 }}
+                  whileTap={{ scale: 0.995 }}
+                  className={`w-full text-left px-4 sm:px-5 py-4 transition-colors ${
+                    weekHasToday ? 'bg-teacher-sage/[0.06]' : 'bg-white hover:bg-teacher-ink/[0.02]'
+                  } disabled:opacity-60`}
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <div className="text-sm font-semibold text-teacher-ink truncate">
+                          {prep.weekLabel || `Week of ${formatDayLabelUTC(weekStart)}`}
+                        </div>
+                        {weekHasToday && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-teacher-sage/15 text-teacher-sage border border-teacher-sage/20">
+                            Current
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs text-teacher-ink/45 mt-0.5">{rangeLabel}</div>
+
+                      <div className="mt-3 flex items-center gap-2 flex-wrap">
+                        {days.map((d) => {
+                          const inMonth = d.getUTCMonth() === viewMonth.getUTCMonth();
+                          return (
+                            <span
+                              key={ymdUTC(d)}
+                              className={`inline-flex items-center justify-center w-9 h-8 rounded-lg border text-xs font-semibold ${
+                                inMonth
+                                  ? 'bg-white border-teacher-ink/10 text-teacher-ink/70'
+                                  : 'bg-teacher-cream/30 border-teacher-ink/5 text-teacher-ink/30'
+                              }`}
+                            >
+                              {d.getUTCDate()}
+                            </span>
+                          );
+                        })}
+                      </div>
                     </div>
-                    {weekHasToday && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-teacher-sage/15 text-teacher-sage border border-teacher-sage/20">
-                        Current
+
+                    <div className="flex flex-col items-end gap-2">
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
+                          STATUS_STYLES[prep.status] || 'bg-gray-50 border-gray-200 text-gray-700'
+                        }`}
+                      >
+                        {isRowBusy ? 'Opening...' : prep.status}
                       </span>
-                    )}
-                  </div>
-                  <div className="text-xs text-teacher-ink/45 mt-0.5">{rangeLabel}</div>
 
-                  <div className="mt-3 flex items-center gap-2 flex-wrap">
-                    {days.map((d) => {
-                      const inMonth = d.getUTCMonth() === viewMonth.getUTCMonth();
-                      return (
-                        <span
-                          key={ymdUTC(d)}
-                          className={`inline-flex items-center justify-center w-9 h-8 rounded-lg border text-xs font-semibold ${
-                            inMonth
-                              ? 'bg-white border-teacher-ink/10 text-teacher-ink/70'
-                              : 'bg-teacher-cream/30 border-teacher-ink/5 text-teacher-ink/30'
-                          }`}
-                        >
-                          {d.getUTCDate()}
+                      {prep.totalMaterials > 0 && (
+                        <span className="text-[11px] text-teacher-ink/35">
+                          {prep.generatedCount}/{prep.totalMaterials} materials
                         </span>
-                      );
-                    })}
+                      )}
+                    </div>
                   </div>
-                </div>
-
-                <div className="flex flex-col items-end gap-2">
-                  {prep ? (
-                    <span
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
-                        STATUS_STYLES[prep.status] || 'bg-gray-50 border-gray-200 text-gray-700'
-                      }`}
-                    >
-                      {isRowBusy ? 'Opening...' : prep.status}
-                    </span>
-                  ) : (
-                    <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-white border-teacher-ink/10 text-teacher-ink/45">
-                      {isRowBusy ? 'Generating...' : 'Generate'}
-                    </span>
-                  )}
-
-                  {prep?.totalMaterials > 0 && (
-                    <span className="text-[11px] text-teacher-ink/35">
-                      {prep.generatedCount}/{prep.totalMaterials} materials
-                    </span>
-                  )}
-                </div>
-              </div>
-            </motion.button>
-          );
-        })}
+                </motion.button>
+              );
+            })
+        )}
       </div>
     </div>
   );

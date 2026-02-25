@@ -21,6 +21,8 @@ import {
   ChevronRight,
   FolderOpen,
   Sparkles,
+  Target,
+  ClipboardList,
 } from 'lucide-react';
 
 // Content type configurations with teacher design system colors
@@ -66,6 +68,20 @@ const CONTENT_TYPES = {
     color: 'teacher-coral',
     bgClass: 'bg-teacher-coral/10',
     textClass: 'text-teacher-coral',
+  },
+  IEP_GOALS: {
+    label: 'IEP Goals',
+    icon: Target,
+    color: 'teacher-plum',
+    bgClass: 'bg-teacher-plum/10',
+    textClass: 'text-teacher-plum',
+  },
+  SUB_PLAN: {
+    label: 'Sub Plan',
+    icon: ClipboardList,
+    color: 'teacher-terracotta',
+    bgClass: 'bg-teacher-terracotta/10',
+    textClass: 'text-teacher-terracotta',
   },
 };
 
@@ -253,6 +269,20 @@ const ContentListPage = () => {
           createUrl: buildPath('/teacher/content/create'),
           createLabel: t('content.pages.studyGuides.createLabel'),
         };
+      case 'IEP_GOALS':
+        return {
+          title: 'IEP Goals',
+          subtitle: 'AI-generated SMART goals and accommodations',
+          createUrl: buildPath('/teacher/iep-goals'),
+          createLabel: 'Create IEP Goals',
+        };
+      case 'SUB_PLAN':
+        return {
+          title: 'Substitute Plans',
+          subtitle: 'Detailed plans for substitute teachers',
+          createUrl: buildPath('/teacher/sub-plans'),
+          createLabel: 'Create Sub Plan',
+        };
       default:
         return {
           title: t('content.title'),
@@ -340,6 +370,36 @@ const ContentListPage = () => {
           <p className="text-xl sm:text-2xl font-bold text-teacher-gold">{stats?.byType?.FLASHCARD_DECK || 0}</p>
           <p className="text-xs sm:text-sm text-teacher-inkLight">{t('content.filter.flashcards')}</p>
         </button>
+
+        {(stats?.byType?.IEP_GOALS > 0 || filters.contentType === 'IEP_GOALS') && (
+          <button
+            onClick={() => handleFilterChange('contentType', 'IEP_GOALS')}
+            className={`teacher-stat-card text-left cursor-pointer transition-all hover:shadow-teacher-lg hover:border-teacher-chalk/30 ${
+              filters.contentType === 'IEP_GOALS' ? 'ring-2 ring-teacher-plum ring-offset-2' : ''
+            }`}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <Target className="w-5 h-5 sm:w-6 sm:h-6 text-teacher-plum" />
+            </div>
+            <p className="text-xl sm:text-2xl font-bold text-teacher-plum">{stats?.byType?.IEP_GOALS || 0}</p>
+            <p className="text-xs sm:text-sm text-teacher-inkLight">IEP Goals</p>
+          </button>
+        )}
+
+        {(stats?.byType?.SUB_PLAN > 0 || filters.contentType === 'SUB_PLAN') && (
+          <button
+            onClick={() => handleFilterChange('contentType', 'SUB_PLAN')}
+            className={`teacher-stat-card text-left cursor-pointer transition-all hover:shadow-teacher-lg hover:border-teacher-chalk/30 ${
+              filters.contentType === 'SUB_PLAN' ? 'ring-2 ring-teacher-terracotta ring-offset-2' : ''
+            }`}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <ClipboardList className="w-5 h-5 sm:w-6 sm:h-6 text-teacher-terracotta" />
+            </div>
+            <p className="text-xl sm:text-2xl font-bold text-teacher-terracotta">{stats?.byType?.SUB_PLAN || 0}</p>
+            <p className="text-xs sm:text-sm text-teacher-inkLight">Sub Plans</p>
+          </button>
+        )}
       </motion.div>
 
       {/* Filters */}
@@ -472,12 +532,16 @@ const ContentListPage = () => {
             const typeConfig = CONTENT_TYPES[item.contentType] || CONTENT_TYPES.LESSON;
             const statusConfig = STATUS_BADGES[item.status] || STATUS_BADGES.DRAFT;
             const Icon = typeConfig.icon;
-            // Route flashcard decks and quizzes to dedicated view pages
+            // Route to dedicated view pages per content type
             const viewPath = item.contentType === 'FLASHCARD_DECK'
               ? buildPath(`/teacher/flashcards/${item.id}`)
               : item.contentType === 'QUIZ'
                 ? buildPath(`/teacher/quiz/${item.id}`)
-                : buildPath(`/teacher/content/${item.id}`);
+                : item.contentType === 'IEP_GOALS'
+                  ? buildPath(`/teacher/iep-goals?session=${item.id}`)
+                  : item.contentType === 'SUB_PLAN'
+                    ? buildPath(`/teacher/sub-plans?id=${item.id}`)
+                    : buildPath(`/teacher/content/${item.id}`);
 
             return (
               <motion.div
@@ -519,12 +583,13 @@ const ContentListPage = () => {
                   )}
 
                   <div className="flex items-center justify-between text-[10px] sm:text-xs text-teacher-inkLight/70">
-                    <span className={`font-medium ${typeConfig.textClass}`}>{t(`content.types.${item.contentType}`)}</span>
+                    <span className={`font-medium ${typeConfig.textClass}`}>{typeConfig.label}</span>
                     <span>{t('content.updated', { date: formatDate(item.updatedAt) })}</span>
                   </div>
                 </Link>
 
-                {/* Actions */}
+                {/* Actions - hide duplicate/delete for virtual types (IEP, Sub Plan) */}
+                {!item._virtualSource && (
                 <div className="border-t border-teacher-ink/5 px-4 sm:px-6 py-2 sm:py-3 flex items-center justify-end gap-1 sm:gap-2">
                   <button
                     onClick={(e) => {
@@ -547,6 +612,7 @@ const ContentListPage = () => {
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
+                )}
               </motion.div>
             );
           })}

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { teacherAPI, teacherTokenManager, setSessionExpiredCallback } from '../services/api/teacherAPI';
+import { storeAPI } from '../services/api/storeAPI';
 
 // Create context
 const TeacherAuthContext = createContext(null);
@@ -13,6 +14,7 @@ export function TeacherAuthProvider({ children }) {
   const [isInitialized, setIsInitialized] = useState(false);
   const [error, setError] = useState(null);
   const [sessionExpired, setSessionExpired] = useState(false);
+  const [packages, setPackages] = useState([]);
 
   // Load auth state on mount
   useEffect(() => {
@@ -311,6 +313,17 @@ export function TeacherAuthProvider({ children }) {
     }
   }, []);
 
+  // Refresh packages
+  const refreshPackages = useCallback(async () => {
+    try {
+      const res = await storeAPI.getMyPackages({ limit: 100 });
+      const data = res?.data ?? res;
+      setPackages(data.packages || []);
+    } catch (err) {
+      console.warn('Failed to fetch packages:', err);
+    }
+  }, []);
+
   // Update profile
   const updateProfile = useCallback(async (data) => {
     const response = await teacherAPI.updateProfile(data);
@@ -350,6 +363,25 @@ export function TeacherAuthProvider({ children }) {
     };
   }, [teacher]);
 
+  // Package info derived from packages state
+  const packageInfo = useMemo(() => {
+    if (!packages.length) return { hasAnyPackage: false, ownedPackageIds: [], activeRecurringIds: [] };
+    return {
+      hasAnyPackage: packages.length > 0,
+      ownedPackageIds: packages.map(p => p.id),
+      activeRecurringIds: packages
+        .filter(p => p.packageCategory === 'WEEKLY_BOX' && !['CANCELLED', 'REFUNDED'].includes(p.status))
+        .map(p => p.id),
+    };
+  }, [packages]);
+
+  // Fetch packages after auth is ready
+  useEffect(() => {
+    if (isAuthenticated && isInitialized) {
+      refreshPackages();
+    }
+  }, [isAuthenticated, isInitialized, refreshPackages]);
+
   // Context value
   const value = useMemo(() => ({
     // State
@@ -365,6 +397,8 @@ export function TeacherAuthProvider({ children }) {
     needsEmailVerification,
     isReady,
     subscriptionInfo,
+    packageInfo,
+    packages,
 
     // Auth actions
     signUp,
@@ -380,6 +414,9 @@ export function TeacherAuthProvider({ children }) {
     // Quota actions
     refreshQuota,
 
+    // Package actions
+    refreshPackages,
+
     // Session management
     handleSessionExpired,
     clearSessionExpired,
@@ -394,6 +431,8 @@ export function TeacherAuthProvider({ children }) {
     needsEmailVerification,
     isReady,
     subscriptionInfo,
+    packageInfo,
+    packages,
     signUp,
     signIn,
     googleSignIn,
@@ -404,6 +443,7 @@ export function TeacherAuthProvider({ children }) {
     refreshAuth,
     updateProfile,
     refreshQuota,
+    refreshPackages,
     handleSessionExpired,
     clearSessionExpired,
   ]);

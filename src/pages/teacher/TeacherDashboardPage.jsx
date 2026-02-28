@@ -28,6 +28,7 @@ import TeacherLayout from '../../components/teacher/TeacherLayout';
 import TeacherTutorial from '../../components/teacher/TeacherTutorial';
 import { useTeacherFirstTimeExperience } from '../../hooks/useTeacherFirstTimeExperience';
 import ClassicDashboardContent from './ClassicDashboardContent';
+import { TEACHER_AGENT_ENABLED } from '../../constants/featureFlags';
 
 // Feature flag for bento dashboard - default to true for new experience
 const USE_BENTO_DASHBOARD = true;
@@ -58,6 +59,11 @@ const TeacherDashboardPage = () => {
   // Check if teacher has completed agent onboarding
   const [showAgentDashboard, setShowAgentDashboard] = useState(false);
   useEffect(() => {
+    if (!TEACHER_AGENT_ENABLED) {
+      setShowAgentDashboard(false);
+      return;
+    }
+
     const checkAgent = async () => {
       try {
         const res = await agentAPI.getAgent();
@@ -83,7 +89,7 @@ const TeacherDashboardPage = () => {
   };
 
   // Render Agent Dashboard (feature flagged)
-  if (showAgentDashboard) {
+  if (TEACHER_AGENT_ENABLED && showAgentDashboard) {
     return (
       <TeacherLayoutBento>
         <AgentDashboard teacher={teacher} />

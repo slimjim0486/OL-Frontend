@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, X, Zap } from 'lucide-react';
+import { ArrowRight, X, Package } from 'lucide-react';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 /**
@@ -99,7 +99,7 @@ const TeacherMobileStickyCTA = () => {
 
             {/* Content */}
             <Link
-              to={buildPath('/teacher/signup')}
+              to={buildPath('/teacher/store')}
               className="flex items-center gap-3"
             >
               {/* Animated icon */}
@@ -108,22 +108,22 @@ const TeacherMobileStickyCTA = () => {
                 transition={{ duration: 2, repeat: Infinity }}
                 className="flex-shrink-0 w-10 h-10 bg-teacher-gold rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] flex items-center justify-center"
               >
-                <Zap className="w-5 h-5 text-teacher-ink" />
+                <Package className="w-5 h-5 text-teacher-ink" />
               </motion.div>
 
               {/* Text */}
               <div className="flex-1 min-w-0">
                 <p className="text-teacher-ink font-black text-sm leading-tight">
-                  {t('landing.mobileCta.headline', 'Meet your AI co-teacher')}
+                  {t('landing.mobileCta.headline', 'AI teaching resources')}
                 </p>
                 <p className="text-teacher-inkLight text-xs">
-                  {t('landing.mobileCta.subheadline', 'Free to use • No credit card')}
+                  {t('landing.mobileCta.subheadline', 'Starting at $29 • Personalized')}
                 </p>
               </div>
 
               {/* CTA Button */}
-              <div className="flex-shrink-0 bg-teacher-chalk text-white font-bold text-sm px-4 py-2.5 rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] flex items-center gap-1.5">
-                <span>{t('landing.mobileCta.ctaButton', 'Try Free')}</span>
+              <div className="flex-shrink-0 bg-gradient-to-r from-teacher-gold to-teacher-goldLight text-teacher-ink font-bold text-sm px-4 py-2.5 rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] flex items-center gap-1.5">
+                <span>{t('landing.mobileCta.ctaButton', 'Browse')}</span>
                 <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </div>
             </Link>

@@ -232,7 +232,7 @@ function getErrorMessageForStatus(status, serverMessage) {
     case 429:
       return 'Too many requests. Please wait a moment and try again.';
     case 500:
-      return 'Server error. Our team has been notified. Please try again in a few minutes.';
+      return serverMessage || 'Server error. Our team has been notified. Please try again in a few minutes.';
     case 502:
     case 503:
     case 504:

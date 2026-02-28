@@ -9,6 +9,7 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import teacherAPI from '../../services/api/teacherAPI';
+import { TEACHER_DEFAULT_AUTH_PATH } from '../../constants/featureFlags';
 
 // This must match what we use when initiating the OAuth flow
 const getRedirectUri = () => {
@@ -54,9 +55,9 @@ export default function GoogleAuthCallbackPage() {
           setStatus('success');
           // Refresh auth context to pick up the new tokens
           await refreshAuth();
-          // Redirect to dashboard after a brief delay
+          // Redirect after a brief delay.
           setTimeout(() => {
-            navigate(buildPath('/teacher/agent/chat'), { replace: true });
+            navigate(buildPath(TEACHER_DEFAULT_AUTH_PATH), { replace: true });
           }, 1500);
         } else {
           throw new Error(response.error || 'Sign-in failed');
@@ -69,7 +70,7 @@ export default function GoogleAuthCallbackPage() {
     };
 
     handleCallback();
-  }, [searchParams, navigate, refreshAuth]);
+  }, [searchParams, navigate, refreshAuth, buildPath]);
 
   const handleRetry = () => {
     navigate(buildPath('/teacher/login'), { replace: true });

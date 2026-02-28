@@ -45,7 +45,7 @@ const AgentSetupPage = () => {
   }, [navigate, buildPath]);
 
   const handleComplete = () => {
-    navigate(buildPath('/teacher/agent/chat'), { replace: true });
+    navigate(buildPath('/teacher/store'), { replace: true });
   };
 
   if (checkingStatus) {

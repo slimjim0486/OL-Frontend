@@ -7,6 +7,7 @@ import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import AgentSettingsPanel from '../../components/teacher/agent/AgentSettingsPanel';
+import { TEACHER_AGENT_ENABLED } from '../../constants/featureFlags';
 import {
   ArrowLeft,
   User,
@@ -66,6 +67,12 @@ const TeacherSettingsPage = () => {
 
   // Active tab
   const [activeTab, setActiveTab] = useState('profile');
+
+  useEffect(() => {
+    if (!TEACHER_AGENT_ENABLED && activeTab === 'assistant') {
+      setActiveTab('profile');
+    }
+  }, [activeTab]);
 
   // Profile form state
   const [profileForm, setProfileForm] = useState({
@@ -299,7 +306,7 @@ const TeacherSettingsPage = () => {
   const tabs = [
     { id: 'profile', labelKey: 'profile', icon: User },
     { id: 'referral', labelKey: 'referral', icon: Gift },
-    { id: 'assistant', labelKey: 'assistant', icon: Bot },
+    ...(TEACHER_AGENT_ENABLED ? [{ id: 'assistant', labelKey: 'assistant', icon: Bot }] : []),
     { id: 'security', labelKey: 'security', icon: Lock },
     { id: 'notifications', labelKey: 'notifications', icon: Bell },
     { id: 'account', labelKey: 'account', icon: Shield },
@@ -643,7 +650,7 @@ const TeacherSettingsPage = () => {
           )}
 
           {/* AI Assistant Tab */}
-          {activeTab === 'assistant' && (
+          {TEACHER_AGENT_ENABLED && activeTab === 'assistant' && (
             <motion.div
               key="assistant"
               initial={{ opacity: 0, y: 10 }}

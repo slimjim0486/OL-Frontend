@@ -101,6 +101,67 @@ export const agentAPI = {
   updateReview: (id, data) => teacherAPI.patch(`/agent/reviews/${id}`, data),
   deleteReview: (id) => teacherAPI.delete(`/agent/reviews/${id}`),
 
+  // Voice Dictation
+  getVoiceConfig: () => teacherAPI.get('/voice/config'),
+
+  /**
+   * Create a voice session — returns an ephemeral client secret for WebRTC
+   * @returns {Promise<{clientSecret: string, expiresAt: number}>}
+   */
+  createVoiceSession: async () => {
+    const token = teacherTokenManager.getAccessToken();
+    const response = await fetch(`${API_BASE_URL}/api/teacher/voice/session`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      credentials: 'include',
+    });
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      const err = new Error(errData?.error || errData?.message || 'Voice session failed');
+      err.status = response.status;
+      if (typeof errData?.code === 'string') {
+        err.code = errData.code;
+      }
+      throw err;
+    }
+    const json = await response.json();
+    return json.data;
+  },
+
+  /**
+   * Batch fallback transcription
+   * @param {Blob} audioBlob
+   * @param {string} mimeType
+   * @returns {Promise<{text, confidence, durationMs}>}
+   */
+  transcribeVoiceBatch: async (audioBlob, mimeType) => {
+    const token = teacherTokenManager.getAccessToken();
+    const formData = new FormData();
+    const ext = mimeType.includes('webm') ? 'webm' : mimeType.includes('mp4') ? 'm4a' : 'wav';
+    formData.append('audio', audioBlob, `recording.${ext}`);
+    formData.append('language', 'en');
+
+    const response = await fetch(`${API_BASE_URL}/api/teacher/voice/transcribe`, {
+      method: 'POST',
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      credentials: 'include',
+      body: formData,
+    });
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      const err = new Error(errData?.error || 'Transcription failed');
+      err.status = response.status;
+      throw err;
+    }
+    const json = await response.json();
+    return json.data;
+  },
+
   /**
    * Download year-end handover package as PDF for a YEARLY review
    * Returns: { blob, filename }

@@ -2,6 +2,7 @@ import { createBrowserRouter, RouterProvider, Navigate, Outlet, ScrollRestoratio
 import { useEffect, useState, Suspense, lazy } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isNativeApp } from './utils/platform';
+import { TEACHER_AGENT_ENABLED, TEACHER_DEFAULT_ONBOARDING_PATH } from './constants/featureFlags';
 import { LessonProvider } from './context/LessonContext';
 import { GamificationProvider } from './context/GamificationContext';
 import { FlashcardProvider } from './context/FlashcardContext';
@@ -165,6 +166,13 @@ const SamplePreviewPage = lazyWithRetry(() => import(/* webpackChunkName: "teach
 const DownloadsPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-settings" */ './pages/teacher/DownloadsPage'));
 const DownloadNotificationDemo = lazyWithRetry(() => import(/* webpackChunkName: "teacher-demo" */ './components/teacher/downloads/DownloadNotificationDemo'));
 
+// DTC Store Pages
+const StorePage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-store" */ './pages/teacher/StorePage'));
+const PackageDetailPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-store" */ './pages/teacher/PackageDetailPage'));
+const StoreCheckoutSuccessPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-store" */ './pages/teacher/StoreCheckoutSuccessPage'));
+const MyPackagesPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-store" */ './pages/teacher/MyPackagesPage'));
+const PackageReviewPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-store" */ './pages/teacher/PackageReviewPage'));
+
 // Admin Pages
 const AdminLoginPage = lazyWithRetry(() => import(/* webpackChunkName: "admin" */ './pages/admin/AdminLoginPage'));
 const AnalyticsDashboard = lazyWithRetry(() => import(/* webpackChunkName: "admin" */ './pages/admin/AnalyticsDashboard'));
@@ -324,7 +332,7 @@ function TeacherOnboardingRedirect() {
             targetLang = 'en';
         }
 
-        navigate(`/${targetLang}/teacher/agent/setup${location.search}${location.hash}`, { replace: true });
+        navigate(`/${targetLang}${TEACHER_DEFAULT_ONBOARDING_PATH}${location.search}${location.hash}`, { replace: true });
     }, [navigate, location, i18n]);
 
     return null;
@@ -519,15 +527,15 @@ const teacherRoutes = [
     { path: 'verify-email', element: <TeacherEmailVerificationPage /> },
     { path: 'verify-email-link', element: <TeacherVerifyEmailLinkPage /> },
 
-    // Agent-first: /teacher/dashboard redirects to /teacher/agent/chat
+    // Default post-auth route
     {
         path: 'dashboard',
-        element: <Navigate to="../agent/chat" replace />,
+        element: <Navigate to={TEACHER_AGENT_ENABLED ? '../agent/chat' : '../store'} replace />,
     },
-    // Legacy alias: /:lang/teacher/onboarding -> teacher agent setup flow
+    // Legacy alias: /:lang/teacher/onboarding -> default onboarding destination
     {
         path: 'onboarding',
-        element: <Navigate to="../agent/setup" replace />,
+        element: <Navigate to={TEACHER_AGENT_ENABLED ? '../agent/setup' : '../store'} replace />,
     },
 
     // Sample content preview
@@ -724,47 +732,73 @@ const teacherRoutes = [
         ),
     },
 
-    // AI Agent
-    {
-        path: 'agent/setup',
-        element: (
-            <ProtectedTeacherRoute>
-                <AgentSetupPage />
-            </ProtectedTeacherRoute>
-        ),
-    },
-    {
-        path: 'agent/chat',
-        element: (
-            <ProtectedTeacherRoute>
-                <AgentChatPage />
-            </ProtectedTeacherRoute>
-        ),
-    },
-    {
-        path: 'agent/chat/:sessionId',
-        element: (
-            <ProtectedTeacherRoute>
-                <AgentChatPage />
-            </ProtectedTeacherRoute>
-        ),
-    },
-    {
-        path: 'agent/weekly-prep',
-        element: (
-            <ProtectedTeacherRoute>
-                <WeeklyPrepPage />
-            </ProtectedTeacherRoute>
-        ),
-    },
-    {
-        path: 'agent/weekly-prep/:id',
-        element: (
-            <ProtectedTeacherRoute>
-                <WeeklyPrepReviewPage />
-            </ProtectedTeacherRoute>
-        ),
-    },
+    ...(TEACHER_AGENT_ENABLED
+        ? [
+            // AI Agent
+            {
+                path: 'agent/setup',
+                element: (
+                    <ProtectedTeacherRoute>
+                        <AgentSetupPage />
+                    </ProtectedTeacherRoute>
+                ),
+            },
+            {
+                path: 'agent/chat',
+                element: (
+                    <ProtectedTeacherRoute>
+                        <AgentChatPage />
+                    </ProtectedTeacherRoute>
+                ),
+            },
+            {
+                path: 'agent/chat/:sessionId',
+                element: (
+                    <ProtectedTeacherRoute>
+                        <AgentChatPage />
+                    </ProtectedTeacherRoute>
+                ),
+            },
+            {
+                path: 'agent/weekly-prep',
+                element: (
+                    <ProtectedTeacherRoute>
+                        <WeeklyPrepPage />
+                    </ProtectedTeacherRoute>
+                ),
+            },
+            {
+                path: 'agent/weekly-prep/:id',
+                element: (
+                    <ProtectedTeacherRoute>
+                        <WeeklyPrepReviewPage />
+                    </ProtectedTeacherRoute>
+                ),
+            },
+            // Standards Coverage Dashboard
+            {
+                path: 'agent/standards',
+                element: (
+                    <ProtectedTeacherRoute>
+                        <StandardsCoveragePage />
+                    </ProtectedTeacherRoute>
+                ),
+            },
+            // Review Summaries
+            {
+                path: 'agent/reviews',
+                element: (
+                    <ProtectedTeacherRoute>
+                        <ReviewSummariesPage />
+                    </ProtectedTeacherRoute>
+                ),
+            },
+        ]
+        : [
+            // Keep URLs valid while agent is hidden.
+            { path: 'agent', element: <Navigate to="../store" replace /> },
+            { path: 'agent/*', element: <Navigate to="../store" replace /> },
+        ]),
 
     // Communications
     {
@@ -772,26 +806,6 @@ const teacherRoutes = [
         element: (
             <ProtectedTeacherRoute>
                 <CommunicationsPage />
-            </ProtectedTeacherRoute>
-        ),
-    },
-
-    // Standards Coverage Dashboard
-    {
-        path: 'agent/standards',
-        element: (
-            <ProtectedTeacherRoute>
-                <StandardsCoveragePage />
-            </ProtectedTeacherRoute>
-        ),
-    },
-
-    // Review Summaries
-    {
-        path: 'agent/reviews',
-        element: (
-            <ProtectedTeacherRoute>
-                <ReviewSummariesPage />
             </ProtectedTeacherRoute>
         ),
     },
@@ -886,12 +900,56 @@ const teacherRoutes = [
         ),
     },
 
-    // Downloads (exported lesson files)
+    // Downloads (exported lesson files — legacy, redirects to My Packages)
     {
         path: 'downloads',
         element: (
             <ProtectedTeacherRoute>
                 <DownloadsPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // DTC Store
+    {
+        path: 'store',
+        element: (
+            <ProtectedTeacherRoute>
+                <StorePage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'store/:packageId',
+        element: (
+            <ProtectedTeacherRoute>
+                <PackageDetailPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'store/success',
+        element: (
+            <ProtectedTeacherRoute>
+                <StoreCheckoutSuccessPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
+    // My Packages
+    {
+        path: 'my-packages',
+        element: (
+            <ProtectedTeacherRoute>
+                <MyPackagesPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'my-packages/:id',
+        element: (
+            <ProtectedTeacherRoute>
+                <PackageReviewPage />
             </ProtectedTeacherRoute>
         ),
     },

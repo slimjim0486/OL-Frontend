@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
+import { TEACHER_DEFAULT_AUTH_PATH } from '../../constants/featureFlags';
 
 /**
  * TeacherVerifyEmailLinkPage
@@ -64,7 +65,7 @@ const TeacherVerifyEmailLinkPage = () => {
 
   const handleGoToDashboard = () => {
     if (isAuthenticated) {
-      navigate(buildPath('/teacher/agent/chat'), { replace: true });
+      navigate(buildPath(TEACHER_DEFAULT_AUTH_PATH), { replace: true });
     } else {
       navigate(buildPath('/teacher/login'), { replace: true });
     }

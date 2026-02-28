@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Menu, X, Sparkles, Users } from 'lucide-react';
+import { Menu, X, Package, Users } from 'lucide-react';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 import LanguageSwitcher from '../../LanguageSwitcher';
 
@@ -30,9 +30,9 @@ const TeacherLandingNav = () => {
   };
 
   const navLinks = [
-    { label: t('landing.nav.features', 'Features'), sectionId: 'features' },
+    { label: t('landing.nav.packages', 'Packages'), sectionId: 'packages' },
     { label: t('landing.nav.howItWorks', 'How It Works'), sectionId: 'how-it-works' },
-    { label: t('landing.nav.pricing', 'Pricing'), sectionId: 'pricing' },
+    { label: t('landing.nav.store', 'Store'), href: buildPath('/teacher/store') },
   ];
 
   return (
@@ -67,15 +67,25 @@ const TeacherLandingNav = () => {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => (
-              <button
-                key={link.sectionId}
-                onClick={() => scrollToSection(link.sectionId)}
-                className="px-4 py-2 text-sm font-semibold text-teacher-ink/70 hover:text-teacher-chalk transition-colors rounded-lg hover:bg-teacher-chalk/5"
-              >
-                {link.label}
-              </button>
-            ))}
+            {navLinks.map((link) =>
+              link.href ? (
+                <Link
+                  key={link.label}
+                  to={link.href}
+                  className="px-4 py-2 text-sm font-semibold text-teacher-ink/70 hover:text-teacher-chalk transition-colors rounded-lg hover:bg-teacher-chalk/5"
+                >
+                  {link.label}
+                </Link>
+              ) : (
+                <button
+                  key={link.sectionId}
+                  onClick={() => scrollToSection(link.sectionId)}
+                  className="px-4 py-2 text-sm font-semibold text-teacher-ink/70 hover:text-teacher-chalk transition-colors rounded-lg hover:bg-teacher-chalk/5"
+                >
+                  {link.label}
+                </button>
+              )
+            )}
             <Link
               to={buildPath('/home')}
               className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-teacher-ink/50 hover:text-teacher-terracotta transition-colors"
@@ -94,13 +104,13 @@ const TeacherLandingNav = () => {
             >
               {t('landing.nav.signIn', 'Sign In')}
             </Link>
-            <Link
-              to={buildPath('/teacher/signup')}
-              className="flex items-center gap-2 px-5 py-2.5 bg-teacher-chalk text-white text-sm font-bold rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] transition-all"
+            <button
+              onClick={() => scrollToSection('packages')}
+              className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-teacher-gold to-teacher-goldLight text-teacher-ink text-sm font-bold rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] transition-all"
             >
-              <Sparkles className="w-4 h-4" />
-              {t('landing.nav.getStarted', 'Get Started')}
-            </Link>
+              <Package className="w-4 h-4" />
+              {t('landing.nav.browsePackages', 'Browse Packages')}
+            </button>
           </div>
 
           {/* Mobile Menu Button */}
@@ -123,15 +133,26 @@ const TeacherLandingNav = () => {
               className="md:hidden mt-2 bg-white/95 backdrop-blur-xl rounded-2xl border-2 border-teacher-ink/10 shadow-teacher-lg p-4"
             >
               <div className="space-y-1">
-                {navLinks.map((link) => (
-                  <button
-                    key={link.sectionId}
-                    onClick={() => scrollToSection(link.sectionId)}
-                    className="w-full text-left px-4 py-3 text-base font-semibold text-teacher-ink hover:bg-teacher-chalk/10 rounded-xl transition-colors"
-                  >
-                    {link.label}
-                  </button>
-                ))}
+                {navLinks.map((link) =>
+                  link.href ? (
+                    <Link
+                      key={link.label}
+                      to={link.href}
+                      className="block w-full text-left px-4 py-3 text-base font-semibold text-teacher-ink hover:bg-teacher-chalk/10 rounded-xl transition-colors"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      {link.label}
+                    </Link>
+                  ) : (
+                    <button
+                      key={link.sectionId}
+                      onClick={() => scrollToSection(link.sectionId)}
+                      className="w-full text-left px-4 py-3 text-base font-semibold text-teacher-ink hover:bg-teacher-chalk/10 rounded-xl transition-colors"
+                    >
+                      {link.label}
+                    </button>
+                  )
+                )}
                 <Link
                   to={buildPath('/home')}
                   className="flex items-center gap-2 w-full px-4 py-3 text-base font-semibold text-teacher-ink/60 hover:bg-teacher-terracotta/10 rounded-xl transition-colors"
@@ -156,13 +177,13 @@ const TeacherLandingNav = () => {
                 >
                   {t('landing.nav.signIn', 'Sign In')}
                 </Link>
-                <Link
-                  to={buildPath('/teacher/signup')}
-                  className="flex items-center justify-center gap-2 w-full px-4 py-3 bg-teacher-chalk text-white text-base font-bold rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
+                <button
+                  onClick={() => scrollToSection('packages')}
+                  className="flex items-center justify-center gap-2 w-full px-4 py-3 bg-gradient-to-r from-teacher-gold to-teacher-goldLight text-teacher-ink text-base font-bold rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
                 >
-                  <Sparkles className="w-5 h-5" />
-                  {t('landing.nav.getStartedFree', 'Get Started Free')}
-                </Link>
+                  <Package className="w-5 h-5" />
+                  {t('landing.nav.browsePackages', 'Browse Packages')}
+                </button>
               </div>
             </motion.div>
           )}

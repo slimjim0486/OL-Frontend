@@ -12,6 +12,12 @@
 # Substitute Teacher Plans - Primary SEO URL
 /substitute-teacher-plans /substitute-teacher-plans-landing.html 200
 
+# Plan My Week - Primary SEO URL
+/plan-my-week /plan-my-week-landing.html 200
+
+# Pricing - Primary SEO URL
+/pricing /teacher-pricing-landing.html 200
+
 # Legacy Special Ed landing page - redirect to IEP page
 /teacher/special-ed /iep-goal-generator 301
 
@@ -23,6 +29,16 @@
 /sub-plan-generator /substitute-teacher-plans 301
 /emergency-sub-plans /substitute-teacher-plans 301
 /substitute-lesson-plans /substitute-teacher-plans 301
+
+# Plan My Week URL variations
+/weekly-lesson-plans /plan-my-week 301
+/weekly-planner /plan-my-week 301
+/weekly-prep /plan-my-week 301
+/plan-week /plan-my-week 301
+
+# Pricing URL variations
+/teacher-pricing /pricing 301
+/teacher/pricing /pricing 301
 
 # Legacy HTML file access - redirect to clean URLs
 /teacher-special-ed-landing.html /iep-goal-generator 301

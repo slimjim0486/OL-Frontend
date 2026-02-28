@@ -7,6 +7,7 @@ import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import TeacherForgotPasswordModal from '../../components/teacher/TeacherForgotPasswordModal';
 import GoogleSignInButton from '../../components/Onboarding/GoogleSignInButton';
+import { TEACHER_DEFAULT_AUTH_PATH } from '../../constants/featureFlags';
 
 const TeacherLoginPage = () => {
   const { t } = useTranslation('teacher');
@@ -74,8 +75,7 @@ const TeacherLoginPage = () => {
         // Make sure it's a valid path starting with /
         targetPath = from;
       } else {
-        // Default to agent chat (agent-first experience)
-        targetPath = buildPath('/teacher/agent/chat');
+        targetPath = buildPath(TEACHER_DEFAULT_AUTH_PATH);
       }
 
       if (justSignedIn.current) {

@@ -12,24 +12,32 @@ const TeacherFAQSection = () => {
 
   const faqs = [
     {
-      question: t('landing.faq.q1.question', 'What makes Ollie different from ChatGPT?'),
-      answer: t('landing.faq.q1.answer', 'ChatGPT starts from zero every conversation. Ollie remembers your grade level, subjects, curriculum framework, student groups, teaching style, and favorite formats. It learns from every interaction -- when you approve, edit, or regenerate materials, Ollie adapts. Plus, features like "Plan My Week" generate a full week of differentiated materials in one click, something generic AI tools can\'t do.'),
+      question: t('landing.faq.q1.question', "What's included in a teaching resource package?"),
+      answer: t('landing.faq.q1.answer', 'Each package includes a complete set of differentiated teaching resources — lesson plans, warm-ups, worksheets, exit tickets, quizzes, flashcards, activities, and homework. Every resource is standards-aligned to your curriculum and automatically differentiated for your student groups (above grade, on level, below grade, and ELL). Package size varies from ~50 resources (Starter Kit) to ~2,000 resources (Year-Round Classroom).'),
     },
     {
-      question: t('landing.faq.q2.question', 'Is weekly planning really free?'),
-      answer: t('landing.faq.q2.answer', 'Yes. All AI features are completely free -- agent memory, weekly prep, differentiation, all 13+ content types. You can generate and preview unlimited materials at no cost. You get 3 free exports each month (PDF, PowerPoint, or Google Drive), then you can upgrade to Teacher Unlimited for $9.99/month.'),
+      question: t('landing.faq.q2.question', 'How is this different from Teachers Pay Teachers?'),
+      answer: t('landing.faq.q2.answer', 'Teachers Pay Teachers sells generic templates made by other teachers. Orbit Learn creates resources personalized by AI specifically for YOUR classroom — your grade level, your curriculum, your student groups. Every material is freshly generated and differentiated, not a one-size-fits-all PDF. Plus, Ollie learns your teaching style over time, so materials get better the more you use them.'),
     },
     {
-      question: t('landing.faq.q3.question', 'How does Ollie learn my teaching style?'),
-      answer: t('landing.faq.q3.answer', 'Ollie uses reinforcement learning from your feedback. Every time you approve a material, it reinforces your favorites. When you edit something, it learns your preferences. When you regenerate, it learns what to avoid. Over time, Ollie adapts across 7 style dimensions -- tone, scaffolding level, question format, visual preferences, and more. Most teachers notice a significant improvement by week 3-4.'),
+      question: t('landing.faq.q3.question', 'How does Ollie personalize my materials?'),
+      answer: t('landing.faq.q3.answer', 'After purchasing, you complete a 3-minute chat with Ollie where you share your grade level, subjects, curriculum framework, and student groups. Ollie then generates every resource tailored to your specific classroom. Over time, Ollie also learns from your feedback — when you approve, edit, or regenerate materials, it adapts across 7 style dimensions including tone, scaffolding level, and question format.'),
     },
     {
-      question: t('landing.faq.q4.question', 'What curricula does Ollie support?'),
-      answer: t('landing.faq.q4.answer', 'Ollie supports 6 curriculum frameworks with deep, native understanding -- not just alignment. American (Common Core), British (National Curriculum), IB (PYP), CBSE, ICSE, and Arabic (MOE). Each curriculum gets the right question format, feedback style, and assessment approach. A British teacher gets descriptive levels, while a CBSE teacher gets percentage marks.'),
+      question: t('landing.faq.q4.question', 'Can I preview materials before buying?'),
+      answer: t('landing.faq.q4.answer', 'Yes! Each product page in our store includes sample previews so you can see the quality and style of resources before purchasing. You can also see examples of how materials are differentiated for different student groups.'),
     },
     {
-      question: t('landing.faq.q5.question', 'How does auto-differentiation work?'),
-      answer: t('landing.faq.q5.answer', 'During onboarding, you tell Ollie about your student groups (e.g., advanced, on-level, below-level, ELL). After that, every material Ollie generates automatically includes differentiated versions for each group. Worksheets get scaffolding adjustments, quizzes get complexity changes, and lessons get modified pacing -- all without extra work from you.'),
+      question: t('landing.faq.q5.question', 'What happens after I purchase?'),
+      answer: t('landing.faq.q5.answer', "Your materials begin generating within minutes of completing the onboarding chat. For instant-delivery packages, you'll have everything ready to review right away. For progressive packages (Semester Saver, Year-Round), you get your first batch immediately and then receive new content weekly. Review each material, approve or regenerate, then download as PDF or PowerPoint."),
+    },
+    {
+      question: t('landing.faq.q6.question', 'Do you offer refunds?'),
+      answer: t('landing.faq.q6.answer', "Absolutely. We offer a 30-day satisfaction guarantee on all packages. If you're not happy with your materials, we'll either regenerate them with different parameters or issue a full refund — no questions asked."),
+    },
+    {
+      question: t('landing.faq.q7.question', 'What curricula do you support?'),
+      answer: t('landing.faq.q7.answer', 'Ollie supports 6 curriculum frameworks with deep, native understanding: American (Common Core), British (National Curriculum), IB (PYP), CBSE, ICSE, and Arabic (MOE). Each curriculum gets the right question formats, feedback styles, and assessment approaches — not just topic alignment.'),
     },
   ];
 
@@ -114,7 +122,7 @@ const TeacherFAQSection = () => {
           </a>
         </motion.p>
 
-        {/* Final nudge CTA - Gold Star Achievement Style */}
+        {/* Final nudge CTA - Browse Packages */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -122,65 +130,28 @@ const TeacherFAQSection = () => {
           transition={{ delay: 0.1 }}
           className="mt-12 pt-8 border-t border-teacher-ink/10"
         >
-          <Link
-            to={buildPath('/teacher/signup')}
-            className="group block max-w-sm mx-auto"
-          >
-            {/* Achievement card */}
-            <div className="relative bg-gradient-to-br from-teacher-gold/10 via-white to-teacher-sage/10 p-6 rounded-2xl border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-1 transition-all">
-              {/* Gold star badge */}
-              <motion.div
-                animate={{ rotate: [0, 5, -5, 0] }}
-                transition={{ duration: 4, repeat: Infinity }}
-                className="absolute -top-5 left-1/2 -translate-x-1/2"
-              >
-                <div className="relative">
-                  <div className="w-12 h-12 bg-teacher-gold rounded-full border-3 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] flex items-center justify-center">
-                    <span className="text-xl">⭐</span>
-                  </div>
-                  {/* Sparkle effects */}
-                  <motion.div
-                    animate={{ scale: [1, 1.2, 1], opacity: [0.5, 1, 0.5] }}
-                    transition={{ duration: 1.5, repeat: Infinity }}
-                    className="absolute -top-1 -right-1 w-3 h-3 bg-teacher-gold rounded-full"
-                  />
-                  <motion.div
-                    animate={{ scale: [1, 1.3, 1], opacity: [0.3, 0.8, 0.3] }}
-                    transition={{ duration: 1.5, repeat: Infinity, delay: 0.3 }}
-                    className="absolute -bottom-0.5 -left-1 w-2 h-2 bg-teacher-gold rounded-full"
-                  />
-                </div>
-              </motion.div>
-
-              {/* Content */}
-              <div className="text-center mt-4">
-                <h3 className="text-teacher-ink font-black text-lg mb-1">
-                  {t('landing.faq.ctaTitle', 'Ready to level up?')}
-                </h3>
-                <p className="text-teacher-inkLight text-sm mb-4">
-                  {t('landing.faq.ctaSubtitle', 'Join thousands of teachers saving 10+ hours every week')}
-                </p>
-
-                {/* Button */}
-                <div className="inline-flex items-center gap-2 bg-teacher-chalk text-white font-bold px-6 py-3 rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] group-hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all">
-                  <span>{t('landing.faq.ctaButton', 'Start Free Today')}</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform rtl:rotate-180 rtl:group-hover:-translate-x-1" />
-                </div>
-
-                {/* Trust badges */}
-                <div className="flex items-center justify-center gap-3 mt-4 text-xs text-teacher-inkLight">
-                  <span className="flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 bg-teacher-sage rounded-full" />
-                    {t('landing.faq.badge1', 'No credit card')}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 bg-teacher-sage rounded-full" />
-                    {t('landing.faq.badge2', 'Cancel anytime')}
-                  </span>
-                </div>
-              </div>
+          <div className="text-center">
+            <p className="text-sm text-teacher-inkLight mb-4">
+              {t('landing.faq.ctaSubtitle', 'Ready to get personalized teaching resources?')}
+            </p>
+            <Link
+              to={buildPath('/teacher/store')}
+              className="group inline-flex items-center gap-2 bg-gradient-to-r from-teacher-gold to-teacher-goldLight text-teacher-ink font-bold px-6 py-3 rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-0.5 transition-all"
+            >
+              <span>{t('landing.faq.ctaButton', 'Browse Packages')}</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+            </Link>
+            <div className="flex items-center justify-center gap-3 mt-4 text-xs text-teacher-inkLight">
+              <span className="flex items-center gap-1">
+                <span className="w-1.5 h-1.5 bg-teacher-sage rounded-full" />
+                {t('landing.faq.badge1', 'Starting at $29')}
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="w-1.5 h-1.5 bg-teacher-sage rounded-full" />
+                {t('landing.faq.badge2', '30-day guarantee')}
+              </span>
             </div>
-          </Link>
+          </div>
         </motion.div>
       </div>
     </section>

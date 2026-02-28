@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import LanguageSwitcher from '../LanguageSwitcher';
+import { TEACHER_AGENT_ENABLED, TEACHER_DEFAULT_AUTH_PATH } from '../../constants/featureFlags';
 import {
   BookOpen,
   GraduationCap,
@@ -32,6 +33,8 @@ import {
   Mail,
   BarChart3,
   FileBarChart,
+  ShoppingBag,
+  Package,
 } from 'lucide-react';
 
 const getCurriculumBadge = (curriculum) => {
@@ -104,21 +107,30 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
     {
       section: t('sidebar.sections.main'),
       items: [
-        { icon: Bot, label: t('nav.assistant', 'Assistant'), path: buildPath('/teacher/agent/chat') },
-        {
-          icon: Calendar,
-          label: t('nav.weeklyPrep', 'Weekly Prep'),
-          path: buildPath('/teacher/agent/weekly-prep'),
-        },
+        ...(TEACHER_AGENT_ENABLED
+          ? [
+            { icon: Bot, label: t('nav.assistant', 'Assistant'), path: buildPath('/teacher/agent/chat') },
+            {
+              icon: Calendar,
+              label: t('nav.weeklyPrep', 'Weekly Prep'),
+              path: buildPath('/teacher/agent/weekly-prep'),
+            },
+          ]
+          : []),
         { icon: BookOpen, label: t('nav.content'), path: buildPath('/teacher/content') },
         { icon: Gamepad2, label: t('nav.games', 'Games'), path: buildPath('/teacher/games') },
       ],
     },
     {
+      section: 'Shop',
+      items: [
+        { icon: ShoppingBag, label: 'Store', path: buildPath('/teacher/store') },
+        { icon: Package, label: 'My Packages', path: buildPath('/teacher/my-packages') },
+      ],
+    },
+    {
       section: t('sidebar.sections.account'),
       items: [
-        { icon: CreditCard, label: t('nav.billing', 'Billing'), path: buildPath('/teacher/billing') },
-        { icon: Download, label: t('nav.downloads', 'Downloads'), path: buildPath('/teacher/downloads') },
         { icon: Share2, label: t('nav.myShared', 'My Shared'), path: buildPath('/teacher/my-shared') },
         { icon: Settings, label: t('nav.settings'), path: buildPath('/teacher/settings') },
         // Sign Out - only shown on mobile for easy access
@@ -140,7 +152,7 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
       {/* Logo Section */}
       <div className="p-4 border-b border-teacher-ink/5">
         <div className="flex items-center justify-between">
-          <Link to={buildPath('/teacher/agent/chat')} onClick={isMobile ? onToggle : undefined} className="flex items-center gap-3">
+          <Link to={buildPath(TEACHER_DEFAULT_AUTH_PATH)} onClick={isMobile ? onToggle : undefined} className="flex items-center gap-3">
             <img
               src="/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png"
               alt="Orbit Learn"

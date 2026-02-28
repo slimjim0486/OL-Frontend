@@ -3,18 +3,20 @@ import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
+import { TEACHER_DEFAULT_AUTH_PATH } from '../../constants/featureFlags';
 import {
   TeacherLandingNav,
-  TeacherHeroSection,
-  TeacherSocialProofBar,
-  TeacherProblemSection,
-  TeacherMeetOllieSection,
-  TeacherWeeklyPrepSection,
-  TeacherFeaturesSection,
-  TeacherHowItWorksSection,
+  TeacherDTCHero,
+  TeacherTrustBar,
+  TeacherValueProps,
+  TeacherPackageShowcase,
+  TeacherWhatsInside,
+  TeacherPersonalization,
+  TeacherDTCHowItWorks,
+  TeacherBeforeAfter,
   TeacherCurriculumSection,
   TeacherTestimonialsSection,
-  TeacherPricingSection,
+  TeacherGuaranteeSection,
   TeacherFAQSection,
   TeacherFinalCTASection,
   TeacherExitIntentPopup,
@@ -26,14 +28,16 @@ import LandingFooter from '../../components/Landing/LandingFooter';
 const softwareAppSchema = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": "Orbit Learn — AI Teaching Assistant",
+  "name": "Orbit Learn — AI Teaching Resource Packages",
   "applicationCategory": "EducationalApplication",
   "operatingSystem": "Web",
   "offers": {
-    "@type": "Offer",
-    "price": "0",
+    "@type": "AggregateOffer",
+    "lowPrice": "29",
+    "highPrice": "299",
     "priceCurrency": "USD",
-    "description": "All AI features free. Includes 3 free exports monthly, or unlimited for $9.99/month."
+    "offerCount": "12",
+    "description": "AI-personalized teaching resource packages starting at $29. Standards-aligned, differentiated materials for K-8 classrooms."
   },
   "aggregateRating": {
     "@type": "AggregateRating",
@@ -42,7 +46,7 @@ const softwareAppSchema = {
     "bestRating": "5",
     "worstRating": "1"
   },
-  "description": "Meet Ollie — the AI teaching assistant that remembers your classroom, learns your style, remembers your favorite formats, and plans your entire week. 13+ content types, 6 curricula, auto-differentiation. Free to start."
+  "description": "AI-personalized teaching resource packages by Ollie. Standards-aligned, differentiated lesson plans, worksheets, quizzes, and more for K-8 classrooms. 6 curricula supported. Starting at $29."
 };
 
 // Organization Schema for Teacher Portal
@@ -52,7 +56,7 @@ const organizationSchema = {
   "name": "Orbit Learn for Teachers",
   "url": "https://orbitlearn.app/teacher",
   "logo": "https://orbitlearn.app/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png",
-  "description": "AI teaching assistant platform featuring Ollie — an AI co-teacher that remembers your classroom, learns your style, remembers your favorite formats, and plans your entire week with differentiated materials.",
+  "description": "AI-personalized teaching resource packages. Ollie creates standards-aligned, differentiated materials for your specific classroom — lesson plans, worksheets, quizzes, and more.",
   "sameAs": [
     "https://www.facebook.com/orbitlearn",
     "https://www.instagram.com/orbitlearn",
@@ -69,15 +73,15 @@ const organizationSchema = {
     { "@type": "Country", "name": "United Kingdom" }
   ],
   "serviceType": [
-    "AI Teaching Assistant",
-    "Weekly Lesson Planning",
+    "AI Teaching Resource Packages",
+    "Personalized Lesson Plans",
     "AI Lesson Plan Generation",
     "Quiz and Assessment Creation",
     "Flashcard Generation",
     "IEP Goal Writing",
     "Substitute Teacher Plan Generation",
     "Auto-Differentiation",
-    "Audio Class Updates for Parents"
+    "Weekly Classroom Box"
   ],
   "availableLanguage": ["English", "Arabic"],
   "parentOrganization": {
@@ -99,8 +103,8 @@ const organizationSchema = {
 const teacherReviewsSchema = {
   "@context": "https://schema.org",
   "@type": "Product",
-  "name": "Orbit Learn AI Teaching Assistant",
-  "description": "AI teaching assistant that remembers your classroom, learns your style, remembers your favorite formats, and plans your entire week with differentiated materials.",
+  "name": "Orbit Learn AI Teaching Resource Packages",
+  "description": "AI-personalized teaching resource packages. Standards-aligned, differentiated materials created specifically for your classroom.",
   "brand": {
     "@type": "Brand",
     "name": "Orbit Learn"
@@ -115,88 +119,64 @@ const teacherReviewsSchema = {
   "review": [
     {
       "@type": "Review",
-      "author": {
-        "@type": "Person",
-        "name": "Priya Sharma"
-      },
-      "reviewRating": {
-        "@type": "Rating",
-        "ratingValue": "5",
-        "bestRating": "5"
-      },
+      "author": { "@type": "Person", "name": "Priya Sharma" },
+      "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5" },
       "reviewBody": "Ollie remembers that my ELL group needs extra scaffolding and my advanced kids need challenge extensions. I said 'Plan My Week' on Sunday night and had everything ready in 3 minutes. This isn't just AI -- it's a colleague.",
       "datePublished": "2025-12-01"
     },
     {
       "@type": "Review",
-      "author": {
-        "@type": "Person",
-        "name": "Sarah Mitchell"
-      },
-      "reviewRating": {
-        "@type": "Rating",
-        "ratingValue": "5",
-        "bestRating": "5"
-      },
+      "author": { "@type": "Person", "name": "Sarah Mitchell" },
+      "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5" },
       "reviewBody": "I was skeptical that AI could actually differentiate well. But Ollie learned after just two weeks that I prefer visual warm-ups and formal worksheets. The auto-differentiation for my three reading groups saves me 2 hours every single day.",
       "datePublished": "2025-11-20"
     },
     {
       "@type": "Review",
-      "author": {
-        "@type": "Person",
-        "name": "James Wright"
-      },
-      "reviewRating": {
-        "@type": "Rating",
-        "ratingValue": "5",
-        "bestRating": "5"
-      },
+      "author": { "@type": "Person", "name": "James Wright" },
+      "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5" },
       "reviewBody": "What sets Ollie apart is that it gets better over time. Week 1 was good. By week 4, the materials felt like I wrote them myself. It learned my tone, my style, even the way I like exit tickets formatted. Nothing else does this.",
       "datePublished": "2025-11-15"
     }
   ]
 };
 
-// HowTo Schema for teacher getting started
+// HowTo Schema for teacher purchasing flow
 const teacherHowToSchema = {
   "@context": "https://schema.org",
   "@type": "HowTo",
-  "name": "How to Set Up Your AI Teaching Assistant with Orbit Learn",
-  "description": "A quick guide to onboarding with Ollie, your AI teaching assistant that remembers your classroom and plans your week.",
-  "totalTime": "PT5M",
+  "name": "How to Get Personalized Teaching Resources from Orbit Learn",
+  "description": "Choose a resource package, tell Ollie about your classroom, and get personalized materials in minutes.",
+  "totalTime": "PT10M",
   "estimatedCost": {
     "@type": "MonetaryAmount",
     "currency": "USD",
-    "value": "0"
+    "value": "29"
   },
   "tool": [
-    {
-      "@type": "HowToTool",
-      "name": "Web browser (Chrome, Safari, Firefox, or Edge)"
-    }
+    { "@type": "HowToTool", "name": "Web browser (Chrome, Safari, Firefox, or Edge)" }
   ],
   "step": [
     {
       "@type": "HowToStep",
       "position": 1,
-      "name": "Tell Ollie About You",
-      "text": "Complete a 3-minute conversational onboarding. Tell Ollie your grade level, subjects, curriculum framework, and student groups. No forms to fill out — just chat naturally.",
-      "url": "https://orbitlearn.app/teacher/signup"
+      "name": "Choose Your Package",
+      "text": "Pick from Starter Kit ($29), Semester Saver ($89), Year-Round Classroom ($199), or specialty packs. One-time purchase, no subscription required.",
+      "url": "https://orbitlearn.app/teacher/store"
     },
     {
       "@type": "HowToStep",
       "position": 2,
-      "name": "Create or Plan Your Week",
-      "text": "Chat naturally with Ollie to create individual materials, or hit 'Plan My Week' for a full week of auto-differentiated lessons, quizzes, worksheets, and exit tickets across all your subjects.",
-      "url": "https://orbitlearn.app/teacher/dashboard"
+      "name": "Tell Ollie About Your Classroom",
+      "text": "Complete a 3-minute chat with Ollie. Share your grade level, subjects, curriculum framework, and student groups so every resource is personalized.",
+      "url": "https://orbitlearn.app/teacher/store"
     },
     {
       "@type": "HowToStep",
       "position": 3,
-      "name": "Approve, Edit, and Download",
-      "text": "Review your materials. Approve what works, edit to refine, or regenerate for a fresh take. Every interaction teaches Ollie your preferences and reinforces your favorites. Export to PDF or PowerPoint when ready.",
-      "url": "https://orbitlearn.app/teacher/dashboard"
+      "name": "Review & Download",
+      "text": "Your materials generate in minutes. Review each one, approve or regenerate, then download as PDF or PowerPoint. Progressive packages deliver new content weekly.",
+      "url": "https://orbitlearn.app/teacher/store"
     }
   ]
 };
@@ -207,42 +187,42 @@ const faqSchema = {
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "What makes Ollie different from ChatGPT?",
+      "name": "What's included in a teaching resource package?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "ChatGPT starts from zero every conversation. Ollie remembers your grade level, subjects, curriculum framework, student groups, teaching style, and favorite formats. It learns from every interaction — when you approve, edit, or regenerate materials, Ollie adapts. Plus, features like 'Plan My Week' generate a full week of differentiated materials in one click."
+        "text": "Each package includes differentiated teaching resources — lesson plans, warm-ups, worksheets, exit tickets, quizzes, flashcards, activities, and homework. Every resource is standards-aligned and auto-differentiated for your student groups. Packages range from ~50 resources (Starter Kit, $29) to ~2,000 resources (Year-Round Classroom, $199)."
       }
     },
     {
       "@type": "Question",
-      "name": "Is weekly planning really free?",
+      "name": "How is this different from Teachers Pay Teachers?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. All AI features are completely free — agent memory, weekly prep, differentiation, all 13+ content types. You can generate and preview unlimited materials at no cost. You get 3 free exports each month (PDF, PowerPoint, or Google Drive), then you can upgrade to Teacher Unlimited for $9.99/month."
+        "text": "Teachers Pay Teachers sells generic templates. Orbit Learn creates resources personalized by AI specifically for YOUR classroom — your grade level, your curriculum, your student groups. Every material is freshly generated and differentiated, not a one-size-fits-all PDF."
       }
     },
     {
       "@type": "Question",
-      "name": "How does Ollie learn my teaching style?",
+      "name": "How does Ollie personalize my materials?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Ollie uses reinforcement learning from your feedback. Every time you approve a material, it reinforces your favorites. When you edit, it learns your preferences. When you regenerate, it learns what to avoid. Over time, Ollie adapts across 7 style dimensions including tone, scaffolding level, and question format."
+        "text": "After purchasing, you complete a 3-minute chat with Ollie to share your classroom details. Ollie generates every resource tailored to your specific needs and learns from your feedback over time across 7 style dimensions."
       }
     },
     {
       "@type": "Question",
-      "name": "What curricula does Ollie support?",
+      "name": "What curricula do you support?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Ollie supports 6 curriculum frameworks with deep, native understanding: American (Common Core), British (National Curriculum), IB (PYP), CBSE, ICSE, and Arabic (MOE). Each curriculum gets the right question format, feedback style, and assessment approach."
+        "text": "Ollie supports 6 curriculum frameworks: American (Common Core), British (National Curriculum), IB (PYP), CBSE, ICSE, and Arabic (MOE). Each gets the right question formats, feedback styles, and assessment approaches."
       }
     },
     {
       "@type": "Question",
-      "name": "How does auto-differentiation work?",
+      "name": "Do you offer refunds?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "During onboarding, you tell Ollie about your student groups. After that, every material generated automatically includes differentiated versions for each group with scaffolding adjustments, complexity changes, and modified pacing — all without extra work from you."
+        "text": "Yes. We offer a 30-day satisfaction guarantee on all packages. If you're not happy, we'll regenerate your materials or issue a full refund."
       }
     }
   ]
@@ -253,10 +233,10 @@ const TeacherLandingPage = () => {
   const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
 
-  // Redirect authenticated teachers to agent chat (agent-first experience)
+  // Redirect authenticated teachers to the configured post-auth destination.
   useEffect(() => {
     if (isReady && isAuthenticated) {
-      navigate(buildPath('/teacher/agent/chat'), { replace: true });
+      navigate(buildPath(TEACHER_DEFAULT_AUTH_PATH), { replace: true });
     }
   }, [isAuthenticated, isReady, navigate, buildPath]);
 
@@ -281,23 +261,23 @@ const TeacherLandingPage = () => {
     <div className="min-h-screen bg-teacher-cream overflow-x-hidden">
       {/* SEO Meta Tags */}
       <Helmet>
-        <title>AI Teaching Assistant | Plan Your Week in Minutes | Orbit Learn</title>
-        <meta name="description" content="Meet Ollie — the AI teaching assistant that remembers your classroom, learns your style, remembers your favorite formats, and plans your entire week. 13+ content types. Free to start." />
-        <meta name="keywords" content="AI teaching assistant, lesson planning AI, teacher AI tool, weekly lesson planner, auto differentiation, AI lesson plan generator, quiz generator, flashcard maker, IEP goal writer, substitute teacher plans, classroom AI, educational AI" />
+        <title>AI Teaching Resource Packages | Personalized by Ollie | Orbit Learn</title>
+        <meta name="description" content="AI-personalized teaching resource packages starting at $29. Standards-aligned, differentiated lesson plans, worksheets, quizzes, and more for K-8 classrooms. 6 curricula supported." />
+        <meta name="keywords" content="AI teaching resources, personalized lesson plans, teacher resource packages, differentiated materials, AI lesson plan generator, quiz generator, flashcard maker, IEP goals, substitute teacher plans, classroom resources, educational AI, teaching materials" />
 
         {/* Open Graph / Facebook */}
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://orbitlearn.app/teacher" />
-        <meta property="og:title" content="AI Teaching Assistant That Actually Knows You | Orbit Learn" />
-        <meta property="og:description" content="Meet Ollie — the AI teaching assistant that remembers your classroom, learns your style, remembers your favorite formats, and plans your entire week. 13+ content types. Free to start." />
+        <meta property="og:title" content="AI Teaching Resource Packages — Personalized for Your Classroom | Orbit Learn" />
+        <meta property="og:description" content="Standards-aligned, differentiated teaching resources created by AI specifically for your classroom. Packages starting at $29." />
         <meta property="og:image" content="https://orbitlearn.app/assets/images/og-image-teacher.png" />
         <meta property="og:site_name" content="Orbit Learn" />
 
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:url" content="https://orbitlearn.app/teacher" />
-        <meta name="twitter:title" content="AI Teaching Assistant That Actually Knows You | Orbit Learn" />
-        <meta name="twitter:description" content="Meet Ollie — the AI teaching assistant that remembers your classroom, learns your style, remembers your favorite formats, and plans your entire week. 13+ content types. Free to start." />
+        <meta name="twitter:title" content="AI Teaching Resource Packages — Personalized for Your Classroom | Orbit Learn" />
+        <meta name="twitter:description" content="Standards-aligned, differentiated teaching resources created by AI specifically for your classroom. Packages starting at $29." />
         <meta name="twitter:image" content="https://orbitlearn.app/assets/images/og-image-teacher.png" />
 
         {/* Additional SEO */}
@@ -326,40 +306,43 @@ const TeacherLandingPage = () => {
       {/* Navigation */}
       <TeacherLandingNav />
 
-      {/* Hero - New value prop with chat mockup */}
-      <TeacherHeroSection />
+      {/* Hero - Product-first with floating package cards */}
+      <TeacherDTCHero />
 
-      {/* Social Proof - Stats strip */}
-      <TeacherSocialProofBar />
+      {/* Trust Bar - Metrics strip + school logos */}
+      <TeacherTrustBar />
 
-      {/* Problem Statement - Pain points */}
-      <TeacherProblemSection />
+      {/* Value Props - 4-column benefit icons */}
+      <TeacherValueProps />
 
-      {/* Meet Ollie - Memory visualization */}
-      <TeacherMeetOllieSection />
+      {/* Package Showcase - Full product catalog with category tabs */}
+      <TeacherPackageShowcase />
 
-      {/* Weekly Prep - Signature feature showcase */}
-      <TeacherWeeklyPrepSection />
+      {/* What's Inside - Resource type breakdown */}
+      <TeacherWhatsInside />
 
-      {/* Features - 13+ content types bento grid */}
-      <TeacherFeaturesSection />
+      {/* Personalization - How Ollie customizes for your classroom */}
+      <TeacherPersonalization />
 
-      {/* How It Works - 3-step onboarding */}
-      <TeacherHowItWorksSection />
+      {/* How It Works - 3-step buying flow */}
+      <TeacherDTCHowItWorks />
 
-      {/* Curriculum - Tabbed showcase */}
+      {/* Before/After - Time savings comparison */}
+      <TeacherBeforeAfter />
+
+      {/* Curriculum - Tabbed showcase (kept as-is) */}
       <TeacherCurriculumSection />
 
-      {/* Testimonials - Agent-focused */}
+      {/* Testimonials (kept as-is) */}
       <TeacherTestimonialsSection />
 
-      {/* Pricing - Free generation, 3 monthly exports, then unlimited */}
-      <TeacherPricingSection />
+      {/* Guarantee & Trust Signals */}
+      <TeacherGuaranteeSection />
 
-      {/* FAQ - Agent-focused questions */}
+      {/* FAQ - DTC-focused questions */}
       <TeacherFAQSection />
 
-      {/* Final CTA */}
+      {/* Final CTA - Drive to store */}
       <TeacherFinalCTASection />
 
       {/* Footer */}

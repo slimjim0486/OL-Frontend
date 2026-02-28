@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { teacherAPI } from '../../services/api/teacherAPI';
+import { TEACHER_DEFAULT_AUTH_PATH } from '../../constants/featureFlags';
 
 const TeacherEmailVerificationPage = () => {
   const navigate = useNavigate();
@@ -31,7 +32,7 @@ const TeacherEmailVerificationPage = () => {
         navigate(buildPath('/teacher/login'), { replace: true });
       } else if (!needsEmailVerification) {
         // Already verified - redirect to intended destination or dashboard
-        const targetPath = from && from.startsWith('/') ? from : buildPath('/teacher/agent/chat');
+        const targetPath = from && from.startsWith('/') ? from : buildPath(TEACHER_DEFAULT_AUTH_PATH);
         navigate(targetPath, { replace: true });
       }
     }
@@ -105,8 +106,7 @@ const TeacherEmailVerificationPage = () => {
 
     try {
       await verifyEmail(email, verificationCode);
-      // Redirect to intended destination or agent chat
-      const targetPath = from && from.startsWith('/') ? from : buildPath('/teacher/agent/chat');
+      const targetPath = from && from.startsWith('/') ? from : buildPath(TEACHER_DEFAULT_AUTH_PATH);
       navigate(targetPath, { replace: true });
     } catch (err) {
       setError(err.message || 'Invalid or expired code. Please try again.');

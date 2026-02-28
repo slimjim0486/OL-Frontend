@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import GoogleSignInButton from '../../components/Onboarding/GoogleSignInButton';
+import { TEACHER_DEFAULT_AUTH_PATH } from '../../constants/featureFlags';
 
 const TeacherSignupPage = () => {
   const { t } = useTranslation('teacher');
@@ -56,9 +57,8 @@ const TeacherSignupPage = () => {
         }
       }
 
-      // For new users, redirect to dashboard (email is already verified via Google)
-      // For existing users, also redirect to dashboard
-      window.location.href = buildPath('/teacher/agent/chat');
+      // For new and existing users, go to the default post-auth destination.
+      window.location.href = buildPath(TEACHER_DEFAULT_AUTH_PATH);
     } catch (err) {
       justSignedUp.current = false;
       setApiError(err.message || t('login.errors.googleSignInFailed'));
@@ -75,7 +75,7 @@ const TeacherSignupPage = () => {
   // Redirect if already authenticated
   useEffect(() => {
     if (isReady && isAuthenticated) {
-      navigate(buildPath('/teacher/agent/chat'), { replace: true });
+      navigate(buildPath(TEACHER_DEFAULT_AUTH_PATH), { replace: true });
     }
   }, [isAuthenticated, isReady, navigate, buildPath]);
 
@@ -158,8 +158,8 @@ const TeacherSignupPage = () => {
       if (typeof window.ttq !== 'undefined') {
         window.ttq.track('CompleteRegistration');
       }
-      // Navigate directly to dashboard - no email verification required for teachers
-      window.location.href = buildPath('/teacher/agent/chat');
+      // Navigate directly to default post-auth page.
+      window.location.href = buildPath(TEACHER_DEFAULT_AUTH_PATH);
     } catch (err) {
       setApiError(err.message || t('signup.errors.signUpFailed'));
     }

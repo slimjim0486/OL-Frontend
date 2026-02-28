@@ -1,0 +1,79 @@
+import React from 'react';
+import { motion } from 'framer-motion';
+import { Clock, Users, BookOpen, Sparkles } from 'lucide-react';
+
+const benefits = [
+  {
+    icon: Clock,
+    title: 'Save 10+ Hours Every Week',
+    description: 'Stop spending Sundays on lesson plans. Get a full week of materials in minutes.',
+    color: '#2D5A4A',
+  },
+  {
+    icon: Users,
+    title: 'Differentiated for Every Student',
+    description: 'Every resource automatically adapted for your above-grade, on-level, below-grade, and ELL groups.',
+    color: '#D4A853',
+  },
+  {
+    icon: BookOpen,
+    title: 'Aligned to Your Standards',
+    description: 'Common Core, British NC, IB, CBSE, ICSE, or Arabic MOE — Ollie knows your curriculum deeply.',
+    color: '#C75B39',
+  },
+  {
+    icon: Sparkles,
+    title: 'Gets Smarter Over Time',
+    description: 'Ollie learns your preferences. Approve, edit, or regenerate — and every future material improves.',
+    color: '#7B5EA7',
+  },
+];
+
+const TeacherValueProps = () => {
+  return (
+    <section className="py-16 lg:py-20 bg-teacher-cream relative overflow-hidden">
+      <div className="absolute top-0 right-1/4 w-64 h-64 bg-teacher-gold/5 rounded-full blur-3xl" />
+
+      <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mb-12"
+        >
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-display mb-4">
+            <span className="text-teacher-ink">Why Teachers </span>
+            <span className="text-teacher-chalk">Choose Orbit Learn</span>
+          </h2>
+        </motion.div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {benefits.map((benefit, i) => {
+            const Icon = benefit.icon;
+            return (
+              <motion.div
+                key={benefit.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                className="bg-white rounded-2xl border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] p-6 hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-1 transition-all"
+              >
+                <div
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4 border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
+                  style={{ backgroundColor: `${benefit.color}15` }}
+                >
+                  <Icon className="w-7 h-7" style={{ color: benefit.color }} />
+                </div>
+                <h3 className="font-display font-black text-teacher-ink text-lg mb-2">{benefit.title}</h3>
+                <p className="text-sm text-teacher-inkLight leading-relaxed">{benefit.description}</p>
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default TeacherValueProps;

@@ -1,27 +1,27 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ShoppingBag, MessageCircle, Download, ArrowRight, Package } from 'lucide-react';
+import { MessageCircle, Sparkles, Download, ArrowRight, Package } from 'lucide-react';
 
 const steps = [
   {
     number: '1',
-    icon: ShoppingBag,
-    title: 'Choose Your Package',
-    description: 'Pick from Starter Kit ($29), Semester Saver ($89), Year-Round Classroom ($199), or specialty packs. One-time purchase, no subscription required.',
+    icon: MessageCircle,
+    title: 'Share Your Classroom Details',
+    description: 'Your grade level, subjects, curriculum, and student groups. A quick 3-minute chat so Ollie knows exactly who your students are.',
     color: '#D4A853',
   },
   {
     number: '2',
-    icon: MessageCircle,
-    title: 'Tell Ollie About Your Classroom',
-    description: 'A 3-minute chat to learn your grade level, subjects, curriculum, and student groups. Ollie uses this to personalize every resource.',
+    icon: Sparkles,
+    title: 'Ollie Plans Your Materials',
+    description: 'Standards-aligned, differentiated for every student group. Preview the full plan — titles, descriptions, and standards — before committing.',
     color: '#2D5A4A',
   },
   {
     number: '3',
     icon: Download,
-    title: 'Review & Download',
-    description: 'Your materials generate in minutes. Review each one, approve or regenerate, then download as PDF or PowerPoint. Progressive packages deliver new content weekly.',
+    title: 'Review, Approve, Download',
+    description: 'Browse materials, generate on demand, download what you need as PDF or PowerPoint. Always in control.',
     color: '#7BAE7F',
   },
 ];
@@ -32,7 +32,7 @@ const TeacherDTCHowItWorks = () => {
   };
 
   return (
-    <section id="how-it-works" className="py-16 lg:py-24 bg-white relative overflow-hidden">
+    <section id="how-it-works" className="py-16 lg:py-24 bg-white relative overflow-hidden scroll-mt-16">
       <div className="absolute top-20 right-[10%] w-48 h-48 bg-teacher-gold/5 rounded-full blur-3xl" />
 
       <div className="max-w-5xl mx-auto px-6 md:px-8 relative z-10">
@@ -94,12 +94,32 @@ const TeacherDTCHowItWorks = () => {
           </div>
         </div>
 
+        {/* Ollie contextualization */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="flex justify-center mt-12"
+        >
+          <div className="flex items-center gap-4 bg-teacher-cream rounded-2xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] px-6 py-4 max-w-md">
+            <img
+              src="/assets/images/ollie-avatar.png"
+              alt="Ollie — your AI teaching assistant"
+              className="w-14 h-14 rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
+            />
+            <div className="text-left">
+              <p className="font-display font-black text-teacher-ink text-base">Meet Ollie</p>
+              <p className="text-sm text-teacher-inkLight">Your AI teaching assistant. Ollie learns your style and improves with every package.</p>
+            </div>
+          </div>
+        </motion.div>
+
         {/* Bottom CTA */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mt-12"
+          className="text-center mt-10"
         >
           <button
             onClick={scrollToPackages}

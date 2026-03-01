@@ -7,7 +7,6 @@ import { TEACHER_DEFAULT_AUTH_PATH } from '../../constants/featureFlags';
 import {
   TeacherLandingNav,
   TeacherDTCHero,
-  TeacherTrustBar,
   TeacherValueProps,
   TeacherPackageShowcase,
   TeacherWhatsInside,
@@ -306,43 +305,40 @@ const TeacherLandingPage = () => {
       {/* Navigation */}
       <TeacherLandingNav />
 
-      {/* Hero - Product-first with floating package cards */}
+      {/* 1. Empathy Hero — pain-point headline, soft CTA */}
       <TeacherDTCHero />
 
-      {/* Trust Bar - Metrics strip + school logos */}
-      <TeacherTrustBar />
-
-      {/* Value Props - 4-column benefit icons */}
+      {/* 2. Value Props — 4 benefit cards */}
       <TeacherValueProps />
 
-      {/* Package Showcase - Full product catalog with category tabs */}
-      <TeacherPackageShowcase />
-
-      {/* What's Inside - Resource type breakdown */}
+      {/* 3. What's Inside — resource type breakdown */}
       <TeacherWhatsInside />
 
-      {/* Personalization - How Ollie customizes for your classroom */}
-      <TeacherPersonalization />
-
-      {/* How It Works - 3-step buying flow */}
+      {/* 4. How It Works — 3-step teacher-centric flow */}
       <TeacherDTCHowItWorks />
 
-      {/* Before/After - Time savings comparison */}
+      {/* 5. Personalization — how Ollie customizes for your classroom */}
+      <TeacherPersonalization />
+
+      {/* 6. Before/After — time savings comparison */}
       <TeacherBeforeAfter />
 
-      {/* Curriculum - Tabbed showcase (kept as-is) */}
-      <TeacherCurriculumSection />
-
-      {/* Testimonials (kept as-is) */}
+      {/* 7. Testimonials — social proof before pricing */}
       <TeacherTestimonialsSection />
 
-      {/* Guarantee & Trust Signals */}
+      {/* 8. Package Showcase — pricing (moved below value sections) */}
+      <TeacherPackageShowcase />
+
+      {/* 9. Curriculum — tabbed showcase */}
+      <TeacherCurriculumSection />
+
+      {/* 10. Guarantee & Trust Signals */}
       <TeacherGuaranteeSection />
 
-      {/* FAQ - DTC-focused questions */}
+      {/* 11. FAQ */}
       <TeacherFAQSection />
 
-      {/* Final CTA - Drive to store */}
+      {/* 12. Final CTA — drive to store */}
       <TeacherFinalCTASection />
 
       {/* Footer */}

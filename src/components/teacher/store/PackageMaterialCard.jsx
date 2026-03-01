@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   CheckCircle2, RefreshCw, Download,
-  Loader2, AlertCircle, ChevronDown,
+  Loader2, AlertCircle, ChevronDown, Sparkles,
   Sun, BookOpen, FileText, CheckSquare, ClipboardCheck, Layers, Puzzle, Home,
 } from 'lucide-react';
 import WeeklyPrepMaterialContent from '../agent/WeeklyPrepMaterialContent';
@@ -31,7 +31,7 @@ const STATUS_STYLES = {
 };
 
 export default function PackageMaterialCard({
-  material, packageId, onApprove, onRegenerate, onDownload, isActioning, activeAction,
+  material, packageId, onApprove, onRegenerate, onDownload, onGenerate, isActioning, activeAction,
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const style = STATUS_STYLES[material.status] || STATUS_STYLES.PKG_PENDING;
@@ -39,12 +39,15 @@ export default function PackageMaterialCard({
   const TypeIcon = typeConfig.icon;
 
   const isGenerating = material.status === 'PKG_GENERATING' || material.status === 'PKG_REGENERATING';
+  const isPending = material.status === 'PKG_PENDING';
+  const isFailed = material.status === 'PKG_FAILED';
   const isActionable = material.status === 'PKG_GENERATED' || material.status === 'PKG_EDITED';
   const isApproved = material.status === 'PKG_APPROVED';
-  const isFailed = material.status === 'PKG_FAILED';
   const isDownloading = activeAction === `download_material:${material.id}`;
+  const isGeneratingSingle = activeAction === `generate_material:${material.id}`;
 
   const content = material.editedContent || material.content;
+  const hasContent = !!content;
   const previewContent = (
     content
     && typeof content === 'object'
@@ -61,14 +64,14 @@ export default function PackageMaterialCard({
       {/* Header */}
       <div
         className="flex items-center gap-3.5 p-4 sm:p-5 cursor-pointer"
-        onClick={() => content && setIsExpanded(!isExpanded)}
+        onClick={() => hasContent && setIsExpanded(!isExpanded)}
       >
         {/* Type icon */}
         <div
           className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
           style={{ backgroundColor: `${typeConfig.color}12` }}
         >
-          {isGenerating ? (
+          {isGenerating || isGeneratingSingle ? (
             <Loader2 className="w-5 h-5 animate-spin" style={{ color: typeConfig.color }} />
           ) : (
             <TypeIcon className="w-5 h-5" style={{ color: typeConfig.color }} />
@@ -89,6 +92,11 @@ export default function PackageMaterialCard({
                 {material.subject.replace(/_/g, ' ')}
               </span>
             )}
+            {isPending && (
+              <span className="px-2 py-0.5 text-xs font-medium rounded-lg bg-teacher-ink/5 text-teacher-ink-light">
+                Not yet generated
+              </span>
+            )}
             {isApproved && <CheckCircle2 className="w-4 h-4 text-teacher-sage" />}
             {isFailed && <AlertCircle className="w-4 h-4 text-red-500" />}
           </div>
@@ -100,6 +108,34 @@ export default function PackageMaterialCard({
 
         {/* Actions */}
         <div className="flex items-center gap-1.5 shrink-0">
+          {/* Pending/Failed: Generate + Download buttons */}
+          {(isPending || isFailed) && (
+            <>
+              <button
+                onClick={(e) => { e.stopPropagation(); onGenerate?.(material.id); }}
+                disabled={isActioning}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-teacher-chalk bg-teacher-chalk/10 hover:bg-teacher-chalk/20 transition-colors disabled:opacity-50"
+                title="Generate content"
+              >
+                {isGeneratingSingle
+                  ? <Loader2 className="w-4 h-4 animate-spin" />
+                  : <Sparkles className="w-4 h-4" />}
+                <span className="hidden sm:inline">
+                  {isGeneratingSingle ? 'Generating...' : 'Generate'}
+                </span>
+              </button>
+              <button
+                onClick={(e) => { e.stopPropagation(); onDownload?.(material.id); }}
+                disabled={isActioning}
+                className="p-2 rounded-xl text-teacher-ink-light hover:bg-teacher-ink/5 transition-colors disabled:opacity-50"
+                title="Generate & download"
+              >
+                {isDownloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+              </button>
+            </>
+          )}
+
+          {/* Generated/Edited: Approve + Regenerate + Download */}
           {isActionable && (
             <>
               <button
@@ -131,7 +167,7 @@ export default function PackageMaterialCard({
               {isDownloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
             </button>
           )}
-          {content && (
+          {hasContent && (
             <motion.div
               animate={{ rotate: isExpanded ? 180 : 0 }}
               transition={{ duration: 0.2 }}
@@ -145,7 +181,7 @@ export default function PackageMaterialCard({
 
       {/* Expanded Content */}
       <AnimatePresence>
-        {isExpanded && content && (
+        {isExpanded && hasContent && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}

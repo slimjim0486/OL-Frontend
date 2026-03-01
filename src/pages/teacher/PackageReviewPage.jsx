@@ -113,6 +113,21 @@ const PackageReviewPage = () => {
     }
   };
 
+  const handleGenerateSingle = async (materialId) => {
+    setIsActioning(true);
+    setActiveAction(`generate_material:${materialId}`);
+    setError('');
+    try {
+      await storeAPI.generateMaterial(id, materialId);
+      await loadPackage();
+    } catch (err) {
+      setError(err?.message || 'Failed to generate material');
+    } finally {
+      setIsActioning(false);
+      setActiveAction(null);
+    }
+  };
+
   const handleDownloadZip = async () => {
     setIsActioning(true);
     setActiveAction('download_all');
@@ -141,6 +156,8 @@ const PackageReviewPage = () => {
 
       if (data?.downloadUrl) {
         window.open(data.downloadUrl, '_blank');
+        // Reload to reflect updated status if material was generated on-demand
+        await loadPackage();
         return;
       }
       throw new Error('Download file is not available yet.');
@@ -188,9 +205,14 @@ const PackageReviewPage = () => {
 
   const activeWeekData = pkg.weeks?.find(w => w.weekNumber === activeWeek);
   const isGenerating = ['GENERATING', 'PAID'].includes(pkg.status);
-  const progress = pkg.totalMaterials > 0
-    ? Math.round((pkg.generatedCount / pkg.totalMaterials) * 100)
-    : 0;
+
+  // Count materials by status
+  const allMaterials = pkg.weeks?.flatMap(w => w.materials || []) || [];
+  const pendingCount = allMaterials.filter(m => m.status === 'PKG_PENDING').length;
+  const generatedCount = allMaterials.filter(m =>
+    ['PKG_GENERATED', 'PKG_APPROVED', 'PKG_EDITED'].includes(m.status)
+  ).length;
+  const totalMaterials = allMaterials.length;
 
   // Group materials by subject
   const materialsBySubject = {};
@@ -229,9 +251,15 @@ const PackageReviewPage = () => {
                   {pkg.packageName}
                 </h1>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-teacher-ink-light">
-                  <span className="font-medium">{pkg.generatedCount}/{pkg.totalMaterials} materials</span>
+                  <span className="font-medium">{generatedCount}/{totalMaterials} materials generated</span>
                   <span className="text-teacher-ink/15">&middot;</span>
-                  <span>{pkg.weeksDelivered}/{pkg.totalWeeks} weeks delivered</span>
+                  <span>{pkg.weeksDelivered}/{pkg.totalWeeks} weeks</span>
+                  {pendingCount > 0 && (
+                    <>
+                      <span className="text-teacher-ink/15">&middot;</span>
+                      <span className="text-teacher-chalk font-medium">{pendingCount} ready to generate</span>
+                    </>
+                  )}
                 </div>
               </div>
 
@@ -267,14 +295,14 @@ const PackageReviewPage = () => {
       ═══════════════════════════════════════════════════════════════════ */}
       <div className="max-w-5xl mx-auto px-4 sm:px-6 pb-12 space-y-6">
 
-        {/* ─── Generation Progress ───────────────────────────────────── */}
+        {/* ─── Package Planning Progress (initial creation) ────────────── */}
         {isGenerating && (
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             className="rounded-2xl bg-gradient-to-r from-teacher-chalk/5 via-teacher-gold/5 to-teacher-chalk/5 border-2 border-teacher-chalk/15 p-5 sm:p-6"
           >
-            <div className="flex items-center gap-4 mb-4">
+            <div className="flex items-center gap-4">
               <div className="relative">
                 <img
                   src="/assets/images/ollie-avatar.png"
@@ -286,25 +314,13 @@ const PackageReviewPage = () => {
               </div>
               <div>
                 <h3 className="text-base font-bold text-teacher-ink">
-                  Ollie is creating your materials...
+                  Planning your package...
                 </h3>
                 <p className="text-sm text-teacher-ink-light">
-                  {progress < 30
-                    ? 'Planning your content structure...'
-                    : progress < 70
-                      ? 'Generating differentiated materials...'
-                      : 'Finishing up the final touches...'}
+                  Ollie is organizing your materials. This usually takes just a few seconds.
                 </p>
               </div>
-              <span className="ml-auto text-2xl font-bold text-teacher-chalk">{progress}%</span>
-            </div>
-            <div className="w-full bg-teacher-ink/5 rounded-full h-3">
-              <motion.div
-                className="bg-gradient-to-r from-teacher-chalk to-teacher-chalk-light h-3 rounded-full"
-                initial={{ width: 0 }}
-                animate={{ width: `${progress}%` }}
-                transition={{ duration: 0.6, ease: 'easeOut' }}
-              />
+              <Loader2 className="w-6 h-6 text-teacher-chalk animate-spin ml-auto" />
             </div>
           </motion.div>
         )}
@@ -323,7 +339,7 @@ const PackageReviewPage = () => {
             <Loader2 className="w-5 h-5 animate-spin text-teacher-chalk" />
             {activeAction === 'download_all'
               ? 'Generating your full package download (PDF + PPT)...'
-              : 'Generating your material download (PDF + PPT)...'}
+              : 'Generating your material (this may take 10-30 seconds)...'}
           </div>
         )}
 
@@ -397,6 +413,7 @@ const PackageReviewPage = () => {
                       onApprove={handleApprove}
                       onRegenerate={handleRegenerate}
                       onDownload={handleDownloadMaterial}
+                      onGenerate={handleGenerateSingle}
                       isActioning={isActioning}
                       activeAction={activeAction}
                     />

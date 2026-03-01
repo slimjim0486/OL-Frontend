@@ -35,6 +35,10 @@ export const storeAPI = {
   approveAllMaterials: (pkgId) =>
     teacherAPI.post(`/store/my-packages/${pkgId}/approve-all`),
 
+  // ─── On-Demand Generation ────────────────────────────────────────────────
+  generateMaterial: (pkgId, matId) =>
+    teacherAPI.post(`/store/my-packages/${pkgId}/materials/${matId}/generate`, {}, { timeout: 60000 }),
+
   // ─── Export ─────────────────────────────────────────────────────────────
   downloadPackageZip: (pkgId, opts) =>
     teacherAPI.post(`/store/my-packages/${pkgId}/download-zip`, opts, { timeout: DOWNLOAD_TIMEOUT_MS }),

@@ -12,6 +12,7 @@ import { storeAPI } from '../../services/api/storeAPI';
 import ProductCard from '../../components/teacher/store/ProductCard';
 import { TEACHER_AGENT_ENABLED } from '../../constants/featureFlags';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
+import { trackViewItemList } from '../../utils/dtcAnalytics';
 
 // ─── Core tier configuration ────────────────────────────────────────────────
 const CORE_TIER_ORDER = ['STARTER', 'SEMESTER', 'YEAR_ROUND', 'FOUNDING_TEACHER'];
@@ -77,7 +78,9 @@ const StorePage = () => {
     try {
       const res = await storeAPI.getProducts();
       const data = res?.data ?? res;
-      setProducts(data.products || []);
+      const loadedProducts = data.products || [];
+      setProducts(loadedProducts);
+      trackViewItemList(loadedProducts);
     } catch (err) {
       console.error('Failed to load products', err);
       setError('Could not load products. Please try again.');

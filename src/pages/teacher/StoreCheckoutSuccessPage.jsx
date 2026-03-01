@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { CheckCircle2, Loader2, Sparkles, ArrowRight } from 'lucide-react';
 import { storeAPI } from '../../services/api/storeAPI';
+import { trackPurchase } from '../../utils/dtcAnalytics';
 
 const StoreCheckoutSuccessPage = () => {
   const [searchParams] = useSearchParams();
@@ -13,6 +14,7 @@ const StoreCheckoutSuccessPage = () => {
   const [status, setStatus] = useState('confirming'); // confirming | generating | ready | error
   const [packageId, setPackageId] = useState(null);
   const pollRef = useRef(null);
+  const purchaseTrackedRef = useRef(false);
 
   useEffect(() => {
     if (!sessionId) {
@@ -32,6 +34,12 @@ const StoreCheckoutSuccessPage = () => {
 
         if (recent) {
           setPackageId(recent.id);
+
+          // Fire GA4 purchase event once
+          if (!purchaseTrackedRef.current && recent.stripeSessionId === sessionId) {
+            purchaseTrackedRef.current = true;
+            trackPurchase(recent);
+          }
 
           if (recent.status === 'GENERATING') {
             setStatus('generating');

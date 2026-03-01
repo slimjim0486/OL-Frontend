@@ -15,3 +15,6 @@ export { default as SegmentPieChart } from './SegmentPieChart';
 
 // Teacher analytics
 export { default as RepeatTeachersTable } from './RepeatTeachersTable';
+
+// DTC Store analytics
+export { default as DTCRevenueChart } from './DTCRevenueChart';

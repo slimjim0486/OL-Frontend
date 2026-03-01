@@ -527,6 +527,18 @@ export const adminAPI = {
   },
 
   // ============================================
+  // ANALYTICS - DTC STORE REVENUE
+  // ============================================
+
+  async getDTCRevenue() {
+    return adminRequest('/api/admin/analytics/revenue/dtc');
+  },
+
+  async getDTCMonthlySeries(months = 12) {
+    return adminRequest(`/api/admin/analytics/revenue/dtc/monthly?months=${months}`);
+  },
+
+  // ============================================
   // CACHE MANAGEMENT
   // ============================================
 

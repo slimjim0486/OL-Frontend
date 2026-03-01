@@ -7,6 +7,7 @@ import {
   ActiveUsersChart,
   RevenueChart,
   RepeatTeachersTable,
+  DTCRevenueChart,
 } from '../../components/admin/charts';
 
 /**
@@ -19,6 +20,8 @@ const AnalyticsDashboard = () => {
   const [activeUsersData, setActiveUsersData] = useState(null);
   const [revenueData, setRevenueData] = useState(null);
   const [funnelData, setFunnelData] = useState(null);
+  const [dtcData, setDtcData] = useState(null);
+  const [dtcMonthlySeries, setDtcMonthlySeries] = useState(null);
 
   const [isLoading, setIsLoading] = useState({
     overview: true,
@@ -26,6 +29,7 @@ const AnalyticsDashboard = () => {
     activeUsers: true,
     revenue: true,
     funnel: true,
+    dtc: true,
   });
 
   const [error, setError] = useState(null);
@@ -36,13 +40,15 @@ const AnalyticsDashboard = () => {
     setError(null);
 
     try {
-      // Fetch all TEACHER data in parallel
-      const [overview, cohorts, activeUsers, revenue, funnel] = await Promise.all([
+      // Fetch all TEACHER data + DTC data in parallel
+      const [overview, cohorts, activeUsers, revenue, funnel, dtcRevenue, dtcMonthly] = await Promise.all([
         adminAPI.getTeacherOverview().catch(err => { console.error('Teacher overview error:', err); return null; }),
         adminAPI.getTeacherCohortRetention(12).catch(err => { console.error('Teacher cohorts error:', err); return null; }),
         adminAPI.getTeacherActiveUsers(30).catch(err => { console.error('Teacher active users error:', err); return null; }),
         adminAPI.getTeacherRevenue().catch(err => { console.error('Teacher revenue error:', err); return null; }),
         adminAPI.getTeacherConversionFunnel().catch(err => { console.error('Teacher funnel error:', err); return null; }),
+        adminAPI.getDTCRevenue().catch(err => { console.error('DTC revenue error:', err); return null; }),
+        adminAPI.getDTCMonthlySeries(12).catch(err => { console.error('DTC monthly error:', err); return null; }),
       ]);
 
       // Set data
@@ -71,6 +77,15 @@ const AnalyticsDashboard = () => {
         setIsLoading(prev => ({ ...prev, funnel: false }));
       }
 
+      if (dtcRevenue?.data) {
+        setDtcData(dtcRevenue.data);
+        setIsLoading(prev => ({ ...prev, dtc: false }));
+      }
+
+      if (dtcMonthly?.data) {
+        setDtcMonthlySeries(dtcMonthly.data);
+      }
+
       setLastUpdated(new Date());
     } catch (err) {
       console.error('Dashboard fetch error:', err);
@@ -81,6 +96,7 @@ const AnalyticsDashboard = () => {
         activeUsers: false,
         revenue: false,
         funnel: false,
+        dtc: false,
       });
     }
   };
@@ -102,6 +118,7 @@ const AnalyticsDashboard = () => {
       activeUsers: true,
       revenue: true,
       funnel: true,
+      dtc: true,
     });
     fetchDashboardData();
   };
@@ -156,6 +173,11 @@ const AnalyticsDashboard = () => {
       {/* Revenue section */}
       <section id="revenue" className="dashboard-section">
         <RevenueChart data={revenueData} isLoading={isLoading.revenue} />
+      </section>
+
+      {/* DTC Store Revenue */}
+      <section id="dtc-revenue" className="dashboard-section">
+        <DTCRevenueChart data={dtcData} monthlySeries={dtcMonthlySeries} isLoading={isLoading.dtc} />
       </section>
 
       {/* Cohort retention table */}

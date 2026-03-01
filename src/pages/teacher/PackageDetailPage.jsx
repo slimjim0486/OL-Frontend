@@ -12,6 +12,7 @@ import {
 import { storeAPI } from '../../services/api/storeAPI';
 import { agentAPI } from '../../services/api/agentAPI';
 import PackageConfigModal from '../../components/teacher/store/PackageConfigModal';
+import { trackViewItem, trackBeginCheckout } from '../../utils/dtcAnalytics';
 
 // ─── Resource types with descriptions ────────────────────────────────────────
 const ALL_RESOURCE_TYPES = {
@@ -123,7 +124,9 @@ const PackageDetailPage = () => {
     try {
       const tier = packageId.toUpperCase().replace(/-/g, '_');
       const res = await storeAPI.getProduct(tier);
-      setProduct(res?.data ?? res);
+      const loadedProduct = res?.data ?? res;
+      setProduct(loadedProduct);
+      trackViewItem(loadedProduct);
 
       storeAPI.getProductSamples(tier).then(samplesRes => {
         setSamples((samplesRes?.data ?? samplesRes) || []);
@@ -150,6 +153,7 @@ const PackageDetailPage = () => {
 
   const handleCheckout = async (config) => {
     setIsCheckingOut(true);
+    trackBeginCheckout(product);
     try {
       const res = await storeAPI.createCheckout({
         tier: product.tier,

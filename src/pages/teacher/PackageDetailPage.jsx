@@ -10,6 +10,7 @@ import {
   Users, ArrowRight, Star, Crown, ShieldCheck,
 } from 'lucide-react';
 import { storeAPI } from '../../services/api/storeAPI';
+import { agentAPI } from '../../services/api/agentAPI';
 import PackageConfigModal from '../../components/teacher/store/PackageConfigModal';
 
 // ─── Resource types with descriptions ────────────────────────────────────────
@@ -107,6 +108,7 @@ const PackageDetailPage = () => {
 
   const [product, setProduct] = useState(null);
   const [samples, setSamples] = useState([]);
+  const [agentData, setAgentData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [showConfigModal, setShowConfigModal] = useState(false);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
@@ -114,6 +116,7 @@ const PackageDetailPage = () => {
 
   useEffect(() => {
     loadProduct();
+    loadAgentData();
   }, [packageId]);
 
   const loadProduct = async () => {
@@ -129,6 +132,15 @@ const PackageDetailPage = () => {
       setError('Product not found');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const loadAgentData = async () => {
+    try {
+      const res = await agentAPI.getAgent();
+      setAgentData(res?.data?.data ?? res?.data ?? res);
+    } catch {
+      // Agent not set up — modal will show onboarding CTA
     }
   };
 
@@ -627,6 +639,7 @@ const PackageDetailPage = () => {
       {showConfigModal && (
         <PackageConfigModal
           product={product}
+          agentData={agentData}
           onClose={() => setShowConfigModal(false)}
           onConfirm={handleCheckout}
           isLoading={isCheckingOut}

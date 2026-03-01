@@ -1,26 +1,12 @@
-import { useState } from 'react';
-import { X, Loader2, ShoppingBag, Eye, ArrowLeft, ChevronDown, ChevronRight, BookOpen, FileText, ClipboardList, PenTool, Sparkles } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
+import {
+  X, Loader2, ShoppingBag, Eye, ArrowLeft, ChevronDown, ChevronRight,
+  BookOpen, FileText, ClipboardList, PenTool, Sparkles, GraduationCap, AlertCircle,
+} from 'lucide-react';
 import { storeAPI } from '../../../services/api/storeAPI';
 import GenerationLoadingModal from '../GenerationLoadingModal';
-
-const GRADE_LEVELS = [
-  'Kindergarten', '1st Grade', '2nd Grade', '3rd Grade',
-  '4th Grade', '5th Grade', '6th Grade', '7th Grade', '8th Grade',
-];
-
-const SUBJECTS = [
-  'MATH', 'SCIENCE', 'ENGLISH', 'SOCIAL_STUDIES', 'READING',
-  'HISTORY', 'ART', 'MUSIC', 'PHYSICAL_EDUCATION',
-];
-
-const CURRICULA = [
-  { value: 'AMERICAN', label: 'American Common Core' },
-  { value: 'BRITISH', label: 'British National Curriculum' },
-  { value: 'IB', label: 'IB PYP' },
-  { value: 'INDIAN_CBSE', label: 'Indian CBSE' },
-  { value: 'INDIAN_ICSE', label: 'Indian ICSE' },
-  { value: 'ARABIC', label: 'Arabic Curriculum' },
-];
 
 const MATERIAL_TYPE_ICONS = {
   WARM_UP: Sparkles,
@@ -44,51 +30,91 @@ const MATERIAL_TYPE_COLORS = {
   HOMEWORK: 'bg-indigo-50 text-indigo-700 border-indigo-200',
 };
 
+const TIER_PLACEHOLDERS = {
+  STARTER: 'e.g., "Fractions" or "I need 3 weeks on the Solar System with hands-on activities"',
+  SEMESTER: 'e.g., "Focus on geometry and measurement" or leave blank for full coverage',
+  YEAR_ROUND: 'e.g., "Extra focus on writing skills" or leave blank for balanced coverage',
+  FOUNDING_TEACHER: 'Any special focus areas or preferences?',
+  WEEKLY_BOX: 'What should this week focus on? (optional)',
+  BACK_TO_SCHOOL: 'Any specific themes for the first weeks?',
+  TEST_PREP: 'Which topics or standards need the most review?',
+};
+
+function formatSubject(s) {
+  return (s || '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
 function formatMaterialType(type) {
   return (type || '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 }
 
-export default function PackageConfigModal({ product, onClose, onConfirm, isLoading }) {
+function getNextMonday() {
+  const d = new Date();
+  const day = d.getDay();
+  const diff = day === 0 ? 1 : 8 - day;
+  d.setDate(d.getDate() + diff);
+  return d.toISOString().split('T')[0];
+}
+
+export default function PackageConfigModal({ product, agentData, onClose, onConfirm, isLoading }) {
+  const navigate = useNavigate();
+  const { buildPath } = useLocalizedPath();
+
   const [step, setStep] = useState('config'); // 'config' | 'loading' | 'preview'
   const [config, setConfig] = useState({
-    gradeLevel: '',
-    subjects: [],
-    topic: '',
-    curriculum: 'AMERICAN',
+    teacherRequest: '',
     weekStartDate: getNextMonday(),
+    selectedGrade: null,
+    selectedSubjects: [],
   });
   const [previewData, setPreviewData] = useState(null);
   const [previewError, setPreviewError] = useState('');
   const [expandedWeeks, setExpandedWeeks] = useState({});
 
-  function getNextMonday() {
-    const d = new Date();
-    const day = d.getDay();
-    const diff = day === 0 ? 1 : 8 - day;
-    d.setDate(d.getDate() + diff);
-    return d.toISOString().split('T')[0];
-  }
+  // Derive agent context — GET /agent returns { agent: {...}, setupRequired }
+  const agent = agentData?.agent || agentData;
+  const isOnboarded = agent?.setupStatus === 'FULLY_SETUP';
+  const agentGrades = useMemo(() => (agent?.gradesTaught || []).filter(Boolean), [agent]);
+  const agentSubjects = useMemo(() => (agent?.subjectsTaught || []).filter(Boolean), [agent]);
+  const agentCurriculum = agent?.curriculumType || 'AMERICAN';
+
+  // Determine if pickers are needed
+  const needsGradePicker = agentGrades.length > 1;
+  const needsSubjectPicker = product.requiresSubject && agentSubjects.length > 1;
+
+  // Auto-select single values
+  const effectiveGrade = config.selectedGrade || (agentGrades.length === 1 ? agentGrades[0] : null);
+  const effectiveSubjects = config.selectedSubjects.length > 0
+    ? config.selectedSubjects
+    : (agentSubjects.length === 1 && product.requiresSubject ? [agentSubjects[0]] : []);
+
+  const isPreviewDisabled =
+    !isOnboarded ||
+    (product.requiresSubject && effectiveSubjects.length === 0) ||
+    (product.requiresTopic && !config.teacherRequest.trim());
 
   const toggleSubject = (subject) => {
     setConfig(prev => ({
       ...prev,
-      subjects: prev.subjects.includes(subject)
-        ? prev.subjects.filter(s => s !== subject)
-        : [...prev.subjects, subject],
+      selectedSubjects: prev.selectedSubjects.includes(subject)
+        ? prev.selectedSubjects.filter(s => s !== subject)
+        : [...prev.selectedSubjects, subject],
     }));
   };
 
   const handlePreview = async () => {
-    if (isPreviewDisabled) {
-      setPreviewError(missingConfigMessage || 'Please complete all required fields.');
-      return;
-    }
+    if (isPreviewDisabled) return;
     setStep('loading');
     setPreviewError('');
     try {
       const res = await storeAPI.previewPlan({
         tier: product.tier,
-        config,
+        config: {
+          teacherRequest: config.teacherRequest.trim(),
+          weekStartDate: config.weekStartDate,
+          selectedGrade: effectiveGrade,
+          selectedSubjects: effectiveSubjects,
+        },
       });
       const data = res?.data?.data ?? res?.data ?? res;
       setPreviewData(data);
@@ -101,7 +127,12 @@ export default function PackageConfigModal({ product, onClose, onConfirm, isLoad
   };
 
   const handleCheckout = () => {
-    onConfirm(config);
+    onConfirm({
+      teacherRequest: config.teacherRequest.trim(),
+      weekStartDate: config.weekStartDate,
+      selectedGrade: effectiveGrade,
+      selectedSubjects: effectiveSubjects,
+    });
   };
 
   const toggleWeek = (index) => {
@@ -116,21 +147,9 @@ export default function PackageConfigModal({ product, onClose, onConfirm, isLoad
   const previewWeeks = previewData?.previewWeeks || previewData?.totalWeeks || 0;
   const totalWeeks = previewData?.totalWeeks || previewWeeks;
   const isTruncatedPreview = Boolean(previewData?.isTruncatedPreview && previewWeeks < totalWeeks);
-  const trimmedTopic = (config.topic || '').trim();
-  const isPreviewDisabled =
-    !config.gradeLevel ||
-    !config.curriculum ||
-    (product.requiresSubject && config.subjects.length === 0) ||
-    (product.requiresTopic && !trimmedTopic);
-  const missingConfigMessage = !config.gradeLevel
-    ? 'Select a grade level to continue.'
-    : !config.curriculum
-      ? 'Select a curriculum to continue.'
-      : product.requiresSubject && config.subjects.length === 0
-        ? 'Select at least one subject to continue.'
-        : product.requiresTopic && !trimmedTopic
-          ? 'Enter a topic to continue.'
-          : '';
+
+  const resolvedGrade = previewData?.resolvedConfig?.gradeLevel || effectiveGrade;
+  const resolvedCurriculum = previewData?.resolvedConfig?.curriculum || agentCurriculum;
 
   // Show the full GenerationLoadingModal while preview is generating
   if (step === 'loading') {
@@ -181,32 +200,97 @@ export default function PackageConfigModal({ product, onClose, onConfirm, isLoad
         {step === 'config' && (
           <>
             <div className="p-5 space-y-5 overflow-y-auto">
-              {/* Grade Level */}
-              <div>
-                <label className="block text-sm font-semibold text-teacher-ink mb-2">
-                  Grade Level
-                </label>
-                <select
-                  value={config.gradeLevel}
-                  onChange={e => setConfig(prev => ({ ...prev, gradeLevel: e.target.value }))}
-                  className="w-full px-3 py-2.5 rounded-xl border-2 border-teacher-ink/10 focus:border-teacher-chalk focus:ring-0 text-sm"
-                >
-                  <option value="">Select grade level...</option>
-                  {GRADE_LEVELS.map(g => (
-                    <option key={g} value={g}>{g}</option>
-                  ))}
-                </select>
-              </div>
+              {/* Not onboarded — CTA to set up */}
+              {!isOnboarded && (
+                <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-4">
+                  <div className="flex items-start gap-3">
+                    <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-sm font-semibold text-amber-800 mb-1">
+                        Complete onboarding first
+                      </p>
+                      <p className="text-sm text-amber-700 mb-3">
+                        Ollie needs to know your grade level, subjects, and curriculum to create personalized materials.
+                      </p>
+                      <button
+                        onClick={() => {
+                          onClose();
+                          navigate(buildPath('/teacher/agent/setup'));
+                        }}
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 text-white text-sm font-semibold rounded-lg hover:bg-amber-700 transition-colors"
+                      >
+                        <GraduationCap className="w-4 h-4" />
+                        Set Up Ollie
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
 
-              {/* Subject Selection (for products that require it) */}
-              {product.requiresSubject && (
+              {/* Onboarding context card */}
+              {isOnboarded && (
+                <div className="bg-teacher-chalk/5 border border-teacher-chalk/15 rounded-xl p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <GraduationCap className="w-4 h-4 text-teacher-chalk" />
+                    <span className="text-xs font-semibold text-teacher-chalk uppercase tracking-wide">
+                      Your Classroom
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {agentGrades.map(g => (
+                      <span key={g} className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white border border-teacher-ink/10 text-teacher-ink">
+                        {g}
+                      </span>
+                    ))}
+                    {agentSubjects.map(s => (
+                      <span key={s} className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white border border-teacher-ink/10 text-teacher-ink-light">
+                        {formatSubject(s)}
+                      </span>
+                    ))}
+                    <span className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white border border-teacher-ink/10 text-teacher-ink-light">
+                      {agentCurriculum.replace(/_/g, ' ')}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Grade picker — only if teacher has multiple grades */}
+              {isOnboarded && needsGradePicker && (
                 <div>
                   <label className="block text-sm font-semibold text-teacher-ink mb-2">
-                    Subject{product.tier === 'SEMESTER' ? '' : 's'}
+                    Which grade is this package for?
                   </label>
                   <div className="flex flex-wrap gap-2">
-                    {SUBJECTS.map(s => {
-                      const isSelected = config.subjects.includes(s);
+                    {agentGrades.map(g => {
+                      const isSelected = config.selectedGrade === g;
+                      return (
+                        <button
+                          key={g}
+                          type="button"
+                          onClick={() => setConfig(prev => ({ ...prev, selectedGrade: g }))}
+                          className={`px-4 py-2 rounded-xl text-sm font-semibold border-2 transition-all ${
+                            isSelected
+                              ? 'bg-teacher-chalk text-white border-teacher-chalk-dark'
+                              : 'bg-white text-teacher-ink-light border-teacher-ink/10 hover:border-teacher-chalk/30'
+                          }`}
+                        >
+                          {g}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Subject picker — only if needed and teacher has multiple subjects */}
+              {isOnboarded && needsSubjectPicker && (
+                <div>
+                  <label className="block text-sm font-semibold text-teacher-ink mb-2">
+                    Which subject{product.tier === 'SEMESTER' ? '' : 's'}?
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {agentSubjects.map(s => {
+                      const isSelected = config.selectedSubjects.includes(s);
                       return (
                         <button
                           key={s}
@@ -218,7 +302,7 @@ export default function PackageConfigModal({ product, onClose, onConfirm, isLoad
                               : 'bg-white text-teacher-ink-light border-teacher-ink/10 hover:border-teacher-chalk/30'
                           }`}
                         >
-                          {s.replace(/_/g, ' ')}
+                          {formatSubject(s)}
                         </button>
                       );
                     })}
@@ -226,50 +310,36 @@ export default function PackageConfigModal({ product, onClose, onConfirm, isLoad
                 </div>
               )}
 
-              {/* Topic (for Starter Kit) */}
-              {product.requiresTopic && (
+              {/* Tell Ollie what you need */}
+              {isOnboarded && (
                 <div>
                   <label className="block text-sm font-semibold text-teacher-ink mb-2">
-                    Topic / Unit Focus
+                    Tell Ollie what you need {product.requiresTopic ? '' : '(optional)'}
                   </label>
-                  <input
-                    type="text"
-                    value={config.topic}
-                    onChange={e => setConfig(prev => ({ ...prev, topic: e.target.value }))}
-                    placeholder="e.g., Fractions, Solar System, Civil War..."
-                    className="w-full px-3 py-2.5 rounded-xl border-2 border-teacher-ink/10 focus:border-teacher-chalk focus:ring-0 text-sm"
+                  <textarea
+                    value={config.teacherRequest}
+                    onChange={e => setConfig(prev => ({ ...prev, teacherRequest: e.target.value }))}
+                    placeholder={TIER_PLACEHOLDERS[product.tier] || 'Describe what you need...'}
+                    rows={3}
+                    className="w-full px-3 py-2.5 rounded-xl border-2 border-teacher-ink/10 focus:border-teacher-chalk focus:ring-0 text-sm resize-none"
                   />
                 </div>
               )}
 
-              {/* Curriculum */}
-              <div>
-                <label className="block text-sm font-semibold text-teacher-ink mb-2">
-                  Curriculum
-                </label>
-                <select
-                  value={config.curriculum}
-                  onChange={e => setConfig(prev => ({ ...prev, curriculum: e.target.value }))}
-                  className="w-full px-3 py-2.5 rounded-xl border-2 border-teacher-ink/10 focus:border-teacher-chalk focus:ring-0 text-sm"
-                >
-                  {CURRICULA.map(c => (
-                    <option key={c.value} value={c.value}>{c.label}</option>
-                  ))}
-                </select>
-              </div>
-
               {/* Week Start Date */}
-              <div>
-                <label className="block text-sm font-semibold text-teacher-ink mb-2">
-                  Content Start Date
-                </label>
-                <input
-                  type="date"
-                  value={config.weekStartDate}
-                  onChange={e => setConfig(prev => ({ ...prev, weekStartDate: e.target.value }))}
-                  className="w-full px-3 py-2.5 rounded-xl border-2 border-teacher-ink/10 focus:border-teacher-chalk focus:ring-0 text-sm"
-                />
-              </div>
+              {isOnboarded && (
+                <div>
+                  <label className="block text-sm font-semibold text-teacher-ink mb-2">
+                    Content Start Date
+                  </label>
+                  <input
+                    type="date"
+                    value={config.weekStartDate}
+                    onChange={e => setConfig(prev => ({ ...prev, weekStartDate: e.target.value }))}
+                    className="w-full px-3 py-2.5 rounded-xl border-2 border-teacher-ink/10 focus:border-teacher-chalk focus:ring-0 text-sm"
+                  />
+                </div>
+              )}
 
               {previewError && (
                 <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl p-3">
@@ -321,9 +391,11 @@ export default function PackageConfigModal({ product, onClose, onConfirm, isLoad
                       </p>
                     )}
                   </div>
-                  <div className="text-xs text-teacher-ink-light bg-white px-2 py-1 rounded-lg border border-teacher-ink/8">
-                    {config.gradeLevel} · {config.curriculum}
-                  </div>
+                  {resolvedGrade && (
+                    <div className="text-xs text-teacher-ink-light bg-white px-2 py-1 rounded-lg border border-teacher-ink/8">
+                      {resolvedGrade} · {(resolvedCurriculum || '').replace(/_/g, ' ')}
+                    </div>
+                  )}
                 </div>
               </div>
 

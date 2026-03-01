@@ -115,22 +115,25 @@ export default function PackageMaterialCard({
                 onClick={(e) => { e.stopPropagation(); onGenerate?.(material.id); }}
                 disabled={isActioning}
                 className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-teacher-chalk bg-teacher-chalk/10 hover:bg-teacher-chalk/20 transition-colors disabled:opacity-50"
-                title="Generate content"
+                title="Generate content preview"
               >
                 {isGeneratingSingle
                   ? <Loader2 className="w-4 h-4 animate-spin" />
                   : <Sparkles className="w-4 h-4" />}
                 <span className="hidden sm:inline">
-                  {isGeneratingSingle ? 'Generating...' : 'Generate'}
+                  {isGeneratingSingle ? 'Generating...' : 'Preview'}
                 </span>
               </button>
               <button
                 onClick={(e) => { e.stopPropagation(); onDownload?.(material.id); }}
                 disabled={isActioning}
-                className="p-2 rounded-xl text-teacher-ink-light hover:bg-teacher-ink/5 transition-colors disabled:opacity-50"
-                title="Generate & download"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-white transition-colors disabled:opacity-50"
+                style={{ background: isDownloading ? '#3D7A6A' : 'linear-gradient(135deg, #2D5A4A, #3D7A6A)', boxShadow: isDownloading ? 'none' : '0 2px 0 #1E4035' }}
+                title="Generate & download PDF"
               >
-                {isDownloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                {isDownloading
+                  ? <><Loader2 className="w-4 h-4 animate-spin" /><span>Generating...</span></>
+                  : <><Download className="w-4 h-4" /><span>Download</span></>}
               </button>
             </>
           )}
@@ -161,10 +164,13 @@ export default function PackageMaterialCard({
             <button
               onClick={(e) => { e.stopPropagation(); onDownload?.(material.id); }}
               disabled={isActioning}
-              className="p-2 rounded-xl text-teacher-ink-light hover:bg-teacher-ink/5 transition-colors disabled:opacity-50"
-              title="Download"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-white transition-colors disabled:opacity-50"
+              style={{ background: isDownloading ? '#3D7A6A' : 'linear-gradient(135deg, #2D5A4A, #3D7A6A)', boxShadow: isDownloading ? 'none' : '0 2px 0 #1E4035' }}
+              title="Download PDF"
             >
-              {isDownloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+              {isDownloading
+                ? <><Loader2 className="w-4 h-4 animate-spin" /><span>Downloading...</span></>
+                : <><Download className="w-4 h-4" /><span>Download</span></>}
             </button>
           )}
           {hasContent && (

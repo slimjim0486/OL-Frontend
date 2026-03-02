@@ -27,16 +27,14 @@ import LandingFooter from '../../components/Landing/LandingFooter';
 const softwareAppSchema = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": "Orbit Learn — AI Teaching Resource Packages",
+  "name": "Orbit Learn — Free AI Teaching Assistant",
   "applicationCategory": "EducationalApplication",
   "operatingSystem": "Web",
   "offers": {
-    "@type": "AggregateOffer",
-    "lowPrice": "29",
-    "highPrice": "299",
+    "@type": "Offer",
+    "price": "0",
     "priceCurrency": "USD",
-    "offerCount": "12",
-    "description": "AI-personalized teaching resource packages starting at $29. Standards-aligned, differentiated materials for K-8 classrooms."
+    "description": "Free AI teaching assistant that generates personalized, standards-aligned lesson plans, quizzes, worksheets, and more for K-8 classrooms."
   },
   "aggregateRating": {
     "@type": "AggregateRating",
@@ -45,7 +43,7 @@ const softwareAppSchema = {
     "bestRating": "5",
     "worstRating": "1"
   },
-  "description": "AI-personalized teaching resource packages by Ollie. Standards-aligned, differentiated lesson plans, worksheets, quizzes, and more for K-8 classrooms. 6 curricula supported. Starting at $29."
+  "description": "Ollie is your free AI teaching assistant. Generate personalized, standards-aligned lesson plans, quizzes, flashcards, IEP goals, and more — directly in chat. 6 curricula supported."
 };
 
 // Organization Schema for Teacher Portal
@@ -55,7 +53,7 @@ const organizationSchema = {
   "name": "Orbit Learn for Teachers",
   "url": "https://orbitlearn.app/teacher",
   "logo": "https://orbitlearn.app/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png",
-  "description": "AI-personalized teaching resource packages. Ollie creates standards-aligned, differentiated materials for your specific classroom — lesson plans, worksheets, quizzes, and more.",
+  "description": "Free AI teaching assistant that creates personalized, standards-aligned materials for your classroom — lesson plans, worksheets, quizzes, and more. Just chat with Ollie.",
   "sameAs": [
     "https://www.facebook.com/orbitlearn",
     "https://www.instagram.com/orbitlearn",
@@ -72,7 +70,7 @@ const organizationSchema = {
     { "@type": "Country", "name": "United Kingdom" }
   ],
   "serviceType": [
-    "AI Teaching Resource Packages",
+    "Free AI Teaching Assistant",
     "Personalized Lesson Plans",
     "AI Lesson Plan Generation",
     "Quiz and Assessment Creation",
@@ -80,7 +78,7 @@ const organizationSchema = {
     "IEP Goal Writing",
     "Substitute Teacher Plan Generation",
     "Auto-Differentiation",
-    "Weekly Classroom Box"
+    "Weekly Prep Planning"
   ],
   "availableLanguage": ["English", "Arabic"],
   "parentOrganization": {
@@ -102,8 +100,8 @@ const organizationSchema = {
 const teacherReviewsSchema = {
   "@context": "https://schema.org",
   "@type": "Product",
-  "name": "Orbit Learn AI Teaching Resource Packages",
-  "description": "AI-personalized teaching resource packages. Standards-aligned, differentiated materials created specifically for your classroom.",
+  "name": "Orbit Learn AI Teaching Assistant",
+  "description": "Free AI teaching assistant that creates personalized, standards-aligned, differentiated materials for your classroom.",
   "brand": {
     "@type": "Brand",
     "name": "Orbit Learn"
@@ -140,17 +138,17 @@ const teacherReviewsSchema = {
   ]
 };
 
-// HowTo Schema for teacher purchasing flow
+// HowTo Schema for teacher onboarding flow
 const teacherHowToSchema = {
   "@context": "https://schema.org",
   "@type": "HowTo",
-  "name": "How to Get Personalized Teaching Resources from Orbit Learn",
-  "description": "Choose a resource package, tell Ollie about your classroom, and get personalized materials in minutes.",
-  "totalTime": "PT10M",
+  "name": "How to Get Free Personalized Teaching Resources from Orbit Learn",
+  "description": "Sign up free, tell Ollie about your classroom, and generate personalized materials in chat.",
+  "totalTime": "PT5M",
   "estimatedCost": {
     "@type": "MonetaryAmount",
     "currency": "USD",
-    "value": "29"
+    "value": "0"
   },
   "tool": [
     { "@type": "HowToTool", "name": "Web browser (Chrome, Safari, Firefox, or Edge)" }
@@ -159,23 +157,23 @@ const teacherHowToSchema = {
     {
       "@type": "HowToStep",
       "position": 1,
-      "name": "Choose Your Package",
-      "text": "Pick from Starter Kit ($29), Semester Saver ($89), Year-Round Classroom ($199), or specialty packs. One-time purchase, no subscription required.",
-      "url": "https://orbitlearn.app/teacher/store"
+      "name": "Sign Up Free",
+      "text": "Create your free teacher account in seconds. No credit card required.",
+      "url": "https://orbitlearn.app/teacher/signup"
     },
     {
       "@type": "HowToStep",
       "position": 2,
       "name": "Tell Ollie About Your Classroom",
       "text": "Complete a 3-minute chat with Ollie. Share your grade level, subjects, curriculum framework, and student groups so every resource is personalized.",
-      "url": "https://orbitlearn.app/teacher/store"
+      "url": "https://orbitlearn.app/teacher/signup"
     },
     {
       "@type": "HowToStep",
       "position": 3,
-      "name": "Review & Download",
-      "text": "Your materials generate in minutes. Review each one, approve or regenerate, then download as PDF or PowerPoint. Progressive packages deliver new content weekly.",
-      "url": "https://orbitlearn.app/teacher/store"
+      "name": "Generate & Download",
+      "text": "Ask Ollie for anything — lesson plans, quizzes, flashcards, IEP goals, sub plans — and get it generated right in chat. Download as PDF or PowerPoint.",
+      "url": "https://orbitlearn.app/teacher/signup"
     }
   ]
 };
@@ -186,10 +184,10 @@ const faqSchema = {
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "What's included in a teaching resource package?",
+      "name": "What can Ollie generate for free?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Each package includes differentiated teaching resources — lesson plans, warm-ups, worksheets, exit tickets, quizzes, flashcards, activities, and homework. Every resource is standards-aligned and auto-differentiated for your student groups. Packages range from ~50 resources (Starter Kit, $29) to ~2,000 resources (Year-Round Classroom, $199)."
+        "text": "Ollie generates unlimited teaching resources for free — lesson plans, quizzes, flashcards, worksheets, IEP goals, substitute plans, parent emails, and report comments. Every resource is standards-aligned and auto-differentiated for your student groups. You only pay when you download as PDF or PowerPoint."
       }
     },
     {
@@ -197,7 +195,7 @@ const faqSchema = {
       "name": "How is this different from Teachers Pay Teachers?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Teachers Pay Teachers sells generic templates. Orbit Learn creates resources personalized by AI specifically for YOUR classroom — your grade level, your curriculum, your student groups. Every material is freshly generated and differentiated, not a one-size-fits-all PDF."
+        "text": "Teachers Pay Teachers sells generic templates. Orbit Learn creates resources personalized by AI specifically for YOUR classroom — your grade level, your curriculum, your student groups. Every material is freshly generated and differentiated, not a one-size-fits-all PDF. And generation is completely free."
       }
     },
     {
@@ -205,7 +203,7 @@ const faqSchema = {
       "name": "How does Ollie personalize my materials?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "After purchasing, you complete a 3-minute chat with Ollie to share your classroom details. Ollie generates every resource tailored to your specific needs and learns from your feedback over time across 7 style dimensions."
+        "text": "After signing up, you complete a 3-minute chat with Ollie to share your classroom details. Ollie generates every resource tailored to your specific needs and learns from your feedback over time across 7 style dimensions."
       }
     },
     {
@@ -218,10 +216,10 @@ const faqSchema = {
     },
     {
       "@type": "Question",
-      "name": "Do you offer refunds?",
+      "name": "Is it really free?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. We offer a 30-day satisfaction guarantee on all packages. If you're not happy, we'll regenerate your materials or issue a full refund."
+        "text": "Yes. Generating content with Ollie is completely free — unlimited lesson plans, quizzes, flashcards, and more. You only pay a small fee when you want to download or export as PDF or PowerPoint."
       }
     }
   ]
@@ -260,23 +258,23 @@ const TeacherLandingPage = () => {
     <div className="min-h-screen bg-teacher-cream overflow-x-hidden">
       {/* SEO Meta Tags */}
       <Helmet>
-        <title>AI Teaching Resource Packages | Personalized by Ollie | Orbit Learn</title>
-        <meta name="description" content="AI-personalized teaching resource packages starting at $29. Standards-aligned, differentiated lesson plans, worksheets, quizzes, and more for K-8 classrooms. 6 curricula supported." />
-        <meta name="keywords" content="AI teaching resources, personalized lesson plans, teacher resource packages, differentiated materials, AI lesson plan generator, quiz generator, flashcard maker, IEP goals, substitute teacher plans, classroom resources, educational AI, teaching materials" />
+        <title>Free AI Teaching Assistant | Personalized Lesson Plans & More | Orbit Learn</title>
+        <meta name="description" content="Meet Ollie — your free AI teaching assistant. Generate personalized, standards-aligned lesson plans, quizzes, flashcards, IEP goals, and more for K-8 classrooms. 6 curricula supported." />
+        <meta name="keywords" content="free AI teaching assistant, personalized lesson plans, AI lesson plan generator, quiz generator, flashcard maker, IEP goals, substitute teacher plans, differentiated materials, classroom resources, educational AI, teaching materials" />
 
         {/* Open Graph / Facebook */}
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://orbitlearn.app/teacher" />
-        <meta property="og:title" content="AI Teaching Resource Packages — Personalized for Your Classroom | Orbit Learn" />
-        <meta property="og:description" content="Standards-aligned, differentiated teaching resources created by AI specifically for your classroom. Packages starting at $29." />
+        <meta property="og:title" content="Free AI Teaching Assistant — Personalized for Your Classroom | Orbit Learn" />
+        <meta property="og:description" content="Meet Ollie — generate personalized, standards-aligned lesson plans, quizzes, and more for free. Just chat and create." />
         <meta property="og:image" content="https://orbitlearn.app/assets/images/og-image-teacher.png" />
         <meta property="og:site_name" content="Orbit Learn" />
 
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:url" content="https://orbitlearn.app/teacher" />
-        <meta name="twitter:title" content="AI Teaching Resource Packages — Personalized for Your Classroom | Orbit Learn" />
-        <meta name="twitter:description" content="Standards-aligned, differentiated teaching resources created by AI specifically for your classroom. Packages starting at $29." />
+        <meta name="twitter:title" content="Free AI Teaching Assistant — Personalized for Your Classroom | Orbit Learn" />
+        <meta name="twitter:description" content="Meet Ollie — generate personalized, standards-aligned lesson plans, quizzes, and more for free. Just chat and create." />
         <meta name="twitter:image" content="https://orbitlearn.app/assets/images/og-image-teacher.png" />
 
         {/* Additional SEO */}
@@ -326,7 +324,7 @@ const TeacherLandingPage = () => {
       {/* 7. Testimonials — social proof before pricing */}
       <TeacherTestimonialsSection />
 
-      {/* 8. Package Showcase — pricing (moved below value sections) */}
+      {/* 8. Capability Showcase — what Ollie can generate */}
       <TeacherPackageShowcase />
 
       {/* 9. Curriculum — tabbed showcase */}
@@ -338,7 +336,7 @@ const TeacherLandingPage = () => {
       {/* 11. FAQ */}
       <TeacherFAQSection />
 
-      {/* 12. Final CTA — drive to store */}
+      {/* 12. Final CTA — drive to signup */}
       <TeacherFinalCTASection />
 
       {/* Footer */}

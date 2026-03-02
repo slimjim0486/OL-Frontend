@@ -138,7 +138,7 @@ export default function TeacherProductShowcase() {
                   </ul>
 
                   <button
-                    onClick={() => navigate(buildPath(`/teacher/store/${product.id}`))}
+                    onClick={() => navigate(buildPath('/teacher/agent/chat'))}
                     className={`
                       w-full flex items-center justify-center gap-2 py-3 px-4 font-semibold rounded-xl border-2 transition-all text-sm
                       ${product.highlight

@@ -166,13 +166,6 @@ const SamplePreviewPage = lazyWithRetry(() => import(/* webpackChunkName: "teach
 const DownloadsPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-settings" */ './pages/teacher/DownloadsPage'));
 const DownloadNotificationDemo = lazyWithRetry(() => import(/* webpackChunkName: "teacher-demo" */ './components/teacher/downloads/DownloadNotificationDemo'));
 
-// DTC Store Pages
-const StorePage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-store" */ './pages/teacher/StorePage'));
-const PackageDetailPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-store" */ './pages/teacher/PackageDetailPage'));
-const StoreCheckoutSuccessPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-store" */ './pages/teacher/StoreCheckoutSuccessPage'));
-const MyPackagesPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-store" */ './pages/teacher/MyPackagesPage'));
-const PackageReviewPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-store" */ './pages/teacher/PackageReviewPage'));
-
 // Admin Pages
 const AdminLoginPage = lazyWithRetry(() => import(/* webpackChunkName: "admin" */ './pages/admin/AdminLoginPage'));
 const AnalyticsDashboard = lazyWithRetry(() => import(/* webpackChunkName: "admin" */ './pages/admin/AnalyticsDashboard'));
@@ -530,12 +523,12 @@ const teacherRoutes = [
     // Default post-auth route
     {
         path: 'dashboard',
-        element: <Navigate to={TEACHER_AGENT_ENABLED ? '../agent/chat' : '../store'} replace />,
+        element: <Navigate to={TEACHER_AGENT_ENABLED ? '../agent/chat' : '../content'} replace />,
     },
     // Legacy alias: /:lang/teacher/onboarding -> default onboarding destination
     {
         path: 'onboarding',
-        element: <Navigate to={TEACHER_AGENT_ENABLED ? '../agent/setup' : '../store'} replace />,
+        element: <Navigate to={TEACHER_AGENT_ENABLED ? '../agent/setup' : '../content'} replace />,
     },
 
     // Sample content preview
@@ -796,8 +789,8 @@ const teacherRoutes = [
         ]
         : [
             // Keep URLs valid while agent is hidden.
-            { path: 'agent', element: <Navigate to="../store" replace /> },
-            { path: 'agent/*', element: <Navigate to="../store" replace /> },
+            { path: 'agent', element: <Navigate to="../content" replace /> },
+            { path: 'agent/*', element: <Navigate to="../content" replace /> },
         ]),
 
     // Communications
@@ -906,50 +899,6 @@ const teacherRoutes = [
         element: (
             <ProtectedTeacherRoute>
                 <DownloadsPage />
-            </ProtectedTeacherRoute>
-        ),
-    },
-
-    // DTC Store
-    {
-        path: 'store',
-        element: (
-            <ProtectedTeacherRoute>
-                <StorePage />
-            </ProtectedTeacherRoute>
-        ),
-    },
-    {
-        path: 'store/:packageId',
-        element: (
-            <ProtectedTeacherRoute>
-                <PackageDetailPage />
-            </ProtectedTeacherRoute>
-        ),
-    },
-    {
-        path: 'store/success',
-        element: (
-            <ProtectedTeacherRoute>
-                <StoreCheckoutSuccessPage />
-            </ProtectedTeacherRoute>
-        ),
-    },
-
-    // My Packages
-    {
-        path: 'my-packages',
-        element: (
-            <ProtectedTeacherRoute>
-                <MyPackagesPage />
-            </ProtectedTeacherRoute>
-        ),
-    },
-    {
-        path: 'my-packages/:id',
-        element: (
-            <ProtectedTeacherRoute>
-                <PackageReviewPage />
             </ProtectedTeacherRoute>
         ),
     },

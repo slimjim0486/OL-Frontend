@@ -1,4 +1,4 @@
-// Active landing page sections (DTC e-commerce flow)
+// Active landing page sections (free AI assistant flow)
 export { default as TeacherLandingNav } from './TeacherLandingNav';
 export { default as TeacherDTCHero } from './TeacherDTCHero';
 export { default as TeacherTrustBar } from './TeacherTrustBar';

@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Package, ArrowRight } from 'lucide-react';
+import { Sparkles, ArrowRight } from 'lucide-react';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 const TeacherFinalCTASection = () => {
@@ -56,7 +56,7 @@ const TeacherFinalCTASection = () => {
           transition={{ delay: 0.1 }}
           className="text-base md:text-lg text-white/90 mb-8 max-w-2xl mx-auto"
         >
-          {t('landing.finalCta.subheadline', 'Stop spending your weekends on lesson plans. Get a full year of differentiated resources for less than the cost of a single textbook.')}
+          {t('landing.finalCta.subheadline', 'Stop spending your weekends on lesson plans. Ollie generates personalized, differentiated resources for free — just ask.')}
         </motion.p>
 
         {/* CTA */}
@@ -67,11 +67,11 @@ const TeacherFinalCTASection = () => {
           transition={{ delay: 0.2 }}
         >
           <Link
-            to={buildPath('/teacher/store')}
+            to={buildPath('/teacher/signup')}
             className="group inline-flex items-center justify-center gap-2 bg-teacher-gold text-teacher-ink text-base md:text-lg font-black px-8 py-4 rounded-2xl border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,0.3)] hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,0.3)] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,0.3)] transition-all"
           >
-            <Package className="w-5 h-5" />
-            {t('landing.finalCta.ctaButton', 'Browse Packages')}
+            <Sparkles className="w-5 h-5" />
+            {t('landing.finalCta.ctaButton', 'Get Started Free')}
             <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform rtl:rotate-180 rtl:group-hover:-translate-x-1" />
           </Link>
         </motion.div>
@@ -84,7 +84,7 @@ const TeacherFinalCTASection = () => {
           transition={{ delay: 0.3 }}
           className="mt-6 text-sm text-white/70"
         >
-          {t('landing.finalCta.footerNote', 'Starting at just $29 • 30-day satisfaction guarantee • Secure checkout')}
+          {t('landing.finalCta.footerNote', 'Free to generate • Pay only to download • No credit card required')}
         </motion.p>
       </div>
     </section>

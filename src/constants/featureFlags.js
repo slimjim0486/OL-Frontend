@@ -17,8 +17,8 @@ export const TEACHER_AGENT_ENABLED = parseBooleanFlag(
 
 export const TEACHER_DEFAULT_AUTH_PATH = TEACHER_AGENT_ENABLED
   ? '/teacher/agent/chat'
-  : '/teacher/store';
+  : '/teacher/content';
 
 export const TEACHER_DEFAULT_ONBOARDING_PATH = TEACHER_AGENT_ENABLED
   ? '/teacher/agent/setup'
-  : '/teacher/store';
+  : '/teacher/content';

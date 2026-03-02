@@ -12,28 +12,28 @@ const TeacherFAQSection = () => {
 
   const faqs = [
     {
-      question: t('landing.faq.q1.question', "What's included in a teaching resource package?"),
-      answer: t('landing.faq.q1.answer', 'Each package includes a complete set of differentiated teaching resources — lesson plans, warm-ups, worksheets, exit tickets, quizzes, flashcards, activities, and homework. Every resource is standards-aligned to your curriculum and automatically differentiated for your student groups (above grade, on level, below grade, and ELL). Package size varies from ~50 resources (Starter Kit) to ~2,000 resources (Year-Round Classroom).'),
+      question: t('landing.faq.q1.question', 'What can Ollie generate for free?'),
+      answer: t('landing.faq.q1.answer', 'Ollie generates unlimited teaching resources for free — lesson plans, quizzes, flashcards, worksheets, warm-ups, exit tickets, IEP goals, substitute plans, parent emails, and report comments. Every resource is standards-aligned and auto-differentiated for your student groups (above grade, on level, below grade, and ELL). You only pay a small fee when you want to download as PDF or PowerPoint.'),
     },
     {
       question: t('landing.faq.q2.question', 'How is this different from Teachers Pay Teachers?'),
-      answer: t('landing.faq.q2.answer', 'Teachers Pay Teachers sells generic templates made by other teachers. Orbit Learn creates resources personalized by AI specifically for YOUR classroom — your grade level, your curriculum, your student groups. Every material is freshly generated and differentiated, not a one-size-fits-all PDF. Plus, Ollie learns your teaching style over time, so materials get better the more you use them.'),
+      answer: t('landing.faq.q2.answer', 'Teachers Pay Teachers sells generic templates made by other teachers. Orbit Learn creates resources personalized by AI specifically for YOUR classroom — your grade level, your curriculum, your student groups. Every material is freshly generated and differentiated, not a one-size-fits-all PDF. Plus, Ollie learns your teaching style over time, so materials get better the more you use them. And generation is completely free.'),
     },
     {
       question: t('landing.faq.q3.question', 'How does Ollie personalize my materials?'),
-      answer: t('landing.faq.q3.answer', 'After purchasing, you complete a 3-minute chat with Ollie where you share your grade level, subjects, curriculum framework, and student groups. Ollie then generates every resource tailored to your specific classroom. Over time, Ollie also learns from your feedback — when you approve, edit, or regenerate materials, it adapts across 7 style dimensions including tone, scaffolding level, and question format.'),
+      answer: t('landing.faq.q3.answer', 'After signing up, you complete a 3-minute chat with Ollie where you share your grade level, subjects, curriculum framework, and student groups. Ollie then generates every resource tailored to your specific classroom. Over time, Ollie also learns from your feedback — when you approve, edit, or regenerate materials, it adapts across 7 style dimensions including tone, scaffolding level, and question format.'),
     },
     {
-      question: t('landing.faq.q4.question', 'Can I preview materials before buying?'),
-      answer: t('landing.faq.q4.answer', 'Yes! Each product page in our store includes sample previews so you can see the quality and style of resources before purchasing. You can also see examples of how materials are differentiated for different student groups.'),
+      question: t('landing.faq.q4.question', 'Is it really free to use?'),
+      answer: t('landing.faq.q4.answer', 'Yes! Generating content is completely free with no limits. You can create as many lesson plans, quizzes, flashcards, and other resources as you need. You only pay a small per-download fee when you want to export as PDF or PowerPoint.'),
     },
     {
-      question: t('landing.faq.q5.question', 'What happens after I purchase?'),
-      answer: t('landing.faq.q5.answer', "Your materials begin generating within minutes of completing the onboarding chat. For instant-delivery packages, you'll have everything ready to review right away. For progressive packages (Semester Saver, Year-Round), you get your first batch immediately and then receive new content weekly. Review each material, approve or regenerate, then download as PDF or PowerPoint."),
+      question: t('landing.faq.q5.question', 'How does it work?'),
+      answer: t('landing.faq.q5.answer', 'Sign up free, tell Ollie about your classroom in a quick chat, then start asking for what you need. Say "Create a 3rd grade fractions quiz" or "Plan my week" and Ollie generates it right in the conversation. Review, approve, edit, or regenerate — then download when ready.'),
     },
     {
-      question: t('landing.faq.q6.question', 'Do you offer refunds?'),
-      answer: t('landing.faq.q6.answer', "Absolutely. We offer a 30-day satisfaction guarantee on all packages. If you're not happy with your materials, we'll either regenerate them with different parameters or issue a full refund — no questions asked."),
+      question: t('landing.faq.q6.question', 'What about Weekly Prep?'),
+      answer: t('landing.faq.q6.answer', 'Say "Plan my week" and Ollie generates a full week of differentiated materials — warm-ups, lessons, worksheets, and exit tickets for every subject, every day. Review and approve each material individually or approve all at once.'),
     },
     {
       question: t('landing.faq.q7.question', 'What curricula do you support?'),
@@ -122,7 +122,7 @@ const TeacherFAQSection = () => {
           </a>
         </motion.p>
 
-        {/* Final nudge CTA - Browse Packages */}
+        {/* Final nudge CTA - Get Started */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -135,20 +135,20 @@ const TeacherFAQSection = () => {
               {t('landing.faq.ctaSubtitle', 'Ready to get personalized teaching resources?')}
             </p>
             <Link
-              to={buildPath('/teacher/store')}
+              to={buildPath('/teacher/signup')}
               className="group inline-flex items-center gap-2 bg-gradient-to-r from-teacher-gold to-teacher-goldLight text-teacher-ink font-bold px-6 py-3 rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-0.5 transition-all"
             >
-              <span>{t('landing.faq.ctaButton', 'Browse Packages')}</span>
+              <span>{t('landing.faq.ctaButton', 'Get Started Free')}</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform rtl:rotate-180 rtl:group-hover:-translate-x-1" />
             </Link>
             <div className="flex items-center justify-center gap-3 mt-4 text-xs text-teacher-inkLight">
               <span className="flex items-center gap-1">
                 <span className="w-1.5 h-1.5 bg-teacher-sage rounded-full" />
-                {t('landing.faq.badge1', 'Starting at $29')}
+                {t('landing.faq.badge1', 'Free to generate')}
               </span>
               <span className="flex items-center gap-1">
                 <span className="w-1.5 h-1.5 bg-teacher-sage rounded-full" />
-                {t('landing.faq.badge2', '30-day guarantee')}
+                {t('landing.faq.badge2', 'No credit card required')}
               </span>
             </div>
           </div>

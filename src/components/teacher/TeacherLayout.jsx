@@ -49,8 +49,6 @@ const BREADCRUMB_CONFIG = {
   '/teacher/help': { label: 'Help & Support' },
   '/teacher/grading': { label: 'Grading' },
   '/teacher/rubrics': { label: 'Rubrics' },
-  '/teacher/store': { label: 'Store' },
-  '/teacher/my-packages': { label: 'My Packages' },
 };
 
 const TeacherLayout = ({

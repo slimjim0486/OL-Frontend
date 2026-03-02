@@ -125,168 +125,6 @@ function detectDirectNavigationTarget(content, plannerIntent) {
   return null;
 }
 
-function truncateForPrefill(text, maxLength = 1600) {
-  const value = String(text || '').trim();
-  if (!value) return '';
-  if (value.length <= maxLength) return value;
-  return `${value.slice(0, maxLength - 1).trim()}…`;
-}
-
-function buildConversationPrefillPrompt(sessionMessages, maxLength = 2600) {
-  const prompt = (Array.isArray(sessionMessages) ? sessionMessages : [])
-    .slice(-10)
-    .map((msg) => {
-      const role = msg?.role === 'user' ? 'Teacher' : 'Ollie';
-      const text = String(msg?.content || '').trim();
-      if (!text) return '';
-      return `${role}: ${text}`;
-    })
-    .filter(Boolean)
-    .join('\n');
-  return truncateForPrefill(prompt, maxLength);
-}
-
-function buildIepPrefillState(actionResult, sessionMessages) {
-  const content =
-    actionResult?.content && typeof actionResult.content === 'object' && !Array.isArray(actionResult.content)
-      ? actionResult.content
-      : {};
-
-  const prefillData = {};
-  if (content.gradeLevel) prefillData.gradeLevel = String(content.gradeLevel);
-  if (content.disabilityCategory) prefillData.disabilityCategory = String(content.disabilityCategory);
-  if (content.subjectArea) prefillData.subjectArea = String(content.subjectArea);
-  if (content.presentLevels) prefillData.presentLevels = truncateForPrefill(content.presentLevels);
-  if (content.studentIdentifier || content.studentName) {
-    prefillData.studentName = String(content.studentIdentifier || content.studentName);
-  }
-  if (content.additionalContext) {
-    prefillData.additionalContext = truncateForPrefill(content.additionalContext);
-  }
-
-  const prefillPrompt = buildConversationPrefillPrompt(sessionMessages);
-
-  return {
-    fromAgentChat: true,
-    openCreateModal: true,
-    iepPrefill: {
-      prefillData,
-      prefillPrompt,
-    },
-  };
-}
-
-function buildLessonPrefillState(actionResult, sessionMessages) {
-  const content =
-    actionResult?.content && typeof actionResult.content === 'object' && !Array.isArray(actionResult.content)
-      ? actionResult.content
-      : {};
-
-  const prefillData = {};
-  if (content.title) prefillData.topic = String(content.title);
-  if (content.subject) prefillData.subject = String(content.subject);
-  if (content.gradeLevel) prefillData.gradeLevel = String(content.gradeLevel);
-  if (content.curriculum) prefillData.curriculum = String(content.curriculum);
-  if (content.lessonType) prefillData.lessonType = String(content.lessonType);
-  if (content.summary) prefillData.additionalNotes = truncateForPrefill(content.summary, 1200);
-  if (Array.isArray(content.objectives) && content.objectives.length > 0) {
-    prefillData.objectives = content.objectives.map((objective) => String(objective || '')).filter(Boolean);
-  }
-
-  const prefillPrompt = buildConversationPrefillPrompt(sessionMessages);
-  if (!prefillData.additionalNotes && prefillPrompt) {
-    prefillData.additionalNotes = truncateForPrefill(prefillPrompt, 1500);
-  }
-
-  return {
-    fromAgentChat: true,
-    lessonPrefill: {
-      prefillData,
-      prefillPrompt,
-    },
-  };
-}
-
-function buildQuizPrefillState(actionResult, sessionMessages) {
-  const content =
-    actionResult?.content && typeof actionResult.content === 'object' && !Array.isArray(actionResult.content)
-      ? actionResult.content
-      : {};
-
-  const prefillData = {};
-  if (content.topic) prefillData.topic = String(content.topic);
-  if (content.subject) prefillData.subject = String(content.subject);
-  if (content.gradeLevel) prefillData.gradeLevel = String(content.gradeLevel);
-  if (content.questionCount) prefillData.questionCount = Number(content.questionCount);
-  if (content.difficulty) prefillData.difficulty = String(content.difficulty);
-  if (Array.isArray(content.questionTypes) && content.questionTypes.length > 0) {
-    prefillData.questionTypes = content.questionTypes.map((t) => String(t || '')).filter(Boolean);
-  }
-
-  const prefillPrompt = buildConversationPrefillPrompt(sessionMessages);
-
-  return {
-    fromAgentChat: true,
-    quizPrefill: {
-      prefillData,
-      prefillPrompt,
-    },
-  };
-}
-
-function buildFlashcardsPrefillState(actionResult, sessionMessages) {
-  const content =
-    actionResult?.content && typeof actionResult.content === 'object' && !Array.isArray(actionResult.content)
-      ? actionResult.content
-      : {};
-
-  const prefillData = {};
-  if (content.topic) prefillData.topic = String(content.topic);
-  if (content.subject) prefillData.subject = String(content.subject);
-  if (content.gradeLevel) prefillData.gradeLevel = String(content.gradeLevel);
-  if (content.cardCount) prefillData.cardCount = Number(content.cardCount);
-  if (content.includeHints !== undefined) prefillData.includeHints = Boolean(content.includeHints);
-
-  const prefillPrompt = buildConversationPrefillPrompt(sessionMessages);
-
-  return {
-    fromAgentChat: true,
-    flashcardsPrefill: {
-      prefillData,
-      prefillPrompt,
-    },
-  };
-}
-
-function buildSubPlanPrefillState(actionResult, sessionMessages) {
-  const content =
-    actionResult?.content && typeof actionResult.content === 'object' && !Array.isArray(actionResult.content)
-      ? actionResult.content
-      : {};
-
-  const prefillData = {};
-  if (content.title) prefillData.title = String(content.title);
-  if (content.date) prefillData.date = String(content.date).slice(0, 10);
-  if (content.gradeLevel) prefillData.gradeLevel = String(content.gradeLevel);
-  if (content.subject) prefillData.subject = String(content.subject);
-  if (content.timePeriod) prefillData.timePeriod = String(content.timePeriod);
-  if (content.classroomNotes) prefillData.classroomNotes = truncateForPrefill(content.classroomNotes, 1200);
-  if (content.emergencyProcedures) prefillData.emergencyProcedures = truncateForPrefill(content.emergencyProcedures, 1200);
-  if (content.helpfulStudents) prefillData.helpfulStudents = truncateForPrefill(content.helpfulStudents, 600);
-  if (content.additionalNotes) prefillData.additionalContext = truncateForPrefill(content.additionalNotes, 1500);
-
-  const prefillPrompt = buildConversationPrefillPrompt(sessionMessages);
-
-  return {
-    fromAgentChat: true,
-    openCreateModal: true,
-    subPlanPrefill: {
-      prefillData,
-      prefillPrompt,
-    },
-  };
-}
-
 const AgentChatPage = () => {
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
@@ -588,13 +426,9 @@ const AgentChatPage = () => {
         assistantActionType === 'iep_followup_prompt';
       const ACTION_NAV_MAP = {
         weekly_prep: 'weekly_prep',
-        lesson: 'lesson',
-        quiz: 'quiz',
-        flashcards: 'flashcards',
-        iep: 'iep',
-        sub_plan: 'sub_plan',
         audio: 'audio',
         communications: 'communications',
+        // lesson, quiz, flashcards, iep, sub_plan: content now stays inline in chat
       };
       const actionNavigationTarget = ACTION_NAV_MAP[assistantActionType] || null;
       const resolvedNavigationTarget =
@@ -605,11 +439,6 @@ const AgentChatPage = () => {
             : (directNavigationTarget || actionNavigationTarget);
       const REDIRECT_MESSAGES = {
         weekly_prep: t('agent.chat.calendarRedirecting', 'Opening your calendar now.'),
-        lesson: t('agent.chat.lessonRedirecting', 'Opening your lesson now.'),
-        quiz: t('agent.chat.quizRedirecting', 'Opening your quiz now.'),
-        flashcards: t('agent.chat.flashcardsRedirecting', 'Opening your flashcards now.'),
-        iep: t('agent.chat.iepRedirecting', 'Opening your IEP goals now.'),
-        sub_plan: t('agent.chat.subPlanRedirecting', 'Opening your sub plans now.'),
         audio: t('agent.chat.audioRedirecting', 'Opening Audio Updates now.'),
         communications: t('agent.chat.communicationsRedirecting', 'Opening Communications now.'),
       };
@@ -635,16 +464,6 @@ const AgentChatPage = () => {
         void handleTakeToCalendar(assistantMsg.actionResult || null, {
           preferFreshPrep: navigationIntent.forceFresh,
         });
-      } else if (resolvedNavigationTarget === 'lesson') {
-        void handleTakeToLesson(assistantMsg.actionResult || null);
-      } else if (resolvedNavigationTarget === 'quiz') {
-        void handleTakeToQuiz(assistantMsg.actionResult || null);
-      } else if (resolvedNavigationTarget === 'flashcards') {
-        void handleTakeToFlashcards(assistantMsg.actionResult || null);
-      } else if (resolvedNavigationTarget === 'iep') {
-        void handleTakeToIep(assistantMsg.actionResult || null);
-      } else if (resolvedNavigationTarget === 'sub_plan') {
-        void handleTakeToSubPlan(assistantMsg.actionResult || null);
       } else if (resolvedNavigationTarget === 'audio') {
         navigate(buildPath('/teacher/audio-updates'));
       } else if (resolvedNavigationTarget === 'communications') {
@@ -785,71 +604,6 @@ const AgentChatPage = () => {
 
     navigate(buildPath('/teacher/agent/weekly-prep'));
   }, [navigate, buildPath]);
-
-  const handleTakeToQuiz = useCallback((actionResult) => {
-    const quizId = actionResult?.type === 'quiz'
-      ? (actionResult?.contentId || actionResult?.content?.id)
-      : null;
-    if (quizId) {
-      navigate(buildPath(`/teacher/quiz/${quizId}`));
-      return;
-    }
-    navigate(buildPath('/teacher/generate/quiz'), {
-      state: buildQuizPrefillState(actionResult, session?.messages),
-    });
-  }, [navigate, buildPath, session?.messages]);
-
-  const handleTakeToLesson = useCallback((actionResult) => {
-    const lessonId = actionResult?.type === 'lesson'
-      ? (actionResult?.contentId || actionResult?.content?.id || actionResult?.content?.contentId)
-      : null;
-    if (lessonId) {
-      navigate(buildPath(`/teacher/content/${lessonId}`));
-      return;
-    }
-    navigate(buildPath('/teacher/content/create'), {
-      state: buildLessonPrefillState(actionResult, session?.messages),
-    });
-  }, [navigate, buildPath, session?.messages]);
-
-  const handleTakeToFlashcards = useCallback((actionResult) => {
-    const flashcardId = actionResult?.type === 'flashcards'
-      ? (actionResult?.contentId || actionResult?.content?.id)
-      : null;
-    if (flashcardId) {
-      navigate(buildPath(`/teacher/flashcards/${flashcardId}`));
-      return;
-    }
-    navigate(buildPath('/teacher/generate/flashcards'), {
-      state: buildFlashcardsPrefillState(actionResult, session?.messages),
-    });
-  }, [navigate, buildPath, session?.messages]);
-
-  const handleTakeToIep = useCallback((actionResult) => {
-    const iepId = actionResult?.type === 'iep'
-      ? (actionResult?.contentId || actionResult?.content?.id)
-      : null;
-    if (iepId) {
-      navigate(buildPath(`/teacher/iep-goals/${iepId}`));
-      return;
-    }
-    navigate(buildPath('/teacher/iep-goals'), {
-      state: buildIepPrefillState(actionResult, session?.messages),
-    });
-  }, [navigate, buildPath, session?.messages]);
-
-  const handleTakeToSubPlan = useCallback((actionResult) => {
-    const subPlanId = actionResult?.type === 'sub_plan'
-      ? (actionResult?.contentId || actionResult?.content?.id)
-      : null;
-    if (subPlanId) {
-      navigate(buildPath(`/teacher/sub-plans/${subPlanId}`));
-      return;
-    }
-    navigate(buildPath('/teacher/sub-plans'), {
-      state: buildSubPlanPrefillState(actionResult, session?.messages),
-    });
-  }, [navigate, buildPath, session?.messages]);
 
   const hasReviewedWithAgentInSession = useMemo(
     () => Array.isArray(session?.messages) && session.messages.some((msg) => msg?.role === 'assistant'),
@@ -1153,7 +907,6 @@ const AgentChatPage = () => {
                 onEdit={handleEditAction}
                 onRegenerate={handleRegenerateAction}
                 onTakeToCalendar={handleTakeToCalendar}
-                onTakeToIep={handleTakeToIep}
               />
             </div>
           )}

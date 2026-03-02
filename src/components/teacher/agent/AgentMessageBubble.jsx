@@ -30,7 +30,7 @@ function looksLikeCompletedWeeklyPlan(message) {
   return message?.actionResult?.type === 'weekly_prep';
 }
 
-const AgentMessageBubble = ({ message, isLatest = false, onSendMessage, onApprove, onEdit, onRegenerate, onTakeToCalendar, onTakeToIep }) => {
+const AgentMessageBubble = ({ message, isLatest = false, onSendMessage, onApprove, onEdit, onRegenerate, onTakeToCalendar }) => {
   const { t } = useTranslation('teacher');
   const isUser = message.role === 'user';
   const timeLabel = useMemo(() => formatRelativeTime(message.createdAt), [message.createdAt]);

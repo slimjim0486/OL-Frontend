@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Menu, X, Package, Users } from 'lucide-react';
+import { Menu, X, Sparkles, Users } from 'lucide-react';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 import LanguageSwitcher from '../../LanguageSwitcher';
 
@@ -30,9 +30,8 @@ const TeacherLandingNav = () => {
   };
 
   const navLinks = [
-    { label: t('landing.nav.packages', 'Packages'), sectionId: 'packages' },
+    { label: t('landing.nav.features', 'Features'), sectionId: 'features' },
     { label: t('landing.nav.howItWorks', 'How It Works'), sectionId: 'how-it-works' },
-    { label: t('landing.nav.store', 'Store'), href: buildPath('/teacher/store') },
   ];
 
   return (
@@ -104,13 +103,13 @@ const TeacherLandingNav = () => {
             >
               {t('landing.nav.signIn', 'Sign In')}
             </Link>
-            <button
-              onClick={() => scrollToSection('packages')}
+            <Link
+              to={buildPath('/teacher/signup')}
               className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-teacher-gold to-teacher-goldLight text-teacher-ink text-sm font-bold rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] transition-all"
             >
-              <Package className="w-4 h-4" />
-              {t('landing.nav.browsePackages', 'Browse Packages')}
-            </button>
+              <Sparkles className="w-4 h-4" />
+              {t('landing.nav.getStarted', 'Get Started Free')}
+            </Link>
           </div>
 
           {/* Mobile Menu Button */}
@@ -177,13 +176,14 @@ const TeacherLandingNav = () => {
                 >
                   {t('landing.nav.signIn', 'Sign In')}
                 </Link>
-                <button
-                  onClick={() => scrollToSection('packages')}
+                <Link
+                  to={buildPath('/teacher/signup')}
                   className="flex items-center justify-center gap-2 w-full px-4 py-3 bg-gradient-to-r from-teacher-gold to-teacher-goldLight text-teacher-ink text-base font-bold rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
+                  onClick={() => setIsMobileMenuOpen(false)}
                 >
-                  <Package className="w-5 h-5" />
-                  {t('landing.nav.browsePackages', 'Browse Packages')}
-                </button>
+                  <Sparkles className="w-5 h-5" />
+                  {t('landing.nav.getStarted', 'Get Started Free')}
+                </Link>
               </div>
             </motion.div>
           )}

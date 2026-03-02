@@ -33,8 +33,6 @@ import {
   Mail,
   BarChart3,
   FileBarChart,
-  ShoppingBag,
-  Package,
 } from 'lucide-react';
 
 const getCurriculumBadge = (curriculum) => {
@@ -119,13 +117,6 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
           : []),
         { icon: BookOpen, label: t('nav.content'), path: buildPath('/teacher/content') },
         { icon: Gamepad2, label: t('nav.games', 'Games'), path: buildPath('/teacher/games') },
-      ],
-    },
-    {
-      section: 'Shop',
-      items: [
-        { icon: ShoppingBag, label: 'Store', path: buildPath('/teacher/store') },
-        { icon: Package, label: 'My Packages', path: buildPath('/teacher/my-packages') },
       ],
     },
     {

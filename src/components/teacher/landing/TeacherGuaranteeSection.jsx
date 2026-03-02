@@ -6,7 +6,7 @@ const trustCards = [
   {
     icon: Shield,
     title: '100% Satisfaction Guarantee',
-    description: "Not happy with your package? We'll regenerate your materials or issue a full refund within 30 days.",
+    description: "Not happy with your materials? Regenerate as many times as you want for free. Downloads are backed by a 30-day refund guarantee.",
     color: '#7BAE7F',
   },
   {

@@ -1,9 +1,24 @@
 import { useEffect, useRef, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Calendar } from 'lucide-react';
+import { Calendar, Loader2 } from 'lucide-react';
 import AgentMessageBubble from './AgentMessageBubble';
 import AgentInputBar from './AgentInputBar';
+
+// Detect what type of content the user is requesting from their message
+function getContextualLoadingMessage(lastUserMessage) {
+  if (!lastUserMessage) return null;
+  const msg = lastUserMessage.toLowerCase();
+  if (msg.includes('lesson') || msg.includes('lesson plan')) return 'Generating your lesson plan...';
+  if (msg.includes('quiz') || msg.includes('test')) return 'Creating your quiz...';
+  if (msg.includes('flashcard')) return 'Building your flashcards...';
+  if (msg.includes('sub plan') || msg.includes('substitute')) return 'Creating your substitute plan...';
+  if (msg.includes('iep') || msg.includes('goal')) return 'Generating IEP goals...';
+  if (msg.includes('email') || msg.includes('parent')) return 'Writing your parent email...';
+  if (msg.includes('report') || msg.includes('comment')) return 'Generating report comments...';
+  if (msg.includes('week') || msg.includes('plan my')) return 'Planning your week...';
+  return null;
+}
 
 const QUICK_REPLIES = [
   { key: 'planWeek', label: 'Plan my week', message: 'Plan my week' },
@@ -24,7 +39,6 @@ const AgentChatInterface = ({
   onEdit,
   onRegenerate,
   onTakeToCalendar,
-  onTakeToIep,
 }) => {
   const { t } = useTranslation('teacher');
   const scrollRef = useRef(null);
@@ -145,37 +159,47 @@ const AgentChatInterface = ({
               onEdit={onEdit}
               onRegenerate={onRegenerate}
               onTakeToCalendar={onTakeToCalendar}
-              onTakeToIep={onTakeToIep}
             />
           ))}
         </AnimatePresence>
 
         {/* Loading indicator */}
-        {isLoading && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="flex items-center gap-2"
-          >
-            <img
-              src="/assets/images/ollie-avatar.png"
-              alt="Ollie"
-              className="w-8 h-8 rounded-full flex-shrink-0 object-cover"
-            />
-            <div className="bg-white border border-teacher-ink/8 rounded-2xl rounded-bl-md px-4 py-3 shadow-sm">
-              <div className="flex gap-1">
-                {[0, 1, 2].map((i) => (
-                  <motion.div
-                    key={i}
-                    className="w-2 h-2 rounded-full bg-teacher-chalk"
-                    animate={{ y: [0, -6, 0] }}
-                    transition={{ duration: 0.6, delay: i * 0.15, repeat: Infinity }}
-                  />
-                ))}
+        {isLoading && (() => {
+          const lastUserMsg = [...messages].reverse().find(m => m.role === 'user');
+          const contextualMsg = getContextualLoadingMessage(lastUserMsg?.content);
+          return (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="flex items-center gap-2"
+            >
+              <img
+                src="/assets/images/ollie-avatar.png"
+                alt="Ollie"
+                className="w-8 h-8 rounded-full flex-shrink-0 object-cover"
+              />
+              <div className="bg-white border border-teacher-ink/8 rounded-2xl rounded-bl-md px-4 py-3 shadow-sm">
+                {contextualMsg ? (
+                  <div className="flex items-center gap-2 text-sm text-teacher-chalk font-medium">
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    {contextualMsg}
+                  </div>
+                ) : (
+                  <div className="flex gap-1">
+                    {[0, 1, 2].map((i) => (
+                      <motion.div
+                        key={i}
+                        className="w-2 h-2 rounded-full bg-teacher-chalk"
+                        animate={{ y: [0, -6, 0] }}
+                        transition={{ duration: 0.6, delay: i * 0.15, repeat: Infinity }}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
-            </div>
-          </motion.div>
-        )}
+            </motion.div>
+          );
+        })()}
       </div>
 
       {/* Sticky calendar shortcut after weekly prep is agreed/generated */}

@@ -1,35 +1,35 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { MessageCircle, Sparkles, Download, ArrowRight, Package } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { UserPlus, MessageCircle, Sparkles, ArrowRight } from 'lucide-react';
+import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 const steps = [
   {
     number: '1',
-    icon: MessageCircle,
-    title: 'Share Your Classroom Details',
-    description: 'Your grade level, subjects, curriculum, and student groups. A quick 3-minute chat so Ollie knows exactly who your students are.',
+    icon: UserPlus,
+    title: 'Sign Up Free',
+    description: 'Create your account in seconds. No credit card, no commitment. Tell Ollie your grade, subjects, and curriculum in a quick 3-minute chat.',
     color: '#D4A853',
   },
   {
     number: '2',
-    icon: Sparkles,
-    title: 'Ollie Plans Your Materials',
-    description: 'Standards-aligned, differentiated for every student group. Preview the full plan — titles, descriptions, and standards — before committing.',
+    icon: MessageCircle,
+    title: 'Ask Ollie for Anything',
+    description: '"Create a 3rd grade fractions quiz," "Plan my week," "Write IEP goals" — just type what you need and Ollie generates it right in chat.',
     color: '#2D5A4A',
   },
   {
     number: '3',
-    icon: Download,
-    title: 'Review, Approve, Download',
-    description: 'Browse materials, generate on demand, download what you need as PDF or PowerPoint. Always in control.',
+    icon: Sparkles,
+    title: 'Review & Refine',
+    description: 'Approve, edit, or regenerate. Ollie learns your style and gets better every time. Download as PDF or PowerPoint when ready.',
     color: '#7BAE7F',
   },
 ];
 
 const TeacherDTCHowItWorks = () => {
-  const scrollToPackages = () => {
-    document.getElementById('packages')?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const { buildPath } = useLocalizedPath();
 
   return (
     <section id="how-it-works" className="py-16 lg:py-24 bg-white relative overflow-hidden scroll-mt-16">
@@ -44,7 +44,7 @@ const TeacherDTCHowItWorks = () => {
           className="text-center mb-14"
         >
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-display mb-4">
-            <span className="text-teacher-ink">From Purchase to Classroom </span>
+            <span className="text-teacher-ink">From Sign-Up to Classroom </span>
             <span className="text-teacher-chalk">in 3 Steps</span>
           </h2>
         </motion.div>
@@ -109,7 +109,7 @@ const TeacherDTCHowItWorks = () => {
             />
             <div className="text-left">
               <p className="font-display font-black text-teacher-ink text-base">Meet Ollie</p>
-              <p className="text-sm text-teacher-inkLight">Your AI teaching assistant. Ollie learns your style and improves with every package.</p>
+              <p className="text-sm text-teacher-inkLight">Your AI teaching assistant. Ollie learns your style and gets better with every interaction.</p>
             </div>
           </div>
         </motion.div>
@@ -121,14 +121,14 @@ const TeacherDTCHowItWorks = () => {
           viewport={{ once: true }}
           className="text-center mt-10"
         >
-          <button
-            onClick={scrollToPackages}
+          <Link
+            to={buildPath('/teacher/signup')}
             className="group inline-flex items-center justify-center gap-2 bg-gradient-to-r from-teacher-gold to-teacher-goldLight text-teacher-ink text-base font-black px-8 py-4 rounded-2xl border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all"
           >
-            <Package className="w-5 h-5" />
-            Browse Packages
+            <Sparkles className="w-5 h-5" />
+            Get Started Free
             <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-          </button>
+          </Link>
         </motion.div>
       </div>
     </section>

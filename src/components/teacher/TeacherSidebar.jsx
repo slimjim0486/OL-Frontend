@@ -134,8 +134,6 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
     {
       section: t('sidebar.sections.more', 'More'),
       items: [
-        { icon: BarChart3, label: t('nav.grading', 'AI Grading'), path: buildPath('/teacher/grading'), badge: 'PRO' },
-        { icon: FileBarChart, label: t('nav.rubrics', 'Rubrics'), path: buildPath('/teacher/rubrics'), badge: 'PRO' },
         { icon: Share2, label: t('nav.discover', 'Discover'), path: buildPath('/teacher/discover') },
         { icon: Download, label: t('nav.downloads', 'Downloads'), path: buildPath('/teacher/downloads') },
       ],

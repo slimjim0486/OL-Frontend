@@ -122,8 +122,8 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
       section: t('sidebar.sections.tools', 'Tools'),
       items: [
         { icon: GraduationCap, label: t('nav.createLesson', 'Create Lesson'), path: buildPath('/teacher/content/create') },
-        { icon: ClipboardCheck, label: t('nav.quizGenerator', 'Quiz Generator'), path: buildPath('/teacher/generate/quiz') },
-        { icon: Layers, label: t('nav.flashcards', 'Flashcards'), path: buildPath('/teacher/generate/flashcards') },
+        { icon: ClipboardCheck, label: t('nav.quizGenerator', 'Quiz Generator'), path: buildPath('/teacher/quiz') },
+        { icon: Layers, label: t('nav.flashcards', 'Flashcards'), path: buildPath('/teacher/flashcards') },
         { icon: ClipboardList, label: t('nav.subPlans', 'Sub Plans'), path: buildPath('/teacher/sub-plans') },
         { icon: Target, label: t('nav.iepGoals', 'IEP Goals'), path: buildPath('/teacher/iep-goals') },
         { icon: Mic, label: t('nav.audioUpdates', 'Audio Updates'), path: buildPath('/teacher/audio-updates') },

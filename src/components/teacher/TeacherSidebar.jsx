@@ -116,15 +116,36 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
           ]
           : []),
         { icon: BookOpen, label: t('nav.content'), path: buildPath('/teacher/content') },
+      ],
+    },
+    {
+      section: t('sidebar.sections.tools', 'Tools'),
+      items: [
+        { icon: GraduationCap, label: t('nav.createLesson', 'Create Lesson'), path: buildPath('/teacher/content/create') },
+        { icon: ClipboardCheck, label: t('nav.quizGenerator', 'Quiz Generator'), path: buildPath('/teacher/generate/quiz') },
+        { icon: Layers, label: t('nav.flashcards', 'Flashcards'), path: buildPath('/teacher/generate/flashcards') },
+        { icon: ClipboardList, label: t('nav.subPlans', 'Sub Plans'), path: buildPath('/teacher/sub-plans') },
+        { icon: Target, label: t('nav.iepGoals', 'IEP Goals'), path: buildPath('/teacher/iep-goals') },
+        { icon: Mic, label: t('nav.audioUpdates', 'Audio Updates'), path: buildPath('/teacher/audio-updates') },
+        { icon: Mail, label: t('nav.communications', 'Communications'), path: buildPath('/teacher/communications') },
         { icon: Gamepad2, label: t('nav.games', 'Games'), path: buildPath('/teacher/games') },
+      ],
+    },
+    {
+      section: t('sidebar.sections.more', 'More'),
+      items: [
+        { icon: BarChart3, label: t('nav.grading', 'AI Grading'), path: buildPath('/teacher/grading'), badge: 'PRO' },
+        { icon: FileBarChart, label: t('nav.rubrics', 'Rubrics'), path: buildPath('/teacher/rubrics'), badge: 'PRO' },
+        { icon: Share2, label: t('nav.discover', 'Discover'), path: buildPath('/teacher/discover') },
+        { icon: Download, label: t('nav.downloads', 'Downloads'), path: buildPath('/teacher/downloads') },
       ],
     },
     {
       section: t('sidebar.sections.account'),
       items: [
-        { icon: Share2, label: t('nav.myShared', 'My Shared'), path: buildPath('/teacher/my-shared') },
         { icon: Settings, label: t('nav.settings'), path: buildPath('/teacher/settings') },
-        // Sign Out - only shown on mobile for easy access
+        { icon: CreditCard, label: t('nav.billing', 'Billing'), path: buildPath('/teacher/billing') },
+        { icon: HelpCircle, label: t('nav.help', 'Help'), path: buildPath('/teacher/help') },
         ...(isMobile ? [{ icon: LogOut, label: t('common:nav.logout'), path: '#signout', isSignOut: true }] : []),
       ],
     },

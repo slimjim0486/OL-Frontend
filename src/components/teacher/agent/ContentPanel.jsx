@@ -4,7 +4,7 @@ import {
   X, BookOpen, ClipboardCheck, Layers, ClipboardList, Target,
   Mail, MessageSquare, ThumbsUp, Pencil, RefreshCw, Copy, Check,
   ChevronDown, ChevronRight, Eye, EyeOff, Sparkles, Save,
-  FileText, GraduationCap, Users, Clock, AlertCircle,
+  FileText, GraduationCap, Users, Clock, AlertCircle, ArrowLeft,
 } from 'lucide-react';
 import AgentMarkdown from './AgentMarkdown';
 
@@ -110,10 +110,10 @@ export default function ContentPanel({
     <AnimatePresence>
       {isOpen && actionResult && (
         <>
-          {/* Mobile backdrop */}
+          {/* Backdrop — only visible on tablet (sm-lg) where panel doesn't fill screen */}
           <motion.div
             key="panel-backdrop"
-            className="fixed inset-0 bg-teacher-ink/20 backdrop-blur-sm z-20 lg:hidden"
+            className="fixed inset-0 bg-teacher-ink/20 backdrop-blur-sm z-20 hidden sm:block lg:hidden"
             variants={backdropVariants}
             initial="hidden"
             animate="visible"
@@ -121,34 +121,44 @@ export default function ContentPanel({
             onClick={onClose}
           />
 
-          {/* Panel — fixed overlay on mobile, inline flex child on desktop */}
+          {/* Panel — full-screen on mobile, 480px slide-over on tablet, inline flex on desktop */}
           <motion.div
             key="content-panel"
-            className="fixed top-0 right-0 h-full z-30 flex flex-col bg-white border-l border-teacher-ink/10 shadow-2xl shadow-teacher-ink/10 w-full sm:w-[480px] lg:static lg:z-auto lg:w-[45%] lg:min-w-[400px] lg:max-w-[540px] lg:h-auto lg:shadow-none"
+            className="fixed inset-0 z-30 flex flex-col bg-white sm:inset-auto sm:top-0 sm:right-0 sm:h-full sm:w-[480px] sm:border-l sm:border-teacher-ink/10 sm:shadow-2xl sm:shadow-teacher-ink/10 lg:static lg:z-auto lg:w-[45%] lg:min-w-[400px] lg:max-w-[540px] lg:h-auto lg:shadow-none lg:border-l lg:border-teacher-ink/10"
             variants={panelVariants}
             initial="hidden"
             animate="visible"
             exit="exit"
           >
-            {/* Header */}
-            <div className="flex items-center gap-3 px-5 py-4 border-b border-teacher-ink/8 bg-[#FDF8F3]">
-              <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold ${config.bg} text-${config.accent} ${config.border} border`}>
-                <Icon className="w-3.5 h-3.5" />
-                {config.label}
-              </div>
-              <h3 className="flex-1 font-display text-base font-semibold text-teacher-ink truncate">
-                {title}
-              </h3>
+            {/* Header — mobile: prominent back button. Desktop: compact with X */}
+            <div className="flex items-center gap-3 px-4 sm:px-5 py-3 sm:py-4 border-b border-teacher-ink/8 bg-[#FDF8F3]">
+              {/* Mobile back button */}
               <button
                 onClick={onClose}
-                className="p-1.5 rounded-lg text-teacher-inkLight hover:text-teacher-ink hover:bg-teacher-ink/5 transition-colors"
+                className="sm:hidden flex items-center gap-1.5 -ml-1 px-2 py-1.5 rounded-lg text-sm font-medium text-teacher-chalk hover:bg-teacher-chalk/8 active:scale-95 transition-all"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Chat
+              </button>
+
+              <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold ${config.bg} text-${config.accent} ${config.border} border`}>
+                <Icon className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{config.label}</span>
+              </div>
+              <h3 className="flex-1 font-display text-sm sm:text-base font-semibold text-teacher-ink truncate">
+                {title}
+              </h3>
+              {/* Desktop/tablet close button */}
+              <button
+                onClick={onClose}
+                className="hidden sm:block p-1.5 rounded-lg text-teacher-inkLight hover:text-teacher-ink hover:bg-teacher-ink/5 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Scrollable Body */}
-            <div ref={scrollRef} className="flex-1 overflow-y-auto px-5 py-5">
+            <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 sm:px-5 py-4 sm:py-5" style={{ WebkitOverflowScrolling: 'touch' }}>
               {type === 'lesson' && (
                 <LessonContent
                   content={isEditing ? editedContent : content}
@@ -206,43 +216,43 @@ export default function ContentPanel({
               )}
             </div>
 
-            {/* Footer Actions */}
-            <div className="px-5 py-4 border-t border-teacher-ink/8 bg-[#FDF8F3]">
+            {/* Footer Actions — safe area padding on mobile for bottom notch */}
+            <div className="px-4 sm:px-5 py-3 sm:py-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-4 border-t border-teacher-ink/8 bg-[#FDF8F3]">
               {isEditing ? (
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 sm:gap-3">
                   <button
                     onClick={handleCancelEdit}
-                    className="flex-1 py-2.5 px-4 rounded-xl text-sm font-medium text-teacher-ink bg-white border-2 border-teacher-ink/15 hover:bg-teacher-paper transition-colors"
+                    className="flex-1 py-3 sm:py-2.5 px-4 rounded-xl text-sm font-medium text-teacher-ink bg-white border-2 border-teacher-ink/15 hover:bg-teacher-paper active:scale-[0.98] transition-all"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleSaveEdit}
-                    className="flex-1 py-2.5 px-4 rounded-xl text-sm font-medium text-white bg-teacher-chalk hover:bg-teacher-chalkLight transition-colors flex items-center justify-center gap-2"
+                    className="flex-1 py-3 sm:py-2.5 px-4 rounded-xl text-sm font-medium text-white bg-teacher-chalk hover:bg-teacher-chalkLight active:scale-[0.98] transition-all flex items-center justify-center gap-2"
                   >
                     <Save className="w-4 h-4" />
-                    Save Changes
+                    Save
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 sm:gap-3">
                   <button
                     onClick={handleApprove}
-                    className="flex-1 py-2.5 px-4 rounded-xl text-sm font-medium text-white bg-teacher-sage hover:bg-teacher-sage/90 transition-colors flex items-center justify-center gap-2 shadow-sm"
+                    className="flex-1 py-3 sm:py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-teacher-sage hover:bg-teacher-sage/90 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm"
                   >
                     <ThumbsUp className="w-4 h-4" />
                     Approve
                   </button>
                   <button
                     onClick={handleStartEdit}
-                    className="py-2.5 px-4 rounded-xl text-sm font-medium text-teacher-ink bg-white border-2 border-teacher-ink/15 hover:bg-teacher-paper transition-colors flex items-center gap-2"
+                    className="py-3 sm:py-2.5 px-4 rounded-xl text-sm font-medium text-teacher-ink bg-white border-2 border-teacher-ink/15 hover:bg-teacher-paper active:scale-[0.98] transition-all flex items-center gap-2"
                   >
                     <Pencil className="w-4 h-4" />
-                    Edit
+                    <span className="hidden sm:inline">Edit</span>
                   </button>
                   <button
                     onClick={handleRegenerate}
-                    className="py-2.5 px-4 rounded-xl text-sm font-medium text-teacher-gold bg-teacher-gold/8 border border-teacher-gold/25 hover:bg-teacher-gold/15 transition-colors flex items-center gap-2"
+                    className="py-3 sm:py-2.5 px-4 rounded-xl text-sm font-medium text-teacher-gold bg-teacher-gold/8 border border-teacher-gold/25 hover:bg-teacher-gold/15 active:scale-[0.98] transition-all flex items-center gap-2"
                   >
                     <RefreshCw className="w-4 h-4" />
                   </button>

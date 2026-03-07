@@ -659,6 +659,7 @@ const AgentChatPage = () => {
           contentId: actionResult.contentId,
           type: 'approval',
           contentType: actionResult.type,
+          generatedContent: actionResult.content,
         });
       } catch {
         // ignore feedback failures (should not block chat)

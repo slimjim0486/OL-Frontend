@@ -25,7 +25,6 @@ import {
   ClipboardList,
   Target,
   Download,
-  Sparkles,
   Gamepad2,
   Share2,
   Bot,
@@ -122,7 +121,6 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
           items: [
             { icon: Settings, label: t('nav.settings'), path: buildPath('/teacher/settings') },
             { icon: CreditCard, label: t('nav.billing', 'Billing'), path: buildPath('/teacher/billing') },
-            { icon: Sparkles, label: t('nav.store', 'Store'), path: buildPath('/teacher/store') },
             ...(isMobile ? [{ icon: LogOut, label: t('common:nav.logout'), path: '#signout', isSignOut: true }] : []),
           ],
         },

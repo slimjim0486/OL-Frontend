@@ -153,7 +153,7 @@ const AgentChatPage = () => {
   const [lessonReviewRefreshing, setLessonReviewRefreshing] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [panelActionResult, setPanelActionResult] = useState(null);
-  const [approvalModal, setApprovalModal] = useState({ open: false, type: null, title: null });
+  const [approvalModal, setApprovalModal] = useState({ open: false, type: null, title: null, contentId: null });
   const ensureSessionPromiseRef = useRef(null);
   const calendarNavigationInFlightRef = useRef(false);
   const inputBarRef = useRef(null);
@@ -652,15 +652,17 @@ const AgentChatPage = () => {
     }
 
     const interactionId = actionResult.interactionId;
+    let createdContentId = null;
     if (interactionId) {
       try {
-        await agentAPI.sendFeedback({
+        const feedbackResponse = await agentAPI.sendFeedback({
           interactionId,
           contentId: actionResult.contentId,
           type: 'approval',
           contentType: actionResult.type,
           generatedContent: actionResult.content,
         });
+        createdContentId = feedbackResponse?.createdContentId || null;
       } catch {
         // ignore feedback failures (should not block chat)
       }
@@ -669,7 +671,7 @@ const AgentChatPage = () => {
     // Close content panel and show success modal
     setPanelOpen(false);
     const title = actionResult.content?.title || actionResult.content?.subject || actionResult.preview || 'Untitled';
-    setApprovalModal({ open: true, type: actionResult.type, title });
+    setApprovalModal({ open: true, type: actionResult.type, title, contentId: createdContentId });
   };
 
   const handleEditAction = async (actionResult) => {
@@ -984,8 +986,12 @@ const AgentChatPage = () => {
       {/* Approval success modal */}
       <ApprovalSuccessModal
         isOpen={approvalModal.open}
-        onClose={() => setApprovalModal({ open: false, type: null, title: null })}
-        onNavigateToContent={() => navigate(buildPath('/teacher/content'))}
+        onClose={() => setApprovalModal({ open: false, type: null, title: null, contentId: null })}
+        onNavigateToContent={() => navigate(
+          approvalModal.contentId
+            ? buildPath(`/teacher/content/${approvalModal.contentId}`)
+            : buildPath('/teacher/content')
+        )}
         contentType={approvalModal.type}
         contentTitle={approvalModal.title}
       />

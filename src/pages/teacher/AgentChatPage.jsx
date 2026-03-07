@@ -7,6 +7,7 @@ import TeacherLayout from '../../components/teacher/TeacherLayout';
 import AgentChatInterface from '../../components/teacher/agent/AgentChatInterface';
 import SessionSidebar from '../../components/teacher/agent/SessionSidebar';
 import ContentPanel from '../../components/teacher/agent/ContentPanel';
+import ApprovalSuccessModal from '../../components/teacher/agent/ApprovalSuccessModal';
 import LessonReviewModal from '../../components/teacher/agent/LessonReviewModal';
 import { agentAPI } from '../../services/api/agentAPI';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
@@ -152,6 +153,7 @@ const AgentChatPage = () => {
   const [lessonReviewRefreshing, setLessonReviewRefreshing] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [panelActionResult, setPanelActionResult] = useState(null);
+  const [approvalModal, setApprovalModal] = useState({ open: false, type: null, title: null });
   const ensureSessionPromiseRef = useRef(null);
   const calendarNavigationInFlightRef = useRef(false);
   const inputBarRef = useRef(null);
@@ -662,6 +664,11 @@ const AgentChatPage = () => {
         // ignore feedback failures (should not block chat)
       }
     }
+
+    // Close content panel and show success modal
+    setPanelOpen(false);
+    const title = actionResult.content?.title || actionResult.content?.subject || actionResult.preview || 'Untitled';
+    setApprovalModal({ open: true, type: actionResult.type, title });
   };
 
   const handleEditAction = async (actionResult) => {
@@ -971,6 +978,15 @@ const AgentChatPage = () => {
         onComplete={({ sessionId: completedSessionId }) => {
           void refreshCurrentSession(completedSessionId || session?.id || sessionId);
         }}
+      />
+
+      {/* Approval success modal */}
+      <ApprovalSuccessModal
+        isOpen={approvalModal.open}
+        onClose={() => setApprovalModal({ open: false, type: null, title: null })}
+        onNavigateToContent={() => navigate(buildPath('/teacher/content'))}
+        contentType={approvalModal.type}
+        contentTitle={approvalModal.title}
       />
 
       {/* Autopilot consent + schedule modal */}

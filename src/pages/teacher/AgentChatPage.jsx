@@ -446,11 +446,18 @@ const AgentChatPage = () => {
         communications: t('agent.chat.communicationsRedirecting', 'Opening Communications now.'),
       };
       const forcedAssistantMessage = REDIRECT_MESSAGES[resolvedNavigationTarget] || null;
+      // When multiple content items are generated, store them in _multi format
+      // so AgentMessageBubble can render multiple cards
+      const multiResults = data.actionResults && data.actionResults.length > 1;
+      const storedActionResult = multiResults
+        ? { _multi: true, primary: data.actionResult, items: data.actionResults }
+        : data.actionResult;
       const assistantMsg = {
         id: data.messageId || `assistant-${Date.now()}`,
         role: 'assistant',
         content: forcedAssistantMessage || rawAssistantMessage,
-        actionResult: data.actionResult,
+        actionResult: storedActionResult,
+        actionResults: data.actionResults,
         suggestedReplies: data.suggestedReplies || [],
         createdAt: new Date().toISOString(),
       };
@@ -476,12 +483,12 @@ const AgentChatPage = () => {
 
       // Auto-open content panel for generated content (not navigation/redirects)
       if (data.actionResult && !resolvedNavigationTarget) {
-        const ar = data.actionResult;
-        const c = ar.content;
+        const firstAr = data.actionResult;
+        const c = firstAr.content;
         const isGenerated = c && !c.missingFields && !c.prefillingSource && !c.options &&
           (c.title || c.questions || c.cards || c.goals || c.comments || c.sections || c.body);
         if (isGenerated) {
-          setPanelActionResult(ar);
+          setPanelActionResult(firstAr);
           setPanelOpen(true);
         }
       }

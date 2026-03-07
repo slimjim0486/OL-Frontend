@@ -71,18 +71,30 @@ const AgentMessageBubble = ({ message, isLatest = false, onSendMessage, onApprov
           )}
         </div>
 
-        {/* Action result card (for content generation) */}
-        {message.actionResult && message.actionResult.type !== 'lesson_review' && (
-          <ActionResultCard
-            actionResult={message.actionResult}
-            onSendMessage={onSendMessage}
-            onApprove={onApprove}
-            onEdit={onEdit}
-            onRegenerate={onRegenerate}
-            onTakeToCalendar={onTakeToCalendar}
-            onOpenContentPanel={onOpenContentPanel}
-          />
-        )}
+        {/* Action result card(s) (for content generation) */}
+        {message.actionResult && (() => {
+          // Support multi-content responses: { _multi: true, items: [...] }
+          const ar = message.actionResult;
+          const items = ar._multi && Array.isArray(ar.items)
+            ? ar.items
+            : message.actionResults && message.actionResults.length > 1
+              ? message.actionResults
+              : [ar];
+          return items
+            .filter(item => item && item.type !== 'lesson_review')
+            .map((item, idx) => (
+              <ActionResultCard
+                key={item.contentId || item.interactionId || idx}
+                actionResult={item}
+                onSendMessage={onSendMessage}
+                onApprove={onApprove}
+                onEdit={onEdit}
+                onRegenerate={onRegenerate}
+                onTakeToCalendar={onTakeToCalendar}
+                onOpenContentPanel={onOpenContentPanel}
+              />
+            ));
+        })()}
 
         {showCalendarShortcut && (
           <button

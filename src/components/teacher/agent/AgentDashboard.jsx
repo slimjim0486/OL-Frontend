@@ -8,16 +8,12 @@ import {
   ClipboardCheck,
   Layers,
   ClipboardList,
-  Target,
   MessageSquare,
   ArrowRight,
   Calendar,
   BarChart3,
   FileBarChart,
   Mail,
-  Mic,
-  Gamepad2,
-  Bot,
   Loader2,
   CheckCircle2,
   Clock,
@@ -29,7 +25,6 @@ import {
   ChevronRight,
   Send,
   FileText,
-  GraduationCap,
 } from 'lucide-react';
 import { agentAPI } from '../../../services/api/agentAPI';
 import { teacherAPI } from '../../../services/api/teacherAPI';
@@ -526,40 +521,22 @@ const AgentDashboard = ({ teacher }) => {
     }
   };
 
-  // All tools organized in logical groups
+  // Simplified toolkit — chat-first approach (Ollie handles everything via chat)
   const toolGroups = [
     {
-      title: 'Create',
+      title: 'Ollie can help with',
       tools: [
-        { icon: BookOpen, label: 'Lessons', to: '/teacher/content/create', accent: 'teacher-chalk' },
-        { icon: ClipboardCheck, label: 'Quizzes', to: '/teacher/quiz', accent: 'teacher-gold' },
-        { icon: Layers, label: 'Flashcards', to: '/teacher/flashcards', accent: 'teacher-sage' },
-        { icon: Gamepad2, label: 'Games', to: '/teacher/games', accent: 'teacher-terracotta', badge: 'New' },
+        { icon: BookOpen, label: 'Lessons, quizzes, flashcards', to: '/teacher/agent/chat', accent: 'teacher-chalk' },
+        { icon: ClipboardList, label: 'Sub plans & IEP goals', to: '/teacher/agent/chat', accent: 'teacher-sage' },
+        { icon: Mail, label: 'Parent emails & report comments', to: '/teacher/agent/chat', accent: 'teacher-terracotta' },
+        { icon: Calendar, label: 'Weekly planning', to: '/teacher/agent/weekly-prep', accent: 'teacher-plum' },
       ],
     },
     {
-      title: 'AI Assistant',
+      title: 'Library & Insights',
       tools: [
-        { icon: Bot, label: 'Chat with Ollie', to: '/teacher/agent/chat', accent: 'teacher-chalk' },
-        { icon: Calendar, label: 'Weekly Prep', to: '/teacher/agent/weekly-prep', accent: 'teacher-plum' },
-        { icon: Sparkles, label: 'Brainstorm', to: '/teacher/brainstorm', accent: 'teacher-gold' },
-        { icon: Mail, label: 'Communications', to: '/teacher/communications', accent: 'teacher-terracotta' },
-      ],
-    },
-    {
-      title: 'Specialist Tools',
-      tools: [
-        { icon: ClipboardList, label: 'Sub Plans', to: '/teacher/sub-plans', accent: 'teacher-sage' },
-        { icon: Target, label: 'IEP Goals', to: '/teacher/iep-goals', accent: 'teacher-coral' },
-        { icon: GraduationCap, label: 'AI Grader', to: '/teacher/grading', accent: 'teacher-plum', badge: 'New' },
-        { icon: Mic, label: 'Audio Updates', to: '/teacher/audio-updates', accent: 'teacher-gold' },
-      ],
-    },
-    {
-      title: 'Insights',
-      tools: [
-        { icon: BarChart3, label: 'Standards', to: '/teacher/agent/standards', accent: 'teacher-chalk' },
-        { icon: FileBarChart, label: 'Reviews', to: '/teacher/agent/reviews', accent: 'teacher-plum' },
+        { icon: FileText, label: 'My Content', to: '/teacher/content', accent: 'teacher-chalk' },
+        { icon: BarChart3, label: 'Standards Coverage', to: '/teacher/agent/standards', accent: 'teacher-sage' },
       ],
     },
   ];

@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
   BookOpen,
@@ -15,7 +14,6 @@ import {
   Pencil,
   RefreshCw,
   ChevronDown,
-  ChevronUp,
 } from 'lucide-react';
 
 const TYPE_CONFIG = {
@@ -49,134 +47,8 @@ function isGeneratedContent(actionResult) {
   return !!(c.title || c.questions || c.cards || c.goals || c.comments || c.sections);
 }
 
-// Render a richer preview for generated content
-function GeneratedContentPreview({ type, content }) {
-  if (!content) return null;
-
-  switch (type) {
-    case 'lesson':
-      return (
-        <div className="space-y-2">
-          <h4 className="font-semibold text-gray-900">{content.title}</h4>
-          {content.sections && (
-            <p className="text-sm text-gray-500">{content.sections.length} section{content.sections.length !== 1 ? 's' : ''}</p>
-          )}
-          {Array.isArray(content.objectives) && content.objectives.length > 0 && (
-            <div>
-              <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Objectives</p>
-              <ul className="list-disc list-inside text-sm text-gray-600 space-y-0.5">
-                {content.objectives.slice(0, 3).map((obj, i) => (
-                  <li key={i} className="line-clamp-1">{obj}</li>
-                ))}
-                {content.objectives.length > 3 && (
-                  <li className="text-gray-400">+{content.objectives.length - 3} more</li>
-                )}
-              </ul>
-            </div>
-          )}
-        </div>
-      );
-
-    case 'quiz':
-      return (
-        <div className="space-y-2">
-          <h4 className="font-semibold text-gray-900">{content.title}</h4>
-          <p className="text-sm text-gray-500">
-            {content.questions?.length || 0} question{(content.questions?.length || 0) !== 1 ? 's' : ''}
-            {content.totalPoints ? ` \u00B7 ${content.totalPoints} points` : ''}
-          </p>
-          {Array.isArray(content.questions) && content.questions.length > 0 && (
-            <div className="space-y-1.5">
-              {content.questions.slice(0, 3).map((q, i) => (
-                <div key={i} className="text-sm text-gray-600 flex gap-2">
-                  <span className="text-gray-400 flex-shrink-0">{i + 1}.</span>
-                  <span className="line-clamp-1">{q.question || q.text || q.stem}</span>
-                </div>
-              ))}
-              {content.questions.length > 3 && (
-                <p className="text-sm text-gray-400 ml-5">+{content.questions.length - 3} more questions</p>
-              )}
-            </div>
-          )}
-        </div>
-      );
-
-    case 'flashcards':
-      return (
-        <div className="space-y-2">
-          <h4 className="font-semibold text-gray-900">{content.title}</h4>
-          <p className="text-sm text-gray-500">{content.cards?.length || 0} card{(content.cards?.length || 0) !== 1 ? 's' : ''}</p>
-          {Array.isArray(content.cards) && content.cards.length > 0 && (
-            <div className="space-y-1.5">
-              {content.cards.slice(0, 3).map((card, i) => (
-                <div key={i} className="text-sm bg-gray-50 rounded-lg px-3 py-1.5 flex gap-2">
-                  <span className="font-medium text-gray-700 line-clamp-1">{card.front || card.term}</span>
-                  <span className="text-gray-400 flex-shrink-0">&rarr;</span>
-                  <span className="text-gray-600 line-clamp-1">{card.back || card.definition}</span>
-                </div>
-              ))}
-              {content.cards.length > 3 && (
-                <p className="text-sm text-gray-400">+{content.cards.length - 3} more cards</p>
-              )}
-            </div>
-          )}
-        </div>
-      );
-
-    case 'sub_plan':
-      return (
-        <div className="space-y-1.5">
-          <h4 className="font-semibold text-gray-900">{content.title}</h4>
-          <div className="flex flex-wrap gap-2 text-sm text-gray-500">
-            {content.date && <span>{content.date}</span>}
-            {content.subject && <span>&middot; {content.subject}</span>}
-            {content.timePeriod && <span>&middot; {content.timePeriod}</span>}
-          </div>
-        </div>
-      );
-
-    case 'iep':
-      return (
-        <div className="space-y-1.5">
-          <h4 className="font-semibold text-gray-900">IEP Goals</h4>
-          <div className="flex flex-wrap gap-2 text-sm text-gray-500">
-            {content.disabilityCategory && <span>{content.disabilityCategory.replace(/_/g, ' ')}</span>}
-            {content.subjectArea && <span>&middot; {content.subjectArea.replace(/_/g, ' ')}</span>}
-          </div>
-          {Array.isArray(content.goals) && content.goals.length > 0 && (
-            <p className="text-sm text-gray-600">{content.goals.length} goal{content.goals.length !== 1 ? 's' : ''} generated</p>
-          )}
-        </div>
-      );
-
-    case 'parent_email':
-      return (
-        <div className="space-y-1.5">
-          <h4 className="font-semibold text-gray-900">{content.title || content.subject || 'Parent Email'}</h4>
-          {content.body && (
-            <p className="text-sm text-gray-600 line-clamp-3">{content.body.slice(0, 200)}</p>
-          )}
-        </div>
-      );
-
-    case 'report_comments':
-      return (
-        <div className="space-y-1.5">
-          <h4 className="font-semibold text-gray-900">{content.title || 'Report Card Comments'}</h4>
-          {Array.isArray(content.comments) && (
-            <p className="text-sm text-gray-500">{content.comments.length} comment{content.comments.length !== 1 ? 's' : ''} generated</p>
-          )}
-        </div>
-      );
-
-    default:
-      return null;
-  }
-}
-
-const ActionResultCard = ({ actionResult, onSendMessage, onApprove, onEdit, onRegenerate, onTakeToCalendar }) => {
+const ActionResultCard = ({ actionResult, onSendMessage, onApprove, onEdit, onRegenerate, onTakeToCalendar, onOpenContentPanel }) => {
   const { t } = useTranslation('teacher');
-  const [expanded, setExpanded] = useState(false);
 
   if (!actionResult) return null;
 
@@ -194,6 +66,52 @@ const ActionResultCard = ({ actionResult, onSendMessage, onApprove, onEdit, onRe
   const generated = isGeneratedContent(actionResult);
   const config = TYPE_CONFIG[actionResult.type] || TYPE_CONFIG.lesson;
   const TypeIcon = config.icon;
+
+  // For generated content, show a compact clickable card that opens the panel
+  if (generated && onOpenContentPanel) {
+    const bgClass = config.color.split(' ')[0]; // e.g. 'bg-blue-50'
+    const textClass = config.color.split(' ')[1]; // e.g. 'text-blue-700'
+
+    const contentSummary = (() => {
+      const c = actionResult.content;
+      if (actionResult.type === 'quiz' && c?.questions?.length) return `${c.questions.length} questions`;
+      if (actionResult.type === 'flashcards' && c?.cards?.length) return `${c.cards.length} cards`;
+      if (actionResult.type === 'lesson' && c?.sections?.length) return `${c.sections.length} sections`;
+      if (actionResult.type === 'iep' && c?.goals?.length) return `${c.goals.length} goals`;
+      if (actionResult.type === 'report_comments' && c?.comments?.length) return `${c.comments.length} comments`;
+      if (actionResult.type === 'parent_email') return 'Ready to review';
+      if (actionResult.type === 'sub_plan') return 'Ready to review';
+      return 'Click to view';
+    })();
+
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.15 }}
+        onClick={() => onOpenContentPanel(actionResult)}
+        className="mt-3 rounded-xl border border-gray-200 bg-white overflow-hidden shadow-sm cursor-pointer hover:shadow-md hover:border-teacher-chalk/30 transition-all group"
+      >
+        <div className="flex items-center gap-3 px-4 py-3">
+          <div className={`flex items-center justify-center w-10 h-10 rounded-xl ${bgClass}`}>
+            <TypeIcon className={`w-5 h-5 ${textClass}`} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <span className={`text-xs font-semibold uppercase tracking-wider ${textClass}`}>
+              {t(`agent.contentTypes.${actionResult.type}`, config.label)}
+            </span>
+            <h4 className="text-sm font-semibold text-gray-900 truncate mt-0.5">
+              {actionResult.content?.title || actionResult.preview || 'Generated content'}
+            </h4>
+            <p className="text-xs text-gray-500 mt-0.5">{contentSummary}</p>
+          </div>
+          <div className="flex-shrink-0 text-teacher-chalk opacity-0 group-hover:opacity-100 transition-opacity">
+            <ChevronDown className="w-5 h-5 rotate-[-90deg]" />
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
 
   return (
     <motion.div
@@ -221,43 +139,12 @@ const ActionResultCard = ({ actionResult, onSendMessage, onApprove, onEdit, onRe
           <div className="text-base text-gray-700 leading-relaxed">
             {actionResult.preview || t('agent.coachPlanning.pickOne', 'Pick one to continue:')}
           </div>
-        ) : generated ? (
-          <GeneratedContentPreview type={actionResult.type} content={actionResult.content} />
         ) : (
           <p className="text-base text-gray-700 leading-relaxed line-clamp-4">
-            {actionResult.preview || actionResult.content}
+            {actionResult.preview || (typeof actionResult.content === 'string' ? actionResult.content : '')}
           </p>
         )}
       </div>
-
-      {/* Expand/collapse for generated content */}
-      {generated && actionResult.content?.htmlContent && (
-        <>
-          <button
-            onClick={() => setExpanded(!expanded)}
-            className="w-full flex items-center justify-center gap-1.5 px-4 py-2 text-sm text-gray-500 hover:text-gray-700 border-t border-gray-100 hover:bg-gray-50 transition-colors"
-          >
-            {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-            {expanded ? 'Collapse' : 'View full content'}
-          </button>
-          <AnimatePresence>
-            {expanded && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="overflow-hidden"
-              >
-                <div
-                  className="px-4 py-3 border-t border-gray-100 prose prose-sm max-w-none text-gray-700"
-                  dangerouslySetInnerHTML={{ __html: actionResult.content.htmlContent }}
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </>
-      )}
 
       {/* Action buttons */}
       <div className="flex items-center gap-2 px-4 py-3 border-t border-gray-100 bg-gray-50/30">

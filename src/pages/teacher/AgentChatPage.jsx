@@ -6,6 +6,7 @@ import { Menu, Loader2, Calendar, ChevronDown, Shield, Clock, Plus } from 'lucid
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import AgentChatInterface from '../../components/teacher/agent/AgentChatInterface';
 import SessionSidebar from '../../components/teacher/agent/SessionSidebar';
+import ContentPanel from '../../components/teacher/agent/ContentPanel';
 import LessonReviewModal from '../../components/teacher/agent/LessonReviewModal';
 import { agentAPI } from '../../services/api/agentAPI';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
@@ -149,6 +150,8 @@ const AgentChatPage = () => {
   const [inputPrefillDraft, setInputPrefillDraft] = useState(null);
   const [lessonReviewModalOpen, setLessonReviewModalOpen] = useState(false);
   const [lessonReviewRefreshing, setLessonReviewRefreshing] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [panelActionResult, setPanelActionResult] = useState(null);
   const ensureSessionPromiseRef = useRef(null);
   const calendarNavigationInFlightRef = useRef(false);
   const inputBarRef = useRef(null);
@@ -471,6 +474,18 @@ const AgentChatPage = () => {
         navigate(buildPath('/teacher/communications'), tab ? { state: { tab } } : undefined);
       }
 
+      // Auto-open content panel for generated content (not navigation/redirects)
+      if (data.actionResult && !resolvedNavigationTarget) {
+        const ar = data.actionResult;
+        const c = ar.content;
+        const isGenerated = c && !c.missingFields && !c.prefillingSource && !c.options &&
+          (c.title || c.questions || c.cards || c.goals || c.comments || c.sections || c.body);
+        if (isGenerated) {
+          setPanelActionResult(ar);
+          setPanelOpen(true);
+        }
+      }
+
       // Update sidebar list immediately (loadSessions will also refresh from server)
       if (data.sessionTitle) {
         setSessions((prev) =>
@@ -678,6 +693,21 @@ const AgentChatPage = () => {
     await handleSendMessage(`Regenerate the ${actionResult.type}${suffix}.`);
   };
 
+  const handleOpenContentPanel = useCallback((actionResult) => {
+    if (!actionResult) return;
+    setPanelActionResult(actionResult);
+    setPanelOpen(true);
+  }, []);
+
+  const handleCloseContentPanel = useCallback(() => {
+    setPanelOpen(false);
+  }, []);
+
+  const handlePanelFollowUp = useCallback((text) => {
+    setPanelOpen(false);
+    handleSendMessage(text);
+  }, []);
+
   const handleNewSession = async () => {
     try {
       const res = await agentAPI.createSession();
@@ -775,8 +805,9 @@ const AgentChatPage = () => {
           )}
         </AnimatePresence>
 
-        {/* Main chat area */}
-        <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+        {/* Main chat area + content panel */}
+        <div className="flex-1 flex min-w-0 min-h-0 overflow-hidden">
+          <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
           {/* Header bar (mobile + desktop) */}
           <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 px-4 py-2 border-b border-teacher-ink/8 bg-white/90 backdrop-blur-sm">
             <div className="flex items-center gap-1.5 min-w-0">
@@ -907,9 +938,22 @@ const AgentChatPage = () => {
                 onEdit={handleEditAction}
                 onRegenerate={handleRegenerateAction}
                 onTakeToCalendar={handleTakeToCalendar}
+                onOpenContentPanel={handleOpenContentPanel}
               />
             </div>
           )}
+        </div>
+
+        {/* Content Panel — slides in from right */}
+        <ContentPanel
+          isOpen={panelOpen}
+          onClose={handleCloseContentPanel}
+          actionResult={panelActionResult}
+          onApprove={handleApproveAction}
+          onEdit={handleEditAction}
+          onRegenerate={handleRegenerateAction}
+          onSendFollowUp={handlePanelFollowUp}
+        />
         </div>
       </div>
 

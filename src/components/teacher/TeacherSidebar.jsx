@@ -101,53 +101,62 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
     }
   };
 
-  const navItems = [
-    {
-      section: t('sidebar.sections.main'),
-      items: [
-        ...(TEACHER_AGENT_ENABLED
-          ? [
-            { icon: Bot, label: t('nav.assistant', 'Assistant'), path: buildPath('/teacher/agent/chat') },
-            {
-              icon: Calendar,
-              label: t('nav.weeklyPrep', 'Weekly Prep'),
-              path: buildPath('/teacher/agent/weekly-prep'),
-            },
-          ]
-          : []),
-        { icon: BookOpen, label: t('nav.content'), path: buildPath('/teacher/content') },
-      ],
-    },
-    {
-      section: t('sidebar.sections.tools', 'Tools'),
-      items: [
-        { icon: GraduationCap, label: t('nav.createLesson', 'Create Lesson'), path: buildPath('/teacher/content/create') },
-        { icon: ClipboardCheck, label: t('nav.quizGenerator', 'Quiz Generator'), path: buildPath('/teacher/quiz') },
-        { icon: Layers, label: t('nav.flashcards', 'Flashcards'), path: buildPath('/teacher/flashcards') },
-        { icon: ClipboardList, label: t('nav.subPlans', 'Sub Plans'), path: buildPath('/teacher/sub-plans') },
-        { icon: Target, label: t('nav.iepGoals', 'IEP Goals'), path: buildPath('/teacher/iep-goals') },
-        { icon: Mic, label: t('nav.audioUpdates', 'Audio Updates'), path: buildPath('/teacher/audio-updates') },
-        { icon: Mail, label: t('nav.communications', 'Communications'), path: buildPath('/teacher/communications') },
-        { icon: Gamepad2, label: t('nav.games', 'Games'), path: buildPath('/teacher/games') },
-      ],
-    },
-    {
-      section: t('sidebar.sections.more', 'More'),
-      items: [
-        { icon: Share2, label: t('nav.discover', 'Discover'), path: buildPath('/teacher/discover') },
-        { icon: Download, label: t('nav.downloads', 'Downloads'), path: buildPath('/teacher/downloads') },
-      ],
-    },
-    {
-      section: t('sidebar.sections.account'),
-      items: [
-        { icon: Settings, label: t('nav.settings'), path: buildPath('/teacher/settings') },
-        { icon: CreditCard, label: t('nav.billing', 'Billing'), path: buildPath('/teacher/billing') },
-        { icon: HelpCircle, label: t('nav.help', 'Help'), path: buildPath('/teacher/help') },
-        ...(isMobile ? [{ icon: LogOut, label: t('common:nav.logout'), path: '#signout', isSignOut: true }] : []),
-      ],
-    },
-  ];
+  const navItems = TEACHER_AGENT_ENABLED
+    ? [
+        {
+          section: 'Ollie',
+          items: [
+            { icon: Bot, label: t('nav.assistant', 'Chat'), path: buildPath('/teacher/agent/chat') },
+            { icon: Calendar, label: t('nav.weeklyPrep', 'Weekly Prep'), path: buildPath('/teacher/agent/weekly-prep') },
+          ],
+        },
+        {
+          section: t('sidebar.sections.library', 'Library'),
+          items: [
+            { icon: BookOpen, label: t('nav.content', 'My Content'), path: buildPath('/teacher/content') },
+            { icon: BarChart3, label: t('nav.standards', 'Standards'), path: buildPath('/teacher/agent/standards') },
+          ],
+        },
+        {
+          section: t('sidebar.sections.account'),
+          items: [
+            { icon: Settings, label: t('nav.settings'), path: buildPath('/teacher/settings') },
+            { icon: CreditCard, label: t('nav.billing', 'Billing'), path: buildPath('/teacher/billing') },
+            { icon: Sparkles, label: t('nav.store', 'Store'), path: buildPath('/teacher/store') },
+            ...(isMobile ? [{ icon: LogOut, label: t('common:nav.logout'), path: '#signout', isSignOut: true }] : []),
+          ],
+        },
+      ]
+    : [
+        {
+          section: t('sidebar.sections.main'),
+          items: [
+            { icon: BookOpen, label: t('nav.content'), path: buildPath('/teacher/content') },
+          ],
+        },
+        {
+          section: t('sidebar.sections.tools', 'Tools'),
+          items: [
+            { icon: GraduationCap, label: t('nav.createLesson', 'Create Lesson'), path: buildPath('/teacher/content/create') },
+            { icon: ClipboardCheck, label: t('nav.quizGenerator', 'Quiz Generator'), path: buildPath('/teacher/quiz') },
+            { icon: Layers, label: t('nav.flashcards', 'Flashcards'), path: buildPath('/teacher/flashcards') },
+            { icon: ClipboardList, label: t('nav.subPlans', 'Sub Plans'), path: buildPath('/teacher/sub-plans') },
+            { icon: Target, label: t('nav.iepGoals', 'IEP Goals'), path: buildPath('/teacher/iep-goals') },
+            { icon: Mic, label: t('nav.audioUpdates', 'Audio Updates'), path: buildPath('/teacher/audio-updates') },
+            { icon: Mail, label: t('nav.communications', 'Communications'), path: buildPath('/teacher/communications') },
+            { icon: Gamepad2, label: t('nav.games', 'Games'), path: buildPath('/teacher/games') },
+          ],
+        },
+        {
+          section: t('sidebar.sections.account'),
+          items: [
+            { icon: Settings, label: t('nav.settings'), path: buildPath('/teacher/settings') },
+            { icon: CreditCard, label: t('nav.billing', 'Billing'), path: buildPath('/teacher/billing') },
+            { icon: HelpCircle, label: t('nav.help', 'Help'), path: buildPath('/teacher/help') },
+            ...(isMobile ? [{ icon: LogOut, label: t('common:nav.logout'), path: '#signout', isSignOut: true }] : []),
+          ],
+        },
+      ];
 
   // Determine if sidebar should show expanded content
   const showExpanded = isMobile || !collapsed;

@@ -668,11 +668,122 @@ const AgentChatPage = () => {
       }
     }
 
+    const matchesActionResult = (candidate) => {
+      if (!candidate || !actionResult) return false;
+      if (actionResult.interactionId && candidate.interactionId) {
+        return candidate.interactionId === actionResult.interactionId;
+      }
+      if (actionResult.contentId && candidate.contentId) {
+        return candidate.contentId === actionResult.contentId && candidate.type === actionResult.type;
+      }
+      return false;
+    };
+
+    const markApproved = (candidate) => {
+      if (!matchesActionResult(candidate)) return candidate;
+      return {
+        ...candidate,
+        isApproved: true,
+        approvedContentId: createdContentId || candidate.approvedContentId || null,
+      };
+    };
+
+    setSession((prev) => {
+      if (!prev?.messages?.length) return prev;
+
+      let hasChanges = false;
+      const nextMessages = prev.messages.map((message) => {
+        let messageChanged = false;
+        let nextMessage = message;
+
+        if (Array.isArray(message.actionResults) && message.actionResults.length > 0) {
+          const nextActionResults = message.actionResults.map((item) => {
+            const nextItem = markApproved(item);
+            if (nextItem !== item) {
+              hasChanges = true;
+              messageChanged = true;
+            }
+            return nextItem;
+          });
+
+          if (messageChanged) {
+            nextMessage = {
+              ...nextMessage,
+              actionResults: nextActionResults,
+            };
+          }
+        }
+
+        if (message.actionResult?._multi && Array.isArray(message.actionResult.items)) {
+          const nextItems = message.actionResult.items.map((item) => {
+            const nextItem = markApproved(item);
+            if (nextItem !== item) {
+              hasChanges = true;
+              messageChanged = true;
+            }
+            return nextItem;
+          });
+          const nextPrimary = markApproved(message.actionResult.primary);
+          if (nextPrimary !== message.actionResult.primary) {
+            hasChanges = true;
+            messageChanged = true;
+          }
+
+          if (messageChanged) {
+            nextMessage = {
+              ...nextMessage,
+              actionResult: {
+                ...message.actionResult,
+                primary: nextPrimary,
+                items: nextItems,
+              },
+            };
+          }
+        } else if (message.actionResult) {
+          const nextActionResult = markApproved(message.actionResult);
+          if (nextActionResult !== message.actionResult) {
+            hasChanges = true;
+            nextMessage = {
+              ...nextMessage,
+              actionResult: nextActionResult,
+            };
+          }
+        }
+
+        return nextMessage;
+      });
+
+      return hasChanges
+        ? {
+            ...prev,
+            messages: nextMessages,
+          }
+        : prev;
+    });
+
+    setPanelActionResult((prev) => {
+      if (!matchesActionResult(prev)) return prev;
+      return {
+        ...prev,
+        isApproved: true,
+        approvedContentId: createdContentId || prev?.approvedContentId || null,
+      };
+    });
+
     // Close content panel and show success modal
     setPanelOpen(false);
     const title = actionResult.content?.title || actionResult.content?.subject || actionResult.preview || 'Untitled';
     setApprovalModal({ open: true, type: actionResult.type, title, contentId: createdContentId });
   };
+
+  const handleViewApprovedAction = useCallback((actionResult) => {
+    const approvedContentId = actionResult?.approvedContentId || null;
+    navigate(
+      approvedContentId
+        ? buildPath(`/teacher/content/${approvedContentId}`)
+        : buildPath('/teacher/content')
+    );
+  }, [navigate, buildPath]);
 
   const handleEditAction = async (actionResult) => {
     if (!actionResult) return;
@@ -967,6 +1078,7 @@ const AgentChatPage = () => {
           onClose={handleCloseContentPanel}
           actionResult={panelActionResult}
           onApprove={handleApproveAction}
+          onViewApproved={handleViewApprovedAction}
           onEdit={handleEditAction}
           onRegenerate={handleRegenerateAction}
           onSendFollowUp={handlePanelFollowUp}

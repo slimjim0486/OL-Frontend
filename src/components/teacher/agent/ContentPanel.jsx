@@ -47,6 +47,7 @@ export default function ContentPanel({
   onClose,
   actionResult,
   onApprove,
+  onViewApproved,
   onEdit,
   onRegenerate,
   onSendFollowUp,
@@ -100,11 +101,16 @@ export default function ContentPanel({
     if (onApprove) onApprove(actionResult);
   }, [onApprove, actionResult]);
 
+  const handleViewApproved = useCallback(() => {
+    if (onViewApproved) onViewApproved(actionResult);
+  }, [onViewApproved, actionResult]);
+
   const handleRegenerate = useCallback(() => {
     if (onRegenerate) onRegenerate(actionResult);
   }, [onRegenerate, actionResult]);
 
   const title = content?.title || content?.subject || actionResult?.preview || 'Generated Content';
+  const isApproved = Boolean(actionResult?.isApproved);
 
   return (
     <AnimatePresence>
@@ -237,11 +243,15 @@ export default function ContentPanel({
               ) : (
                 <div className="flex items-center gap-2 sm:gap-3">
                   <button
-                    onClick={handleApprove}
-                    className="flex-1 py-3 sm:py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-teacher-sage hover:bg-teacher-sage/90 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm"
+                    onClick={isApproved ? handleViewApproved : handleApprove}
+                    className={`flex-1 py-3 sm:py-2.5 px-4 rounded-xl text-sm font-semibold active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm ${
+                      isApproved
+                        ? 'text-teacher-chalk bg-white border-2 border-teacher-chalk/20 hover:bg-teacher-chalk/5'
+                        : 'text-white bg-teacher-sage hover:bg-teacher-sage/90'
+                    }`}
                   >
-                    <ThumbsUp className="w-4 h-4" />
-                    Approve
+                    {isApproved ? <Eye className="w-4 h-4" /> : <ThumbsUp className="w-4 h-4" />}
+                    {isApproved ? 'View' : 'Approve'}
                   </button>
                   <button
                     onClick={handleStartEdit}

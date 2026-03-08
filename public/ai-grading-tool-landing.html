@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free AI Grading Tool for Teachers | Grade Assignments in Seconds | Orbit Learn</title>
+    <meta name="description" content="Grade student work faster with AI-powered feedback. Upload assignments, get detailed rubric-based scores and personalized comments. Save 5+ hours per week on grading.">
+    <meta name="keywords" content="AI grading tool, auto grading for teachers, AI rubric generator, automated grading, assignment grading tool, AI assessment grading, rubric builder, batch grading, AI feedback for students">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Free AI Grading Tool for Teachers | Grade in Seconds">
+    <meta property="og:description" content="Grade student work faster with AI-powered rubric-based scoring and personalized feedback. Save 5+ hours per week on grading.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://orbitlearn.app/ai-grading-tool">
+    <meta property="og:image" content="https://orbitlearn.app/assets/og/ai-grading-tool-og.png">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Free AI Grading Tool for Teachers | Grade in Seconds">
+    <meta name="twitter:description" content="Grade student work faster with AI-powered rubric-based scoring and personalized feedback. Save 5+ hours per week on grading.">
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://orbitlearn.app/ai-grading-tool">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/assets/images/optimized/logo-80.png">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Schema.org Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Orbit Learn AI Grading Tool",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web",
+        "url": "https://orbitlearn.app/ai-grading-tool",
+        "description": "AI-powered grading tool that provides rubric-based scoring, personalized student feedback, and batch grading for teachers. Save 5+ hours per week on grading.",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD",
+            "description": "Free to generate, pay per download"
+        },
+        "featureList": [
+            "AI-powered rubric-based grading",
+            "Personalized student feedback",
+            "Batch grading for entire class sets",
+            "Built-in rubric generator",
+            "Essay and short answer grading",
+            "Learning gap identification",
+            "Standards-aligned rubric builder",
+            "Export grades and feedback to PDF"
+        ]
+    }
+    </script>
+
+    <!-- FAQ Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "How accurate is AI grading compared to manual grading?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Our AI grading tool achieves high consistency with teacher grading when using clear rubrics. The AI evaluates student work against your rubric criteria systematically, eliminating the scoring drift that happens when teachers grade 30+ papers in a row. We always recommend reviewing AI-generated scores and feedback before returning work to students — the AI is a powerful first pass, not a replacement for your professional judgment."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "What types of assignments can the AI grading tool handle?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "The AI grading tool handles essays, short answer responses, paragraph writing, research summaries, lab reports, math problem sets with work shown, reading responses, and structured assignments. It works best with text-based assignments where a rubric can be applied. It does not currently grade multiple-choice tests (use our AI Quiz Generator for that), artwork, or physical projects."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Can I use my own rubric or do I have to use the AI-generated one?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Both! You can input your existing rubric and the AI will grade against it, or you can use our built-in AI rubric generator to create a standards-aligned rubric from scratch. The rubric builder lets you specify criteria, point values, and performance levels. You can also modify AI-generated rubrics before using them for grading."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "How does batch grading work?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Batch grading lets you grade an entire class set of assignments at once. Upload or input all student responses, select your rubric, and the AI grades every submission against the same criteria. You get individual scores and personalized feedback for each student, plus a class-level summary showing common strengths, weaknesses, and misconceptions. This is especially useful for essay assignments where manual grading takes the longest."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Is the AI grading tool free to use?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "You can generate grades and feedback for free. AI grading with full rubric-based scoring, personalized comments, and batch grading is available as part of the Teacher Pro subscription. The standalone rubric builder is available to all users. You can try the grading tool when you sign up — no credit card required."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Does the AI grading tool identify learning gaps and misconceptions?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Yes. Beyond scoring, the AI analyzes student responses to identify common misconceptions, knowledge gaps, and patterns across the class. After batch grading, you get a class-level analysis showing which concepts students struggled with most, which rubric criteria had the lowest scores, and suggested reteaching priorities. This turns grading from a chore into actionable instructional data."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Is student work kept private and secure?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Absolutely. We follow FERPA guidelines and take student privacy seriously. Student work is encrypted in transit and at rest. We never use student submissions to train our AI models. We recommend not including student names in submissions — use student numbers or initials instead. You can delete all data at any time from your account settings."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "What does the personalized feedback look like?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "For each student submission, the AI generates specific, constructive feedback tied to your rubric criteria. Instead of generic comments like 'good job' or 'needs improvement,' students get feedback like 'Your thesis statement clearly establishes your argument about climate change, but your second body paragraph lacks supporting evidence — consider adding a specific statistic or expert quote.' The feedback is encouraging, actionable, and written at an appropriate reading level."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Can my school purchase the AI grading tool for all teachers?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Yes! We offer school and district licenses for the Teacher Pro plan, which includes the AI grading tool, rubric builder, and all other Pro features. Contact us at support@orbitlearn.app for volume pricing. Schools typically see the biggest impact when English Language Arts and Social Studies departments adopt it together, since those subjects have the heaviest grading loads."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "How is this different from other AI grading tools?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Orbit Learn's AI grading is part of a complete teaching platform, not a standalone tool. Your rubrics, grades, and feedback integrate with Ollie, your AI teaching assistant, who remembers your standards, curriculum progress, and teaching style. Ollie can use grading insights to suggest reteaching lessons, create targeted practice materials, or adjust upcoming weekly prep. Other tools grade in isolation — Orbit Learn connects grading to your entire instructional workflow."
+                }
+            }
+        ]
+    }
+    </script>
+
+    <style>
+        :root {
+            --forest: #2D5A4A;
+            --forest-dark: #1E4035;
+            --forest-light: #3D7A6A;
+            --gold: #D4A853;
+            --gold-light: #E8C97A;
+            --gold-dark: #B8923F;
+            --cream: #FDF8F3;
+            --cream-dark: #F0EDE4;
+            --charcoal: #1E2A3A;
+            --charcoal-light: #3D4F66;
+            --white: #FFFFFF;
+            --success: #7BAE7F;
+            --error: #C75B39;
+            --accent: #7B5EA7;
+            --accent-light: #EDE9FE;
+
+            --font-display: 'Fraunces', Georgia, serif;
+            --font-body: 'Source Sans 3', -apple-system, sans-serif;
+
+            --shadow-soft: 0 4px 20px rgba(45, 90, 74, 0.08);
+            --shadow-medium: 0 8px 40px rgba(45, 90, 74, 0.12);
+            --shadow-strong: 0 12px 60px rgba(45, 90, 74, 0.16);
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-xl: 32px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            font-size: 17px;
+            line-height: 1.6;
+            color: var(--charcoal);
+            background: var(--cream);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px 32px;
+            font-family: var(--font-body);
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-primary {
+            background: var(--forest);
+            color: var(--white);
+            box-shadow: 0 4px 16px rgba(45, 90, 74, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--forest-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(45, 90, 74, 0.4);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: var(--charcoal);
+            border: 2px solid var(--gold-dark);
+            box-shadow: 0 4px 0 var(--gold-dark);
+            border-radius: 16px;
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 var(--gold-dark);
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--forest);
+            border: 2px solid var(--forest);
+        }
+
+        .btn-secondary:hover {
+            background: var(--forest);
+            color: var(--white);
+        }
+
+        .btn-large {
+            padding: 20px 40px;
+            font-size: 18px;
+            border-radius: var(--radius-lg);
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(253, 248, 243, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(45, 90, 74, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 72px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--forest);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .logo-text {
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .header-nav {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .header-nav a {
+            color: var(--charcoal);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .header-nav a:hover {
+            color: var(--forest);
+        }
+
+        .header-cta {
+            padding: 12px 24px;
+            font-size: 15px;
+        }
+
+        /* Hero */
+        .hero {
+            padding: 140px 0 100px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(45, 90, 74, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(45, 90, 74, 0.1);
+            border-radius: 100px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--forest);
+            margin-bottom: 24px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(36px, 5vw, 56px);
+            font-weight: 600;
+            line-height: 1.15;
+            color: var(--forest-dark);
+            margin-bottom: 24px;
+            animation: fadeInUp 0.6s ease-out 0.1s both;
+        }
+
+        .hero h1 span {
+            color: var(--forest-light);
+            font-style: italic;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            color: var(--charcoal-light);
+            max-width: 680px;
+            margin: 0 auto 40px;
+            animation: fadeInUp 0.6s ease-out 0.2s both;
+        }
+
+        .hero-cta-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: center;
+            margin-bottom: 32px;
+            animation: fadeInUp 0.6s ease-out 0.3s both;
+        }
+
+        .hero-note {
+            font-size: 14px;
+            color: var(--charcoal-light);
+            animation: fadeInUp 0.6s ease-out 0.4s both;
+        }
+
+        .hero-note strong {
+            color: var(--forest);
+        }
+
+        /* Trust Badges */
+        .trust-section {
+            padding: 48px 0;
+            background: var(--white);
+            border-top: 1px solid rgba(45, 90, 74, 0.08);
+            border-bottom: 1px solid rgba(45, 90, 74, 0.08);
+        }
+
+        .trust-content {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 48px;
+        }
+
+        .trust-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .trust-number {
+            font-family: var(--font-display);
+            font-size: 36px;
+            font-weight: 600;
+            color: var(--forest);
+            line-height: 1;
+        }
+
+        .trust-label {
+            font-size: 14px;
+            color: var(--charcoal-light);
+            margin-top: 4px;
+        }
+
+        .trust-divider {
+            width: 1px;
+            height: 48px;
+            background: rgba(45, 90, 74, 0.15);
+        }
+
+        /* How It Works */
+        .how-section {
+            padding: 120px 0;
+            background: var(--white);
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 80px;
+        }
+
+        .section-label {
+            display: inline-block;
+            padding: 6px 14px;
+            background: rgba(45, 90, 74, 0.1);
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--forest);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        .section-header h2 {
+            font-family: var(--font-display);
+            font-size: clamp(32px, 4vw, 44px);
+            font-weight: 600;
+            color: var(--forest-dark);
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .section-header p {
+            font-size: 18px;
+            color: var(--charcoal-light);
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            position: relative;
+        }
+
+        .steps-grid::before {
+            content: '';
+            position: absolute;
+            top: 48px;
+            left: 16%;
+            right: 16%;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(45, 90, 74, 0.2), var(--forest), rgba(45, 90, 74, 0.2));
+            z-index: 0;
+        }
+
+        .step-card {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-number {
+            width: 96px;
+            height: 96px;
+            background: var(--cream);
+            border: 3px solid var(--forest);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-family: var(--font-display);
+            font-size: 36px;
+            font-weight: 600;
+            color: var(--forest);
+        }
+
+        .step-card h3 {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--forest-dark);
+            margin-bottom: 12px;
+        }
+
+        .step-card p {
+            font-size: 14px;
+            color: var(--charcoal-light);
+            max-width: 260px;
+            margin: 0 auto;
+        }
+
+        /* Time Savings */
+        .savings-section {
+            padding: 100px 0;
+            background: var(--forest-dark);
+            color: var(--white);
+        }
+
+        .savings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .savings-content h2 {
+            font-family: var(--font-display);
+            font-size: clamp(28px, 3.5vw, 42px);
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .savings-content > p {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-bottom: 32px;
+            line-height: 1.7;
+        }
+
+        .savings-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .savings-stat {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            text-align: center;
+        }
+
+        .savings-stat-number {
+            font-family: var(--font-display);
+            font-size: 42px;
+            font-weight: 600;
+            color: var(--gold);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .savings-stat-label {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .savings-visual {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .savings-comparison-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+        }
+
+        .savings-comparison-card h3 {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .savings-bar-group {
+            margin-bottom: 20px;
+        }
+
+        .savings-bar-label {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .savings-bar {
+            height: 12px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .savings-bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 1s ease;
+        }
+
+        .savings-bar-fill.manual {
+            background: var(--error);
+            width: 100%;
+        }
+
+        .savings-bar-fill.ai {
+            background: var(--success);
+            width: 15%;
+        }
+
+        /* Demo Section */
+        .demo-section {
+            padding: 100px 0;
+            background: var(--cream);
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .demo-mockup {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-strong);
+            overflow: hidden;
+            border: 1px solid rgba(45, 90, 74, 0.1);
+        }
+
+        .mockup-header {
+            background: var(--forest);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .mockup-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .mockup-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .mockup-title {
+            color: var(--white);
+            font-size: 14px;
+            font-weight: 500;
+            flex: 1;
+            text-align: center;
+            margin-right: 40px;
+        }
+
+        .mockup-content {
+            padding: 32px;
+        }
+
+        .mockup-field {
+            margin-bottom: 20px;
+        }
+
+        .mockup-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--charcoal-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .mockup-input {
+            background: var(--cream);
+            border: 1px solid var(--cream-dark);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            font-size: 14px;
+            color: var(--charcoal);
+        }
+
+        .mockup-select-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .mockup-select {
+            background: var(--cream);
+            border: 1px solid var(--cream-dark);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            font-size: 13px;
+            color: var(--charcoal);
+        }
+
+        .mockup-btn {
+            background: var(--forest);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 14px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .mockup-output {
+            background: linear-gradient(135deg, rgba(45, 90, 74, 0.08) 0%, var(--cream) 100%);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            border-left: 4px solid var(--forest);
+        }
+
+        .mockup-output-title {
+            font-family: var(--font-display);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--forest-dark);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mockup-output-text {
+            font-size: 13px;
+            color: var(--charcoal);
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+
+        .mockup-score {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .mockup-score-badge {
+            background: var(--forest);
+            color: var(--white);
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+        }
+
+        .mockup-score-text {
+            font-size: 13px;
+            color: var(--charcoal-light);
+        }
+
+        .mockup-feedback {
+            background: white;
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            margin-top: 12px;
+        }
+
+        .mockup-feedback-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--forest);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .mockup-feedback-item {
+            font-size: 12px;
+            color: var(--charcoal);
+            padding: 4px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .demo-info h2 {
+            font-family: var(--font-display);
+            font-size: clamp(28px, 3vw, 40px);
+            font-weight: 600;
+            color: var(--forest-dark);
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .demo-info > p {
+            font-size: 18px;
+            color: var(--charcoal-light);
+            margin-bottom: 32px;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-bottom: 32px;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 16px;
+            font-size: 16px;
+        }
+
+        .feature-list-icon {
+            width: 24px;
+            height: 24px;
+            background: rgba(45, 90, 74, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .feature-list-icon svg {
+            width: 14px;
+            height: 14px;
+            color: var(--forest);
+        }
+
+        /* Features Grid */
+        .features-section {
+            padding: 120px 0;
+            background: var(--white);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+        }
+
+        .feature-card {
+            background: var(--cream);
+            border-radius: var(--radius-lg);
+            padding: 36px;
+            border: 1px solid rgba(45, 90, 74, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .feature-card-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(45, 90, 74, 0.1);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .feature-card-icon svg {
+            width: 28px;
+            height: 28px;
+            color: var(--forest);
+        }
+
+        .feature-card h3 {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--forest-dark);
+            margin-bottom: 12px;
+        }
+
+        .feature-card p {
+            font-size: 15px;
+            color: var(--charcoal-light);
+            line-height: 1.6;
+        }
+
+        /* What You Can Grade */
+        .subjects-section {
+            padding: 100px 0;
+            background: var(--cream);
+        }
+
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+        }
+
+        .subject-card {
+            background: var(--white);
+            border: 1px solid rgba(45, 90, 74, 0.1);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .subject-card:hover {
+            background: var(--forest);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        .subject-card:hover h3,
+        .subject-card:hover p {
+            color: var(--white);
+        }
+
+        .subject-card-emoji {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .subject-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--forest-dark);
+            margin-bottom: 4px;
+            transition: color 0.3s ease;
+        }
+
+        .subject-card p {
+            font-size: 13px;
+            color: var(--charcoal-light);
+            transition: color 0.3s ease;
+        }
+
+        /* Comparison Table */
+        .comparison-section {
+            padding: 120px 0;
+            background: var(--white);
+        }
+
+        .comparison-table-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+            overflow-x: auto;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 15px;
+        }
+
+        .comparison-table thead th {
+            padding: 20px 24px;
+            text-align: left;
+            font-family: var(--font-display);
+            font-size: 16px;
+            font-weight: 600;
+            border-bottom: 2px solid var(--forest);
+        }
+
+        .comparison-table thead th:first-child {
+            color: var(--charcoal-light);
+        }
+
+        .comparison-table thead th:nth-child(2) {
+            color: var(--charcoal-light);
+        }
+
+        .comparison-table thead th:nth-child(3) {
+            color: var(--charcoal-light);
+        }
+
+        .comparison-table thead th:last-child {
+            color: var(--forest);
+            background: rgba(45, 90, 74, 0.05);
+            border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+        }
+
+        .comparison-table tbody td {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--cream-dark);
+            vertical-align: top;
+        }
+
+        .comparison-table tbody td:first-child {
+            font-weight: 600;
+            color: var(--charcoal);
+        }
+
+        .comparison-table tbody td:last-child {
+            background: rgba(45, 90, 74, 0.03);
+        }
+
+        .comparison-table .check {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .comparison-table .cross {
+            color: var(--error);
+        }
+
+        .comparison-table .partial {
+            color: var(--gold-dark);
+        }
+
+        /* FAQ */
+        .faq-section {
+            padding: 120px 0;
+            background: var(--cream);
+        }
+
+        .faq-grid {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid var(--cream-dark);
+        }
+
+        .faq-question {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0;
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-align: left;
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--forest-dark);
+            transition: color 0.3s ease;
+        }
+
+        .faq-question:hover {
+            color: var(--forest-light);
+        }
+
+        .faq-icon {
+            width: 32px;
+            height: 32px;
+            background: rgba(45, 90, 74, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+            color: var(--forest);
+        }
+
+        .faq-item.active .faq-icon {
+            background: var(--forest);
+            color: var(--white);
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 400px;
+            padding-bottom: 24px;
+        }
+
+        .faq-answer p {
+            font-size: 16px;
+            color: var(--charcoal-light);
+            line-height: 1.7;
+        }
+
+        /* CTA */
+        .final-cta {
+            padding: 120px 0;
+            background: linear-gradient(135deg, var(--forest) 0%, var(--forest-dark) 100%);
+            color: var(--white);
+            text-align: center;
+        }
+
+        .final-cta-content {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .final-cta h2 {
+            font-family: var(--font-display);
+            font-size: clamp(32px, 4vw, 48px);
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .final-cta p {
+            font-size: 20px;
+            opacity: 0.9;
+            margin-bottom: 40px;
+        }
+
+        .final-cta .btn-gold {
+            font-size: 18px;
+            padding: 20px 40px;
+        }
+
+        .final-cta-note {
+            margin-top: 20px;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 48px 0;
+            background: var(--charcoal);
+            color: var(--white);
+        }
+
+        .footer-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--white);
+            text-decoration: none;
+        }
+
+        .footer-logo-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .footer-logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .footer-logo-text {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--white);
+        }
+
+        .footer-copy {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .steps-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 968px) {
+            .demo-grid,
+            .savings-grid {
+                grid-template-columns: 1fr;
+                gap: 48px;
+            }
+            .header-nav {
+                display: none;
+            }
+            .comparison-table {
+                font-size: 13px;
+            }
+            .comparison-table thead th,
+            .comparison-table tbody td {
+                padding: 12px 14px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-inner {
+                height: 64px;
+            }
+            .hero {
+                padding: 100px 0 60px;
+            }
+            .trust-content {
+                gap: 32px;
+            }
+            .trust-divider {
+                display: none;
+            }
+            .subjects-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .steps-grid {
+                grid-template-columns: 1fr;
+            }
+            .steps-grid::before {
+                display: none;
+            }
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            .savings-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            .footer-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-cta-group {
+                flex-direction: column;
+            }
+            .btn-large {
+                width: 100%;
+            }
+            .subjects-grid {
+                grid-template-columns: 1fr;
+            }
+            .savings-stats {
+                grid-template-columns: 1fr;
+            }
+            .mockup-select-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-inner">
+                <a href="/" class="logo">
+                    <div class="logo-icon">
+                        <img src="/assets/images/optimized/logo-160.png" alt="Orbit Learn">
+                    </div>
+                    <span class="logo-text">Orbit Learn</span>
+                </a>
+                <nav class="header-nav">
+                    <a href="/teacher">All Teacher Tools</a>
+                    <a href="/iep-goal-generator">IEP Goals</a>
+                    <a href="/substitute-teacher-plans">Sub Plans</a>
+                    <a href="/pricing">Pricing</a>
+                </nav>
+                <a href="https://orbitlearn.app/en/teacher/signup" class="btn btn-primary header-cta">
+                    Try Free
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                    </svg>
+                    AI-Powered Grading for Teachers
+                </div>
+                <h1>Grade a Full Class Set of Assignments <span>in Minutes, Not Hours</span></h1>
+                <p class="hero-subtitle">
+                    Upload student work, get rubric-based scores with personalized feedback for every student. Identify learning gaps instantly. Save 5+ hours every week you currently spend grading.
+                </p>
+                <div class="hero-cta-group">
+                    <a href="https://orbitlearn.app/en/teacher/signup" class="btn btn-gold btn-large">
+                        Try AI Grading Free
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                    <a href="#demo" class="btn btn-secondary btn-large">
+                        See How It Works
+                    </a>
+                </div>
+                <p class="hero-note">
+                    <strong>Part of Teacher Pro</strong> -- No credit card required to start
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Badges -->
+    <section class="trust-section">
+        <div class="container">
+            <div class="trust-content">
+                <div class="trust-item">
+                    <div class="trust-number">5+ hrs</div>
+                    <div class="trust-label">Saved Per Week</div>
+                </div>
+                <div class="trust-divider"></div>
+                <div class="trust-item">
+                    <div class="trust-number">30 sec</div>
+                    <div class="trust-label">Per Assignment</div>
+                </div>
+                <div class="trust-divider"></div>
+                <div class="trust-item">
+                    <div class="trust-number">Batch</div>
+                    <div class="trust-label">Grade Entire Classes</div>
+                </div>
+                <div class="trust-divider"></div>
+                <div class="trust-item">
+                    <div class="trust-number">100%</div>
+                    <div class="trust-label">Rubric Consistent</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-section" id="how-it-works">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">How It Works</span>
+                <h2>From Student Submissions to Graded Papers in 3 Steps</h2>
+                <p>No rubric? No problem. The AI builds one for you. Already have a rubric? Upload it and the AI grades against your exact criteria.</p>
+            </div>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>Upload Student Work</h3>
+                    <p>Input student responses individually or upload an entire class set. Works with essays, short answers, paragraphs, and structured responses.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>Select or Build a Rubric</h3>
+                    <p>Use your existing rubric, choose from standards-aligned templates, or let the AI generate a custom rubric matched to your assignment and grade level.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Get Scores and Feedback</h3>
+                    <p>Receive detailed rubric-based scores and personalized, constructive feedback for every student. Review, adjust, and return in minutes.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Time Savings -->
+    <section class="savings-section">
+        <div class="container">
+            <div class="savings-grid">
+                <div class="savings-content">
+                    <h2>Reclaim Your Evenings and Weekends</h2>
+                    <p>The average teacher spends 7-10 hours per week grading. Most of that time goes to essays and written responses where scoring is subjective, feedback is repetitive, and fatigue leads to inconsistency by paper number 20. AI grading eliminates the grind while improving the quality and consistency of every score and comment.</p>
+                    <div class="savings-stats">
+                        <div class="savings-stat">
+                            <div class="savings-stat-number">5+</div>
+                            <div class="savings-stat-label">Hours Saved Weekly</div>
+                        </div>
+                        <div class="savings-stat">
+                            <div class="savings-stat-number">30x</div>
+                            <div class="savings-stat-label">Faster Than Manual</div>
+                        </div>
+                        <div class="savings-stat">
+                            <div class="savings-stat-number">0</div>
+                            <div class="savings-stat-label">Scoring Drift</div>
+                        </div>
+                        <div class="savings-stat">
+                            <div class="savings-stat-number">200+</div>
+                            <div class="savings-stat-label">Hours Saved Per Year</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="savings-visual">
+                    <div class="savings-comparison-card">
+                        <h3>Time to Grade 30 Essays</h3>
+                        <div class="savings-bar-group">
+                            <div class="savings-bar-label">
+                                <span>Manual Grading</span>
+                                <span>3-5 hours</span>
+                            </div>
+                            <div class="savings-bar">
+                                <div class="savings-bar-fill manual"></div>
+                            </div>
+                        </div>
+                        <div class="savings-bar-group">
+                            <div class="savings-bar-label">
+                                <span>AI Grading + Review</span>
+                                <span>15-20 min</span>
+                            </div>
+                            <div class="savings-bar">
+                                <div class="savings-bar-fill ai"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="savings-comparison-card">
+                        <h3>What Teachers Do With Saved Time</h3>
+                        <div class="mockup-feedback-item" style="color: rgba(255,255,255,0.85); padding: 6px 0; font-size: 15px;">
+                            <span>&#10003;</span> <span>Plan more engaging lessons</span>
+                        </div>
+                        <div class="mockup-feedback-item" style="color: rgba(255,255,255,0.85); padding: 6px 0; font-size: 15px;">
+                            <span>&#10003;</span> <span>Provide 1-on-1 student support</span>
+                        </div>
+                        <div class="mockup-feedback-item" style="color: rgba(255,255,255,0.85); padding: 6px 0; font-size: 15px;">
+                            <span>&#10003;</span> <span>Actually leave school before 6 PM</span>
+                        </div>
+                        <div class="mockup-feedback-item" style="color: rgba(255,255,255,0.85); padding: 6px 0; font-size: 15px;">
+                            <span>&#10003;</span> <span>Spend weekends on life, not papers</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Section -->
+    <section class="demo-section" id="demo">
+        <div class="container">
+            <div class="demo-grid">
+                <div class="demo-mockup">
+                    <div class="mockup-header">
+                        <div class="mockup-dots">
+                            <div class="mockup-dot"></div>
+                            <div class="mockup-dot"></div>
+                            <div class="mockup-dot"></div>
+                        </div>
+                        <div class="mockup-title">AI Grading Tool</div>
+                    </div>
+                    <div class="mockup-content">
+                        <div class="mockup-field">
+                            <div class="mockup-label">Student Response</div>
+                            <div class="mockup-input">The water cycle begins when the sun heats up water in rivers and oceans. The water evaporates and turns into water vapor. The vapor rises and forms clouds through condensation. When clouds get heavy, precipitation falls as rain or snow...</div>
+                        </div>
+                        <div class="mockup-select-row">
+                            <div>
+                                <div class="mockup-label">Subject</div>
+                                <div class="mockup-select">Science - 4th Grade</div>
+                            </div>
+                            <div>
+                                <div class="mockup-label">Rubric</div>
+                                <div class="mockup-select">Water Cycle Explanation</div>
+                            </div>
+                        </div>
+                        <button class="mockup-btn">Grade with AI</button>
+                        <div class="mockup-output">
+                            <div class="mockup-output-title">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                    <polyline points="22 4 12 14.01 9 11.01"/>
+                                </svg>
+                                AI Grading Result
+                            </div>
+                            <div class="mockup-score">
+                                <div class="mockup-score-badge">17/20</div>
+                                <div class="mockup-score-text">Proficient - Rubric Criteria Met</div>
+                            </div>
+                            <div class="mockup-output-text">
+                                <strong>Strengths:</strong> Accurately describes evaporation, condensation, and precipitation. Uses correct scientific vocabulary. Logical sequence of events.
+                            </div>
+                            <div class="mockup-feedback">
+                                <div class="mockup-feedback-title">Personalized Feedback</div>
+                                <div class="mockup-feedback-item">&#10003; Great job explaining the three main stages of the water cycle in order.</div>
+                                <div class="mockup-feedback-item">&#9998; Consider adding how water collects in bodies of water (collection stage) to complete the full cycle.</div>
+                                <div class="mockup-feedback-item">&#9998; Try including a real-world example of where you see condensation happening.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="demo-info">
+                    <h2>Rubric-Based Scoring With Feedback That Actually Helps Students</h2>
+                    <p>Every score comes with specific, constructive feedback tied to your rubric criteria. Students learn what they did well and exactly what to improve -- not vague comments like "needs work" or "good job."</p>
+                    <ul class="feature-list">
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span><strong>Criterion-level scoring</strong> -- Each rubric criterion scored individually with justification</span>
+                        </li>
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span><strong>Constructive feedback</strong> -- Specific strengths and actionable next steps for every student</span>
+                        </li>
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span><strong>Misconception detection</strong> -- Flags factual errors and common misunderstandings</span>
+                        </li>
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span><strong>Age-appropriate language</strong> -- Feedback written at the student's reading level</span>
+                        </li>
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span><strong>Editable results</strong> -- Adjust any score or comment before returning to students</span>
+                        </li>
+                    </ul>
+                    <a href="https://orbitlearn.app/en/teacher/signup" class="btn btn-primary">
+                        Try AI Grading Free
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section class="features-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Key Features</span>
+                <h2>Everything You Need to Grade Smarter, Not Harder</h2>
+                <p>From rubric creation to batch grading to learning gap analysis, every feature is built to save you time and improve student outcomes.</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="3" y1="9" x2="21" y2="9"/>
+                            <line x1="9" y1="21" x2="9" y2="9"/>
+                        </svg>
+                    </div>
+                    <h3>AI Rubric Generator</h3>
+                    <p>Build standards-aligned rubrics from scratch in seconds. Specify your grade level, subject, and assignment type. The AI creates a detailed rubric with criteria, point values, and performance level descriptors. Edit and save rubrics for reuse across assignments.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </div>
+                    <h3>Batch Grading</h3>
+                    <p>Grade an entire class of 30+ assignments at once against the same rubric. Every student gets an individual score and personalized feedback. The AI maintains consistent scoring standards from the first paper to the last, eliminating grading fatigue.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                    </div>
+                    <h3>Learning Gap Analysis</h3>
+                    <p>After batch grading, get a class-level report showing which concepts students struggled with most, which rubric criteria had the lowest scores, and which misconceptions appeared across multiple students. Turn grading data into actionable reteaching priorities.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                    </div>
+                    <h3>Personalized Comments</h3>
+                    <p>No more copying and pasting the same feedback. The AI writes unique, constructive comments for each student based on their actual work. Feedback highlights specific strengths, identifies areas for growth, and provides concrete next steps for improvement.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                        </svg>
+                    </div>
+                    <h3>Export and Share</h3>
+                    <p>Download graded results with feedback as PDF for printing or digital distribution. Export rubrics, scores, and class summaries. Everything is formatted cleanly and ready to share with students, parents, or administrators.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                        </svg>
+                    </div>
+                    <h3>Powered by Ollie</h3>
+                    <p>Your AI grading connects to Ollie, your AI teaching assistant. Ollie remembers your rubrics, grading patterns, and curriculum progress. After grading, Ollie can suggest reteaching lessons, create targeted practice materials, or adjust your weekly prep based on student performance.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- What You Can Grade -->
+    <section class="subjects-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Assignment Types</span>
+                <h2>What You Can Grade With AI</h2>
+                <p>The AI grading tool handles text-based assignments across every core subject area. If a rubric can score it, the AI can grade it.</p>
+            </div>
+            <div class="subjects-grid">
+                <div class="subject-card">
+                    <div class="subject-card-emoji">&#9997;&#65039;</div>
+                    <h3>Essays</h3>
+                    <p>Argumentative, narrative, expository, persuasive</p>
+                </div>
+                <div class="subject-card">
+                    <div class="subject-card-emoji">&#128218;</div>
+                    <h3>Reading Responses</h3>
+                    <p>Comprehension, analysis, character study</p>
+                </div>
+                <div class="subject-card">
+                    <div class="subject-card-emoji">&#128300;</div>
+                    <h3>Science Reports</h3>
+                    <p>Lab reports, experiment write-ups, observations</p>
+                </div>
+                <div class="subject-card">
+                    <div class="subject-card-emoji">&#128202;</div>
+                    <h3>Math with Work</h3>
+                    <p>Problem solving with shown work and explanations</p>
+                </div>
+                <div class="subject-card">
+                    <div class="subject-card-emoji">&#127758;</div>
+                    <h3>Social Studies</h3>
+                    <p>DBQs, research summaries, historical analysis</p>
+                </div>
+                <div class="subject-card">
+                    <div class="subject-card-emoji">&#128172;</div>
+                    <h3>Short Answers</h3>
+                    <p>Open-ended questions, paragraph responses</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Comparison Table -->
+    <section class="comparison-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Comparison</span>
+                <h2>How AI Grading Compares</h2>
+                <p>See why teachers are switching from manual grading and basic auto-graders to AI-powered rubric-based grading.</p>
+            </div>
+            <div class="comparison-table-wrapper">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>Manual Grading</th>
+                            <th>Basic Auto-Graders</th>
+                            <th>Orbit Learn AI</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Essay and written response grading</td>
+                            <td class="check">Yes (slow)</td>
+                            <td class="cross">No</td>
+                            <td class="check">Yes (seconds)</td>
+                        </tr>
+                        <tr>
+                            <td>Rubric-based scoring</td>
+                            <td class="check">Yes (manual)</td>
+                            <td class="cross">No</td>
+                            <td class="check">Yes (automatic)</td>
+                        </tr>
+                        <tr>
+                            <td>Personalized student feedback</td>
+                            <td class="partial">Time-limited</td>
+                            <td class="cross">No</td>
+                            <td class="check">Yes, every student</td>
+                        </tr>
+                        <tr>
+                            <td>Batch grading (full class)</td>
+                            <td class="cross">3-5 hours</td>
+                            <td class="partial">MCQ only</td>
+                            <td class="check">15-20 minutes</td>
+                        </tr>
+                        <tr>
+                            <td>Scoring consistency</td>
+                            <td class="cross">Drifts with fatigue</td>
+                            <td class="check">Consistent</td>
+                            <td class="check">100% consistent</td>
+                        </tr>
+                        <tr>
+                            <td>Misconception detection</td>
+                            <td class="partial">If time allows</td>
+                            <td class="cross">No</td>
+                            <td class="check">Automatic</td>
+                        </tr>
+                        <tr>
+                            <td>Class-level learning gaps</td>
+                            <td class="cross">Rarely done</td>
+                            <td class="cross">No</td>
+                            <td class="check">Yes, with report</td>
+                        </tr>
+                        <tr>
+                            <td>AI rubric generation</td>
+                            <td class="cross">No</td>
+                            <td class="cross">No</td>
+                            <td class="check">Yes</td>
+                        </tr>
+                        <tr>
+                            <td>Connects to lesson planning</td>
+                            <td class="cross">No</td>
+                            <td class="cross">No</td>
+                            <td class="check">Via Ollie AI assistant</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section" id="faq">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">FAQs</span>
+                <h2>Common Questions About AI Grading</h2>
+            </div>
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <button class="faq-question">
+                        How accurate is AI grading compared to manual grading?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Our AI achieves high consistency with teacher grading when using clear rubrics. It evaluates student work against your rubric criteria systematically, eliminating the scoring drift that happens when grading 30+ papers in a row. We always recommend reviewing AI-generated scores before returning work to students -- the AI is a powerful first pass, not a replacement for your professional judgment.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        What types of assignments can the AI grade?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>The AI handles essays, short answer responses, paragraph writing, research summaries, lab reports, math problem sets with work shown, reading responses, and structured assignments. It works best with text-based assignments where a rubric can be applied. For multiple-choice assessments, use our AI Quiz Generator instead.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Can I use my own rubric or do I have to use the AI-generated one?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Both. You can input your existing rubric and the AI will grade against it, or you can use the built-in AI rubric generator to create a standards-aligned rubric from scratch. The rubric builder lets you specify criteria, point values, and performance levels. You can also modify AI-generated rubrics before using them.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        How does batch grading work?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Upload or input all student responses, select your rubric, and the AI grades every submission against the same criteria. You get individual scores and personalized feedback for each student, plus a class-level summary showing common strengths, weaknesses, and misconceptions. This is especially useful for essays where manual grading takes the longest.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Is the AI grading tool free to use?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>AI grading with rubric-based scoring, personalized comments, and batch grading is included in the Teacher Pro subscription. The standalone rubric builder is available to all users. You can sign up and try the grading tool -- no credit card required to get started.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Does it identify learning gaps and misconceptions?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Yes. Beyond scoring, the AI analyzes student responses to identify common misconceptions, knowledge gaps, and patterns across the class. After batch grading, you get a class-level analysis showing which concepts were most difficult, which rubric criteria had the lowest scores, and suggested reteaching priorities.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Is student work kept private and secure?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Absolutely. We follow FERPA guidelines and take student privacy seriously. Student work is encrypted in transit and at rest. We never use student submissions to train our AI models. We recommend not including student names -- use student numbers or initials instead. You can delete all data at any time.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        What does the personalized feedback look like?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>For each submission, the AI generates specific, constructive feedback tied to your rubric criteria. Instead of generic comments like "good job" or "needs improvement," students get feedback like "Your thesis statement clearly establishes your argument, but your second body paragraph lacks supporting evidence -- consider adding a specific statistic or expert quote." Feedback is encouraging, actionable, and written at an appropriate reading level.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Can my school purchase this for all teachers?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Yes. We offer school and district licenses for Teacher Pro, which includes the AI grading tool, rubric builder, and all Pro features. Contact us at support@orbitlearn.app for volume pricing. Schools typically see the biggest impact when ELA and Social Studies departments adopt it together, since those subjects have the heaviest grading loads.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        How is this different from other AI grading tools?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Orbit Learn's AI grading is part of a complete teaching platform, not a standalone tool. Your rubrics, grades, and feedback integrate with Ollie, your AI teaching assistant, who remembers your standards, curriculum progress, and teaching style. Ollie can use grading insights to suggest reteaching lessons, create targeted practice, or adjust your weekly prep. Other tools grade in isolation -- Orbit Learn connects grading to your entire instructional workflow.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta">
+        <div class="container">
+            <div class="final-cta-content">
+                <h2>Stop Spending Evenings Grading Papers</h2>
+                <p>Join thousands of teachers who grade a full class set in minutes -- with better feedback than they wrote by hand.</p>
+                <a href="https://orbitlearn.app/en/teacher/signup" class="btn btn-gold btn-large">
+                    Try AI Grading Free
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </a>
+                <p class="final-cta-note">Part of Teacher Pro -- No credit card required to start</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <a href="/" class="footer-logo">
+                    <div class="footer-logo-icon">
+                        <img src="/assets/images/optimized/logo-80.png" alt="Orbit Learn">
+                    </div>
+                    <span class="footer-logo-text">Orbit Learn</span>
+                </a>
+                <div class="footer-links">
+                    <a href="/teacher">Teacher Tools</a>
+                    <a href="/substitute-teacher-plans">Sub Plans</a>
+                    <a href="/iep-goal-generator">IEP Goals</a>
+                    <a href="/plan-my-week">Plan My Week</a>
+                    <a href="/ai-quiz-generator">Quiz Generator</a>
+                    <a href="/ai-flashcard-maker">Flashcards</a>
+                    <a href="/differentiated-lesson-plans">Lesson Plans</a>
+                    <a href="/pricing">Pricing</a>
+                    <a href="/privacy-policy">Privacy</a>
+                    <a href="/terms">Terms</a>
+                    <a href="mailto:support@orbitlearn.app">Contact</a>
+                </div>
+                <div class="footer-copy">
+                    &copy; 2026 Orbit Learn. All rights reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // FAQ Accordion
+        document.querySelectorAll('.faq-question').forEach(button => {
+            button.addEventListener('click', () => {
+                const item = button.parentElement;
+                const isActive = item.classList.contains('active');
+                document.querySelectorAll('.faq-item').forEach(faq => faq.classList.remove('active'));
+                if (!isActive) item.classList.add('active');
+            });
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // Header scroll effect
+        const header = document.querySelector('.header');
+        window.addEventListener('scroll', () => {
+            header.style.boxShadow = window.scrollY > 50 ? '0 2px 20px rgba(45, 90, 74, 0.1)' : 'none';
+        });
+    </script>
+</body>
+</html>

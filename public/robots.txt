@@ -38,9 +38,40 @@ Disallow: /teacher/billing
 Disallow: /teacher/usage
 Disallow: /teacher/help
 
-# Allow teacher landing page and pricing for SEO
+# Allow teacher landing page, tools, and pricing for SEO
 Allow: /teacher
 Allow: /teacher/pricing
+
+# ===== AI CRAWLER PERMISSIONS =====
+# Allow AI search/citation crawlers for GEO (Generative Engine Optimization)
+# These crawlers power ChatGPT search, Google AI Overviews, Perplexity, etc.
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
 
 # Sitemap location
 Sitemap: https://orbitlearn.app/sitemap.xml

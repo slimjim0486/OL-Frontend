@@ -37,7 +37,7 @@ const organizationSchema = {
     "@type": "PostalAddress",
     "addressCountry": "AE"
   },
-  "areaServed": ["AE", "SA", "QA", "KW", "BH", "OM"],
+  "areaServed": ["US", "CA", "GB", "AE", "SA", "QA", "KW", "BH", "OM"],
   "contactPoint": {
     "@type": "ContactPoint",
     "contactType": "customer support",
@@ -57,13 +57,6 @@ const softwareAppSchema = {
     "priceCurrency": "USD",
     "description": "Free tier with 10 lessons per month. Premium plans from $7.99/month."
   },
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "4.8",
-    "ratingCount": "1250",
-    "bestRating": "5",
-    "worstRating": "1"
-  },
   "description": "Personalized AI tutoring that adapts to your child's learning style. Interactive lessons, flashcards, quizzes, and progress tracking for students of all ages."
 };
 
@@ -77,85 +70,6 @@ const reviewsSchema = {
     "@type": "Brand",
     "name": "Orbit Learn"
   },
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "4.9",
-    "reviewCount": "10",
-    "bestRating": "5",
-    "worstRating": "1"
-  },
-  "review": [
-    {
-      "@type": "Review",
-      "author": {
-        "@type": "Person",
-        "name": "Sarah M."
-      },
-      "reviewRating": {
-        "@type": "Rating",
-        "ratingValue": "5",
-        "bestRating": "5"
-      },
-      "reviewBody": "My daughter used to dread homework time. Now she can't wait to chat with Ollie! Her math grades have improved so much.",
-      "datePublished": "2024-11-15"
-    },
-    {
-      "@type": "Review",
-      "author": {
-        "@type": "Person",
-        "name": "Michael T."
-      },
-      "reviewRating": {
-        "@type": "Rating",
-        "ratingValue": "5",
-        "bestRating": "5"
-      },
-      "reviewBody": "Finally, an educational app that's actually safe for kids. I love being able to see exactly what my son is learning.",
-      "datePublished": "2024-11-10"
-    },
-    {
-      "@type": "Review",
-      "author": {
-        "@type": "Person",
-        "name": "Jennifer L."
-      },
-      "reviewRating": {
-        "@type": "Rating",
-        "ratingValue": "5",
-        "bestRating": "5"
-      },
-      "reviewBody": "The flashcard feature is amazing! It saves me so much time and my kids actually enjoy studying with them.",
-      "datePublished": "2024-10-28"
-    },
-    {
-      "@type": "Review",
-      "author": {
-        "@type": "Person",
-        "name": "David R."
-      },
-      "reviewRating": {
-        "@type": "Rating",
-        "ratingValue": "5",
-        "bestRating": "5"
-      },
-      "reviewBody": "Ollie explains things in a way that just clicks with my son. He went from struggling to confident in reading!",
-      "datePublished": "2024-10-20"
-    },
-    {
-      "@type": "Review",
-      "author": {
-        "@type": "Person",
-        "name": "Amanda K."
-      },
-      "reviewRating": {
-        "@type": "Rating",
-        "ratingValue": "5",
-        "bestRating": "5"
-      },
-      "reviewBody": "Worth every penny. The progress reports help me understand exactly where my daughter needs extra support.",
-      "datePublished": "2024-10-05"
-    }
-  ]
 };
 
 // HowTo Schema for getting started process

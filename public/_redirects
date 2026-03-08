@@ -40,6 +40,42 @@
 /teacher-pricing /pricing 301
 /teacher/pricing /pricing 301
 
+# AI Quiz Generator - Primary SEO URL
+/ai-quiz-generator /ai-quiz-generator-landing.html 200
+
+# AI Quiz Generator URL variations
+/quiz-generator /ai-quiz-generator 301
+/quiz-maker /ai-quiz-generator 301
+/ai-quiz-maker /ai-quiz-generator 301
+/teacher-quiz-generator /ai-quiz-generator 301
+/test-generator /ai-quiz-generator 301
+
+# AI Flashcard Maker - Primary SEO URL
+/ai-flashcard-maker /ai-flashcard-maker-landing.html 200
+
+# AI Flashcard Maker URL variations
+/flashcard-generator /ai-flashcard-maker 301
+/flashcard-maker /ai-flashcard-maker 301
+/ai-flashcards /ai-flashcard-maker 301
+/flashcards-generator /ai-flashcard-maker 301
+
+# AI Grading Tool - Primary SEO URL
+/ai-grading-tool /ai-grading-tool-landing.html 200
+
+# AI Grading Tool URL variations
+/grading-tool /ai-grading-tool 301
+/ai-grader /ai-grading-tool 301
+/auto-grading /ai-grading-tool 301
+/ai-rubric-generator /ai-grading-tool 301
+
+# Differentiated Lesson Plans - Primary SEO URL
+/differentiated-lesson-plans /differentiated-lesson-plans-landing.html 200
+
+# Differentiated Lesson Plans URL variations
+/differentiated-instruction /differentiated-lesson-plans 301
+/differentiation-tool /differentiated-lesson-plans 301
+/tiered-lesson-plans /differentiated-lesson-plans 301
+
 # Legacy HTML file access - redirect to clean URLs
 /teacher-special-ed-landing.html /iep-goal-generator 301
 

@@ -340,10 +340,10 @@ const ExportOptionsCard = ({
             {(exporting && exportType === 'drive') || isCheckingDrive ? <SpinnerIcon /> : <GoogleDriveIcon />}
           </span>
           <span style={styles.generateText}>
-            <span style={styles.generateLabel}>Save to Google Drive</span>
-            <span style={styles.generateHint}>Cloud storage</span>
-          </span>
-        </button>
+              <span style={styles.generateLabel}>Open Google Slides</span>
+              <span style={styles.generateHint}>Editable in browser</span>
+            </span>
+          </button>
       </div>
     </div>
   );
@@ -1763,7 +1763,7 @@ export default function ContentEditorPage() {
       options.push({
         id: 'drive',
         label: 'Google Slides',
-        description: 'Save to Google Drive',
+        description: 'Editable in your browser',
         icon: Globe,
       });
     }
@@ -2091,7 +2091,7 @@ export default function ContentEditorPage() {
                 const callbackResponse = await teacherAPI.connectGoogleDrive(event.data.code);
                 if (callbackResponse.success) {
                   // Now save to Drive
-                  const saveResponse = await teacherAPI.saveToGoogleDrive(id, {
+                  const saveResponse = await teacherAPI.saveToGoogleSlides(id, {
                     includeAnswers: true,
                     includeTeacherNotes: true,
                   });
@@ -2099,7 +2099,7 @@ export default function ContentEditorPage() {
                     if (saveResponse.data?.webViewLink) {
                       setDriveLink(saveResponse.data.webViewLink);
                     }
-                    showSuccessNotice('Saved to Google Drive successfully!', { duration: null, preserveDriveLink: true });
+                    showSuccessNotice('Google Slides presentation is ready!', { duration: null, preserveDriveLink: true });
                   }
                 }
               } catch (callbackErr) {
@@ -2125,7 +2125,7 @@ export default function ContentEditorPage() {
         return;
       }
 
-      const response = await teacherAPI.saveToGoogleDrive(id, {
+      const response = await teacherAPI.saveToGoogleSlides(id, {
         includeAnswers: true,
         includeTeacherNotes: true,
       });
@@ -2133,10 +2133,10 @@ export default function ContentEditorPage() {
         if (response.data?.webViewLink) {
           setDriveLink(response.data.webViewLink);
         }
-        showSuccessNotice('Saved to Google Drive successfully!', { duration: null, preserveDriveLink: true });
+        showSuccessNotice('Google Slides presentation is ready!', { duration: null, preserveDriveLink: true });
       }
     } catch (err) {
-      setError(err.message || 'Failed to save to Google Drive');
+      setError(err.message || 'Failed to create Google Slides');
     } finally {
       setExporting(false);
       setExportType(null);

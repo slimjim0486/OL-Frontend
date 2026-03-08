@@ -1,6 +1,6 @@
 /**
  * Export Menu Component
- * Provides options to export content as PDF, PowerPoint, or save to Google Drive
+ * Provides options to export content as PDF, PowerPoint, or open editable Google Slides
  */
 
 import { useState, useRef, useEffect } from 'react';
@@ -393,10 +393,6 @@ export default function ExportMenu({
       notifyExportInProgress('drive');
       return;
     }
-    if (!driveStatus.connected) {
-      handleConnectDrive();
-      return;
-    }
 
     // Synchronous guard to prevent duplicate exports from rapid clicks
     isExportingRef.current = true;
@@ -407,20 +403,73 @@ export default function ExportMenu({
     onExportStart?.('drive');
 
     try {
-      const response = await teacherAPI.saveToGoogleDrive(contentId, options);
+      let connected = driveStatus.connected;
+
+      if (!connected) {
+        const authResponse = await teacherAPI.getGoogleDriveAuthUrl();
+        const authUrl = authResponse.data?.authUrl;
+
+        if (!authUrl) {
+          throw new Error('Failed to start Google authorization');
+        }
+
+        connected = await new Promise((resolve, reject) => {
+          const width = 600;
+          const height = 700;
+          const left = window.screenX + (window.outerWidth - width) / 2;
+          const top = window.screenY + (window.outerHeight - height) / 2;
+
+          const popup = window.open(
+            authUrl,
+            'google-drive-auth',
+            `width=${width},height=${height},left=${left},top=${top}`
+          );
+
+          const handleMessage = async (event) => {
+            if (event.data?.type !== 'google-drive-callback') return;
+            window.removeEventListener('message', handleMessage);
+            popup?.close();
+
+            if (event.data?.error) {
+              reject(new Error('Google authorization was denied.'));
+              return;
+            }
+
+            if (!event.data?.code) {
+              reject(new Error('Google authorization did not return a code.'));
+              return;
+            }
+
+            try {
+              await teacherAPI.connectGoogleDrive(event.data.code);
+              setDriveStatus({ connected: true, loading: false });
+              resolve(true);
+            } catch (error) {
+              reject(error);
+            }
+          };
+
+          window.addEventListener('message', handleMessage);
+        });
+      }
+
+      if (!connected) {
+        throw new Error('Google account is not connected.');
+      }
+
+      const response = await teacherAPI.saveToGoogleSlides(contentId, options);
 
       if (response.success) {
-        // Open the file in Google Drive
         if (response.data?.webViewLink) {
           window.open(response.data.webViewLink, '_blank');
         }
-        alert('Successfully saved to Google Drive!');
+        alert('Google Slides presentation is ready.');
       }
 
       setIsOpen(false);
     } catch (error) {
-      console.error('Drive save error:', error);
-      alert('Failed to save to Google Drive. Please try again.');
+      console.error('Google Slides export error:', error);
+      alert(error.message || 'Failed to create Google Slides. Please try again.');
     } finally {
       isExportingRef.current = false;
       setIsExporting(false);
@@ -634,7 +683,7 @@ export default function ExportMenu({
                 </svg>
               )}
               <span>
-                {driveStatus.connected ? 'Save to Google Drive' : 'Connect Google Drive'}
+                {driveStatus.connected ? 'Open Google Slides' : 'Connect Google for Slides'}
               </span>
               {driveStatus.connected && (
                 <span className="drive-connected-badge">Connected</span>

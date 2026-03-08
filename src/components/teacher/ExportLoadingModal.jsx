@@ -99,7 +99,7 @@ const ExportLoadingModal = ({
       case 'drive':
         return {
           icon: FileText,
-          title: 'Saving to Drive',
+          title: 'Creating Google Slides',
           time: '15-30 seconds',
           subtitle: null,
           accentClass: 'bg-teacher-sage',

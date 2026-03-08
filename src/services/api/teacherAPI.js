@@ -1836,6 +1836,18 @@ export const teacherAPI = {
   },
 
   /**
+   * Create editable Google Slides presentation
+   * @param {string} contentId - Content ID
+   * @param {Object} options - Export options
+   */
+  saveToGoogleSlides: async (contentId, options = {}) => {
+    return teacherRequest(`/export/${contentId}/google-slides`, {
+      method: 'POST',
+      body: JSON.stringify(options),
+    });
+  },
+
+  /**
    * Save content to Google Drive
    * @param {string} contentId - Content ID
    * @param {Object} options - Export options

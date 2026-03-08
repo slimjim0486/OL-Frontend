@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 import {
   BookOpen, ClipboardCheck, Layers, ClipboardList, Target,
-  Calendar, Mail, MessageSquare, ArrowRight, Sparkles, CheckCircle2,
+  FileText, Mail, MessageSquare, ArrowRight, Sparkles, CheckCircle2,
 } from 'lucide-react';
 
 const CAPABILITIES = [
@@ -30,12 +30,11 @@ const CAPABILITIES = [
     color: 'bg-emerald-50 text-emerald-600 border-emerald-200',
   },
   {
-    id: 'weekly-prep',
-    icon: Calendar,
-    title: 'Weekly Prep',
-    description: 'Say "Plan my week" and get a full week of warm-ups, lessons, worksheets, and exit tickets — for every subject, every day.',
+    id: 'worksheets',
+    icon: FileText,
+    title: 'Worksheets',
+    description: 'Practice pages, guided work, and reinforcement activities matched to your lesson goals and student groups.',
     color: 'bg-cyan-50 text-cyan-600 border-cyan-200',
-    featured: true,
   },
   {
     id: 'sub-plans',
@@ -91,14 +90,14 @@ const TeacherPackageShowcase = () => {
         >
           <span className="inline-flex items-center gap-2 bg-teacher-chalk/10 text-teacher-chalk px-4 py-2 rounded-full font-bold text-sm border border-teacher-chalk/20 mb-6">
             <Sparkles className="w-4 h-4" />
-            All Free to Generate
+            Classroom-Ready Outputs
           </span>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-display mb-4">
-            <span className="text-teacher-ink">Everything You Need, </span>
-            <span className="text-teacher-chalk">One Chat Away</span>
+            <span className="text-teacher-ink">Start with the Output </span>
+            <span className="text-teacher-chalk">You Need Next</span>
           </h2>
           <p className="text-base md:text-lg text-teacher-inkLight max-w-2xl mx-auto">
-            Just tell Ollie what you need. Lesson plans, quizzes, IEP goals, sub plans — all generated in chat, personalized for your classroom.
+            Ask Ollie for a lesson, quiz, worksheet, parent email, sub plan, or IEP draft. Everything is generated in chat and shaped to your classroom.
           </p>
         </motion.div>
 
@@ -128,16 +127,8 @@ const TeacherPackageShowcase = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: idx * 0.05 }}
-                className={`relative flex flex-col bg-white rounded-2xl border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-1 transition-all overflow-hidden ${
-                  cap.featured ? 'ring-3 ring-teacher-gold/40' : ''
-                }`}
+                className="relative flex flex-col bg-white rounded-2xl border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-1 transition-all overflow-hidden"
               >
-                {cap.featured && (
-                  <div className="bg-teacher-gold text-teacher-ink text-xs font-black text-center py-1 border-b-2 border-black">
-                    Most Popular
-                  </div>
-                )}
-
                 <div className="p-5 flex flex-col flex-1">
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 border ${cap.color}`}>
                     <Icon className="w-5 h-5" />
@@ -167,7 +158,7 @@ const TeacherPackageShowcase = () => {
             <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
           </Link>
           <p className="mt-4 text-sm text-teacher-inkLight">
-            No credit card required. Generate unlimited content for free.
+            No credit card required. Start free and export when the work is worth keeping.
           </p>
         </motion.div>
       </div>

@@ -34,11 +34,11 @@ const TeacherWhatsInside = () => {
           className="text-center mb-12"
         >
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-display mb-4">
-            <span className="text-teacher-ink">What's Inside </span>
-            <span className="text-teacher-chalk">Every Package</span>
+            <span className="text-teacher-ink">What Ollie Can Build </span>
+            <span className="text-teacher-chalk">in One Workflow</span>
           </h2>
           <p className="text-base md:text-lg text-teacher-inkLight max-w-2xl mx-auto">
-            Each package includes a complete set of differentiated teaching resources
+            Start with one goal and Ollie can generate the supporting materials around it.
           </p>
         </motion.div>
 
@@ -81,7 +81,7 @@ const TeacherWhatsInside = () => {
                 Every resource is auto-differentiated
               </h3>
               <p className="text-sm text-teacher-inkLight">
-                Each material automatically generates 3-4 versions tailored to your student groups
+                Each material can generate 3-4 versions tailored to your student groups
               </p>
             </div>
 

@@ -6,7 +6,7 @@ const benefits = [
   {
     icon: Clock,
     title: 'Save 10+ Hours Every Week',
-    description: 'Turn Sunday planning into a quick review. Weekly Prep gives you a Monday-ready starting point in minutes.',
+    description: 'Turn prep from hours into minutes. Ollie gives you a strong first draft for the lesson, quiz, email, or activity you need next.',
     color: '#2D5A4A',
   },
   {

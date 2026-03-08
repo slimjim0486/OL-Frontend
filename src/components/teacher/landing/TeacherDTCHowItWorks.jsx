@@ -15,8 +15,8 @@ const steps = [
   {
     number: '2',
     icon: MessageCircle,
-    title: 'Plan Your Week',
-    description: 'Click Plan My Week or ask for a specific task. Ollie builds differentiated warm-ups, lessons, worksheets, and more for the week ahead.',
+    title: 'Ask Ollie for What You Need',
+    description: 'Ask for a lesson, quiz, worksheet, parent email, sub plan, or another classroom task. Ollie generates differentiated materials around that need.',
     color: '#2D5A4A',
   },
   {

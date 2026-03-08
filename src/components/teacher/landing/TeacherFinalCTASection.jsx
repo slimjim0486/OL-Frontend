@@ -56,7 +56,7 @@ const TeacherFinalCTASection = () => {
           transition={{ delay: 0.1 }}
           className="text-base md:text-lg text-white/90 mb-8 max-w-2xl mx-auto"
         >
-          {t('landing.finalCta.subheadline', 'Start free, plan your week with Ollie, and upgrade only when unlimited exports become the obvious next step.')}
+          {t('landing.finalCta.subheadline', 'Start free, ask Ollie for the materials you need, and upgrade only when unlimited exports become the obvious next step.')}
         </motion.p>
 
         {/* CTA */}

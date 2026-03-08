@@ -155,7 +155,7 @@ const TeacherDTCHero = () => {
               transition={{ duration: 0.5, delay: 0.12 }}
               className="text-base md:text-lg lg:text-xl text-teacher-inkLight mb-8 max-w-xl mx-auto lg:mx-0 leading-relaxed"
             >
-              Ollie learns your classroom, remembers your preferences, and helps you plan a full week of differentiated, standards-aligned materials you can actually teach from.
+              Ollie learns your classroom, remembers your preferences, and turns your goals into differentiated lessons, quizzes, worksheets, parent emails, and other materials you can actually teach from.
             </motion.p>
 
             {/* CTAs */}
@@ -179,7 +179,7 @@ const TeacherDTCHero = () => {
                 onClick={scrollToHowItWorks}
                 className="group inline-flex items-center justify-center gap-2 bg-white text-teacher-ink text-base font-bold px-6 py-3.5 rounded-xl border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all"
               >
-                See Weekly Prep
+                See How It Works
                 <ChevronDown className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
               </button>
             </motion.div>

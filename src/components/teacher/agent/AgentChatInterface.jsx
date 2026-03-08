@@ -1,7 +1,7 @@
 import { useEffect, useRef, useCallback, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Calendar, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import AgentMessageBubble from './AgentMessageBubble';
 import AgentInputBar from './AgentInputBar';
 
@@ -206,7 +206,7 @@ const LOADING_COPY = {
       ],
     },
   },
-  weekly_prep: {
+  planning: {
     planning: {
       title: 'Let me think through your week.',
       details: [
@@ -230,7 +230,7 @@ function detectRequestedContentType(message) {
   const msg = String(message || '').toLowerCase();
 
   if (!msg) return null;
-  if (msg.includes('plan my week') || msg.includes('weekly prep') || (msg.includes('week') && msg.includes('plan'))) return 'weekly_prep';
+  if (msg.includes('plan my week') || msg.includes('weekly prep') || (msg.includes('week') && msg.includes('plan'))) return 'planning';
   if (msg.includes('report comment')) return 'report_comments';
   if ((msg.includes('parent') && msg.includes('email')) || msg.includes('family email')) return 'parent_email';
   if (msg.includes('flashcard')) return 'flashcards';
@@ -253,7 +253,7 @@ function detectLoadingPhase(message, requestedType, followUpType) {
     return 'creating';
   }
 
-  if (requestedType === 'weekly_prep' && /\b(?:generate|build|create|make|plan)\b/.test(msg)) {
+  if (requestedType === 'planning' && /\b(?:generate|build|create|make|plan)\b/.test(msg)) {
     return 'creating';
   }
 
@@ -282,9 +282,9 @@ function getSmartLoadingState(messages) {
 }
 
 const QUICK_REPLIES = [
-  { key: 'planWeek', label: 'Plan my week', message: 'Plan my week' },
   { key: 'lesson', label: 'Create a lesson', message: 'I need to create a lesson' },
   { key: 'quiz', label: 'Make a quiz', message: 'I need to make a quiz' },
+  { key: 'planWeek', label: 'Plan my week', message: 'Help me plan this week in chat' },
   { key: 'other', label: 'Something else...', action: 'focus_input' },
 ];
 
@@ -299,7 +299,6 @@ const AgentChatInterface = ({
   onApprove,
   onEdit,
   onRegenerate,
-  onTakeToCalendar,
   onOpenContentPanel,
 }) => {
   const { t } = useTranslation('teacher');
@@ -308,13 +307,6 @@ const AgentChatInterface = ({
   const messages = session?.messages || [];
   const isEmpty = messages.length === 0;
   const smartLoadingState = useMemo(() => getSmartLoadingState(messages), [messages]);
-  const latestWeeklyPrepAction = useMemo(() => {
-    for (let i = messages.length - 1; i >= 0; i -= 1) {
-      const actionResult = messages[i]?.actionResult;
-      if (actionResult?.type === 'weekly_prep') return actionResult;
-    }
-    return null;
-  }, [messages]);
 
   // Auto-scroll to bottom on new messages
   useEffect(() => {
@@ -364,7 +356,7 @@ const AgentChatInterface = ({
   const autonomyLabel = agent?.planningAutonomy === 'PLANNER'
     ? 'Planner'
     : agent?.planningAutonomy === 'AUTOPILOT'
-      ? 'Autopilot'
+      ? 'Planner'
       : 'Coach';
 
   return (
@@ -439,7 +431,6 @@ const AgentChatInterface = ({
               onApprove={onApprove}
               onEdit={onEdit}
               onRegenerate={onRegenerate}
-              onTakeToCalendar={onTakeToCalendar}
               onOpenContentPanel={onOpenContentPanel}
             />
           ))}
@@ -479,19 +470,6 @@ const AgentChatInterface = ({
           </motion.div>
         )}
       </div>
-
-      {/* Sticky calendar shortcut after weekly prep is agreed/generated */}
-      {latestWeeklyPrepAction && onTakeToCalendar && (
-        <div className="px-4 pb-2">
-          <button
-            onClick={() => onTakeToCalendar(latestWeeklyPrepAction)}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-base font-semibold hover:bg-indigo-100 transition-colors"
-          >
-            <Calendar className="w-4 h-4" />
-            {t('agent.chat.takeMeToCalendar', 'Take me to calendar')}
-          </button>
-        </div>
-      )}
 
       {/* Input bar */}
       <AgentInputBar

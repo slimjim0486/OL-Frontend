@@ -1,7 +1,5 @@
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { useTranslation } from 'react-i18next';
-import { Calendar } from 'lucide-react';
 import ActionResultCard from './ActionResultCard';
 import AgentMarkdown from './AgentMarkdown';
 
@@ -24,20 +22,9 @@ const formatRelativeTime = (dateStr) => {
 };
 
 const GENERATE_IEP_GOALS_REPLY_RE = /^\s*generate\s+iep\s+goals?\s*$/i;
-
-function looksLikeCompletedWeeklyPlan(message) {
-  if (!message || message.role === 'user') return false;
-  return message?.actionResult?.type === 'weekly_prep';
-}
-
-const AgentMessageBubble = ({ message, isLatest = false, onSendMessage, onApprove, onEdit, onRegenerate, onTakeToCalendar, onOpenContentPanel }) => {
-  const { t } = useTranslation('teacher');
+const AgentMessageBubble = ({ message, isLatest = false, onSendMessage, onApprove, onEdit, onRegenerate, onOpenContentPanel }) => {
   const isUser = message.role === 'user';
   const timeLabel = useMemo(() => formatRelativeTime(message.createdAt), [message.createdAt]);
-  const showCalendarShortcut = useMemo(
-    () => Boolean(onTakeToCalendar) && looksLikeCompletedWeeklyPlan(message),
-    [message, onTakeToCalendar]
-  );
 
   return (
     <motion.div
@@ -90,21 +77,10 @@ const AgentMessageBubble = ({ message, isLatest = false, onSendMessage, onApprov
                 onApprove={onApprove}
                 onEdit={onEdit}
                 onRegenerate={onRegenerate}
-                onTakeToCalendar={onTakeToCalendar}
                 onOpenContentPanel={onOpenContentPanel}
               />
             ));
         })()}
-
-        {showCalendarShortcut && (
-          <button
-            onClick={() => onTakeToCalendar?.(message.actionResult || null)}
-            className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-sm font-semibold hover:bg-indigo-100 transition-colors"
-          >
-            <Calendar className="w-3.5 h-3.5" />
-            {t('agent.chat.takeMeToCalendar', 'Take me to calendar')}
-          </button>
-        )}
 
         {/* Suggested reply chips -- only on latest assistant message */}
         {!isUser && message.suggestedReplies?.length > 0 && isLatest && (

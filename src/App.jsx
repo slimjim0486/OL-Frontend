@@ -140,8 +140,6 @@ const GamesPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools
 // Teacher Pages - AI Agent
 const AgentSetupPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-agent" */ './pages/teacher/AgentSetupPage'));
 const AgentChatPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-agent" */ './pages/teacher/AgentChatPage'));
-const WeeklyPrepPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-agent" */ './pages/teacher/WeeklyPrepPage'));
-const WeeklyPrepReviewPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-agent" */ './pages/teacher/WeeklyPrepReviewPage'));
 const CommunicationsPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-agent" */ './pages/teacher/CommunicationsPage'));
 const StandardsCoveragePage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-agent" */ './pages/teacher/StandardsCoveragePage'));
 const ReviewSummariesPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-agent" */ './pages/teacher/ReviewSummariesPage'));
@@ -329,6 +327,11 @@ function TeacherOnboardingRedirect() {
     }, [navigate, location, i18n]);
 
     return null;
+}
+
+function TeacherAgentChatRedirect() {
+    const { lang } = useParams();
+    return <Navigate to={`/${lang || 'en'}/teacher/agent/chat`} replace />;
 }
 
 // Redirect legacy routes (without language prefix) to /:lang/path
@@ -756,7 +759,7 @@ const teacherRoutes = [
                 path: 'agent/weekly-prep',
                 element: (
                     <ProtectedTeacherRoute>
-                        <WeeklyPrepPage />
+                        <TeacherAgentChatRedirect />
                     </ProtectedTeacherRoute>
                 ),
             },
@@ -764,7 +767,7 @@ const teacherRoutes = [
                 path: 'agent/weekly-prep/:id',
                 element: (
                     <ProtectedTeacherRoute>
-                        <WeeklyPrepReviewPage />
+                        <TeacherAgentChatRedirect />
                     </ProtectedTeacherRoute>
                 ),
             },

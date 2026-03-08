@@ -12,10 +12,7 @@ import {
   ArrowRight,
   Calendar,
   BarChart3,
-  FileBarChart,
   Mail,
-  Loader2,
-  CheckCircle2,
   Clock,
   AlertTriangle,
   Lightbulb,
@@ -100,14 +97,6 @@ const SUGGESTION_CONFIG = {
   style_learned: { icon: Sparkles, accent: 'teacher-chalk', bg: 'bg-emerald-50/80', border: 'border-teacher-chalk/20' },
   style_conflict: { icon: AlertTriangle, accent: 'teacher-gold', bg: 'bg-amber-50/80', border: 'border-teacher-gold/20' },
   weekly_improvement: { icon: TrendingUp, accent: 'teacher-sage', bg: 'bg-green-50/80', border: 'border-teacher-sage/20' },
-};
-
-const PREP_STATUS_CONFIG = {
-  GENERATING: { label: 'Generating...', color: 'text-teacher-gold', bg: 'bg-teacher-gold/10', icon: Loader2, animate: true },
-  READY: { label: 'Ready for review', color: 'text-teacher-chalk', bg: 'bg-teacher-chalk/10', icon: CheckCircle2 },
-  REVIEWING: { label: 'In review', color: 'text-teacher-plum', bg: 'bg-teacher-plum/10', icon: FileBarChart },
-  APPROVED: { label: 'Approved', color: 'text-teacher-sage', bg: 'bg-teacher-sage/10', icon: CheckCircle2 },
-  FAILED: { label: 'Failed', color: 'text-teacher-coral', bg: 'bg-teacher-coral/10', icon: AlertTriangle },
 };
 
 /* ─────────────────────────────────────────────
@@ -216,85 +205,6 @@ const DashboardChatInput = ({ onSend }) => {
           </div>
         </div>
       </div>
-    </motion.div>
-  );
-};
-
-/** Weekly Prep Status Card */
-const WeeklyPrepCard = ({ prep, buildPath }) => {
-  if (!prep) return null;
-
-  const config = PREP_STATUS_CONFIG[prep.status] || PREP_STATUS_CONFIG.READY;
-  const StatusIcon = config.icon;
-  const progress = prep.totalMaterials > 0
-    ? Math.round((prep.generatedCount / prep.totalMaterials) * 100)
-    : 0;
-  const weekLabel = prep.weekStart
-    ? new Date(prep.weekStart).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-    : 'This week';
-
-  return (
-    <motion.div variants={riseUp}>
-      <Link
-        to={buildPath(`/teacher/agent/weekly-prep/${prep.id}`)}
-        className="group block"
-      >
-        <div className="relative overflow-hidden rounded-xl bg-white border border-teacher-ink/6 p-4 hover:shadow-teacher hover:border-teacher-chalk/20 transition-all duration-300">
-          {/* Header row */}
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-teacher-chalk/8 flex items-center justify-center">
-                <Calendar className="w-4.5 h-4.5 text-teacher-chalk" />
-              </div>
-              <div>
-                <h4 className="text-sm font-semibold text-teacher-ink">Weekly Prep</h4>
-                <p className="text-xs text-teacher-inkLight">Week of {weekLabel}</p>
-              </div>
-            </div>
-            <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full ${config.bg}`}>
-              <StatusIcon className={`w-3.5 h-3.5 ${config.color} ${config.animate ? 'animate-spin' : ''}`} />
-              <span className={`text-xs font-medium ${config.color}`}>{config.label}</span>
-            </div>
-          </div>
-
-          {/* Progress bar (for GENERATING status) */}
-          {prep.status === 'GENERATING' && (
-            <div className="mb-2">
-              <div className="flex items-center justify-between text-xs text-teacher-inkLight mb-1.5">
-                <span>{prep.generatedCount} of {prep.totalMaterials} materials</span>
-                <span className="font-mono text-teacher-chalk">{progress}%</span>
-              </div>
-              <div className="h-1.5 bg-teacher-ink/5 rounded-full overflow-hidden">
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${progress}%` }}
-                  transition={{ duration: 0.8, ease: 'easeOut' }}
-                  className="h-full bg-gradient-to-r from-teacher-chalk to-teacher-sage rounded-full"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Materials ready count for READY status */}
-          {(prep.status === 'READY' || prep.status === 'REVIEWING') && (
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-teacher-inkLight">
-                {prep.totalMaterials} materials ready
-              </span>
-              <span className="text-xs font-medium text-teacher-chalk group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
-                Review now <ArrowRight className="w-3 h-3" />
-              </span>
-            </div>
-          )}
-
-          {prep.status === 'APPROVED' && (
-            <p className="text-xs text-teacher-sage flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              All materials approved
-            </p>
-          )}
-        </div>
-      </Link>
     </motion.div>
   );
 };
@@ -417,7 +327,6 @@ const AgentDashboard = ({ teacher }) => {
 
   const [suggestions, setSuggestions] = useState([]);
   const [recentSessions, setRecentSessions] = useState([]);
-  const [weeklyPreps, setWeeklyPreps] = useState([]);
   const [contentStats, setContentStats] = useState(null);
   const [recentContent, setRecentContent] = useState([]);
   const [standardsOverview, setStandardsOverview] = useState(null);
@@ -433,7 +342,6 @@ const AgentDashboard = ({ teacher }) => {
         const results = await Promise.allSettled([
           agentAPI.getSuggestions(),
           agentAPI.getSessions({ limit: 5 }),
-          agentAPI.getWeeklyPreps({ limit: 1 }),
           teacherAPI.getContentStats(),
           teacherAPI.getRecentContent(4),
           agentAPI.getStandardsOverview(),
@@ -441,13 +349,9 @@ const AgentDashboard = ({ teacher }) => {
 
         if (results[0].status === 'fulfilled') setSuggestions(results[0].value?.suggestions || []);
         if (results[1].status === 'fulfilled') setRecentSessions(results[1].value?.sessions || []);
-        if (results[2].status === 'fulfilled') {
-          const preps = results[2].value?.weeklyPreps || results[2].value?.preps || [];
-          setWeeklyPreps(Array.isArray(preps) ? preps : [preps].filter(Boolean));
-        }
-        if (results[3].status === 'fulfilled' && results[3].value?.success) setContentStats(results[3].value.data);
-        if (results[4].status === 'fulfilled' && results[4].value?.success) setRecentContent(results[4].value.data || []);
-        if (results[5].status === 'fulfilled') setStandardsOverview(results[5].value || null);
+        if (results[2].status === 'fulfilled' && results[2].value?.success) setContentStats(results[2].value.data);
+        if (results[3].status === 'fulfilled' && results[3].value?.success) setRecentContent(results[3].value.data || []);
+        if (results[4].status === 'fulfilled') setStandardsOverview(results[4].value || null);
       } catch {
         // fail silently
       } finally {
@@ -472,7 +376,6 @@ const AgentDashboard = ({ teacher }) => {
   }, [navigate, buildPath]);
 
   // Derived data
-  const latestPrep = weeklyPreps[0] || null;
   const totalContent = contentStats
     ? (contentStats.byType?.LESSON || 0) + (contentStats.byType?.QUIZ || 0) + (contentStats.byType?.FLASHCARD_DECK || 0) + (contentStats.byType?.STUDY_GUIDE || 0)
     : 0;
@@ -482,12 +385,6 @@ const AgentDashboard = ({ teacher }) => {
   // Build contextual insight for Ollie
   const getOllieInsight = () => {
     const insights = [];
-    if (latestPrep?.status === 'READY' || latestPrep?.status === 'REVIEWING') {
-      insights.push(`Your weekly prep has ${latestPrep.totalMaterials} materials ready to review.`);
-    }
-    if (latestPrep?.status === 'GENERATING') {
-      insights.push(`I'm generating your weekly materials — ${latestPrep.generatedCount} of ${latestPrep.totalMaterials} done.`);
-    }
     if (gapCount > 0) {
       insights.push(`I've spotted ${gapCount} standards gap${gapCount > 1 ? 's' : ''} you might want to address.`);
     }
@@ -529,7 +426,7 @@ const AgentDashboard = ({ teacher }) => {
         { icon: BookOpen, label: 'Lessons, quizzes, flashcards', to: '/teacher/agent/chat', accent: 'teacher-chalk' },
         { icon: ClipboardList, label: 'Sub plans & IEP goals', to: '/teacher/agent/chat', accent: 'teacher-sage' },
         { icon: Mail, label: 'Parent emails & report comments', to: '/teacher/agent/chat', accent: 'teacher-terracotta' },
-        { icon: Calendar, label: 'Weekly planning', to: '/teacher/agent/weekly-prep', accent: 'teacher-plum' },
+        { icon: Calendar, label: 'Weekly planning help', to: '/teacher/agent/chat', accent: 'teacher-plum' },
       ],
     },
     {
@@ -607,12 +504,6 @@ const AgentDashboard = ({ teacher }) => {
                   <span className="text-xs font-medium text-white/80">{standardsCovered}% coverage</span>
                 </div>
               )}
-              {weeklyPreps.length > 0 && (
-                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/12 backdrop-blur-sm border border-white/8">
-                  <Calendar className="w-3 h-3 text-white/60" />
-                  <span className="text-xs font-medium text-white/80">{weeklyPreps.length} week{weeklyPreps.length > 1 ? 's' : ''} prepped</span>
-                </div>
-              )}
             </motion.div>
           </div>
         </div>
@@ -626,14 +517,6 @@ const AgentDashboard = ({ teacher }) => {
 
         {/* Left Column — Primary content (3/5) */}
         <div className="lg:col-span-3 space-y-6 sm:space-y-8">
-
-          {/* Weekly Prep Status */}
-          {latestPrep && (
-            <div>
-              <SectionHeader title="This Week" action="All preps" actionTo="/teacher/agent/weekly-prep" />
-              <WeeklyPrepCard prep={latestPrep} buildPath={buildPath} />
-            </div>
-          )}
 
           {/* Proactive Suggestions */}
           {suggestions.length > 0 && (

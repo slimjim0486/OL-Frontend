@@ -24,7 +24,7 @@ const TYPE_CONFIG = {
   iep: { icon: Target, label: 'IEP Goals', color: 'bg-rose-50 text-rose-700 border-rose-200' },
   parent_email: { icon: Mail, label: 'Parent Email', color: 'bg-sky-50 text-sky-700 border-sky-200' },
   report_comments: { icon: MessageSquare, label: 'Report Comments', color: 'bg-orange-50 text-orange-700 border-orange-200' },
-  weekly_prep: { icon: Calendar, label: 'Weekly Prep', color: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
+  weekly_prep: { icon: Calendar, label: 'Planning', color: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
   coach_weekly_prep_prompt: { icon: Calendar, label: 'Weekly Planning', color: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
   planner_weekly_prep_prompt: { icon: Calendar, label: 'Weekly Planning', color: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
   lesson_followup_prompt: { icon: BookOpen, label: 'Lesson Setup', color: 'bg-blue-50 text-blue-700 border-blue-200' },
@@ -47,12 +47,11 @@ function isGeneratedContent(actionResult) {
   return !!(c.title || c.questions || c.cards || c.goals || c.comments || c.sections);
 }
 
-const ActionResultCard = ({ actionResult, onSendMessage, onApprove, onEdit, onRegenerate, onTakeToCalendar, onOpenContentPanel }) => {
+const ActionResultCard = ({ actionResult, onSendMessage, onApprove, onEdit, onRegenerate, onOpenContentPanel }) => {
   const { t } = useTranslation('teacher');
 
   if (!actionResult) return null;
 
-  const isWeeklyPrep = actionResult.type === 'weekly_prep';
   const isLessonReview = actionResult.type === 'lesson_review';
   const isFollowUpPrompt =
     actionResult.type === 'lesson_followup_prompt' ||
@@ -160,7 +159,7 @@ const ActionResultCard = ({ actionResult, onSendMessage, onApprove, onEdit, onRe
                       return;
                     }
                     if (opt.takeToCalendar) {
-                      onTakeToCalendar?.({ type: 'weekly_prep' });
+                      onSendMessage?.('Help me plan this week in chat.');
                     }
                   }}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-gray-800 border border-gray-200 text-sm font-semibold hover:bg-gray-50 transition-colors"
@@ -169,21 +168,7 @@ const ActionResultCard = ({ actionResult, onSendMessage, onApprove, onEdit, onRe
                 </button>
               ))}
           </div>
-        ) : isWeeklyPrep ? (
-          <button
-            onClick={() => {
-              if (onTakeToCalendar) {
-                onTakeToCalendar(actionResult);
-                return;
-              }
-              onApprove?.(actionResult);
-            }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-sm font-medium hover:bg-indigo-100 transition-colors"
-          >
-            <Calendar className="w-3.5 h-3.5" />
-            {t('agent.chat.takeMeToCalendar', 'Take me to calendar')}
-          </button>
-        ) : (isLessonReview || isFollowUpPrompt || isRedirect) ? null : (
+        ) : (isLessonReview || isFollowUpPrompt || isRedirect || actionResult.type === 'weekly_prep') ? null : (
           <>
             <button
               onClick={() => onApprove?.(actionResult)}

@@ -1,19 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Save, Plus, Trash2, Calendar } from 'lucide-react';
+import { Loader2, Save, Plus, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { agentAPI } from '../../../services/api/agentAPI';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
-
-const DAYS = [
-  { value: 'SUNDAY', label: 'Sunday' },
-  { value: 'MONDAY', label: 'Monday' },
-  { value: 'TUESDAY', label: 'Tuesday' },
-  { value: 'WEDNESDAY', label: 'Wednesday' },
-  { value: 'THURSDAY', label: 'Thursday' },
-  { value: 'FRIDAY', label: 'Friday' },
-  { value: 'SATURDAY', label: 'Saturday' },
-];
 
 function toLines(value) {
   if (!value) return '';
@@ -35,7 +25,6 @@ const AgentSettingsPanel = () => {
   const { buildPath } = useLocalizedPath();
   const [loading, setLoading] = useState(true);
   const [savingIdentity, setSavingIdentity] = useState(false);
-  const [savingSchedule, setSavingSchedule] = useState(false);
   const [error, setError] = useState(null);
 
   const [agent, setAgent] = useState(null);
@@ -51,12 +40,6 @@ const AgentSettingsPanel = () => {
     yearsExperience: '',
     teachingPhilosophy: '',
     agentTone: '',
-  });
-
-  const [scheduleForm, setScheduleForm] = useState({
-    preferredPlanningDay: '',
-    preferredDeliveryTime: '',
-    timezone: '',
   });
 
   const [classroomDrafts, setClassroomDrafts] = useState({});
@@ -75,11 +58,10 @@ const AgentSettingsPanel = () => {
       setLoading(true);
       setError(null);
       try {
-        const [agentRes, classroomsRes, currRes, schedRes] = await Promise.allSettled([
+        const [agentRes, classroomsRes, currRes] = await Promise.allSettled([
           agentAPI.getAgent(),
           agentAPI.getClassrooms(),
           agentAPI.getCurriculumStates(),
-          agentAPI.getScheduling(),
         ]);
 
         const nextAgent = agentRes.status === 'fulfilled' ? agentRes.value?.agent : null;
@@ -87,16 +69,6 @@ const AgentSettingsPanel = () => {
 
         setClassrooms(classroomsRes.status === 'fulfilled' ? classroomsRes.value?.classrooms || [] : []);
         setCurriculumStates(currRes.status === 'fulfilled' ? currRes.value?.curriculumStates || [] : []);
-
-        const sched = schedRes.status === 'fulfilled' ? schedRes.value : null;
-        const tz = sched?.timezone || nextAgent?.timezone || 'America/New_York';
-        const dayRaw = sched?.preferredPlanningDay || nextAgent?.preferredPlanningDay || '';
-        const day = dayRaw ? String(dayRaw).toUpperCase() : '';
-        setScheduleForm({
-          preferredPlanningDay: day,
-          preferredDeliveryTime: sched?.preferredDeliveryTime || nextAgent?.preferredDeliveryTime || '',
-          timezone: tz,
-        });
 
         setIdentityForm({
           schoolName: nextAgent?.schoolName || '',
@@ -157,23 +129,6 @@ const AgentSettingsPanel = () => {
       setError(e?.message || 'Failed to save');
     } finally {
       setSavingIdentity(false);
-    }
-  };
-
-  const handleSaveSchedule = async () => {
-    setSavingSchedule(true);
-    setError(null);
-    try {
-      const payload = {
-        preferredPlanningDay: scheduleForm.preferredPlanningDay || undefined,
-        preferredDeliveryTime: scheduleForm.preferredDeliveryTime || undefined,
-        timezone: scheduleForm.timezone || undefined,
-      };
-      await agentAPI.updateScheduling(payload);
-    } catch (e) {
-      setError(e?.message || 'Failed to save schedule');
-    } finally {
-      setSavingSchedule(false);
     }
   };
 
@@ -298,7 +253,7 @@ const AgentSettingsPanel = () => {
           {t('settings.assistant.title', 'AI Assistant')}
         </h3>
         <p className="text-sm text-teacher-inkLight">
-          {t('settings.assistant.noAgent', 'Your AI Assistant profile is not set up yet. Complete onboarding to personalize weekly planning and content.')}
+          {t('settings.assistant.noAgent', 'Your AI Assistant profile is not set up yet. Complete onboarding to personalize planning guidance and content.')}
         </p>
       </div>
     );
@@ -345,80 +300,13 @@ const AgentSettingsPanel = () => {
         </div>
       </div>
 
-      {/* Weekly planning schedule */}
-      <div className="teacher-card p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teacher-chalk to-teacher-chalkLight flex items-center justify-center text-white">
-            <Calendar className="w-6 h-6" />
-          </div>
-          <div className="flex-1">
-            <h3 className="text-lg font-semibold text-teacher-ink">
-              {t('settings.assistant.weeklyPlanning.title', 'Weekly Planning')}
-            </h3>
-            <p className="text-sm text-teacher-inkLight">
-              {t('settings.assistant.weeklyPlanning.subtitle', 'Set when your weekly prep should be generated automatically. You can still trigger “Plan my week” from chat anytime.')}
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-teacher-inkLight mb-1.5">
-              {t('settings.assistant.weeklyPlanning.day', 'Planning day')}
-            </label>
-            <select
-              value={scheduleForm.preferredPlanningDay}
-              onChange={(e) => setScheduleForm((p) => ({ ...p, preferredPlanningDay: e.target.value }))}
-              className="w-full px-4 py-2.5 border border-teacher-ink/10 rounded-xl text-sm bg-white focus:outline-none focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all"
-            >
-              <option value="">{t('settings.assistant.weeklyPlanning.dayPlaceholder', 'Not set')}</option>
-              {DAYS.map((d) => (
-                <option key={d.value} value={d.value}>{d.label}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-teacher-inkLight mb-1.5">
-              {t('settings.assistant.weeklyPlanning.time', 'Delivery time')}
-            </label>
-            <input
-              type="time"
-              value={scheduleForm.preferredDeliveryTime || ''}
-              onChange={(e) => setScheduleForm((p) => ({ ...p, preferredDeliveryTime: e.target.value }))}
-              className="w-full px-4 py-2.5 border border-teacher-ink/10 rounded-xl text-sm bg-white focus:outline-none focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-teacher-inkLight mb-1.5">
-              {t('settings.assistant.weeklyPlanning.timezone', 'Timezone')}
-            </label>
-            <input
-              type="text"
-              value={scheduleForm.timezone}
-              onChange={(e) => setScheduleForm((p) => ({ ...p, timezone: e.target.value }))}
-              placeholder="America/New_York"
-              className="w-full px-4 py-2.5 border border-teacher-ink/10 rounded-xl text-sm focus:outline-none focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 transition-all"
-            />
-          </div>
-        </div>
-
-        <button
-          onClick={handleSaveSchedule}
-          disabled={savingSchedule}
-          className="mt-4 w-full sm:w-auto px-6 py-2.5 bg-teacher-chalk text-white font-medium rounded-xl hover:bg-teacher-chalkLight disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-colors"
-        >
-          {savingSchedule ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          {t('settings.assistant.save', 'Save')}
-        </button>
-      </div>
-
       {/* Identity */}
       <div className="teacher-card p-6">
         <h3 className="text-lg font-semibold text-teacher-ink mb-1">
           {t('settings.assistant.identity.title', 'About You (Assistant Memory)')}
         </h3>
         <p className="text-sm text-teacher-inkLight mb-4">
-          {t('settings.assistant.identity.subtitle', 'This is what Ollie uses to personalize chat and weekly planning.')}
+          {t('settings.assistant.identity.subtitle', 'This is what Ollie uses to personalize chat and planning guidance.')}
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

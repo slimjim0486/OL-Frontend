@@ -9,21 +9,21 @@ const steps = [
     number: '1',
     icon: UserPlus,
     title: 'Sign Up Free',
-    description: 'Create your account in seconds. No credit card, no commitment. Tell Ollie your grade, subjects, and curriculum in a quick 3-minute chat.',
+    description: 'Create your account in seconds, then tell Ollie about your grades, subjects, and curriculum so it can plan like a real teaching partner.',
     color: '#D4A853',
   },
   {
     number: '2',
     icon: MessageCircle,
-    title: 'Ask Ollie for Anything',
-    description: '"Create a 3rd grade fractions quiz," "Plan my week," "Write IEP goals" — just type what you need and Ollie generates it right in chat.',
+    title: 'Plan Your Week',
+    description: 'Click Plan My Week or ask for a specific task. Ollie builds differentiated warm-ups, lessons, worksheets, and more for the week ahead.',
     color: '#2D5A4A',
   },
   {
     number: '3',
     icon: Sparkles,
-    title: 'Review & Refine',
-    description: 'Approve, edit, or regenerate. Ollie learns your style and gets better every time. Download as PDF or PowerPoint when ready.',
+    title: 'Review, Export & Improve',
+    description: 'Review what Ollie made, export with your 3 free monthly exports, or upgrade for unlimited. Every approval and edit sharpens future results.',
     color: '#7BAE7F',
   },
 ];
@@ -44,8 +44,8 @@ const TeacherDTCHowItWorks = () => {
           className="text-center mb-14"
         >
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-display mb-4">
-            <span className="text-teacher-ink">From Sign-Up to Classroom </span>
-            <span className="text-teacher-chalk">in 3 Steps</span>
+            <span className="text-teacher-ink">From Sign-Up to </span>
+            <span className="text-teacher-chalk">Monday-Ready</span>
           </h2>
         </motion.div>
 
@@ -104,12 +104,12 @@ const TeacherDTCHowItWorks = () => {
           <div className="flex items-center gap-4 bg-teacher-cream rounded-2xl border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] px-6 py-4 max-w-md">
             <img
               src="/assets/images/ollie-avatar.png"
-              alt="Ollie — your AI teaching assistant"
+              alt="Ollie — your AI teaching agent"
               className="w-14 h-14 rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
             />
             <div className="text-left">
               <p className="font-display font-black text-teacher-ink text-base">Meet Ollie</p>
-              <p className="text-sm text-teacher-inkLight">Your AI teaching assistant. Ollie learns your style and gets better with every interaction.</p>
+              <p className="text-sm text-teacher-inkLight">Your AI teaching agent. Ollie learns your style and gets better with every interaction.</p>
             </div>
           </div>
         </motion.div>

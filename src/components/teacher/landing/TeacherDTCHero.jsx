@@ -112,7 +112,7 @@ const TeacherDTCHero = () => {
             >
               <Sparkles className="w-3.5 h-3.5 text-teacher-gold" />
               <span className="text-xs font-bold text-teacher-chalk tracking-wide uppercase">
-                Free AI Teaching Assistant
+                Your Teaching Agent
               </span>
             </motion.div>
 
@@ -123,9 +123,11 @@ const TeacherDTCHero = () => {
               transition={{ duration: 0.5, delay: 0.05 }}
               className="text-3xl sm:text-4xl md:text-5xl lg:text-[2.75rem] xl:text-[3.25rem] font-black font-display leading-[1.1] mb-5"
             >
-              <span className="text-teacher-ink">Ask Ollie. Get </span>
+              <span className="text-teacher-ink">Monday-Ready Materials.</span>
+              <br className="hidden sm:block" />
+              <span className="text-teacher-ink"> Without </span>
               <span className="relative inline-block">
-                <span className="text-teacher-chalk">Classroom-Ready</span>
+                <span className="text-teacher-chalk">Sunday Planning.</span>
                 <motion.svg
                   initial={{ pathLength: 0 }}
                   animate={{ pathLength: 1 }}
@@ -144,8 +146,6 @@ const TeacherDTCHero = () => {
                   />
                 </motion.svg>
               </span>
-              <br className="hidden sm:block" />
-              <span className="text-teacher-ink"> Materials Instantly.</span>
             </motion.h1>
 
             {/* Subheadline */}
@@ -155,7 +155,7 @@ const TeacherDTCHero = () => {
               transition={{ duration: 0.5, delay: 0.12 }}
               className="text-base md:text-lg lg:text-xl text-teacher-inkLight mb-8 max-w-xl mx-auto lg:mx-0 leading-relaxed"
             >
-              Ollie generates personalized, standards-aligned lesson plans, quizzes, flashcards, IEP goals, and more — differentiated for every student group, in seconds.
+              Ollie learns your classroom, remembers your preferences, and helps you plan a full week of differentiated, standards-aligned materials you can actually teach from.
             </motion.p>
 
             {/* CTAs */}
@@ -170,7 +170,7 @@ const TeacherDTCHero = () => {
                 to={buildPath('/teacher/signup')}
                 className="group inline-flex items-center justify-center gap-2 bg-gradient-to-r from-teacher-gold to-teacher-goldLight text-teacher-ink text-base md:text-lg font-black px-7 py-3.5 rounded-xl border-3 border-black shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] hover:shadow-[7px_7px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all"
               >
-                Get Started Free
+                Start Free
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform rtl:rotate-180" />
               </Link>
 
@@ -179,10 +179,19 @@ const TeacherDTCHero = () => {
                 onClick={scrollToHowItWorks}
                 className="group inline-flex items-center justify-center gap-2 bg-white text-teacher-ink text-base font-bold px-6 py-3.5 rounded-xl border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all"
               >
-                See How It Works
+                See Weekly Prep
                 <ChevronDown className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
               </button>
             </motion.div>
+
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5, delay: 0.28 }}
+              className="text-sm text-teacher-inkLight mb-6"
+            >
+              Start free with 3 exports/month. Upgrade to Teacher Unlimited for unlimited exports.
+            </motion.p>
 
             {/* Social Proof */}
             <motion.div
@@ -205,7 +214,7 @@ const TeacherDTCHero = () => {
               <span className="hidden sm:inline text-teacher-ink/20">|</span>
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-teacher-sage" />
-                Free forever
+                3 free exports/month
               </span>
             </motion.div>
           </div>
@@ -235,7 +244,7 @@ const TeacherDTCHero = () => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-white leading-tight">Ollie</p>
-                  <p className="text-[11px] text-white/70 leading-tight">Your AI teaching assistant</p>
+                  <p className="text-[11px] text-white/70 leading-tight">Your AI teaching agent</p>
                 </div>
                 <div className="flex gap-1">
                   <div className="w-2.5 h-2.5 rounded-full bg-teacher-sage border border-white/20" />

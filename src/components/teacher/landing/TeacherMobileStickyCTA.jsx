@@ -114,10 +114,10 @@ const TeacherMobileStickyCTA = () => {
               {/* Text */}
               <div className="flex-1 min-w-0">
                 <p className="text-teacher-ink font-black text-sm leading-tight">
-                  {t('landing.mobileCta.headline', 'Free AI teaching assistant')}
+                  {t('landing.mobileCta.headline', 'Start planning with Ollie')}
                 </p>
                 <p className="text-teacher-inkLight text-xs">
-                  {t('landing.mobileCta.subheadline', 'Generate free • No credit card')}
+                  {t('landing.mobileCta.subheadline', '3 free exports/month • No credit card')}
                 </p>
               </div>
 

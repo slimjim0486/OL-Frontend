@@ -12,28 +12,28 @@ const TeacherFAQSection = () => {
 
   const faqs = [
     {
-      question: t('landing.faq.q1.question', 'What can Ollie generate for free?'),
-      answer: t('landing.faq.q1.answer', 'Ollie generates unlimited teaching resources for free — lesson plans, quizzes, flashcards, worksheets, warm-ups, exit tickets, IEP goals, substitute plans, parent emails, and report comments. Every resource is standards-aligned and auto-differentiated for your student groups (above grade, on level, below grade, and ELL). You only pay a small fee when you want to download as PDF or PowerPoint.'),
+      question: t('landing.faq.q1.question', 'What is included on the free plan?'),
+      answer: t('landing.faq.q1.answer', 'The free plan includes unlimited generation and preview across lesson plans, quizzes, flashcards, weekly prep, IEP goals, substitute plans, communications, and more. You also get 3 exports each month before needing Teacher Unlimited.'),
     },
     {
       question: t('landing.faq.q2.question', 'How is this different from Teachers Pay Teachers?'),
-      answer: t('landing.faq.q2.answer', 'Teachers Pay Teachers sells generic templates made by other teachers. Orbit Learn creates resources personalized by AI specifically for YOUR classroom — your grade level, your curriculum, your student groups. Every material is freshly generated and differentiated, not a one-size-fits-all PDF. Plus, Ollie learns your teaching style over time, so materials get better the more you use them. And generation is completely free.'),
+      answer: t('landing.faq.q2.answer', 'Teachers Pay Teachers gives you fixed resources. Ollie plans and generates materials for your actual classroom — your curriculum, your student groups, your teaching style, and your weekly needs. The more you use Ollie, the better it gets.'),
     },
     {
       question: t('landing.faq.q3.question', 'How does Ollie personalize my materials?'),
-      answer: t('landing.faq.q3.answer', 'After signing up, you complete a 3-minute chat with Ollie where you share your grade level, subjects, curriculum framework, and student groups. Ollie then generates every resource tailored to your specific classroom. Over time, Ollie also learns from your feedback — when you approve, edit, or regenerate materials, it adapts across 7 style dimensions including tone, scaffolding level, and question format.'),
+      answer: t('landing.faq.q3.answer', 'After signing up, you tell Ollie about your grades, subjects, curriculum, and student groups. Ollie uses that classroom memory to generate better weekly plans and materials, then refines its output based on every approval, edit, and regeneration.'),
     },
     {
-      question: t('landing.faq.q4.question', 'Is it really free to use?'),
-      answer: t('landing.faq.q4.answer', 'Yes! Generating content is completely free with no limits. You can create as many lesson plans, quizzes, flashcards, and other resources as you need. You only pay a small per-download fee when you want to export as PDF or PowerPoint.'),
+      question: t('landing.faq.q4.question', 'How much does Teacher Unlimited cost?'),
+      answer: t('landing.faq.q4.answer', 'Teacher Unlimited is $9.99/month or $95.99/year. It removes the free plan export cap and gives you unlimited exports across PDF, PowerPoint, and Google Drive.'),
     },
     {
       question: t('landing.faq.q5.question', 'How does it work?'),
-      answer: t('landing.faq.q5.answer', 'Sign up free, tell Ollie about your classroom in a quick chat, then start asking for what you need. Say "Create a 3rd grade fractions quiz" or "Plan my week" and Ollie generates it right in the conversation. Review, approve, edit, or regenerate — then download when ready.'),
+      answer: t('landing.faq.q5.answer', 'Sign up free, tell Ollie about your classroom, then start with Weekly Prep or ask for a specific resource. Review what Ollie made, export what you need, and let your feedback improve the next round.'),
     },
     {
       question: t('landing.faq.q6.question', 'What about Weekly Prep?'),
-      answer: t('landing.faq.q6.answer', 'Say "Plan my week" and Ollie generates a full week of differentiated materials — warm-ups, lessons, worksheets, and exit tickets for every subject, every day. Review and approve each material individually or approve all at once.'),
+      answer: t('landing.faq.q6.answer', 'Weekly Prep is the highest-leverage workflow in Orbit Learn. Ollie generates a week of differentiated warm-ups, lessons, worksheets, and exit tickets so you can review the week instead of building it from scratch.'),
     },
     {
       question: t('landing.faq.q7.question', 'What curricula do you support?'),
@@ -144,7 +144,7 @@ const TeacherFAQSection = () => {
             <div className="flex items-center justify-center gap-3 mt-4 text-xs text-teacher-inkLight">
               <span className="flex items-center gap-1">
                 <span className="w-1.5 h-1.5 bg-teacher-sage rounded-full" />
-                {t('landing.faq.badge1', 'Free to generate')}
+                {t('landing.faq.badge1', '3 free exports/month')}
               </span>
               <span className="flex items-center gap-1">
                 <span className="w-1.5 h-1.5 bg-teacher-sage rounded-full" />

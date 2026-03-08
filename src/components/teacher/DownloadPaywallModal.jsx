@@ -69,9 +69,9 @@ const DownloadPaywallModal = ({
             <div className="p-6 border-b border-teacher-ink/10 bg-gradient-to-r from-teacher-paper to-white">
               <div className="flex items-start justify-between">
                 <div>
-                  <h2 className="text-2xl font-bold text-teacher-ink">Monthly free downloads used</h2>
+                  <h2 className="text-2xl font-bold text-teacher-ink">You’ve used your free exports for this month</h2>
                   <p className="text-sm text-teacher-inkLight mt-1">
-                    {contentTitle ? `“${contentTitle}”` : 'Upgrade to continue exporting'}
+                    {contentTitle ? `Ready to export “${contentTitle}”` : 'Upgrade to keep your workflow moving'}
                   </p>
                 </div>
                 <button
@@ -86,14 +86,14 @@ const DownloadPaywallModal = ({
 
             <div className="p-6 space-y-5">
               <div className="rounded-2xl border border-teacher-ink/10 bg-teacher-paper/40 p-4">
-                <div className="text-sm text-teacher-inkLight">Free downloads this month</div>
+                <div className="text-sm text-teacher-inkLight">Free exports this month</div>
                 <div className="mt-1 text-2xl font-bold text-teacher-ink">
                   {freeDownloadsUsed} / {freeMonthlyLimit}
                 </div>
                 <div className="mt-1 text-sm text-teacher-inkLight">
                   {freeDownloadsRemaining > 0
-                    ? `${freeDownloadsRemaining} free download${freeDownloadsRemaining === 1 ? '' : 's'} remaining.`
-                    : 'No free downloads remaining this month.'}
+                    ? `${freeDownloadsRemaining} free export${freeDownloadsRemaining === 1 ? '' : 's'} remaining.`
+                    : 'No free exports remaining this month.'}
                 </div>
                 {resetDateLabel && (
                   <div className="mt-2 inline-flex items-center gap-1.5 text-xs text-teacher-inkLight">
@@ -111,7 +111,7 @@ const DownloadPaywallModal = ({
                       Teacher Unlimited
                     </h3>
                     <p className="text-xs text-teacher-inkLight mt-1">
-                      Unlimited downloads and exports across all formats.
+                      Best once Ollie is part of your weekly teaching workflow.
                     </p>
                   </div>
                   <div className="text-xs text-teacher-sage font-semibold">Cancel anytime</div>
@@ -157,10 +157,10 @@ const DownloadPaywallModal = ({
 
                 <ul className="mt-4 space-y-1 text-xs text-teacher-ink">
                   {[
-                    'Unlimited downloads and exports',
+                    'Unlimited exports across all formats',
                     'PDF, PowerPoint, and Google Drive exports',
-                    'Week 2+ weekly calendar planning',
-                    'All answer keys + infographics',
+                    'No weekly workflow interruptions',
+                    'Keep reviewing, approving, and exporting without limits',
                   ].map((item) => (
                     <li key={item} className="flex items-center gap-2">
                       <Check className="w-3.5 h-3.5 text-teacher-sage" />

@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Star, Gift, Crown, Check, ArrowRight } from 'lucide-react';
+import { Star, Gift, Check, ArrowRight } from 'lucide-react';
 
 const TeacherPricingSection = () => {
   const { t } = useTranslation('teacher');
@@ -12,33 +12,16 @@ const TeacherPricingSection = () => {
       name: t('landing.pricing.free.name', 'Free to Create'),
       price: '$0',
       period: t('landing.pricing.perMonth', ''),
-      tagline: t('landing.pricing.free.tagline', 'Generate & preview unlimited content'),
+      tagline: t('landing.pricing.free.tagline', 'Start free and prove the value'),
       icon: Star,
       color: '#7BAE7F',
       shadowColor: 'rgba(123,174,127,0.5)',
       features: [
         t('landing.pricing.free.feature1', 'Unlimited generation, all 13+ content types'),
-        t('landing.pricing.free.feature2', 'Agent memory, weekly prep, differentiation'),
-        t('landing.pricing.free.feature3', 'Full-quality previews + save to library'),
+        t('landing.pricing.free.feature2', 'Weekly Prep, differentiation, and classroom memory'),
+        t('landing.pricing.free.feature3', '3 exports per month + full-quality previews'),
       ],
       cta: t('landing.pricing.free.cta', 'Start Free'),
-      ctaLink: '/teacher/signup',
-      popular: false,
-    },
-    {
-      name: t('landing.pricing.payg.name', 'Free Exports'),
-      price: '3',
-      period: t('landing.pricing.payg.period', '/month'),
-      tagline: t('landing.pricing.payg.tagline', 'Included on free plan'),
-      icon: Gift,
-      color: '#2D5A4A',
-      shadowColor: 'rgba(45,90,74,0.5)',
-      features: [
-        t('landing.pricing.payg.feature1', '3 exports each month at no cost'),
-        t('landing.pricing.payg.feature2', 'Use PDF, PowerPoint, or Drive export'),
-        t('landing.pricing.payg.feature3', 'Resets every month'),
-      ],
-      cta: t('landing.pricing.payg.cta', 'Start Free'),
       ctaLink: '/teacher/signup',
       popular: false,
     },
@@ -47,13 +30,13 @@ const TeacherPricingSection = () => {
       price: '$9.99',
       period: t('landing.pricing.perMonth', '/mo'),
       tagline: t('landing.pricing.unlimited.tagline', '$95.99/year (save 20%)'),
-      icon: Crown,
+      icon: Gift,
       color: '#D4A853',
       shadowColor: 'rgba(212,168,83,0.5)',
       features: [
-        t('landing.pricing.unlimited.feature1', '1 teacher seat + unlimited downloads'),
-        t('landing.pricing.unlimited.feature2', 'Slides + PowerPoint exports'),
-        t('landing.pricing.unlimited.feature3', 'Priority AI generation'),
+        t('landing.pricing.unlimited.feature1', 'Unlimited exports across PDF, PowerPoint, and Drive'),
+        t('landing.pricing.unlimited.feature2', 'Everything in free, without monthly export limits'),
+        t('landing.pricing.unlimited.feature3', 'Best fit once Ollie becomes part of your weekly workflow'),
       ],
       cta: t('landing.pricing.unlimited.cta', 'Start Teacher Unlimited'),
       ctaLink: '/teacher/signup?plan=unlimited',
@@ -74,16 +57,16 @@ const TeacherPricingSection = () => {
           className="text-center mb-12"
         >
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-black font-display mb-3">
-            <span className="text-teacher-ink">{t('landing.pricing.headline', 'Create Free.')} </span>
-            <span className="text-teacher-chalk">{t('landing.pricing.headlineHighlight', 'Scale with Seats.')}</span>
+            <span className="text-teacher-ink">{t('landing.pricing.headline', 'Start Free.')} </span>
+            <span className="text-teacher-chalk">{t('landing.pricing.headlineHighlight', 'Upgrade When It Clicks.')}</span>
           </h2>
 
           <p className="text-base text-teacher-inkLight max-w-lg mx-auto">
-            {t('landing.pricing.subheadline', 'All agent features are free -- memory, weekly prep, 13+ content types. Get 3 free exports monthly or upgrade for unlimited exports.')}
+            {t('landing.pricing.subheadline', 'Everything important happens before the paywall: classroom memory, weekly prep, and generation. Upgrade only when you need unlimited exports.')}
           </p>
         </motion.div>
 
-        <div className="grid sm:grid-cols-3 gap-4 lg:gap-6 mb-10">
+        <div className="grid sm:grid-cols-2 gap-4 lg:gap-6 mb-10">
           {tiers.map((tier, index) => (
             <motion.div
               key={tier.name}

@@ -395,7 +395,7 @@ const MaterialDetailSlideOver = ({
       const current = new URL(window.location.href);
       const prepId = material.weeklyPrepId;
       const targetPath = prepId
-        ? buildPath(`/teacher/agent/weekly-prep/${prepId}`)
+        ? buildPath(`/teacher/weekly-prep/${prepId}`)
         : `${current.pathname}${current.search}`;
       const targetUrl = new URL(targetPath, origin);
       if (material.id) targetUrl.searchParams.set('materialId', material.id);

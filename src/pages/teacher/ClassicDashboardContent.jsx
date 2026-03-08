@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import {
   BookOpen,
+  CalendarDays,
   FileQuestion,
   Layers,
   FileText,
@@ -184,10 +185,10 @@ const ClassicDashboardContent = ({
               <div>
                 <p className="text-base font-medium text-teacher-inkLight">Plan</p>
                 <p className="text-2xl sm:text-3xl font-display font-bold text-teacher-ink mt-1">
-                  {isUnlimitedPlan ? 'Unlimited Downloads' : 'Pay per Download'}
+                  {isUnlimitedPlan ? 'Teacher Unlimited' : 'Free + 3 Exports'}
                 </p>
                 <p className="text-sm text-teacher-inkLight mt-1">
-                  {isUnlimitedPlan ? 'All exports included' : 'PDF $1.99 • Bundle $2.99'}
+                  {isUnlimitedPlan ? 'Unlimited exports across all formats' : 'Unlimited generation and preview, plus 3 exports/month'}
                 </p>
               </div>
               <div className="p-2 rounded-lg bg-teacher-gold/10">
@@ -198,7 +199,7 @@ const ClassicDashboardContent = ({
               to={buildPath('/teacher/billing')}
               className="inline-flex items-center gap-2 text-sm font-medium text-teacher-chalk hover:text-teacher-ink transition-colors"
             >
-              View Plans <ChevronRight className="w-4 h-4" />
+              View Plans & Billing <ChevronRight className="w-4 h-4" />
             </Link>
           </motion.div>
         ) : (
@@ -428,9 +429,29 @@ const ClassicDashboardContent = ({
         className="mb-8"
       >
         <h2 className="font-display text-lg font-semibold text-teacher-ink mb-4">
-          {t('dashboard.teacherToolkit', 'Teacher Toolkit')}
+          {t('dashboard.teacherToolkit', 'Start with Ollie')}
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <Link
+            to={buildPath('/teacher/weekly-prep')}
+            className="teacher-card p-4 hover:shadow-teacher-lg transition-all group border-l-4 border-teacher-chalk"
+          >
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-teacher-chalk/10 group-hover:bg-teacher-chalk/20 transition-colors">
+                <CalendarDays className="w-5 h-5 text-teacher-chalk" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h4 className="font-medium text-teacher-ink group-hover:text-teacher-chalk transition-colors">
+                  {t('nav.weeklyPrep', 'Weekly Prep')}
+                </h4>
+                <p className="text-xs text-teacher-inkLight truncate">
+                  {t('dashboard.weeklyPrepDesc', 'Generate your week before Monday does')}
+                </p>
+              </div>
+              <ChevronRight className="w-4 h-4 text-teacher-inkLight opacity-0 group-hover:opacity-100 transition-opacity" />
+            </div>
+          </Link>
+
           <Link
             to={buildPath('/teacher/audio-updates')}
             className="teacher-card p-4 hover:shadow-teacher-lg transition-all group border-l-4 border-teacher-gold"

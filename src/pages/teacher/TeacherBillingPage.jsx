@@ -158,7 +158,7 @@ const TeacherBillingPage = () => {
   return (
     <TeacherLayout
       title="Plans & Billing"
-      subtitle="Create and preview for free. Get 3 free exports monthly, then upgrade for unlimited."
+      subtitle="Start free. Keep generating and previewing without limits, then upgrade when unlimited exports become part of your weekly workflow."
     >
       <Helmet>
         <title>Teacher Pricing | Orbit Learn</title>
@@ -230,8 +230,8 @@ const TeacherBillingPage = () => {
             <ul className="space-y-2">
               {[
                 'Unlimited generation and in-app previews',
-                'All 13+ teacher content types',
-                'Save everything to your library',
+                'Weekly Prep, differentiation, and classroom memory',
+                'All 13+ teacher content types + save to library',
               ].map((item) => (
                 <li key={item} className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-teacher-sage" />
@@ -249,7 +249,7 @@ const TeacherBillingPage = () => {
             </div>
             <div>
               <h3 className="text-lg font-bold text-teacher-ink">Teacher Unlimited</h3>
-              <p className="text-sm text-teacher-inkLight">Unlimited exports and downloads</p>
+              <p className="text-sm text-teacher-inkLight">Best for teachers exporting every week</p>
             </div>
           </div>
 
@@ -284,8 +284,8 @@ const TeacherBillingPage = () => {
                 {[
                   'Unlimited exports across all formats',
                   'PDF, PowerPoint, and Google Drive exports',
-                  'Week 2+ weekly calendar planning',
-                  'All answer keys + infographics',
+                  'Keep weekly prep moving without export limits',
+                  'All answer keys + export-ready materials',
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-teacher-sage" />

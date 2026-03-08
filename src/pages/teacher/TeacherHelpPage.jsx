@@ -72,12 +72,12 @@ const FAQ_ITEMS = [
         a: 'Generating and previewing content is free. You get 3 free exports per month. After that, Teacher Unlimited is $9.99/month or $95.99/year for unlimited exports.',
       },
       {
-        q: 'What is included in the full bundle?',
-        a: 'The bundle includes the lesson PDF, quiz + answer key, flashcards, infographic, Google Slides export, and PowerPoint export.',
+        q: 'What counts as an export?',
+        a: 'Each PDF, PowerPoint, or Google Drive export counts toward your monthly free export allowance. Generation and in-app preview do not count.',
       },
       {
-        q: 'When should I choose Unlimited downloads?',
-        a: 'If you regularly export more than 3 items per month, Unlimited is the better value and removes export limits.',
+        q: 'When should I choose Teacher Unlimited?',
+        a: 'If you regularly export more than 3 items per month, Teacher Unlimited is the better value and removes export limits across your weekly workflow.',
       },
       {
         q: 'How do I upgrade or manage my plan?',

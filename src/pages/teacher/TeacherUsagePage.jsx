@@ -196,7 +196,7 @@ const TeacherUsagePage = () => {
             <li>✅ Generate and preview unlimited content for free</li>
             <li>🎁 3 free exports every month (PDF, PowerPoint, or Google Drive)</li>
             <li>⭐ Teacher Unlimited: $9.99/month or $95.99/year</li>
-            <li>🗓️ Includes Week 2+ calendar planning + unlimited downloads</li>
+            <li>🗓️ Best for teachers exporting every week</li>
           </ul>
 
           <div className="mt-5 flex flex-wrap gap-3">
@@ -251,7 +251,7 @@ const TeacherUsagePage = () => {
               </div>
               <div>
                 <h4 className="font-semibold text-teacher-ink">Teacher Unlimited</h4>
-                <p className="text-xs text-teacher-inkLight">Unlimited downloads + Week 2+ calendar</p>
+                <p className="text-xs text-teacher-inkLight">Unlimited exports across your weekly workflow</p>
               </div>
             </div>
             <div className="text-2xl font-bold text-teacher-ink">$95.99/yr</div>

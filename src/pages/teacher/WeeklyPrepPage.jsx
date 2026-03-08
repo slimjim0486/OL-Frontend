@@ -78,7 +78,7 @@ const WeeklyPrepPage = () => {
     try {
       const res = await agentAPI.createWeeklyPrep();
       const data = res?.data ?? res;
-      navigate(buildPath(`/teacher/agent/weekly-prep/${data.prepId}`));
+      navigate(buildPath(`/teacher/weekly-prep/${data.prepId}`));
     } catch (err) {
       console.error('Failed to create weekly prep', err);
       setPageError(toErrorMessage(err, 'Could not create weekly prep. Please try again.'));
@@ -87,7 +87,7 @@ const WeeklyPrepPage = () => {
   };
 
   const handlePrepClick = (prepId) => {
-    navigate(buildPath(`/teacher/agent/weekly-prep/${prepId}`));
+    navigate(buildPath(`/teacher/weekly-prep/${prepId}`));
   };
 
   const handleWeekClick = async ({ weekStartDate, weekKey, prep }) => {
@@ -95,7 +95,7 @@ const WeeklyPrepPage = () => {
     setPageError('');
 
     if (prep?.id) {
-      navigate(buildPath(`/teacher/agent/weekly-prep/${prep.id}`));
+      navigate(buildPath(`/teacher/weekly-prep/${prep.id}`));
       return;
     }
 
@@ -107,7 +107,7 @@ const WeeklyPrepPage = () => {
       });
       const data = res?.data ?? res;
       await loadPreps();
-      navigate(buildPath(`/teacher/agent/weekly-prep/${data.prepId}`));
+      navigate(buildPath(`/teacher/weekly-prep/${data.prepId}`));
     } catch (err) {
       console.error('Failed to create weekly prep for week', err);
       setPageError(toErrorMessage(err, 'Could not create weekly prep for this week. Please try again.'));

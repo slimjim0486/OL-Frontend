@@ -32,6 +32,7 @@ const TeacherLandingNav = () => {
   const navLinks = [
     { label: t('landing.nav.features', 'Features'), sectionId: 'features' },
     { label: t('landing.nav.howItWorks', 'How It Works'), sectionId: 'how-it-works' },
+    { label: t('landing.nav.pricing', 'Pricing'), sectionId: 'pricing' },
   ];
 
   return (

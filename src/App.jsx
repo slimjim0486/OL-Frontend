@@ -136,6 +136,8 @@ const IEPGoalDetailPage = lazyWithRetry(() => import(/* webpackChunkName: "teach
 const BrainstormPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/BrainstormPageRedesign'));
 const BrainstormHistoryPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/BrainstormHistoryPage'));
 const GamesPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-tools" */ './pages/teacher/GamesPage'));
+const WeeklyPrepPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-agent" */ './pages/teacher/WeeklyPrepPage'));
+const WeeklyPrepReviewPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-agent" */ './pages/teacher/WeeklyPrepReviewPage'));
 
 // Teacher Pages - AI Agent
 const AgentSetupPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-agent" */ './pages/teacher/AgentSetupPage'));
@@ -334,6 +336,12 @@ function TeacherAgentChatRedirect() {
     return <Navigate to={`/${lang || 'en'}/teacher/agent/chat`} replace />;
 }
 
+function TeacherWeeklyPrepRedirect() {
+    const { lang, id } = useParams();
+    const base = `/${lang || 'en'}/teacher/weekly-prep`;
+    return <Navigate to={id ? `${base}/${id}` : base} replace />;
+}
+
 // Redirect legacy routes (without language prefix) to /:lang/path
 // Only used for authenticated routes (login, onboarding, learn, parent, dashboard)
 function LegacyRouteRedirect() {
@@ -526,12 +534,16 @@ const teacherRoutes = [
     // Default post-auth route
     {
         path: 'dashboard',
-        element: <Navigate to={TEACHER_AGENT_ENABLED ? '../agent/chat' : '../content'} replace />,
+        element: (
+            <ProtectedTeacherRoute>
+                <TeacherDashboardPage />
+            </ProtectedTeacherRoute>
+        ),
     },
     // Legacy alias: /:lang/teacher/onboarding -> default onboarding destination
     {
         path: 'onboarding',
-        element: <Navigate to={TEACHER_AGENT_ENABLED ? '../agent/setup' : '../content'} replace />,
+        element: <Navigate to={TEACHER_AGENT_ENABLED ? '../agent/setup' : '../dashboard'} replace />,
     },
 
     // Sample content preview
@@ -728,6 +740,24 @@ const teacherRoutes = [
         ),
     },
 
+    // Weekly Prep
+    {
+        path: 'weekly-prep',
+        element: (
+            <ProtectedTeacherRoute>
+                <WeeklyPrepPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'weekly-prep/:id',
+        element: (
+            <ProtectedTeacherRoute>
+                <WeeklyPrepReviewPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+
     ...(TEACHER_AGENT_ENABLED
         ? [
             // AI Agent
@@ -759,7 +789,7 @@ const teacherRoutes = [
                 path: 'agent/weekly-prep',
                 element: (
                     <ProtectedTeacherRoute>
-                        <TeacherAgentChatRedirect />
+                        <TeacherWeeklyPrepRedirect />
                     </ProtectedTeacherRoute>
                 ),
             },
@@ -767,7 +797,7 @@ const teacherRoutes = [
                 path: 'agent/weekly-prep/:id',
                 element: (
                     <ProtectedTeacherRoute>
-                        <TeacherAgentChatRedirect />
+                        <TeacherWeeklyPrepRedirect />
                     </ProtectedTeacherRoute>
                 ),
             },
@@ -792,8 +822,8 @@ const teacherRoutes = [
         ]
         : [
             // Keep URLs valid while agent is hidden.
-            { path: 'agent', element: <Navigate to="../content" replace /> },
-            { path: 'agent/*', element: <Navigate to="../content" replace /> },
+            { path: 'agent', element: <Navigate to="../dashboard" replace /> },
+            { path: 'agent/*', element: <Navigate to="../dashboard" replace /> },
         ]),
 
     // Communications

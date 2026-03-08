@@ -9,7 +9,7 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Sparkles, Plus, ChevronRight, BookOpen } from 'lucide-react';
+import { Sparkles, CalendarDays, ChevronRight, BookOpen } from 'lucide-react';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 const HeroCreateCard = ({
@@ -28,7 +28,7 @@ const HeroCreateCard = ({
     : ['Math', 'Science', 'English'];
 
   const handleCardClick = () => {
-    navigate(buildPath('/teacher/content/create'));
+    navigate(buildPath('/teacher/weekly-prep'));
   };
 
   return (
@@ -84,14 +84,14 @@ const HeroCreateCard = ({
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-white/10 backdrop-blur-sm">
-              <Sparkles className="w-6 h-6 text-teacher-gold" />
+              <CalendarDays className="w-6 h-6 text-teacher-gold" />
             </div>
             <div>
               <h2 className="font-display text-xl lg:text-2xl font-semibold !text-white">
-                {t('bento.createContent.title', 'Create Content')}
+                {t('bento.createContent.title', 'Plan My Week')}
               </h2>
               <p className="text-sm !text-white/80 mt-0.5 hidden lg:block">
-                {t('bento.createContent.subtitle', 'Start a new lesson with AI')}
+                {t('bento.createContent.subtitle', 'Generate Monday-ready materials with Ollie')}
               </p>
             </div>
           </div>
@@ -105,7 +105,7 @@ const HeroCreateCard = ({
                 {t('bento.createContent.continueWorking', 'Continue where you left off')}
               </p>
               <Link
-                to={buildPath('/teacher/content/create')}
+                to={buildPath('/teacher/weekly-prep')}
                 onClick={(e) => e.stopPropagation()}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-colors group"
               >
@@ -116,19 +116,19 @@ const HeroCreateCard = ({
             </div>
           ) : (
             <p className="text-base !text-white mb-4 lg:mb-6 max-w-md">
-              {t('bento.createContent.description', 'Upload a PDF, paste text, or describe what you want to teach. Ollie will help you create engaging lessons.')}
+              {t('bento.createContent.description', 'Tell Ollie what you are teaching this week. Generate differentiated warm-ups, lessons, worksheets, and exit tickets in one planning flow.')}
             </p>
           )}
 
           {/* Quick start chips */}
           <div className="flex flex-wrap gap-2 mb-4 lg:mb-6">
             <span className="text-xs !text-white/90 mr-1">
-              {t('bento.createContent.quickStart', 'Quick start:')}
+              {t('bento.createContent.quickStart', 'Plan a week for:')}
             </span>
             {quickStartSubjects.map((subject, index) => (
               <Link
                 key={index}
-                to={buildPath(`/teacher/content/create?subject=${subject}`)}
+                to={buildPath(`/teacher/content/create?subject=${encodeURIComponent(subject)}`)}
                 onClick={(e) => e.stopPropagation()}
                 className="
                   px-3 py-1 rounded-full
@@ -146,7 +146,7 @@ const HeroCreateCard = ({
         {/* CTA Button */}
         <div className="mt-auto">
           <Link
-            to={buildPath('/teacher/content/create')}
+            to={buildPath('/teacher/weekly-prep')}
             onClick={(e) => e.stopPropagation()}
             className="
               inline-flex items-center gap-2
@@ -159,8 +159,8 @@ const HeroCreateCard = ({
               group
             "
           >
-            <Plus className="w-5 h-5" />
-            {t('bento.createContent.cta', 'Start Creating')}
+            <CalendarDays className="w-5 h-5" />
+            {t('bento.createContent.cta', 'Plan My Week')}
             <motion.span
               animate={{ x: [0, 4, 0] }}
               transition={{ duration: 1.5, repeat: Infinity }}

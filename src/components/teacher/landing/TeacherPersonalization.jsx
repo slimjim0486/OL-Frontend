@@ -6,20 +6,20 @@ const pillars = [
   {
     icon: Users,
     title: 'Knows Your Students',
-    description: 'Tell Ollie your grade level, subjects, and student groups. Every material is tailored to your specific classroom composition.',
+    description: 'Tell Ollie your grade level, subjects, and student groups once. Every weekly plan and resource starts from your real classroom context.',
     color: '#2D5A4A',
   },
   {
     icon: Globe,
     title: 'Speaks Your Curriculum',
-    description: "6 curriculum frameworks with native understanding. Not just topic alignment — the right question formats, feedback style, and assessment approach for your framework.",
+    description: "6 curriculum frameworks with native understanding. Not just topic matching — the right formats, scaffolds, and assessment style for your framework.",
     color: '#D4A853',
     badges: ['Common Core', 'British NC', 'IB PYP', 'CBSE', 'ICSE', 'Arabic MOE'],
   },
   {
     icon: Heart,
     title: 'Learns Your Style',
-    description: 'Ollie adapts to how YOU teach. Approve what you love, edit what needs tweaking, regenerate what doesn\'t fit. Every signal makes future materials more you.',
+    description: 'Ollie adapts to how you teach. Approve what works, edit what needs tweaking, and future materials come back closer to your voice.',
     color: '#C75B39',
   },
 ];
@@ -38,8 +38,8 @@ const TeacherPersonalization = () => {
           className="text-center mb-12"
         >
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-display mb-4">
-            <span className="text-teacher-ink">Not Generic AI. </span>
-            <span className="text-teacher-chalk">Personalized for YOUR Classroom.</span>
+            <span className="text-teacher-ink">This Is Why Ollie Feels Like </span>
+            <span className="text-teacher-chalk">a Partner, Not a Tool.</span>
           </h2>
         </motion.div>
 

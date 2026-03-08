@@ -6,7 +6,7 @@ const benefits = [
   {
     icon: Clock,
     title: 'Save 10+ Hours Every Week',
-    description: 'Stop spending Sundays on lesson plans. Get a full week of materials in minutes.',
+    description: 'Turn Sunday planning into a quick review. Weekly Prep gives you a Monday-ready starting point in minutes.',
     color: '#2D5A4A',
   },
   {
@@ -17,21 +17,21 @@ const benefits = [
   },
   {
     icon: BookOpen,
-    title: 'Aligned to Your Standards',
-    description: 'Common Core, British NC, IB, CBSE, ICSE, or Arabic MOE — Ollie knows your curriculum deeply.',
+    title: 'Tracks Your Curriculum',
+    description: 'Ollie works across Common Core, British NC, IB, CBSE, ICSE, and Arabic MOE while keeping your planning grounded in your standards.',
     color: '#C75B39',
   },
   {
     icon: Sparkles,
-    title: 'Gets Smarter Over Time',
-    description: 'Ollie learns your preferences. Approve, edit, or regenerate — and every future material improves.',
+    title: 'Learns Your Style',
+    description: 'Approve, edit, or regenerate. Ollie uses those signals to make future materials feel more like you.',
     color: '#7B5EA7',
   },
 ];
 
 const TeacherValueProps = () => {
   return (
-    <section className="py-16 lg:py-20 bg-teacher-cream relative overflow-hidden">
+    <section id="features" className="py-16 lg:py-20 bg-teacher-cream relative overflow-hidden">
       <div className="absolute top-0 right-1/4 w-64 h-64 bg-teacher-gold/5 rounded-full blur-3xl" />
 
       <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
@@ -42,8 +42,8 @@ const TeacherValueProps = () => {
           className="text-center mb-12"
         >
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-display mb-4">
-            <span className="text-teacher-ink">Why Teachers </span>
-            <span className="text-teacher-chalk">Choose Orbit Learn</span>
+            <span className="text-teacher-ink">Why Teachers Switch from </span>
+            <span className="text-teacher-chalk">Prompt-and-Pray AI</span>
           </h2>
         </motion.div>
 

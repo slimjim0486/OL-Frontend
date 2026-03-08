@@ -5,8 +5,8 @@ import { Shield, Lock, Eye } from 'lucide-react';
 const trustCards = [
   {
     icon: Shield,
-    title: '100% Satisfaction Guarantee',
-    description: "Not happy with your materials? Regenerate as many times as you want for free. Downloads are backed by a 30-day refund guarantee.",
+    title: 'Start Free First',
+    description: 'Use unlimited generation and 3 monthly exports before you decide whether Teacher Unlimited belongs in your workflow.',
     color: '#7BAE7F',
   },
   {
@@ -37,7 +37,7 @@ const TeacherGuaranteeSection = () => {
           className="text-center mb-12"
         >
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-display mb-4">
-            <span className="text-teacher-ink">Buy With </span>
+            <span className="text-teacher-ink">Start With </span>
             <span className="text-teacher-chalk">Confidence</span>
           </h2>
         </motion.div>

@@ -879,8 +879,8 @@ const TeacherSettingsPage = () => {
                           ? (teacher?.subscriptionTier === 'FREE'
                             ? t('settings.account.subscription.downloads.free', 'Free to create • 3 free exports/month')
                             : teacher?.subscriptionTier === 'PROFESSIONAL'
-                              ? t('settings.account.subscription.downloads.pro', 'Unlimited downloads + Pro features')
-                              : t('settings.account.subscription.downloads.unlimited', 'Unlimited downloads included'))
+                              ? t('settings.account.subscription.downloads.pro', 'Unlimited exports + Pro features')
+                              : t('settings.account.subscription.downloads.unlimited', 'Unlimited exports included'))
                           : (teacher?.subscriptionTier === 'FREE'
                             ? t('settings.account.subscription.credits.free')
                             : teacher?.subscriptionTier === 'BASIC'

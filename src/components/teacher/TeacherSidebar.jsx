@@ -105,8 +105,8 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
         {
           section: 'Ollie',
           items: [
-            { icon: Bot, label: t('nav.assistant', 'Chat'), path: buildPath('/teacher/agent/chat') },
-            { icon: Calendar, label: t('nav.weeklyPrep', 'Weekly Prep'), path: buildPath('/teacher/agent/weekly-prep') },
+            { icon: Bot, label: t('nav.assistant', 'Ollie Chat'), path: buildPath('/teacher/agent/chat') },
+            { icon: Calendar, label: t('nav.weeklyPrep', 'Weekly Prep'), path: buildPath('/teacher/weekly-prep') },
           ],
         },
         {
@@ -127,9 +127,10 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
       ]
     : [
         {
-          section: t('sidebar.sections.main'),
+          section: 'Ollie',
           items: [
-            { icon: BookOpen, label: t('nav.content'), path: buildPath('/teacher/content') },
+            { icon: Calendar, label: t('nav.weeklyPrep', 'Weekly Prep'), path: buildPath('/teacher/weekly-prep') },
+            { icon: BookOpen, label: t('nav.content', 'My Content'), path: buildPath('/teacher/content') },
           ],
         },
         {
@@ -350,8 +351,8 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
                 </div>
                 <p className="text-xs text-teacher-inkLight">
                   {isUnlimitedPlan
-                    ? t('sidebar.unlimitedDownloads', 'Unlimited downloads in all formats.')
-                    : t('sidebar.createFreeMessage', 'Create unlimited lessons, quizzes & more — completely free.')}
+                    ? t('sidebar.unlimitedDownloads', 'Unlimited exports across all formats.')
+                    : t('sidebar.createFreeMessage', 'Generate and preview without limits, plus 3 free exports each month.')}
                 </p>
                 <div className="flex items-center justify-between text-xs mt-3">
                   <span className="text-teacher-inkLight">

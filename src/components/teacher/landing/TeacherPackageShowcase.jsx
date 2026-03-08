@@ -71,14 +71,14 @@ const BENEFITS = [
   'Standards-aligned to 6 curricula',
   'Auto-differentiated for student groups',
   'Ollie learns your style over time',
-  'Generate unlimited — free forever',
+  'Generate freely, then export with 3 monthly exports or Unlimited',
 ];
 
 const TeacherPackageShowcase = () => {
   const { buildPath } = useLocalizedPath();
 
   return (
-    <section id="features" className="py-16 lg:py-24 bg-gradient-to-b from-teacher-cream to-white relative overflow-hidden">
+    <section id="showcase" className="py-16 lg:py-24 bg-gradient-to-b from-teacher-cream to-white relative overflow-hidden">
       <div className="absolute top-0 left-1/4 w-64 h-64 bg-teacher-chalk/5 rounded-full blur-3xl" />
 
       <div className="max-w-7xl mx-auto px-6 md:px-8 relative z-10">

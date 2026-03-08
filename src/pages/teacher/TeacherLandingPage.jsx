@@ -14,6 +14,7 @@ import {
   TeacherDTCHowItWorks,
   TeacherBeforeAfter,
   TeacherCurriculumSection,
+  TeacherPricingSection,
   TeacherTestimonialsSection,
   TeacherGuaranteeSection,
   TeacherFAQSection,
@@ -27,23 +28,16 @@ import LandingFooter from '../../components/Landing/LandingFooter';
 const softwareAppSchema = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": "Orbit Learn — Free AI Teaching Assistant",
+  "name": "Orbit Learn — AI Teaching Agent for Teachers",
   "applicationCategory": "EducationalApplication",
   "operatingSystem": "Web",
   "offers": {
     "@type": "Offer",
     "price": "0",
     "priceCurrency": "USD",
-    "description": "Free AI teaching assistant that generates personalized, standards-aligned lesson plans, quizzes, worksheets, and more for K-8 classrooms."
+    "description": "Start free with 3 exports per month, then upgrade to Teacher Unlimited for $9.99/month."
   },
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "4.9",
-    "ratingCount": "856",
-    "bestRating": "5",
-    "worstRating": "1"
-  },
-  "description": "Ollie is your free AI teaching assistant. Generate personalized, standards-aligned lesson plans, quizzes, flashcards, IEP goals, and more — directly in chat. 6 curricula supported."
+  "description": "Ollie is your AI teaching agent. It learns your classroom, plans your week, and creates differentiated, standards-aligned materials for K-12 teachers."
 };
 
 // Organization Schema for Teacher Portal
@@ -53,32 +47,32 @@ const organizationSchema = {
   "name": "Orbit Learn for Teachers",
   "url": "https://orbitlearn.app/teacher",
   "logo": "https://orbitlearn.app/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png",
-  "description": "Free AI teaching assistant that creates personalized, standards-aligned materials for your classroom — lesson plans, worksheets, quizzes, and more. Just chat with Ollie.",
+  "description": "AI teaching agent that helps teachers plan their week, differentiate materials, and export classroom-ready resources.",
   "sameAs": [
     "https://www.facebook.com/orbitlearn",
     "https://www.instagram.com/orbitlearn",
     "https://twitter.com/orbitlearn"
   ],
   "areaServed": [
+    { "@type": "Country", "name": "United States" },
+    { "@type": "Country", "name": "Canada" },
+    { "@type": "Country", "name": "United Kingdom" },
     { "@type": "Country", "name": "United Arab Emirates" },
     { "@type": "Country", "name": "Saudi Arabia" },
     { "@type": "Country", "name": "Qatar" },
     { "@type": "Country", "name": "Kuwait" },
     { "@type": "Country", "name": "Bahrain" },
-    { "@type": "Country", "name": "Oman" },
-    { "@type": "Country", "name": "United States" },
-    { "@type": "Country", "name": "United Kingdom" }
+    { "@type": "Country", "name": "Oman" }
   ],
   "serviceType": [
-    "Free AI Teaching Assistant",
-    "Personalized Lesson Plans",
-    "AI Lesson Plan Generation",
+    "AI Teaching Agent",
+    "Teacher Weekly Prep Planning",
+    "Differentiated Lesson Planning",
     "Quiz and Assessment Creation",
     "Flashcard Generation",
     "IEP Goal Writing",
     "Substitute Teacher Plan Generation",
-    "Auto-Differentiation",
-    "Weekly Prep Planning"
+    "Classroom Personalization"
   ],
   "availableLanguage": ["English", "Arabic"],
   "parentOrganization": {
@@ -100,50 +94,20 @@ const organizationSchema = {
 const teacherReviewsSchema = {
   "@context": "https://schema.org",
   "@type": "Product",
-  "name": "Orbit Learn AI Teaching Assistant",
-  "description": "Free AI teaching assistant that creates personalized, standards-aligned, differentiated materials for your classroom.",
+  "name": "Orbit Learn AI Teaching Agent",
+  "description": "AI teaching agent that creates personalized, standards-aligned, differentiated materials for your classroom.",
   "brand": {
     "@type": "Brand",
     "name": "Orbit Learn"
   },
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "4.9",
-    "reviewCount": "3",
-    "bestRating": "5",
-    "worstRating": "1"
-  },
-  "review": [
-    {
-      "@type": "Review",
-      "author": { "@type": "Person", "name": "Priya Sharma" },
-      "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5" },
-      "reviewBody": "Ollie remembers that my ELL group needs extra scaffolding and my advanced kids need challenge extensions. I said 'Plan My Week' on Sunday night and had everything ready in 3 minutes. This isn't just AI -- it's a colleague.",
-      "datePublished": "2025-12-01"
-    },
-    {
-      "@type": "Review",
-      "author": { "@type": "Person", "name": "Sarah Mitchell" },
-      "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5" },
-      "reviewBody": "I was skeptical that AI could actually differentiate well. But Ollie learned after just two weeks that I prefer visual warm-ups and formal worksheets. The auto-differentiation for my three reading groups saves me 2 hours every single day.",
-      "datePublished": "2025-11-20"
-    },
-    {
-      "@type": "Review",
-      "author": { "@type": "Person", "name": "James Wright" },
-      "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5" },
-      "reviewBody": "What sets Ollie apart is that it gets better over time. Week 1 was good. By week 4, the materials felt like I wrote them myself. It learned my tone, my style, even the way I like exit tickets formatted. Nothing else does this.",
-      "datePublished": "2025-11-15"
-    }
-  ]
 };
 
 // HowTo Schema for teacher onboarding flow
 const teacherHowToSchema = {
   "@context": "https://schema.org",
   "@type": "HowTo",
-  "name": "How to Get Free Personalized Teaching Resources from Orbit Learn",
-  "description": "Sign up free, tell Ollie about your classroom, and generate personalized materials in chat.",
+  "name": "How to Plan Your Week with Orbit Learn",
+  "description": "Sign up free, tell Ollie about your classroom, and generate a week of personalized materials.",
   "totalTime": "PT5M",
   "estimatedCost": {
     "@type": "MonetaryAmount",
@@ -171,8 +135,8 @@ const teacherHowToSchema = {
     {
       "@type": "HowToStep",
       "position": 3,
-      "name": "Generate & Download",
-      "text": "Ask Ollie for anything — lesson plans, quizzes, flashcards, IEP goals, sub plans — and get it generated right in chat. Download as PDF or PowerPoint.",
+      "name": "Plan, Review & Export",
+      "text": "Ask Ollie to plan your week, review the differentiated materials, then use your 3 free exports each month or upgrade for unlimited exports.",
       "url": "https://orbitlearn.app/teacher/signup"
     }
   ]
@@ -184,10 +148,10 @@ const faqSchema = {
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "What can Ollie generate for free?",
+      "name": "What is included on the free plan?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Ollie generates unlimited teaching resources for free — lesson plans, quizzes, flashcards, worksheets, IEP goals, substitute plans, parent emails, and report comments. Every resource is standards-aligned and auto-differentiated for your student groups. You only pay when you download as PDF or PowerPoint."
+        "text": "The free plan includes unlimited generation and preview, plus 3 exports each month. Teachers can create lesson plans, quizzes, flashcards, weekly prep materials, IEP goals, substitute plans, and more before upgrading to Teacher Unlimited for unlimited exports."
       }
     },
     {
@@ -216,10 +180,10 @@ const faqSchema = {
     },
     {
       "@type": "Question",
-      "name": "Is it really free?",
+      "name": "How much does Teacher Unlimited cost?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. Generating content with Ollie is completely free — unlimited lesson plans, quizzes, flashcards, and more. You only pay a small fee when you want to download or export as PDF or PowerPoint."
+        "text": "Teacher Unlimited costs $9.99 per month or $95.99 per year. It includes unlimited exports across PDF, PowerPoint, and Google Drive after the free plan's 3 monthly exports."
       }
     }
   ]
@@ -258,23 +222,23 @@ const TeacherLandingPage = () => {
     <div className="min-h-screen bg-teacher-cream overflow-x-hidden">
       {/* SEO Meta Tags */}
       <Helmet>
-        <title>Free AI Teaching Assistant | Personalized Lesson Plans & More | Orbit Learn</title>
-        <meta name="description" content="Meet Ollie — your free AI teaching assistant. Generate personalized, standards-aligned lesson plans, quizzes, flashcards, IEP goals, and more for K-8 classrooms. 6 curricula supported." />
-        <meta name="keywords" content="free AI teaching assistant, personalized lesson plans, AI lesson plan generator, quiz generator, flashcard maker, IEP goals, substitute teacher plans, differentiated materials, classroom resources, educational AI, teaching materials" />
+        <title>Ollie Is Your AI Teaching Agent | Plan Your Week with Orbit Learn</title>
+        <meta name="description" content="Meet Ollie, the AI teaching agent that learns your classroom, plans your week, and creates differentiated materials. Start free with 3 exports per month." />
+        <meta name="keywords" content="AI teaching agent, teacher weekly planning, plan my week for teachers, differentiated lesson plans, AI teaching assistant, classroom planning AI, standards aligned materials" />
 
         {/* Open Graph / Facebook */}
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://orbitlearn.app/teacher" />
-        <meta property="og:title" content="Free AI Teaching Assistant — Personalized for Your Classroom | Orbit Learn" />
-        <meta property="og:description" content="Meet Ollie — generate personalized, standards-aligned lesson plans, quizzes, and more for free. Just chat and create." />
+        <meta property="og:title" content="Ollie Is Your AI Teaching Agent | Orbit Learn" />
+        <meta property="og:description" content="Plan your week with Ollie. Generate differentiated, classroom-ready materials and start free with 3 exports per month." />
         <meta property="og:image" content="https://orbitlearn.app/assets/images/og-image-teacher.png" />
         <meta property="og:site_name" content="Orbit Learn" />
 
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:url" content="https://orbitlearn.app/teacher" />
-        <meta name="twitter:title" content="Free AI Teaching Assistant — Personalized for Your Classroom | Orbit Learn" />
-        <meta name="twitter:description" content="Meet Ollie — generate personalized, standards-aligned lesson plans, quizzes, and more for free. Just chat and create." />
+        <meta name="twitter:title" content="Ollie Is Your AI Teaching Agent | Orbit Learn" />
+        <meta name="twitter:description" content="Plan your week with Ollie. Generate differentiated, classroom-ready materials and start free with 3 exports per month." />
         <meta name="twitter:image" content="https://orbitlearn.app/assets/images/og-image-teacher.png" />
 
         {/* Additional SEO */}
@@ -330,13 +294,16 @@ const TeacherLandingPage = () => {
       {/* 9. Curriculum — tabbed showcase */}
       <TeacherCurriculumSection />
 
-      {/* 10. Guarantee & Trust Signals */}
+      {/* 10. Pricing */}
+      <TeacherPricingSection />
+
+      {/* 11. Guarantee & Trust Signals */}
       <TeacherGuaranteeSection />
 
-      {/* 11. FAQ */}
+      {/* 12. FAQ */}
       <TeacherFAQSection />
 
-      {/* 12. Final CTA — drive to signup */}
+      {/* 13. Final CTA — drive to signup */}
       <TeacherFinalCTASection />
 
       {/* Footer */}

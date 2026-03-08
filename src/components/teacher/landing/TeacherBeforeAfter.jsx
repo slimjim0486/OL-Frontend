@@ -51,7 +51,7 @@ const TeacherBeforeAfter = () => {
                 <div className="w-8 h-8 rounded-lg bg-teacher-coral/20 flex items-center justify-center">
                   <X className="w-4 h-4 text-teacher-coral" />
                 </div>
-                Before Orbit Learn
+                Before Ollie
               </h3>
             </div>
             <div className="p-6 space-y-3">
@@ -85,7 +85,7 @@ const TeacherBeforeAfter = () => {
                 <div className="w-8 h-8 rounded-lg bg-teacher-sage/20 flex items-center justify-center">
                   <Check className="w-4 h-4 text-teacher-sage" />
                 </div>
-                After Orbit Learn
+                After Ollie
               </h3>
             </div>
             <div className="p-6 space-y-3">
@@ -118,7 +118,7 @@ const TeacherBeforeAfter = () => {
           <div className="inline-flex items-center gap-2 bg-teacher-chalk/10 rounded-xl px-6 py-3 border border-teacher-chalk/20">
             <Clock className="w-5 h-5 text-teacher-chalk" />
             <span className="text-sm font-bold text-teacher-ink">
-              Teachers using Orbit Learn save an average of <span className="text-teacher-chalk">10+ hours per week</span>
+              Teachers using Ollie save an average of <span className="text-teacher-chalk">10+ hours per week</span>
             </span>
           </div>
         </motion.div>

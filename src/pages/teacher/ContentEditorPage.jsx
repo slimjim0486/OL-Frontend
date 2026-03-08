@@ -3353,7 +3353,7 @@ export default function ContentEditorPage() {
                 </div>
               </div>
               <ul style={{ listStyle: 'none', padding: 0, margin: '12px 0 16px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                {['Unlimited downloads (all formats)', 'PDF, PowerPoint, Google Slides', 'All quizzes, flashcards & answer keys'].map((item) => (
+                {['Unlimited exports across all formats', 'PDF, PowerPoint, Google Slides', 'Keep weekly prep and exports flowing'].map((item) => (
                   <li key={item} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: colors.ink }}>
                     <Check style={{ width: '14px', height: '14px', color: colors.sage, flexShrink: 0 }} />
                     <span>{item}</span>

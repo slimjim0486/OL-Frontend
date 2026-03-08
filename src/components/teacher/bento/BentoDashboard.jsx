@@ -144,7 +144,7 @@ const BentoDashboard = () => {
           {getGreeting()}, {teacher?.firstName || 'Teacher'}!
         </h1>
         <p className="text-teacher-inkLight text-sm mt-1">
-          {t('dashboard.subtitle', "Here's your teaching dashboard")}
+          {t('dashboard.subtitle', "Start with Weekly Prep, then let Ollie help you turn plans into classroom-ready materials.")}
         </p>
       </motion.div>
 

@@ -45,7 +45,7 @@ const TeacherFinalCTASection = () => {
           viewport={{ once: true }}
           className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black font-display text-white leading-tight mb-4"
         >
-          {t('landing.finalCta.headline', 'Your Students Deserve Personalized Materials')}
+          {t('landing.finalCta.headline', 'Teach with an Agent That Knows Your Classroom')}
         </motion.h2>
 
         {/* Subtext */}
@@ -56,7 +56,7 @@ const TeacherFinalCTASection = () => {
           transition={{ delay: 0.1 }}
           className="text-base md:text-lg text-white/90 mb-8 max-w-2xl mx-auto"
         >
-          {t('landing.finalCta.subheadline', 'Stop spending your weekends on lesson plans. Ollie generates personalized, differentiated resources for free — just ask.')}
+          {t('landing.finalCta.subheadline', 'Start free, plan your week with Ollie, and upgrade only when unlimited exports become the obvious next step.')}
         </motion.p>
 
         {/* CTA */}
@@ -84,7 +84,7 @@ const TeacherFinalCTASection = () => {
           transition={{ delay: 0.3 }}
           className="mt-6 text-sm text-white/70"
         >
-          {t('landing.finalCta.footerNote', 'Free to generate • Pay only to download • No credit card required')}
+          {t('landing.finalCta.footerNote', 'Unlimited generation • 3 free exports/month • No credit card required')}
         </motion.p>
       </div>
     </section>

@@ -13,7 +13,7 @@ import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import { agentAPI } from '../../services/api/agentAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
-import { Plus } from 'lucide-react';
+import { CalendarDays } from 'lucide-react';
 import { SuggestionBox } from '../../components/SuggestionBox';
 
 // Bento Dashboard Components
@@ -104,12 +104,12 @@ const TeacherDashboardPage = () => {
       <TeacherLayoutBento>
         <BentoDashboard />
 
-        {/* Floating Action Button for Mobile - Quick Create */}
+        {/* Floating Action Button for Mobile - Weekly Prep */}
         <Link
-          to={buildPath('/teacher/content/create')}
+          to={buildPath('/teacher/weekly-prep')}
           className="teacher-fab lg:hidden fixed bottom-6 right-6 z-20"
         >
-          <Plus className="w-6 h-6" />
+          <CalendarDays className="w-6 h-6" />
         </Link>
 
         {/* Suggestion Box */}
@@ -233,11 +233,11 @@ const ClassicDashboard = () => {
       headerActions={
         <Link
           ref={createButtonRef}
-          to={buildPath('/teacher/content/create')}
+          to={buildPath('/teacher/weekly-prep')}
           className="teacher-btn-primary inline-flex items-center gap-2 text-sm"
         >
-          <Plus className="w-4 h-4" />
-          {t('dashboard.createContent')}
+          <CalendarDays className="w-4 h-4" />
+          {t('dashboard.planMyWeek', 'Plan My Week')}
         </Link>
       }
     >
@@ -262,10 +262,10 @@ const ClassicDashboard = () => {
 
       {/* Floating Action Button for Mobile */}
       <Link
-        to={buildPath('/teacher/content/create')}
+        to={buildPath('/teacher/weekly-prep')}
         className="teacher-fab lg:hidden fixed bottom-6 right-6"
       >
-        <Plus className="w-6 h-6" />
+        <CalendarDays className="w-6 h-6" />
       </Link>
 
       {/* Suggestion Box */}

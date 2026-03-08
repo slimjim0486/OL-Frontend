@@ -6,6 +6,7 @@ import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import TeacherCreditLimitModal from '../../components/teacher/TeacherCreditLimitModal';
 import { useTeacherCreditLimit } from '../../hooks/useTeacherCreditLimit';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import {
   Target,
   Plus,
@@ -763,6 +764,7 @@ const IEPGoalsPage = () => {
   const { teacher, quota, refreshQuota } = useTeacherAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const { buildPath } = useLocalizedPath();
   const agentPrefillAppliedRef = useRef(false);
 
   // Credit limit modal hook
@@ -935,22 +937,14 @@ const IEPGoalsPage = () => {
         additionalContext: formData.additionalContext,
       });
 
-      console.log('IEP Create Session Response:', result);
-      console.log('Result success:', result.success);
-      console.log('Result data:', result.data);
-      console.log('Session:', result.data?.session);
-
       if (result.success) {
         const session = result.data?.session;
-        console.log('Setting generatedData to:', session);
-        console.log('Generated goals:', session?.generatedGoals);
         setGeneratedData(session);
         setSelectedGoals([]);
         setSelectedAccommodations([]);
         refreshQuota?.();
         loadIEPSessions();
       } else {
-        console.log('Result.success was falsy:', result.success);
         setError('Generation completed but no data returned');
       }
     } catch (err) {
@@ -1010,7 +1004,7 @@ const IEPGoalsPage = () => {
   };
 
   const handleViewSession = (session) => {
-    navigate(`/teacher/iep-goals/${session.id}`);
+    navigate(buildPath(`/teacher/iep-goals/${session.id}`));
   };
 
   const toggleGoalSelection = (goal) => {

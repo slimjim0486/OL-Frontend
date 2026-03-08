@@ -15,6 +15,7 @@ import {
   Briefcase,
 } from 'lucide-react';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
+import { TEACHER_AGENT_ENABLED } from '../../constants/featureFlags';
 import agentAPI from '../../services/api/agentAPI';
 import WeeklyPrepProgressBar from '../../components/teacher/agent/WeeklyPrepProgressBar';
 import DayAccordion from '../../components/teacher/agent/DayAccordion';
@@ -159,6 +160,10 @@ const WeeklyPrepReviewPage = () => {
   const [isSavingEdit, setIsSavingEdit] = useState(false);
   const [finalizeError, setFinalizeError] = useState('');
   const [pageError, setPageError] = useState('');
+  const reviewBackTarget = TEACHER_AGENT_ENABLED ? '/teacher/agent/chat' : '/teacher/weekly-prep';
+  const reviewBackLabel = TEACHER_AGENT_ENABLED
+    ? t('weeklyPrep.backToAssistant', 'Assistant')
+    : t('weeklyPrep.backToHub', 'Weekly Prep');
 
   // Load full prep
   const loadPrep = useCallback(async () => {
@@ -649,11 +654,11 @@ const WeeklyPrepReviewPage = () => {
       >
         <div className="flex items-center gap-3 w-full min-w-0">
           <button
-            onClick={() => navigate(buildPath('/teacher/agent/chat'))}
+            onClick={() => navigate(buildPath(reviewBackTarget))}
             className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white text-teacher-ink/70 border border-teacher-ink/10 text-sm font-medium hover:bg-teacher-ink/5 hover:text-teacher-ink transition-colors flex-shrink-0"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Assistant</span>
+            <span>{reviewBackLabel}</span>
           </button>
 
           <div className="flex-1 min-w-0">

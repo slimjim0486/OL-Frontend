@@ -284,7 +284,9 @@ function getSmartLoadingState(messages) {
 const QUICK_REPLIES = [
   { key: 'lesson', label: 'Create a lesson', message: 'I need to create a lesson' },
   { key: 'quiz', label: 'Make a quiz', message: 'I need to make a quiz' },
-  { key: 'planWeek', label: 'Plan my week', message: 'Help me plan this week in chat' },
+  { key: 'parentEmail', label: 'Draft a parent email', message: 'I need to draft a parent email' },
+  { key: 'subPlan', label: 'Create a sub plan', message: 'I need to create a sub plan' },
+  { key: 'iep', label: 'Draft an IEP goal', message: 'I need to draft an IEP goal' },
   { key: 'other', label: 'Something else...', action: 'focus_input' },
 ];
 
@@ -387,8 +389,8 @@ const AgentChatInterface = ({
             </h3>
             <p className="text-base text-teacher-inkLight mb-5">
               {t(
-                'agent.chat.emptyDescription',
-                'Type your request below, or pick one to get started:'
+                'agent.chat.emptyDescriptionAgent',
+                'Ask for a lesson, quiz, parent email, sub plan, or IEP draft to get started fast.'
               )}
             </p>
 

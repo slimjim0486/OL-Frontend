@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import {
   BookOpen,
+  Bot,
   CalendarDays,
   FileQuestion,
   Layers,
@@ -30,6 +31,7 @@ import {
 } from 'lucide-react';
 import SampleContentSection from '../../components/teacher/SampleContentSection';
 import FeatureAnnouncementBanner from '../../components/teacher/FeatureAnnouncementBanner';
+import { TEACHER_AGENT_ENABLED } from '../../constants/featureFlags';
 
 const ClassicDashboardContent = ({
   contentStats,
@@ -52,6 +54,17 @@ const ClassicDashboardContent = ({
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
+  const primaryToolkitPath = TEACHER_AGENT_ENABLED ? '/teacher/agent/chat' : '/teacher/weekly-prep';
+  const primaryToolkitState = TEACHER_AGENT_ENABLED
+    ? { initialMessage: 'Create a classroom-ready resource for my class. Start with the most useful artifact.' }
+    : undefined;
+  const PrimaryToolkitIcon = TEACHER_AGENT_ENABLED ? Bot : CalendarDays;
+  const primaryToolkitTitle = TEACHER_AGENT_ENABLED
+    ? t('dashboard.startWithOllie', 'Start with Ollie')
+    : t('nav.weeklyPrep', 'Weekly Prep');
+  const primaryToolkitDesc = TEACHER_AGENT_ENABLED
+    ? t('dashboard.startWithOllieDesc', 'Ask for a lesson, quiz, parent email, sub plan, or IEP draft')
+    : t('dashboard.weeklyPrepDesc', 'Generate your week before Monday does');
 
   // Calculate usage percentage
   const isTrialActive = Boolean(quota?.trial?.isActive);
@@ -433,19 +446,20 @@ const ClassicDashboardContent = ({
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <Link
-            to={buildPath('/teacher/weekly-prep')}
+            to={buildPath(primaryToolkitPath)}
+            state={primaryToolkitState}
             className="teacher-card p-4 hover:shadow-teacher-lg transition-all group border-l-4 border-teacher-chalk"
           >
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-teacher-chalk/10 group-hover:bg-teacher-chalk/20 transition-colors">
-                <CalendarDays className="w-5 h-5 text-teacher-chalk" />
+                <PrimaryToolkitIcon className="w-5 h-5 text-teacher-chalk" />
               </div>
               <div className="flex-1 min-w-0">
                 <h4 className="font-medium text-teacher-ink group-hover:text-teacher-chalk transition-colors">
-                  {t('nav.weeklyPrep', 'Weekly Prep')}
+                  {primaryToolkitTitle}
                 </h4>
                 <p className="text-xs text-teacher-inkLight truncate">
-                  {t('dashboard.weeklyPrepDesc', 'Generate your week before Monday does')}
+                  {primaryToolkitDesc}
                 </p>
               </div>
               <ChevronRight className="w-4 h-4 text-teacher-inkLight opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -593,7 +607,7 @@ const ClassicDashboardContent = ({
             <div className="w-24 h-24 mx-auto mb-4 relative">
               <img
                 src="/assets/images/landing/hero-ollie-teaching.png"
-                alt="Ollie - Your AI Teaching Assistant"
+                alt="Ollie - Your AI Teaching Agent"
                 className="w-full h-full object-contain"
               />
             </div>

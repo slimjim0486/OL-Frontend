@@ -9,8 +9,9 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Sparkles, CalendarDays, ChevronRight, BookOpen } from 'lucide-react';
+import { Sparkles, CalendarDays, ChevronRight, BookOpen, Bot } from 'lucide-react';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
+import { TEACHER_AGENT_ENABLED } from '../../../constants/featureFlags';
 
 const HeroCreateCard = ({
   recentSubjects = [],
@@ -21,6 +22,11 @@ const HeroCreateCard = ({
   const { t } = useTranslation('teacher');
   const { buildPath } = useLocalizedPath();
   const navigate = useNavigate();
+  const primaryActionPath = TEACHER_AGENT_ENABLED ? '/teacher/agent/chat' : '/teacher/weekly-prep';
+  const primaryActionState = TEACHER_AGENT_ENABLED
+    ? { initialMessage: 'Create a classroom-ready resource for my class. Start with the strongest lesson, quiz, email, sub plan, or IEP draft.' }
+    : undefined;
+  const PrimaryActionIcon = TEACHER_AGENT_ENABLED ? Bot : CalendarDays;
 
   // Default quick-start subjects if no recent ones
   const quickStartSubjects = recentSubjects.length > 0
@@ -28,7 +34,10 @@ const HeroCreateCard = ({
     : ['Math', 'Science', 'English'];
 
   const handleCardClick = () => {
-    navigate(buildPath('/teacher/weekly-prep'));
+    navigate(
+      buildPath(primaryActionPath),
+      primaryActionState ? { state: primaryActionState } : undefined,
+    );
   };
 
   return (
@@ -84,14 +93,18 @@ const HeroCreateCard = ({
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-white/10 backdrop-blur-sm">
-              <CalendarDays className="w-6 h-6 text-teacher-gold" />
+              <PrimaryActionIcon className="w-6 h-6 text-teacher-gold" />
             </div>
             <div>
               <h2 className="font-display text-xl lg:text-2xl font-semibold !text-white">
-                {t('bento.createContent.title', 'Plan My Week')}
+                {TEACHER_AGENT_ENABLED
+                  ? t('bento.agentEntry.title', 'Create with Ollie')
+                  : t('bento.createContent.title', 'Plan My Week')}
               </h2>
               <p className="text-sm !text-white/80 mt-0.5 hidden lg:block">
-                {t('bento.createContent.subtitle', 'Generate Monday-ready materials with Ollie')}
+                {TEACHER_AGENT_ENABLED
+                  ? t('bento.agentEntry.subtitle', 'Go from idea to classroom-ready output in one prompt')
+                  : t('bento.createContent.subtitle', 'Generate Monday-ready materials with Ollie')}
               </p>
             </div>
           </div>
@@ -116,19 +129,30 @@ const HeroCreateCard = ({
             </div>
           ) : (
             <p className="text-base !text-white mb-4 lg:mb-6 max-w-md">
-              {t('bento.createContent.description', 'Tell Ollie what you are teaching this week. Generate differentiated warm-ups, lessons, worksheets, and exit tickets in one planning flow.')}
+              {TEACHER_AGENT_ENABLED
+                ? t('bento.agentEntry.description', 'Tell Ollie what you need and get a strong lesson, quiz, parent email, sub plan, or IEP draft fast.')
+                : t('bento.createContent.description', 'Tell Ollie what you are teaching this week. Generate differentiated warm-ups, lessons, worksheets, and exit tickets in one planning flow.')}
             </p>
           )}
 
           {/* Quick start chips */}
           <div className="flex flex-wrap gap-2 mb-4 lg:mb-6">
             <span className="text-xs !text-white/90 mr-1">
-              {t('bento.createContent.quickStart', 'Plan a week for:')}
+              {TEACHER_AGENT_ENABLED
+                ? t('bento.agentEntry.quickStart', 'Try a prompt:')
+                : t('bento.createContent.quickStart', 'Plan a week for:')}
             </span>
             {quickStartSubjects.map((subject, index) => (
               <Link
                 key={index}
-                to={buildPath(`/teacher/content/create?subject=${encodeURIComponent(subject)}`)}
+                to={buildPath(
+                  TEACHER_AGENT_ENABLED
+                    ? '/teacher/agent/chat'
+                    : `/teacher/content/create?subject=${encodeURIComponent(subject)}`,
+                )}
+                state={TEACHER_AGENT_ENABLED
+                  ? { initialMessage: `I'm teaching ${subject}. Create the most useful classroom-ready resource to start with.` }
+                  : undefined}
                 onClick={(e) => e.stopPropagation()}
                 className="
                   px-3 py-1 rounded-full
@@ -146,7 +170,8 @@ const HeroCreateCard = ({
         {/* CTA Button */}
         <div className="mt-auto">
           <Link
-            to={buildPath('/teacher/weekly-prep')}
+            to={buildPath(primaryActionPath)}
+            state={primaryActionState}
             onClick={(e) => e.stopPropagation()}
             className="
               inline-flex items-center gap-2
@@ -159,8 +184,10 @@ const HeroCreateCard = ({
               group
             "
           >
-            <CalendarDays className="w-5 h-5" />
-            {t('bento.createContent.cta', 'Plan My Week')}
+            <PrimaryActionIcon className="w-5 h-5" />
+            {TEACHER_AGENT_ENABLED
+              ? t('bento.agentEntry.cta', 'Ask Ollie')
+              : t('bento.createContent.cta', 'Plan My Week')}
             <motion.span
               animate={{ x: [0, 4, 0] }}
               transition={{ duration: 1.5, repeat: Infinity }}

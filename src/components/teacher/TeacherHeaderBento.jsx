@@ -14,6 +14,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
+  Bot,
   HelpCircle,
   Menu,
   Settings,
@@ -21,12 +22,14 @@ import {
   CreditCard,
   LogOut,
   ChevronDown,
+  Calendar,
 } from 'lucide-react';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import CreditsPill from './CreditsPill';
 import ActivityDropdown from './ActivityDropdown';
 import LanguageSwitcher from '../LanguageSwitcher';
+import { TEACHER_AGENT_ENABLED } from '../../constants/featureFlags';
 
 const TeacherHeaderBento = ({ onMenuToggle }) => {
   const { t } = useTranslation('teacher');
@@ -57,6 +60,12 @@ const TeacherHeaderBento = ({ onMenuToggle }) => {
   const creditsUsed = quota?.credits?.used ?? 0;
   const creditsTotal = quota?.credits?.total ?? 30;
   const pricingModel = quota?.pricingModel || null;
+  const primaryHeaderPath = TEACHER_AGENT_ENABLED ? '/teacher/agent/chat' : '/teacher/weekly-prep';
+  const primaryHeaderState = TEACHER_AGENT_ENABLED
+    ? { initialMessage: 'Create a classroom-ready resource for my class. Start with the most useful artifact.' }
+    : undefined;
+  const PrimaryHeaderIcon = TEACHER_AGENT_ENABLED ? Bot : Calendar;
+  const primaryHeaderLabel = TEACHER_AGENT_ENABLED ? 'Ask Ollie' : 'Plan My Week';
 
   return (
     <header className="sticky top-0 z-30 bg-teacher-cream/80 backdrop-blur-xl border-b border-teacher-ink/5">
@@ -94,6 +103,15 @@ const TeacherHeaderBento = ({ onMenuToggle }) => {
 
           {/* Right side actions */}
           <div className="flex items-center gap-2 sm:gap-3">
+            <Link
+              to={buildPath(primaryHeaderPath)}
+              state={primaryHeaderState}
+              className="hidden lg:inline-flex items-center gap-2 rounded-xl bg-teacher-chalk px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-teacher-chalk/90"
+            >
+              <PrimaryHeaderIcon className="w-4 h-4" />
+              {primaryHeaderLabel}
+            </Link>
+
             {/* Credits Pill */}
             <CreditsPill
               creditsUsed={creditsUsed}

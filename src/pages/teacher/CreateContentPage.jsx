@@ -755,7 +755,7 @@ const CreateContentPage = () => {
             );
 
             setTimeout(() => {
-              navigate(`/teacher/content/${contentId}`);
+              navigate(buildPath(`/teacher/content/${contentId}`));
             }, 2000);
           }
         } else {
@@ -821,7 +821,7 @@ const CreateContentPage = () => {
             );
 
             setTimeout(() => {
-              navigate(`/teacher/content/${contentId}`);
+              navigate(buildPath(`/teacher/content/${contentId}`));
             }, 2000);
           }
         } else {

@@ -23,6 +23,60 @@ const TONE_OPTIONS = [
   { value: 'reminder', label: 'Reminder' },
 ];
 
+const EMAIL_STARTERS = [
+  {
+    label: 'Weekly class update',
+    form: {
+      topic: 'Share a warm weekly update with what students learned, one classroom highlight, and one simple at-home support idea.',
+      tone: 'update',
+      length: 'medium',
+    },
+  },
+  {
+    label: 'Field trip reminder',
+    form: {
+      topic: 'Remind families about an upcoming field trip, what students should bring, timing, and any permission slip deadline.',
+      tone: 'reminder',
+      length: 'short',
+    },
+  },
+  {
+    label: 'Celebrate progress',
+    form: {
+      topic: 'Celebrate strong student progress and invite families to reinforce the momentum at home.',
+      tone: 'positive',
+      length: 'medium',
+    },
+  },
+];
+
+const REPORT_COMMENT_STARTERS = [
+  {
+    label: 'Meeting expectations',
+    form: {
+      performanceLevel: 'meeting',
+      commentCount: 5,
+      includeGoals: true,
+    },
+  },
+  {
+    label: 'Approaching expectations',
+    form: {
+      performanceLevel: 'approaching',
+      commentCount: 5,
+      includeGoals: true,
+    },
+  },
+  {
+    label: 'Above expectations',
+    form: {
+      performanceLevel: 'exceeding',
+      commentCount: 4,
+      includeGoals: false,
+    },
+  },
+];
+
 const PERFORMANCE_LEVELS = [
   { value: 'exceeding', label: 'Exceeding Expectations' },
   { value: 'meeting', label: 'Meeting Expectations' },
@@ -40,6 +94,8 @@ const CommunicationsPage = () => {
   const [expandedId, setExpandedId] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
   const [showForm, setShowForm] = useState(false);
+  const [generationError, setGenerationError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
 
   // Form state for parent email
   const [emailForm, setEmailForm] = useState({
@@ -59,23 +115,29 @@ const CommunicationsPage = () => {
     includeGoals: true,
   });
 
-  const loadCommunications = useCallback(async () => {
+  const loadCommunications = useCallback(async (preferredExpandedId = null) => {
     try {
       // teacherAPI returns JSON directly; some older endpoints may wrap in { data }
       const res = await agentAPI.getCommunications({
         type: activeTab === 'emails' ? 'PARENT_EMAIL' : 'REPORT_CARD_COMMENT',
       });
       const data = res?.data ?? res;
-      setCommunications(data.communications || []);
+      const nextCommunications = data.communications || [];
+      setCommunications(nextCommunications);
+      if (preferredExpandedId && nextCommunications.some((comm) => comm.id === preferredExpandedId)) {
+        setExpandedId(preferredExpandedId);
+      }
     } catch (err) {
       console.error('Failed to load communications', err);
+      setGenerationError(err?.message || t('communications.loadError', 'Could not load communications right now.'));
     } finally {
       setIsLoading(false);
     }
-  }, [activeTab]);
+  }, [activeTab, t]);
 
   useEffect(() => {
     setIsLoading(true);
+    setGenerationError('');
     loadCommunications();
   }, [loadCommunications]);
 
@@ -83,13 +145,17 @@ const CommunicationsPage = () => {
     e.preventDefault();
     if (!emailForm.topic.trim()) return;
     setIsGenerating(true);
+    setGenerationError('');
+    setSuccessMessage('');
     try {
-      await agentAPI.generateParentEmail(emailForm);
+      const created = await agentAPI.generateParentEmail(emailForm);
       setShowForm(false);
       setEmailForm({ topic: '', tone: 'update', subject: '', gradeLevel: '', length: 'medium' });
-      await loadCommunications();
+      await loadCommunications(created?.id || null);
+      setSuccessMessage(t('communications.emailReady', 'Parent email draft ready.'));
     } catch (err) {
       console.error('Failed to generate email', err);
+      setGenerationError(err?.message || t('communications.generateEmailError', 'Could not generate the parent email.'));
     } finally {
       setIsGenerating(false);
     }
@@ -98,13 +164,17 @@ const CommunicationsPage = () => {
   const handleGenerateComments = async (e) => {
     e.preventDefault();
     setIsGenerating(true);
+    setGenerationError('');
+    setSuccessMessage('');
     try {
-      await agentAPI.generateReportComments(reportForm);
+      const created = await agentAPI.generateReportComments(reportForm);
       setShowForm(false);
       setReportForm({ subject: '', gradeLevel: '', performanceLevel: 'meeting', commentCount: 5, includeGoals: true });
-      await loadCommunications();
+      await loadCommunications(created?.id || null);
+      setSuccessMessage(t('communications.commentsReady', 'Report comments draft ready.'));
     } catch (err) {
       console.error('Failed to generate comments', err);
+      setGenerationError(err?.message || t('communications.generateCommentsError', 'Could not generate report comments.'));
     } finally {
       setIsGenerating(false);
     }
@@ -125,9 +195,35 @@ const CommunicationsPage = () => {
     try {
       await agentAPI.deleteCommunication(id);
       setCommunications((prev) => prev.filter((c) => c.id !== id));
+      if (expandedId === id) {
+        setExpandedId(null);
+      }
     } catch (err) {
       console.error('Failed to delete', err);
+      setGenerationError(err?.message || t('communications.deleteError', 'Could not delete this communication.'));
     }
+  };
+
+  const applyEmailStarter = (starter) => {
+    setActiveTab('emails');
+    setShowForm(true);
+    setGenerationError('');
+    setSuccessMessage('');
+    setEmailForm((prev) => ({
+      ...prev,
+      ...starter.form,
+    }));
+  };
+
+  const applyReportStarter = (starter) => {
+    setActiveTab('comments');
+    setShowForm(true);
+    setGenerationError('');
+    setSuccessMessage('');
+    setReportForm((prev) => ({
+      ...prev,
+      ...starter.form,
+    }));
   };
 
   return (
@@ -143,7 +239,11 @@ const CommunicationsPage = () => {
           </p>
         </div>
         <button
-          onClick={() => setShowForm(!showForm)}
+          onClick={() => {
+            setShowForm((prev) => !prev);
+            setGenerationError('');
+            setSuccessMessage('');
+          }}
           className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition-colors"
         >
           <Plus className="w-4 h-4" />
@@ -154,7 +254,12 @@ const CommunicationsPage = () => {
       {/* Tabs */}
       <div className="flex items-center gap-1 mb-6 bg-gray-100 rounded-xl p-1">
         <button
-          onClick={() => { setActiveTab('emails'); setShowForm(false); }}
+          onClick={() => {
+            setActiveTab('emails');
+            setShowForm(false);
+            setGenerationError('');
+            setSuccessMessage('');
+          }}
           className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
             activeTab === 'emails' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'
           }`}
@@ -163,7 +268,12 @@ const CommunicationsPage = () => {
           {t('communications.parentEmails', 'Parent Emails')}
         </button>
         <button
-          onClick={() => { setActiveTab('comments'); setShowForm(false); }}
+          onClick={() => {
+            setActiveTab('comments');
+            setShowForm(false);
+            setGenerationError('');
+            setSuccessMessage('');
+          }}
           className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
             activeTab === 'comments' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'
           }`}
@@ -172,6 +282,40 @@ const CommunicationsPage = () => {
           {t('communications.reportComments', 'Report Comments')}
         </button>
       </div>
+
+      <div className="mb-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-gray-500">
+          {activeTab === 'emails'
+            ? t('communications.quickStartsEmails', 'Fast starts for parent emails')
+            : t('communications.quickStartsComments', 'Fast starts for report comments')}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {(activeTab === 'emails' ? EMAIL_STARTERS : REPORT_COMMENT_STARTERS).map((starter) => (
+            <button
+              key={starter.label}
+              type="button"
+              onClick={() =>
+                activeTab === 'emails' ? applyEmailStarter(starter) : applyReportStarter(starter)
+              }
+              className="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-sm font-medium text-indigo-700 transition-colors hover:bg-indigo-100"
+            >
+              {starter.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {generationError && (
+        <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {generationError}
+        </div>
+      )}
+
+      {successMessage && (
+        <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+          {successMessage}
+        </div>
+      )}
 
       {/* Generation Form */}
       <AnimatePresence>

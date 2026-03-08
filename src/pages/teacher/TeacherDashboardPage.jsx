@@ -13,7 +13,7 @@ import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import { agentAPI } from '../../services/api/agentAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
-import { CalendarDays } from 'lucide-react';
+import { Bot, CalendarDays } from 'lucide-react';
 import { SuggestionBox } from '../../components/SuggestionBox';
 
 // Bento Dashboard Components
@@ -35,9 +35,13 @@ const USE_BENTO_DASHBOARD = true;
 
 const TeacherDashboardPage = () => {
   const { t } = useTranslation('teacher');
-  const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
   const { teacher } = useTeacherAuth();
+  const primaryStartPath = TEACHER_AGENT_ENABLED ? '/teacher/agent/chat' : '/teacher/weekly-prep';
+  const primaryStartState = TEACHER_AGENT_ENABLED
+    ? { initialMessage: 'Create a classroom-ready resource for my class. Start with the most useful artifact.' }
+    : undefined;
+  const PrimaryStartIcon = TEACHER_AGENT_ENABLED ? Bot : CalendarDays;
 
   // Local storage key for user preference
   const DASHBOARD_PREF_KEY = 'teacher_dashboard_style';
@@ -104,12 +108,13 @@ const TeacherDashboardPage = () => {
       <TeacherLayoutBento>
         <BentoDashboard />
 
-        {/* Floating Action Button for Mobile - Weekly Prep */}
+        {/* Floating Action Button for Mobile */}
         <Link
-          to={buildPath('/teacher/weekly-prep')}
+          to={buildPath(primaryStartPath)}
+          state={primaryStartState}
           className="teacher-fab lg:hidden fixed bottom-6 right-6 z-20"
         >
-          <CalendarDays className="w-6 h-6" />
+          <PrimaryStartIcon className="w-6 h-6" />
         </Link>
 
         {/* Suggestion Box */}
@@ -133,6 +138,14 @@ const ClassicDashboard = () => {
   const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
   const { teacher, quota, needsEmailVerification, resendVerificationLink } = useTeacherAuth();
+  const primaryStartPath = TEACHER_AGENT_ENABLED ? '/teacher/agent/chat' : '/teacher/weekly-prep';
+  const primaryStartState = TEACHER_AGENT_ENABLED
+    ? { initialMessage: 'Create a classroom-ready resource for my class. Start with the most useful artifact.' }
+    : undefined;
+  const PrimaryStartIcon = TEACHER_AGENT_ENABLED ? Bot : CalendarDays;
+  const primaryStartLabel = TEACHER_AGENT_ENABLED
+    ? t('dashboard.askOllie', 'Ask Ollie')
+    : t('dashboard.planMyWeek', 'Plan My Week');
   const [contentStats, setContentStats] = useState(null);
   const [recentContent, setRecentContent] = useState([]);
   const [templates, setTemplates] = useState([]);
@@ -229,15 +242,18 @@ const ClassicDashboard = () => {
   return (
     <TeacherLayout
       title={`${getGreeting()}, ${teacher?.firstName || 'Teacher'}!`}
-      subtitle={t('dashboard.subtitle')}
+      subtitle={TEACHER_AGENT_ENABLED
+        ? t('dashboard.agentSubtitle', 'Ask Ollie for a lesson, quiz, parent email, sub plan, or IEP draft.')
+        : t('dashboard.subtitle')}
       headerActions={
         <Link
           ref={createButtonRef}
-          to={buildPath('/teacher/weekly-prep')}
+          to={buildPath(primaryStartPath)}
+          state={primaryStartState}
           className="teacher-btn-primary inline-flex items-center gap-2 text-sm"
         >
-          <CalendarDays className="w-4 h-4" />
-          {t('dashboard.planMyWeek', 'Plan My Week')}
+          <PrimaryStartIcon className="w-4 h-4" />
+          {primaryStartLabel}
         </Link>
       }
     >
@@ -262,10 +278,11 @@ const ClassicDashboard = () => {
 
       {/* Floating Action Button for Mobile */}
       <Link
-        to={buildPath('/teacher/weekly-prep')}
+        to={buildPath(primaryStartPath)}
+        state={primaryStartState}
         className="teacher-fab lg:hidden fixed bottom-6 right-6"
       >
-        <CalendarDays className="w-6 h-6" />
+        <PrimaryStartIcon className="w-6 h-6" />
       </Link>
 
       {/* Suggestion Box */}

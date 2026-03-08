@@ -32,6 +32,7 @@ import ToolkitSection from './ToolkitSection';
 import UtilityCard from './UtilityCard';
 import FeatureAnnouncementBanner from '../FeatureAnnouncementBanner';
 import TeacherTutorial from '../TeacherTutorial';
+import { TEACHER_AGENT_ENABLED } from '../../../constants/featureFlags';
 const BentoDashboard = () => {
   const { t } = useTranslation('teacher');
   const { teacher, needsEmailVerification, resendVerificationLink } = useTeacherAuth();
@@ -144,7 +145,9 @@ const BentoDashboard = () => {
           {getGreeting()}, {teacher?.firstName || 'Teacher'}!
         </h1>
         <p className="text-teacher-inkLight text-sm mt-1">
-          {t('dashboard.subtitle', "Start with Weekly Prep, then let Ollie help you turn plans into classroom-ready materials.")}
+          {TEACHER_AGENT_ENABLED
+            ? t('dashboard.agentSubtitle', 'Ask Ollie for a lesson, quiz, parent email, sub plan, or IEP draft.')
+            : t('dashboard.subtitle', "Start with Weekly Prep, then let Ollie help you turn plans into classroom-ready materials.")}
         </p>
       </motion.div>
 

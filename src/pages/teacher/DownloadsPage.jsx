@@ -5,7 +5,9 @@ import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import { useNavigate } from 'react-router-dom';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
+import { TEACHER_AGENT_ENABLED } from '../../constants/featureFlags';
 import {
+  Bot,
   Download,
   FileText,
   Presentation,
@@ -22,6 +24,7 @@ import {
   Mail,
   Edit3,
   PenTool,
+  Calendar,
 } from 'lucide-react';
 
 // Export status configurations
@@ -104,6 +107,12 @@ const DownloadsPage = () => {
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
+  const primaryCreatePath = TEACHER_AGENT_ENABLED ? '/teacher/agent/chat' : '/teacher/weekly-prep';
+  const primaryCreateState = TEACHER_AGENT_ENABLED
+    ? { initialMessage: 'Create a classroom-ready resource for my class. Start with the most useful artifact.' }
+    : undefined;
+  const PrimaryCreateIcon = TEACHER_AGENT_ENABLED ? Bot : Calendar;
+  const primaryCreateLabel = TEACHER_AGENT_ENABLED ? 'Ask Ollie' : 'Plan My Week';
 
   // State
   const [downloads, setDownloads] = useState([]);
@@ -218,10 +227,10 @@ const DownloadsPage = () => {
             </div>
             <div>
               <h1 className="text-xl sm:text-2xl font-bold text-teacher-ink">
-                Downloads
+                Exports & Downloads
               </h1>
               <p className="text-sm sm:text-base text-teacher-inkLight mt-0.5">
-                Your exported files
+                Classroom-ready files, edit links, and email backups
               </p>
             </div>
           </div>
@@ -232,7 +241,7 @@ const DownloadsPage = () => {
             className="flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-teacher-ink bg-white border border-teacher-inkLight/20 rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-50 self-start sm:self-auto"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+            <span>Refresh exports</span>
           </button>
         </div>
 
@@ -247,7 +256,7 @@ const DownloadsPage = () => {
         {loading && downloads.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16">
             <Loader2 className="w-10 h-10 text-teacher-chalk animate-spin mb-4" />
-            <p className="text-teacher-inkLight">Loading downloads...</p>
+            <p className="text-teacher-inkLight">Loading exports...</p>
           </div>
         ) : downloads.length === 0 ? (
           /* Empty State */
@@ -255,22 +264,50 @@ const DownloadsPage = () => {
             <div className="w-16 h-16 bg-teacher-chalk/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
               <FolderOpen className="w-8 h-8 text-teacher-chalk" />
             </div>
-            <h3 className="text-lg font-semibold text-teacher-ink mb-2">No downloads yet</h3>
+            <h3 className="text-lg font-semibold text-teacher-ink mb-2">No exports yet</h3>
             <p className="text-teacher-inkLight max-w-md mx-auto mb-6">
-              When you export lessons to PDF or PowerPoint, they'll appear here.
-              You'll also receive an email with the download link.
+              Exported lessons, decks, and handouts show up here with download links, edit links, and email backup once they are ready.
             </p>
-            <button
-              onClick={() => navigate(buildPath('/teacher/content/create'))}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-teacher-chalk text-white rounded-xl hover:bg-teacher-chalk/90 transition-colors font-semibold shadow-sm"
-            >
-              <PenTool className="w-5 h-5" />
-              Create Content
-            </button>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button
+                onClick={() => navigate(buildPath(primaryCreatePath), primaryCreateState ? { state: primaryCreateState } : undefined)}
+                className="inline-flex items-center gap-2 px-6 py-3 bg-teacher-chalk text-white rounded-xl hover:bg-teacher-chalk/90 transition-colors font-semibold shadow-sm"
+              >
+                <PrimaryCreateIcon className="w-5 h-5" />
+                {primaryCreateLabel}
+              </button>
+              <button
+                onClick={() => navigate(buildPath('/teacher/content'))}
+                className="inline-flex items-center gap-2 px-6 py-3 bg-white border border-teacher-inkLight/20 text-teacher-ink rounded-xl hover:bg-gray-50 transition-colors font-semibold shadow-sm"
+              >
+                <PenTool className="w-5 h-5" />
+                Open My Content
+              </button>
+            </div>
           </div>
         ) : (
           /* Downloads List */
           <>
+            <div className="bg-teacher-paper border border-teacher-inkLight/10 rounded-2xl p-4 sm:p-5 mb-4 sm:mb-5">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                  <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-teacher-inkLight">
+                    Export workflow
+                  </h2>
+                  <p className="text-sm text-teacher-ink mt-1">
+                    Ready files stay here even after download, so teachers can re-open, re-download, or jump back into the original lesson.
+                  </p>
+                </div>
+                <button
+                  onClick={() => navigate(buildPath(primaryCreatePath), primaryCreateState ? { state: primaryCreateState } : undefined)}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-teacher-inkLight/20 text-sm font-semibold text-teacher-ink hover:bg-gray-50 transition-colors"
+                >
+                  <PrimaryCreateIcon className="w-4 h-4" />
+                  {TEACHER_AGENT_ENABLED ? 'Create another resource' : 'Build another week'}
+                </button>
+              </div>
+            </div>
+
             <div className="bg-white rounded-2xl border border-teacher-inkLight/10 overflow-hidden">
               <div className="divide-y divide-teacher-inkLight/10">
                 <AnimatePresence>
@@ -318,7 +355,13 @@ const DownloadsPage = () => {
                             {download.status === 'COMPLETED' && (
                               <span className="text-green-600 font-medium flex items-center gap-1">
                                 <CheckCircle className="w-3 h-3" />
-                                <span className="hidden sm:inline">Ready</span>
+                                <span className="hidden sm:inline">Ready to use</span>
+                              </span>
+                            )}
+                            {download.emailSent && (
+                              <span className="text-teacher-inkLight/80 flex items-center gap-1">
+                                <Mail className="w-3 h-3" />
+                                Email backup
                               </span>
                             )}
                           </div>
@@ -341,8 +384,19 @@ const DownloadsPage = () => {
                                 className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 bg-teacher-chalk text-white rounded-xl hover:bg-teacher-chalk/90 transition-colors font-semibold text-sm shadow-sm"
                               >
                                 <Download className="w-4 h-4" />
-                                <span>Download</span>
+                                <span>Download file</span>
                               </a>
+
+                              {download.contentId && (
+                                <button
+                                  onClick={() => navigate(buildPath(`/teacher/content/${download.contentId}`))}
+                                  className="flex items-center justify-center gap-2 px-3 py-2.5 text-teacher-ink bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors text-sm font-medium"
+                                  title="Open original content"
+                                >
+                                  <ExternalLink className="w-4 h-4" />
+                                  <span className="hidden sm:inline">Open original</span>
+                                </button>
+                              )}
 
                               {download.editUrl && (
                                 <a
@@ -350,10 +404,10 @@ const DownloadsPage = () => {
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="flex items-center justify-center gap-2 px-3 py-2.5 text-teacher-ink bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors text-sm font-medium"
-                                  title="Edit in Presenton"
+                                  title="Open editable deck"
                                 >
                                   <Edit3 className="w-4 h-4" />
-                                  <span className="sm:hidden">Edit</span>
+                                  <span className="sm:hidden">Edit deck</span>
                                 </a>
                               )}
                             </>
@@ -362,8 +416,18 @@ const DownloadsPage = () => {
                           {(download.status === 'QUEUED' || download.status === 'PROCESSING') && (
                             <div className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 text-gray-600 bg-gray-100 rounded-xl text-sm font-medium">
                               <Loader2 className="w-4 h-4 animate-spin" />
-                              <span>Download in progress</span>
+                              <span>Preparing your file</span>
                             </div>
+                          )}
+
+                          {download.status === 'FAILED' && download.contentId && (
+                            <button
+                              onClick={() => navigate(buildPath(`/teacher/content/${download.contentId}`))}
+                              className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 text-teacher-ink bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors text-sm font-medium"
+                            >
+                              <ExternalLink className="w-4 h-4" />
+                              <span>Open original</span>
+                            </button>
                           )}
 
                           <button
@@ -388,7 +452,7 @@ const DownloadsPage = () => {
                 <p className="text-sm text-teacher-inkLight">
                   Showing {((pagination.page - 1) * pagination.limit) + 1} to{' '}
                   {Math.min(pagination.page * pagination.limit, pagination.total)} of{' '}
-                  {pagination.total} downloads
+                  {pagination.total} exports
                 </p>
 
                 <div className="flex items-center gap-2">
@@ -440,11 +504,11 @@ const DownloadsPage = () => {
               </div>
 
               <h3 className="text-lg font-semibold text-center text-teacher-ink mb-2">
-                Delete Download?
+                Delete Export?
               </h3>
 
               <p className="text-center text-teacher-inkLight mb-6">
-                This will permanently delete "{deleteModal.download?.contentTitle}" from your downloads.
+                This will permanently delete "{deleteModal.download?.contentTitle}" from your exports.
                 This action cannot be undone.
               </p>
 

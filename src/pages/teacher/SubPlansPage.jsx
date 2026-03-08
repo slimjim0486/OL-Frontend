@@ -7,6 +7,7 @@ import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import TeacherCreditLimitModal from '../../components/teacher/TeacherCreditLimitModal';
 import { useTeacherCreditLimit } from '../../hooks/useTeacherCreditLimit';
+import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { extractText, validateFile, getFileTypeCategory, formatFileSize } from '../../utils/fileProcessors';
 import {
   ClipboardList,
@@ -817,6 +818,7 @@ const SubPlansPage = () => {
   const { teacher, quota, refreshQuota } = useTeacherAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const { buildPath } = useLocalizedPath();
   const agentPrefillAppliedRef = useRef(false);
 
   // Credit limit modal hook
@@ -1086,7 +1088,7 @@ const SubPlansPage = () => {
         clearUploadedFile();
         const newPlan = result.data || result.subPlan || result;
         if (newPlan?.id) {
-          navigate(`/teacher/sub-plans/${newPlan.id}`);
+          navigate(buildPath(`/teacher/sub-plans/${newPlan.id}`));
         }
       }
     } catch (err) {
@@ -1123,7 +1125,7 @@ const SubPlansPage = () => {
   };
 
   const handleViewPlan = (plan) => {
-    navigate(`/teacher/sub-plans/${plan.id}`);
+    navigate(buildPath(`/teacher/sub-plans/${plan.id}`));
   };
 
   const handleDuplicate = async (planId) => {

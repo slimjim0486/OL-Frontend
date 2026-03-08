@@ -115,21 +115,19 @@ const OnboardingFlow = ({ onComplete }) => {
 
       // Auto-redirect after celebration
       setTimeout(() => {
-        if (intent === 'plan_week') {
-          // Go to chat with a week-planning message
+        if (intent === 'start_creating') {
           const message = currentTopic
-            ? `Help me plan my week. I'm teaching ${currentTopic} this week.`
-            : 'Help me plan my week.';
+            ? `I'm teaching ${currentTopic}. Create the most useful classroom-ready resource to start with.`
+            : 'Create the most useful classroom-ready resource for my class to start with.';
           navigate(buildPath('/teacher/agent/chat'), {
             replace: true,
             state: { initialMessage: message },
           });
         } else {
-          // "chat" intent — go straight to chat
           if (currentTopic) {
             navigate(buildPath('/teacher/agent/chat'), {
               replace: true,
-              state: { initialMessage: `I'm teaching ${currentTopic} this week. What should I focus on?` },
+              state: { initialMessage: `I'm teaching ${currentTopic}. Help me decide whether to start with a lesson, quiz, parent email, sub plan, or IEP draft.` },
             });
           } else {
             navigate(buildPath('/teacher/agent/chat'), { replace: true });
@@ -175,7 +173,7 @@ const OnboardingFlow = ({ onComplete }) => {
             You're all set!
           </h2>
           <p className="text-[#3D4F66] text-lg">
-            {"Let's start planning, " + firstName + '!'}
+            {"Let's start creating, " + firstName + '!'}
           </p>
         </motion.div>
       </div>
@@ -398,7 +396,7 @@ const OnboardingFlow = ({ onComplete }) => {
                     Nice to meet you, {firstName}!
                   </h2>
                   <p className="text-[#3D4F66]">
-                    What are you teaching this week? Let me create something for you.
+                    What are you teaching right now? I'll turn it into classroom-ready material.
                   </p>
                 </div>
 
@@ -415,20 +413,20 @@ const OnboardingFlow = ({ onComplete }) => {
                   />
                 </div>
 
-                {/* Primary CTA — Plan My Week */}
+                {/* Primary CTA — Start creating */}
                 <button
                   type="button"
-                  onClick={() => completeSetup('plan_week')}
+                  onClick={() => completeSetup('start_creating')}
                   disabled={isSubmitting}
                   className="w-full py-3.5 rounded-2xl text-base font-bold transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed bg-gradient-to-r from-[#D4A853] to-[#E8C97A] text-[#1E2A3A] border-2 border-[#B8923F] hover:shadow-lg hover:shadow-[#D4A853]/20 active:translate-y-[1px]"
                   style={{ boxShadow: '0 4px 0 #B8923F' }}
                 >
-                  {isSubmitting && pendingIntent === 'plan_week' ? (
+                  {isSubmitting && pendingIntent === 'start_creating' ? (
                     <Loader2 className="w-5 h-5 animate-spin" />
                   ) : (
                     <CalendarDays className="w-5 h-5" />
                   )}
-                  Plan my week with Ollie
+                  Start with Ollie
                 </button>
 
                 {/* Divider */}
@@ -450,7 +448,7 @@ const OnboardingFlow = ({ onComplete }) => {
                   ) : (
                     <MessageSquare className="w-4 h-4" />
                   )}
-                  Take me to chat — I'll explore from there
+                  Open a blank chat
                 </button>
 
                 {/* Error */}

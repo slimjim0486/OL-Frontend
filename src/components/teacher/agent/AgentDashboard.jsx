@@ -10,7 +10,6 @@ import {
   ClipboardList,
   MessageSquare,
   ArrowRight,
-  Calendar,
   BarChart3,
   Mail,
   Clock,
@@ -18,6 +17,7 @@ import {
   Lightbulb,
   CalendarCheck,
   Rocket,
+  Target,
   TrendingUp,
   ChevronRight,
   Send,
@@ -113,9 +113,9 @@ const DashboardChatInput = ({ onSend }) => {
   const QUICK_PROMPTS = [
     { key: 'lesson', label: 'Create a lesson', icon: BookOpen, template: 'Create a lesson about ' },
     { key: 'quiz', label: 'Make a quiz', icon: ClipboardCheck, template: 'Generate a quiz on ' },
-    { key: 'week', label: 'Plan my week', icon: Calendar, template: 'Help me plan this week' },
-    { key: 'flashcards', label: 'Flashcards', icon: Layers, template: 'Make flashcards for ' },
+    { key: 'parentEmail', label: 'Parent email', icon: Mail, template: 'Draft a parent email about ' },
     { key: 'subPlan', label: 'Sub plan', icon: ClipboardList, template: 'Create a sub plan for ' },
+    { key: 'iep', label: 'IEP draft', icon: Target, template: 'Draft an IEP goal for ' },
   ];
 
   const handleSubmit = () => {
@@ -161,7 +161,7 @@ const DashboardChatInput = ({ onSend }) => {
             onKeyDown={handleKeyDown}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
-            placeholder={t('agent.chat.placeholder', 'Ask Ollie anything — lessons, quizzes, planning help...')}
+            placeholder={t('agent.chat.agentPlaceholder', 'Ask Ollie for a lesson, quiz, parent email, sub plan, or IEP draft...')}
             className="flex-1 text-sm sm:text-base text-teacher-ink placeholder:text-teacher-inkLight/50 bg-transparent outline-none font-sans"
           />
           <motion.button
@@ -275,11 +275,12 @@ const ActivityItem = ({ icon: Icon, title, subtitle, time, to, accentColor = 'te
 };
 
 /** Tool Link — compact grid item */
-const ToolLink = ({ icon: Icon, label, to, accent, badge }) => {
+const ToolLink = ({ icon: Icon, label, to, accent, badge, state }) => {
   const { buildPath } = useLocalizedPath();
   return (
     <Link
       to={buildPath(to)}
+      state={state}
       className="group flex items-center gap-3 p-3 rounded-xl bg-white/60 border border-teacher-ink/5 hover:bg-white hover:border-teacher-ink/10 hover:shadow-teacher-sm transition-all duration-200"
     >
       <div className={`w-8 h-8 rounded-lg bg-${accent}/10 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform`}>
@@ -331,35 +332,45 @@ const AgentDashboard = ({ teacher }) => {
   const [recentContent, setRecentContent] = useState([]);
   const [standardsOverview, setStandardsOverview] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const firstName = teacher?.firstName || teacher?.name?.split(' ')[0] || 'there';
 
   // Load all dashboard data
-  useEffect(() => {
-    const load = async () => {
-      setIsLoading(true);
-      try {
-        const results = await Promise.allSettled([
-          agentAPI.getSuggestions(),
-          agentAPI.getSessions({ limit: 5 }),
-          teacherAPI.getContentStats(),
-          teacherAPI.getRecentContent(4),
-          agentAPI.getStandardsOverview(),
-        ]);
+  const loadDashboardData = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError('');
 
-        if (results[0].status === 'fulfilled') setSuggestions(results[0].value?.suggestions || []);
-        if (results[1].status === 'fulfilled') setRecentSessions(results[1].value?.sessions || []);
-        if (results[2].status === 'fulfilled' && results[2].value?.success) setContentStats(results[2].value.data);
-        if (results[3].status === 'fulfilled' && results[3].value?.success) setRecentContent(results[3].value.data || []);
-        if (results[4].status === 'fulfilled') setStandardsOverview(results[4].value || null);
-      } catch {
-        // fail silently
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    load();
+    const results = await Promise.allSettled([
+      agentAPI.getSuggestions(),
+      agentAPI.getSessions({ limit: 5 }),
+      teacherAPI.getContentStats(),
+      teacherAPI.getRecentContent(4),
+      agentAPI.getStandardsOverview(),
+    ]);
+
+    if (results[0].status === 'fulfilled') setSuggestions(results[0].value?.suggestions || []);
+    if (results[1].status === 'fulfilled') setRecentSessions(results[1].value?.sessions || []);
+    if (results[2].status === 'fulfilled' && results[2].value?.success) setContentStats(results[2].value.data);
+    if (results[3].status === 'fulfilled' && results[3].value?.success) setRecentContent(results[3].value.data || []);
+    if (results[4].status === 'fulfilled') setStandardsOverview(results[4].value || null);
+
+    const hasAnySuccess = results.some((result, index) => {
+      if (result.status !== 'fulfilled') return false;
+      if (index === 2 || index === 3) return Boolean(result.value?.success);
+      return true;
+    });
+
+    if (!hasAnySuccess) {
+      setLoadError('Could not load your dashboard right now. You can still start a new chat.');
+    }
+
+    setIsLoading(false);
   }, []);
+
+  useEffect(() => {
+    loadDashboardData();
+  }, [loadDashboardData]);
 
   const handleChatSend = useCallback((text) => {
     navigate(buildPath('/teacher/agent/chat'), { state: { initialMessage: text } });
@@ -423,10 +434,34 @@ const AgentDashboard = ({ teacher }) => {
     {
       title: 'Ollie can help with',
       tools: [
-        { icon: BookOpen, label: 'Lessons, quizzes, flashcards', to: '/teacher/agent/chat', accent: 'teacher-chalk' },
-        { icon: ClipboardList, label: 'Sub plans & IEP goals', to: '/teacher/agent/chat', accent: 'teacher-sage' },
-        { icon: Mail, label: 'Parent emails & report comments', to: '/teacher/agent/chat', accent: 'teacher-terracotta' },
-        { icon: Calendar, label: 'Weekly planning help', to: '/teacher/agent/chat', accent: 'teacher-plum' },
+        {
+          icon: BookOpen,
+          label: 'Lessons & activities',
+          to: '/teacher/agent/chat',
+          accent: 'teacher-chalk',
+          state: { initialMessage: 'Create a lesson for my class with objectives, activities, and differentiation.' },
+        },
+        {
+          icon: ClipboardCheck,
+          label: 'Quizzes & checks',
+          to: '/teacher/agent/chat',
+          accent: 'teacher-gold',
+          state: { initialMessage: 'Generate a quiz for my class with an answer key and a mix of difficulty levels.' },
+        },
+        {
+          icon: Mail,
+          label: 'Parent emails',
+          to: '/teacher/agent/chat',
+          accent: 'teacher-terracotta',
+          state: { initialMessage: 'Draft a parent email for my class in a clear, professional tone.' },
+        },
+        {
+          icon: ClipboardList,
+          label: 'Sub plans & IEP drafts',
+          to: '/teacher/agent/chat',
+          accent: 'teacher-sage',
+          state: { initialMessage: 'Create a sub plan or IEP draft for my class with clear instructions and supports.' },
+        },
       ],
     },
     {
@@ -509,6 +544,21 @@ const AgentDashboard = ({ teacher }) => {
         </div>
       </motion.div>
 
+      {loadError && (
+        <motion.div variants={fadeScale} className="rounded-2xl border border-amber-200 bg-amber-50/90 p-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-amber-900">{loadError}</p>
+            <button
+              type="button"
+              onClick={loadDashboardData}
+              className="inline-flex items-center justify-center rounded-xl border border-amber-200 bg-white px-3 py-2 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100"
+            >
+              Retry
+            </button>
+          </div>
+        </motion.div>
+      )}
+
       {/* ── Chat Input ── */}
       <DashboardChatInput onSend={handleChatSend} />
 
@@ -541,7 +591,7 @@ const AgentDashboard = ({ teacher }) => {
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {group.tools.map((tool) => (
-                      <ToolLink key={tool.to} {...tool} />
+                      <ToolLink key={`${group.title}-${tool.label}`} {...tool} />
                     ))}
                   </div>
                 </div>

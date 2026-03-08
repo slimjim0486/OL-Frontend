@@ -240,54 +240,55 @@ const ContentListPage = () => {
 
   // Dynamic page title and create URL based on content type filter
   const getPageInfo = () => {
+    const agentChatUrl = buildPath('/teacher/agent/chat');
     switch (filters.contentType) {
       case 'LESSON':
         return {
           title: t('content.pages.lessons.title'),
           subtitle: t('content.pages.lessons.subtitle'),
-          createUrl: buildPath('/teacher/content/create'),
+          createUrl: agentChatUrl,
           createLabel: t('content.pages.lessons.createLabel'),
         };
       case 'QUIZ':
         return {
           title: t('content.pages.quizzes.title'),
           subtitle: t('content.pages.quizzes.subtitle'),
-          createUrl: buildPath('/teacher/quiz'),
+          createUrl: agentChatUrl,
           createLabel: t('content.pages.quizzes.createLabel'),
         };
       case 'FLASHCARD_DECK':
         return {
           title: t('content.pages.flashcards.title'),
           subtitle: t('content.pages.flashcards.subtitle'),
-          createUrl: buildPath('/teacher/flashcards'),
+          createUrl: agentChatUrl,
           createLabel: t('content.pages.flashcards.createLabel'),
         };
       case 'STUDY_GUIDE':
         return {
           title: t('content.pages.studyGuides.title'),
           subtitle: t('content.pages.studyGuides.subtitle'),
-          createUrl: buildPath('/teacher/content/create'),
+          createUrl: agentChatUrl,
           createLabel: t('content.pages.studyGuides.createLabel'),
         };
       case 'IEP_GOALS':
         return {
           title: 'IEP Goals',
           subtitle: 'AI-generated SMART goals and accommodations',
-          createUrl: buildPath('/teacher/iep-goals'),
+          createUrl: agentChatUrl,
           createLabel: 'Create IEP Goals',
         };
       case 'SUB_PLAN':
         return {
           title: 'Substitute Plans',
           subtitle: 'Detailed plans for substitute teachers',
-          createUrl: buildPath('/teacher/sub-plans'),
+          createUrl: agentChatUrl,
           createLabel: 'Create Sub Plan',
         };
       default:
         return {
           title: t('content.title'),
           subtitle: t('content.subtitle'),
-          createUrl: buildPath('/teacher/content/create'),
+          createUrl: agentChatUrl,
           createLabel: t('content.createContent'),
         };
     }

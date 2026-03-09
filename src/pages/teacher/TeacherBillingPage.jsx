@@ -158,7 +158,7 @@ const TeacherBillingPage = () => {
   return (
     <TeacherLayout
       title="Plans & Billing"
-      subtitle="Start free. Keep generating and previewing without limits, then upgrade when unlimited exports become part of your weekly workflow."
+      subtitle="Start free. Keep generating and previewing without limits, then upgrade when unlimited exports become part of your daily workflow."
     >
       <Helmet>
         <title>Teacher Pricing | Orbit Learn</title>
@@ -230,7 +230,7 @@ const TeacherBillingPage = () => {
             <ul className="space-y-2">
               {[
                 'Unlimited generation and in-app previews',
-                'Weekly Prep, differentiation, and classroom memory',
+                'Classroom memory, differentiated outputs, and fast first drafts',
                 'All 13+ teacher content types + save to library',
               ].map((item) => (
                 <li key={item} className="flex items-center gap-2">
@@ -249,7 +249,7 @@ const TeacherBillingPage = () => {
             </div>
             <div>
               <h3 className="text-lg font-bold text-teacher-ink">Teacher Unlimited</h3>
-              <p className="text-sm text-teacher-inkLight">Best for teachers exporting every week</p>
+              <p className="text-sm text-teacher-inkLight">Best for teachers exporting regularly</p>
             </div>
           </div>
 
@@ -284,7 +284,7 @@ const TeacherBillingPage = () => {
                 {[
                   'Unlimited exports across all formats',
                   'PDF, PowerPoint, and Google Drive exports',
-                  'Keep weekly prep moving without export limits',
+                  'Keep lessons, quizzes, emails, and exports moving without limits',
                   'All answer keys + export-ready materials',
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-2">

@@ -77,7 +77,7 @@ const FAQ_ITEMS = [
       },
       {
         q: 'When should I choose Teacher Unlimited?',
-        a: 'If you regularly export more than 3 items per month, Teacher Unlimited is the better value and removes export limits across your weekly workflow.',
+        a: 'If you regularly export more than 3 items per month, Teacher Unlimited is the better value and removes export limits across your day-to-day workflow.',
       },
       {
         q: 'How do I upgrade or manage my plan?',

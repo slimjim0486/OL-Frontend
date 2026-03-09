@@ -178,7 +178,7 @@ const TeacherUsagePage = () => {
   if (isDownloadPricing) {
     return (
       <TeacherLayout
-        title="Plans & Downloads"
+        title="Plans & Exports"
         subtitle="Create and preview for free. Includes 3 free exports per month, then upgrade for unlimited."
       >
         <div className="teacher-card p-6 mb-8">
@@ -212,7 +212,7 @@ const TeacherUsagePage = () => {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-teacher-ink/20 text-teacher-ink font-semibold hover:bg-teacher-paper transition"
             >
               <FileText className="w-4 h-4" />
-              View Downloads
+              View Exports
             </Link>
           </div>
         </div>
@@ -251,7 +251,7 @@ const TeacherUsagePage = () => {
               </div>
               <div>
                 <h4 className="font-semibold text-teacher-ink">Teacher Unlimited</h4>
-                <p className="text-xs text-teacher-inkLight">Unlimited exports across your weekly workflow</p>
+                <p className="text-xs text-teacher-inkLight">Unlimited exports across your daily workflow</p>
               </div>
             </div>
             <div className="text-2xl font-bold text-teacher-ink">$95.99/yr</div>

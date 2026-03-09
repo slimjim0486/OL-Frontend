@@ -1276,7 +1276,7 @@ export default function QuizViewPage() {
           ) : (
             <Download className="w-4 h-4" />
           )}
-          <span className="hidden sm:inline">Export</span>
+          <span className="hidden sm:inline">Export & share</span>
         </button>
 
         <AnimatePresence>
@@ -1303,14 +1303,14 @@ export default function QuizViewPage() {
                     )}
                   </div>
                   <div>
-                    <div className="font-medium text-teacher-ink text-sm">Download PDF</div>
-                    <div className="text-xs text-teacher-inkLight">Print & share with students</div>
+                    <div className="font-medium text-teacher-ink text-sm">Export PDF</div>
+                    <div className="text-xs text-teacher-inkLight">Print, email, or share with students</div>
                   </div>
                 </button>
               </div>
               <div className="px-3 py-2 bg-teacher-paper/50 border-t border-teacher-ink/5">
                 <p className="text-xs text-teacher-inkLight">
-                  Export all {totalQuestions} questions with answer key
+                  Save all {totalQuestions} questions with the answer key to Exports
                 </p>
               </div>
             </motion.div>

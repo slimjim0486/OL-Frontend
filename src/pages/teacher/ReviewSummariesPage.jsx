@@ -257,7 +257,7 @@ const ReviewDetailView = ({ review, onDelete, onDownload, downloading }) => {
             title="Download year-end handover package"
           >
             {downloading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
-            Download PDF
+            Export PDF
           </button>
         )}
         <button

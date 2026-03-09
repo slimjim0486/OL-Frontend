@@ -81,6 +81,8 @@ const DIFFICULTY_LEVELS = [
   { value: 'mixed', label: 'Mixed', description: 'Variety of difficulty levels' },
 ];
 
+const MIN_QUIZ_INPUT_LENGTH = 5;
+
 function buildQuizAgentPrefill(state) {
   const prefillPayload =
     state?.quizPrefill && typeof state.quizPrefill === 'object' ? state.quizPrefill : null;
@@ -151,8 +153,6 @@ const GenerateQuizPage = () => {
 
   // Save state
   const [saving, setSaving] = useState(false);
-  const [savedContentId, setSavedContentId] = useState(null);
-
   // Load existing lessons on mount
   useEffect(() => {
     loadExistingLessons();
@@ -382,8 +382,10 @@ const GenerateQuizPage = () => {
 
   // Generate quiz
   const handleGenerateQuiz = async () => {
-    if (!content || content.length < 50) {
-      setError('Please provide at least 50 characters of content to generate a quiz from.');
+    const normalizedContent = content.trim();
+
+    if (!normalizedContent || normalizedContent.length < MIN_QUIZ_INPUT_LENGTH) {
+      setError('Please enter a topic or source text before generating a quiz.');
       return;
     }
 
@@ -405,34 +407,20 @@ const GenerateQuizPage = () => {
     setGeneratedQuiz(null);
 
     try {
-      // Create a temporary content item to generate quiz from
-      const createResult = await teacherAPI.createContent({
-        title: quizConfig.title || 'Quiz Source Content',
-        description: 'Content for quiz generation',
-        contentType: 'LESSON',
-        lessonContent: { rawContent: content },
-        gradeLevel: quizConfig.gradeLevel || undefined,
-      });
-
-      if (!createResult.success) {
-        throw new Error('Failed to create content for quiz generation');
-      }
-
-      const contentId = createResult.data.id;
-
-      // Generate quiz
-      const quizResult = await teacherAPI.generateQuiz(contentId, {
-        content: content,
+      const quizRequest = {
+        content: normalizedContent,
         title: quizConfig.title || 'Generated Quiz',
         questionCount: quizConfig.questionCount,
         questionTypes: quizConfig.questionTypes,
         difficulty: quizConfig.difficulty,
         gradeLevel: quizConfig.gradeLevel || undefined,
-      }, true);
+      };
+      const quizResult = selectedLesson?.id
+        ? await teacherAPI.generateQuiz(selectedLesson.id, quizRequest, false)
+        : await teacherAPI.generateQuizPreview(quizRequest);
 
       if (quizResult.success) {
         setGeneratedQuiz(quizResult.data);
-        setSavedContentId(contentId);
         refreshQuota?.();
       } else {
         throw new Error(quizResult.error || 'Quiz generation failed');
@@ -571,13 +559,13 @@ const GenerateQuizPage = () => {
                     ref={textareaRef}
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
-                    placeholder="Paste your lesson content, notes, or any text you want to create a quiz from..."
+                    placeholder="Enter a topic, standard, lesson summary, or paste source text for the quiz..."
                     className="w-full h-48 px-4 py-3 border border-teacher-ink/10 rounded-xl text-sm resize-none focus:outline-none focus:border-teacher-gold focus:ring-2 focus:ring-teacher-gold/10 transition-all"
                   />
                   <div className="flex justify-between items-center mt-2 text-xs text-teacher-inkLight">
                     <span>{content.length} characters</span>
-                    <span className={content.length >= 50 ? 'text-teacher-sage' : 'text-teacher-coral'}>
-                      {content.length >= 50 ? 'Ready to generate' : 'Minimum 50 characters'}
+                    <span className={content.trim().length >= MIN_QUIZ_INPUT_LENGTH ? 'text-teacher-sage' : 'text-teacher-coral'}>
+                      {content.trim().length >= MIN_QUIZ_INPUT_LENGTH ? 'Ready to generate' : 'Add a topic or short source text'}
                     </span>
                   </div>
                 </div>

@@ -106,7 +106,6 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
           section: 'Ollie',
           items: [
             { icon: Bot, label: t('nav.assistant', 'Ollie Chat'), path: buildPath('/teacher/agent/chat') },
-            { icon: Calendar, label: t('nav.weeklyPrep', 'Weekly Prep'), path: buildPath('/teacher/weekly-prep') },
           ],
         },
         {
@@ -114,6 +113,16 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
           items: [
             { icon: BookOpen, label: t('nav.content', 'My Content'), path: buildPath('/teacher/content') },
             { icon: BarChart3, label: t('nav.standards', 'Standards'), path: buildPath('/teacher/agent/standards') },
+          ],
+        },
+        {
+          section: t('sidebar.sections.tools', 'Tools'),
+          items: [
+            { icon: ClipboardCheck, label: t('nav.quizGenerator', 'Quiz Generator'), path: buildPath('/teacher/quiz') },
+            { icon: Mail, label: t('nav.communications', 'Communications'), path: buildPath('/teacher/communications') },
+            { icon: ClipboardList, label: t('nav.subPlans', 'Sub Plans'), path: buildPath('/teacher/sub-plans') },
+            { icon: Target, label: t('nav.iepGoals', 'IEP Goals'), path: buildPath('/teacher/iep-goals') },
+            { icon: Calendar, label: t('nav.weeklyPrep', 'Weekly Prep'), path: buildPath('/teacher/weekly-prep') },
           ],
         },
         {

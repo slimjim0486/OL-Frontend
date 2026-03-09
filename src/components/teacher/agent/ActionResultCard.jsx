@@ -159,7 +159,7 @@ const ActionResultCard = ({ actionResult, onSendMessage, onApprove, onEdit, onRe
                       return;
                     }
                     if (opt.takeToCalendar) {
-                      onSendMessage?.('Help me plan this week in chat.');
+                      onSendMessage?.('Help me turn this into the next classroom-ready resource in chat.');
                     }
                   }}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-gray-800 border border-gray-200 text-sm font-semibold hover:bg-gray-50 transition-colors"

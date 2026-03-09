@@ -144,6 +144,8 @@ const DownloadsPage = () => {
           total: response.data?.pagination?.total || 0,
           totalPages: response.data?.pagination?.totalPages || 0,
         }));
+      } else {
+        setError(response.error || 'Failed to load downloads');
       }
     } catch (err) {
       setError(err.message || 'Failed to load downloads');

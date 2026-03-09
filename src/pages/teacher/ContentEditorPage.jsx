@@ -1465,7 +1465,7 @@ export default function ContentEditorPage() {
         setContent(response.data);
         showSuccessNotice(
           isWeeklyPrepLinkedLesson
-            ? 'Lesson approved and synced to Weekly Prep!'
+            ? 'Lesson approved and synced to your planning workspace.'
             : 'Content published successfully!',
           { duration: 3000 }
         );
@@ -3353,7 +3353,7 @@ export default function ContentEditorPage() {
                 </div>
               </div>
               <ul style={{ listStyle: 'none', padding: 0, margin: '12px 0 16px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                {['Unlimited exports across all formats', 'PDF, PowerPoint, Google Slides', 'Keep weekly prep and exports flowing'].map((item) => (
+                {['Unlimited exports across all formats', 'PDF, PowerPoint, Google Slides', 'Keep classroom-ready drafting and exports flowing'].map((item) => (
                   <li key={item} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: colors.ink }}>
                     <Check style={{ width: '14px', height: '14px', color: colors.sage, flexShrink: 0 }} />
                     <span>{item}</span>

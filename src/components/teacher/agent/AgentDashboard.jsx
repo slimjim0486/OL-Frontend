@@ -360,9 +360,16 @@ const AgentDashboard = ({ teacher }) => {
       if (index === 2 || index === 3) return Boolean(result.value?.success);
       return true;
     });
+    const hasAnyFailure = results.some((result, index) => {
+      if (result.status !== 'fulfilled') return true;
+      if (index === 2 || index === 3) return !result.value?.success;
+      return false;
+    });
 
     if (!hasAnySuccess) {
       setLoadError('Could not load your dashboard right now. You can still start a new chat.');
+    } else if (hasAnyFailure) {
+      setLoadError('Some dashboard sections did not load. You can keep working or retry.');
     }
 
     setIsLoading(false);

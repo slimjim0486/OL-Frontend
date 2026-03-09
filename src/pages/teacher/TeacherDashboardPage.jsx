@@ -5,7 +5,7 @@
  * Uses the new bento grid layout by default with option to switch to classic view.
  */
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -62,24 +62,32 @@ const TeacherDashboardPage = () => {
   const [useBentoDashboard, setUseBentoDashboard] = useState(getInitialDashboardStyle);
   // Check if teacher has completed agent onboarding
   const [showAgentDashboard, setShowAgentDashboard] = useState(false);
-  useEffect(() => {
+  const [agentBootstrapError, setAgentBootstrapError] = useState('');
+
+  const checkAgentStatus = useCallback(async () => {
     if (!TEACHER_AGENT_ENABLED) {
       setShowAgentDashboard(false);
+      setAgentBootstrapError('');
       return;
     }
 
-    const checkAgent = async () => {
-      try {
-        const res = await agentAPI.getAgent();
-        if (res.agent?.onboardingComplete) {
-          setShowAgentDashboard(true);
-        }
-      } catch {
-        // Agent not set up — use classic dashboard
+    try {
+      setAgentBootstrapError('');
+      const res = await agentAPI.getAgent();
+      setShowAgentDashboard(Boolean(res.agent?.onboardingComplete));
+    } catch (err) {
+      setShowAgentDashboard(false);
+      if (err?.status === 404) {
+        setAgentBootstrapError('');
+        return;
       }
-    };
-    checkAgent();
+      setAgentBootstrapError('Could not load Ollie right now. You can keep working below or retry.');
+    }
   }, []);
+
+  useEffect(() => {
+    checkAgentStatus();
+  }, [checkAgentStatus]);
 
   // Toggle dashboard style (for future use with a toggle button)
   const toggleDashboardStyle = () => {
@@ -106,6 +114,20 @@ const TeacherDashboardPage = () => {
   if (useBentoDashboard) {
     return (
       <TeacherLayoutBento>
+        {agentBootstrapError && (
+          <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-amber-900">{agentBootstrapError}</p>
+              <button
+                type="button"
+                onClick={checkAgentStatus}
+                className="inline-flex items-center justify-center rounded-xl border border-amber-200 bg-white px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-100 transition-colors"
+              >
+                Retry Ollie
+              </button>
+            </div>
+          </div>
+        )}
         <BentoDashboard />
 
         {/* Floating Action Button for Mobile */}
@@ -124,7 +146,12 @@ const TeacherDashboardPage = () => {
   }
 
   // Render Classic Dashboard (fallback)
-  return <ClassicDashboard />;
+  return (
+    <ClassicDashboard
+      agentBootstrapError={agentBootstrapError}
+      onRetryAgentBootstrap={checkAgentStatus}
+    />
+  );
 };
 
 /**
@@ -133,7 +160,7 @@ const TeacherDashboardPage = () => {
  * The original sidebar-based dashboard layout.
  * Kept for users who prefer the classic view.
  */
-const ClassicDashboard = () => {
+const ClassicDashboard = ({ agentBootstrapError = '', onRetryAgentBootstrap }) => {
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
@@ -151,6 +178,7 @@ const ClassicDashboard = () => {
   const [templates, setTemplates] = useState([]);
   const [starterTemplates, setStarterTemplates] = useState([]);
   const [loadingStats, setLoadingStats] = useState(true);
+  const [dashboardLoadError, setDashboardLoadError] = useState('');
   const [resendingEmail, setResendingEmail] = useState(false);
   const [emailResent, setEmailResent] = useState(false);
   const [dismissedBanner, setDismissedBanner] = useState(false);
@@ -205,6 +233,7 @@ const ClassicDashboard = () => {
   const fetchDashboardData = async () => {
     try {
       setLoadingStats(true);
+      setDashboardLoadError('');
       const [statsRes, recentRes, templatesRes, startersRes] = await Promise.all([
         teacherAPI.getContentStats().catch(() => ({ success: false })),
         teacherAPI.getRecentContent(5).catch(() => ({ success: false })),
@@ -224,8 +253,17 @@ const ClassicDashboard = () => {
       if (startersRes.success) {
         setStarterTemplates(startersRes.data || []);
       }
+
+      const results = [statsRes, recentRes, templatesRes, startersRes];
+      const successCount = results.filter((result) => result.success).length;
+      if (successCount === 0) {
+        setDashboardLoadError('Could not load your dashboard right now. You can keep working or retry.');
+      } else if (successCount < results.length) {
+        setDashboardLoadError('Some dashboard sections did not load. You can keep working or retry.');
+      }
     } catch (err) {
       console.error('Failed to load dashboard data:', err);
+      setDashboardLoadError('Could not load your dashboard right now. You can keep working or retry.');
     } finally {
       setLoadingStats(false);
     }
@@ -257,6 +295,34 @@ const ClassicDashboard = () => {
         </Link>
       }
     >
+      {agentBootstrapError && (
+        <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-amber-900">{agentBootstrapError}</p>
+            <button
+              type="button"
+              onClick={onRetryAgentBootstrap}
+              className="inline-flex items-center justify-center rounded-xl border border-amber-200 bg-white px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-100 transition-colors"
+            >
+              Retry Ollie
+            </button>
+          </div>
+        </div>
+      )}
+      {dashboardLoadError && (
+        <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-amber-900">{dashboardLoadError}</p>
+            <button
+              type="button"
+              onClick={fetchDashboardData}
+              className="inline-flex items-center justify-center rounded-xl border border-amber-200 bg-white px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-100 transition-colors"
+            >
+              Retry dashboard
+            </button>
+          </div>
+        </div>
+      )}
       <ClassicDashboardContent
         contentStats={contentStats}
         recentContent={recentContent}

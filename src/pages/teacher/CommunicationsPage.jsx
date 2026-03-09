@@ -77,6 +77,11 @@ const REPORT_COMMENT_STARTERS = [
   },
 ];
 
+function getStructuredReportComments(communication) {
+  const comments = communication?.parameters?.comments;
+  return Array.isArray(comments) ? comments : [];
+}
+
 const PERFORMANCE_LEVELS = [
   { value: 'exceeding', label: 'Exceeding Expectations' },
   { value: 'meeting', label: 'Meeting Expectations' },
@@ -519,9 +524,28 @@ const CommunicationsPage = () => {
                     className="overflow-hidden"
                   >
                     <div className="px-4 pb-4 border-t border-gray-100 pt-3">
-                      <div className="prose prose-sm max-w-none text-gray-700 whitespace-pre-wrap mb-4">
-                        {comm.content}
-                      </div>
+                      {comm.type === 'REPORT_CARD_COMMENT' && getStructuredReportComments(comm).length > 0 ? (
+                        <div className="mb-4 space-y-3">
+                          {getStructuredReportComments(comm).map((comment, index) => (
+                            <div key={`${comm.id}-comment-${index}`} className="rounded-xl border border-gray-200 bg-gray-50/80 p-3">
+                              <p className="text-sm font-medium text-gray-800 mb-2">
+                                Comment {index + 1}
+                              </p>
+                              <p className="text-sm text-gray-700 whitespace-pre-wrap">
+                                {comment.comment}
+                              </p>
+                              <div className="mt-3 flex flex-col gap-2 text-xs text-gray-600 sm:flex-row sm:gap-4">
+                                <span><strong>Strength:</strong> {comment.strengthArea || 'Not specified'}</span>
+                                <span><strong>Growth:</strong> {comment.growthArea || 'Not specified'}</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="prose prose-sm max-w-none text-gray-700 whitespace-pre-wrap mb-4">
+                          {comm.content}
+                        </div>
+                      )}
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleCopy(comm.id, comm.content)}

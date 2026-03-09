@@ -1110,6 +1110,16 @@ export const teacherAPI = {
   },
 
   /**
+   * Generate a quiz directly from topic or source text
+   */
+  generateQuizPreview: async (data) => {
+    return teacherRequest('/content/generate/quiz', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+
+  /**
    * Generate a quiz from content
    */
   generateQuiz: async (contentId, data, save = false) => {

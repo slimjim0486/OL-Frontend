@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
+import { getTeacherContentDetailPath } from '../../utils/teacherContentRouting';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import {
   BookOpen,
@@ -534,15 +535,10 @@ const ContentListPage = () => {
             const statusConfig = STATUS_BADGES[item.status] || STATUS_BADGES.DRAFT;
             const Icon = typeConfig.icon;
             // Route to dedicated view pages per content type
-            const viewPath = item.contentType === 'FLASHCARD_DECK'
-              ? buildPath(`/teacher/flashcards/${item.id}`)
-              : item.contentType === 'QUIZ'
-                ? buildPath(`/teacher/quiz/${item.id}`)
-                : item.contentType === 'IEP_GOALS'
-                  ? buildPath(`/teacher/iep-goals?session=${item.id}`)
-                  : item.contentType === 'SUB_PLAN'
-                    ? buildPath(`/teacher/sub-plans?id=${item.id}`)
-                    : buildPath(`/teacher/content/${item.id}`);
+            const viewPath = getTeacherContentDetailPath(buildPath, {
+              id: item.id,
+              contentType: item.contentType,
+            });
 
             return (
               <motion.div

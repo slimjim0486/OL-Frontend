@@ -15,6 +15,7 @@ import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import TeacherAttribution from '../../components/teacher/sharing/TeacherAttribution';
 import RemixAttribution from '../../components/teacher/sharing/RemixAttribution';
 import ContentCard from '../../components/teacher/sharing/ContentCard';
+import { getTeacherContentDetailPath } from '../../utils/teacherContentRouting';
 
 function formatSubject(subject) {
   return subject ? subject.replaceAll('_', ' ') : 'All Subjects';
@@ -127,7 +128,10 @@ export default function SharedContentViewPage() {
       const remixId = response?.id || response?.data?.id;
       if (remixId) {
         setContent((prev) => (prev ? { ...prev, isRemixedByMe: true } : prev));
-        navigate(buildPath(`/teacher/content/${remixId}`));
+        navigate(getTeacherContentDetailPath(buildPath, {
+          id: remixId,
+          contentType: content.contentType,
+        }));
         return;
       }
       throw new Error('Remix created but no ID was returned.');

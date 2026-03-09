@@ -10,6 +10,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
+import { getTeacherContentDetailPath } from '../../utils/teacherContentRouting';
 import {
   BookOpen,
   Bot,
@@ -552,11 +553,10 @@ const ClassicDashboardContent = ({
                 const config = contentTypeConfig[item.contentType] || contentTypeConfig.LESSON;
                 const Icon = config.icon;
                 // Route flashcard decks and quizzes to dedicated view pages
-                const viewPath = item.contentType === 'FLASHCARD_DECK'
-                  ? buildPath(`/teacher/flashcards/${item.id}`)
-                  : item.contentType === 'QUIZ'
-                    ? buildPath(`/teacher/quiz/${item.id}`)
-                    : buildPath(`/teacher/content/${item.id}`);
+                const viewPath = getTeacherContentDetailPath(buildPath, {
+                  id: item.id,
+                  contentType: item.contentType,
+                });
 
                 return (
                   <Link

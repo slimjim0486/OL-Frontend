@@ -6,6 +6,7 @@ import TeacherLayout from '../../components/teacher/TeacherLayout';
 import { useNavigate } from 'react-router-dom';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { TEACHER_AGENT_ENABLED } from '../../constants/featureFlags';
+import { getTeacherContentDetailPath } from '../../utils/teacherContentRouting';
 import {
   Bot,
   Download,
@@ -391,7 +392,10 @@ const DownloadsPage = () => {
 
                               {download.contentId && (
                                 <button
-                                  onClick={() => navigate(buildPath(`/teacher/content/${download.contentId}`))}
+                                  onClick={() => navigate(getTeacherContentDetailPath(buildPath, {
+                                    id: download.contentId,
+                                    contentType: download.contentType,
+                                  }))}
                                   className="flex items-center justify-center gap-2 px-3 py-2.5 text-teacher-ink bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors text-sm font-medium"
                                   title="Open original content"
                                 >
@@ -424,7 +428,10 @@ const DownloadsPage = () => {
 
                           {download.status === 'FAILED' && download.contentId && (
                             <button
-                              onClick={() => navigate(buildPath(`/teacher/content/${download.contentId}`))}
+                              onClick={() => navigate(getTeacherContentDetailPath(buildPath, {
+                                id: download.contentId,
+                                contentType: download.contentType,
+                              }))}
                               className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 text-teacher-ink bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors text-sm font-medium"
                             >
                               <ExternalLink className="w-4 h-4" />

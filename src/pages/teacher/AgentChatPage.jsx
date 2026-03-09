@@ -9,6 +9,7 @@ import SessionSidebar from '../../components/teacher/agent/SessionSidebar';
 import ContentPanel from '../../components/teacher/agent/ContentPanel';
 import ApprovalSuccessModal from '../../components/teacher/agent/ApprovalSuccessModal';
 import LessonReviewModal from '../../components/teacher/agent/LessonReviewModal';
+import { getTeacherContentDetailPath } from '../../utils/teacherContentRouting';
 import { agentAPI } from '../../services/api/agentAPI';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
@@ -520,11 +521,10 @@ const AgentChatPage = () => {
 
   const handleViewApprovedAction = useCallback((actionResult) => {
     const approvedContentId = actionResult?.approvedContentId || null;
-    navigate(
-      approvedContentId
-        ? buildPath(`/teacher/content/${approvedContentId}`)
-        : buildPath('/teacher/content')
-    );
+    navigate(getTeacherContentDetailPath(buildPath, {
+      id: approvedContentId,
+      contentType: actionResult?.type,
+    }));
   }, [navigate, buildPath]);
 
   const handleEditAction = async (actionResult) => {
@@ -823,11 +823,10 @@ const AgentChatPage = () => {
       <ApprovalSuccessModal
         isOpen={approvalModal.open}
         onClose={() => setApprovalModal({ open: false, type: null, title: null, contentId: null })}
-        onNavigateToContent={() => navigate(
-          approvalModal.contentId
-            ? buildPath(`/teacher/content/${approvalModal.contentId}`)
-            : buildPath('/teacher/content')
-        )}
+        onNavigateToContent={() => navigate(getTeacherContentDetailPath(buildPath, {
+          id: approvalModal.contentId,
+          contentType: approvalModal.type,
+        }))}
         contentType={approvalModal.type}
         contentTitle={approvalModal.title}
       />

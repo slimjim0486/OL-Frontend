@@ -12,6 +12,7 @@ import SaveAsTemplateModal from '../../components/teacher/SaveAsTemplateModal';
 import ShareContentModal from '../../components/teacher/sharing/ShareContentModal';
 import RemixAttribution from '../../components/teacher/sharing/RemixAttribution';
 import WeeklyPrepMaterialContent from '../../components/teacher/agent/WeeklyPrepMaterialContent';
+import { getTeacherContentDetailPath } from '../../utils/teacherContentRouting';
 import { trackPurchase, getDownloadPrice } from '../../utils/analytics';
 import './ContentEditorPage.css';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
@@ -1266,6 +1267,19 @@ export default function ContentEditorPage() {
   }, [id]);
 
   useEffect(() => {
+    if (!id || !content?.contentType) return;
+
+    const detailPath = getTeacherContentDetailPath(buildPath, {
+      id,
+      contentType: content.contentType,
+    });
+
+    if (detailPath !== window.location.pathname) {
+      navigate(`${detailPath}${window.location.search}`, { replace: true });
+    }
+  }, [buildPath, content?.contentType, id, navigate]);
+
+  useEffect(() => {
     if (!id) return;
     if (!content) return;
     if (downloadSuccessHandledRef.current) return;
@@ -1482,7 +1496,10 @@ export default function ContentEditorPage() {
       setSaving(true);
       const response = await teacherAPI.duplicateContent(id);
       if (response.success) {
-        navigate(buildPath(`/teacher/content/${response.data.id}`));
+        navigate(getTeacherContentDetailPath(buildPath, {
+          id: response.data.id,
+          contentType: response.data.contentType,
+        }));
       }
     } catch (err) {
       setError(err.message || 'Failed to duplicate content');

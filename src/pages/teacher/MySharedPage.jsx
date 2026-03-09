@@ -16,6 +16,7 @@ import { teacherAPI } from '../../services/api/teacherAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import ContentCard from '../../components/teacher/sharing/ContentCard';
 import RemixAttribution from '../../components/teacher/sharing/RemixAttribution';
+import { getTeacherContentDetailPath } from '../../utils/teacherContentRouting';
 
 const TABS = [
   { key: 'shared', label: 'Shared' },
@@ -165,11 +166,10 @@ export default function MySharedPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {shared.map((item) => {
                 // Route flashcard decks and quizzes to dedicated view pages
-                const detailPath = item.contentType === 'FLASHCARD_DECK'
-                  ? buildPath(`/teacher/flashcards/${item.id}`)
-                  : item.contentType === 'QUIZ'
-                    ? buildPath(`/teacher/quiz/${item.id}`)
-                    : buildPath(`/teacher/content/${item.id}`);
+                const detailPath = getTeacherContentDetailPath(buildPath, {
+                  id: item.id,
+                  contentType: item.contentType,
+                });
                 return (
                   <ContentCard
                     key={item.id}
@@ -199,11 +199,10 @@ export default function MySharedPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {remixes.map((item) => {
                 // Route flashcard decks and quizzes to dedicated view pages
-                const viewPath = item.contentType === 'FLASHCARD_DECK'
-                  ? buildPath(`/teacher/flashcards/${item.id}`)
-                  : item.contentType === 'QUIZ'
-                    ? buildPath(`/teacher/quiz/${item.id}`)
-                    : buildPath(`/teacher/content/${item.id}`);
+                const viewPath = getTeacherContentDetailPath(buildPath, {
+                  id: item.id,
+                  contentType: item.contentType,
+                });
                 return (
                 <div key={item.id} className="teacher-card p-5 border border-teacher-ink/5 flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-3">

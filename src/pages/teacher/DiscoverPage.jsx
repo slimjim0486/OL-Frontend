@@ -21,6 +21,7 @@ import {
   Share2,
 } from 'lucide-react';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
+import { getTeacherContentDetailPath } from '../../utils/teacherContentRouting';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import DiscoverContentCard from '../../components/teacher/sharing/DiscoverContentCard';
@@ -196,7 +197,10 @@ export default function DiscoverPage() {
       const response = await teacherAPI.remixSharedContent(item.id);
       const remixId = response?.id || response?.data?.id;
       if (remixId) {
-        navigate(buildPath(`/teacher/content/${remixId}`));
+        navigate(getTeacherContentDetailPath(buildPath, {
+          id: remixId,
+          contentType: item.contentType,
+        }));
         return;
       }
       throw new Error('Remix created but no ID was returned.');

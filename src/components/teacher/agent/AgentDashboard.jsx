@@ -26,6 +26,7 @@ import {
 import { agentAPI } from '../../../services/api/agentAPI';
 import { teacherAPI } from '../../../services/api/teacherAPI';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
+import { getTeacherContentDetailPath } from '../../../utils/teacherContentRouting';
 
 /* ─────────────────────────────────────────────
    Animation Variants
@@ -653,7 +654,10 @@ const AgentDashboard = ({ teacher }) => {
                       title={item.title || 'Untitled'}
                       subtitle={item.subject}
                       time={formatRelativeTime(item.createdAt || item.updatedAt)}
-                      to={`/teacher/content/${item.id}`}
+                      to={getTeacherContentDetailPath(buildPath, {
+                        id: item.id,
+                        contentType: item.contentType || item.type,
+                      })}
                       accentColor={accent}
                     />
                   );

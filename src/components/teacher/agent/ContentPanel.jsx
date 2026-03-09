@@ -48,9 +48,11 @@ export default function ContentPanel({
   actionResult,
   onApprove,
   onViewApproved,
+  onOpenFullOutput,
   onEdit,
   onRegenerate,
   onSendFollowUp,
+  isOpeningFullOutput = false,
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const [editedContent, setEditedContent] = useState(null);
@@ -105,12 +107,23 @@ export default function ContentPanel({
     if (onViewApproved) onViewApproved(actionResult);
   }, [onViewApproved, actionResult]);
 
+  const handleOpenFullOutput = useCallback(() => {
+    if (onOpenFullOutput) onOpenFullOutput(actionResult);
+  }, [onOpenFullOutput, actionResult]);
+
   const handleRegenerate = useCallback(() => {
     if (onRegenerate) onRegenerate(actionResult);
   }, [onRegenerate, actionResult]);
 
   const title = content?.title || content?.subject || actionResult?.preview || 'Generated Content';
   const isApproved = Boolean(actionResult?.isApproved);
+  const canOpenFullOutput = type === 'lesson' || type === 'quiz' || type === 'flashcards';
+  const hasFullOutputDestination = Boolean(
+    actionResult?.approvedContentId || actionResult?.draftContentId || actionResult?.contentId
+  );
+  const openFullLabel = hasFullOutputDestination
+    ? `Open ${config.label.toLowerCase()}`
+    : `Open full ${config.label.toLowerCase()}`;
 
   return (
     <AnimatePresence>
@@ -241,10 +254,20 @@ export default function ContentPanel({
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center gap-2 sm:gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                  {canOpenFullOutput && (
+                    <button
+                      onClick={handleOpenFullOutput}
+                      disabled={isOpeningFullOutput}
+                      className="flex-1 min-w-[160px] py-3 sm:py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-teacher-chalk hover:bg-teacher-chalkLight disabled:opacity-70 disabled:cursor-not-allowed active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm"
+                    >
+                      {isOpeningFullOutput ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Eye className="w-4 h-4" />}
+                      {isOpeningFullOutput ? 'Opening...' : openFullLabel}
+                    </button>
+                  )}
                   <button
                     onClick={isApproved ? handleViewApproved : handleApprove}
-                    className={`flex-1 py-3 sm:py-2.5 px-4 rounded-xl text-sm font-semibold active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm ${
+                    className={`flex-1 min-w-[140px] py-3 sm:py-2.5 px-4 rounded-xl text-sm font-semibold active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm ${
                       isApproved
                         ? 'text-teacher-chalk bg-white border-2 border-teacher-chalk/20 hover:bg-teacher-chalk/5'
                         : 'text-white bg-teacher-sage hover:bg-teacher-sage/90'
@@ -740,8 +763,21 @@ function SubPlanContent({ content, isEditing, onChange }) {
 function IEPContent({ content, isEditing, onChange }) {
   if (!content) return <EmptyState />;
 
-  const goals = content.goals || [];
-  const accommodations = content.accommodations || [];
+  const goals = Array.isArray(content.goals)
+    ? content.goals
+    : Array.isArray(content.generatedGoals)
+      ? content.generatedGoals
+      : [];
+  const accommodationGroups = Array.isArray(content.accommodations) ? content.accommodations : [];
+  const accommodations = accommodationGroups.flatMap((group) =>
+    Array.isArray(group?.accommodations)
+      ? group.accommodations.map((item) => ({
+          category: group.title || group.category || '',
+          text: item,
+        }))
+      : [group]
+  );
+  const progressMonitoring = content.progressMonitoring;
 
   return (
     <div className="space-y-5">
@@ -779,10 +815,33 @@ function IEPContent({ content, isEditing, onChange }) {
                     <span className="font-medium">Measurement:</span> {goal.measurement}
                   </p>
                 )}
+                {goal.baseline && (
+                  <p className="text-xs text-teacher-inkLight mt-1">
+                    <span className="font-medium">Baseline:</span> {goal.baseline}
+                  </p>
+                )}
+                {goal.target && (
+                  <p className="text-xs text-teacher-inkLight mt-1">
+                    <span className="font-medium">Target:</span> {goal.target}
+                  </p>
+                )}
                 {goal.timeline && (
                   <p className="text-xs text-teacher-inkLight mt-1">
                     <span className="font-medium">Timeline:</span> {goal.timeline}
                   </p>
+                )}
+                {Array.isArray(goal.shortTermObjectives) && goal.shortTermObjectives.length > 0 && (
+                  <div className="mt-2">
+                    <p className="text-xs font-medium text-teacher-inkLight mb-1">Objectives</p>
+                    <ul className="space-y-1">
+                      {goal.shortTermObjectives.map((objective, idx) => (
+                        <li key={idx} className="text-xs text-teacher-inkLight flex items-start gap-2">
+                          <span className="w-1 h-1 rounded-full bg-teacher-coral/50 mt-1.5 flex-shrink-0" />
+                          <span>{objective}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </div>
             ))}
@@ -798,10 +857,27 @@ function IEPContent({ content, isEditing, onChange }) {
             {accommodations.map((acc, i) => (
               <li key={i} className="flex items-start gap-2 text-sm text-teacher-ink/80">
                 <span className="w-1.5 h-1.5 rounded-full bg-teacher-coral/40 mt-2 flex-shrink-0" />
-                {typeof acc === 'string' ? acc : acc.description || acc.text || JSON.stringify(acc)}
+                <span>
+                  {typeof acc === 'string'
+                    ? acc
+                    : [acc.category, acc.description || acc.text]
+                        .filter(Boolean)
+                        .join(': ')}
+                </span>
               </li>
             ))}
           </ul>
+        </div>
+      )}
+
+      {progressMonitoring && (
+        <div>
+          <SectionHeader icon={Clock} label="Progress Monitoring" />
+          <div className="p-3 rounded-lg bg-teacher-ink/[0.03] border border-teacher-ink/10 text-sm text-teacher-ink/80 space-y-1">
+            {progressMonitoring.frequency && <p><span className="font-medium">Frequency:</span> {progressMonitoring.frequency}</p>}
+            {progressMonitoring.method && <p><span className="font-medium">Method:</span> {progressMonitoring.method}</p>}
+            {progressMonitoring.decisionRules && <p><span className="font-medium">Decision Rules:</span> {progressMonitoring.decisionRules}</p>}
+          </div>
         </div>
       )}
     </div>

@@ -11,6 +11,7 @@ import ApprovalSuccessModal from '../../components/teacher/agent/ApprovalSuccess
 import LessonReviewModal from '../../components/teacher/agent/LessonReviewModal';
 import { getTeacherContentDetailPath } from '../../utils/teacherContentRouting';
 import { agentAPI } from '../../services/api/agentAPI';
+import { teacherAPI } from '../../services/api/teacherAPI';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 
@@ -43,6 +44,138 @@ const IEP_TARGET_RE =
   /\b(?:iep(?:\s+goal(?:s)?)?|individualized?\s+education\s+plan(?:\s+goal(?:s)?)?|special\s+ed(?:ucation)?\s+goal(?:s)?)\b/;
 const SUBPLAN_TARGET_RE =
   /\b(?:sub(?:stitute)?\s+plan(?:s)?|sub\s+plan(?:s)?|coverage\s+plan(?:s)?|absence\s+plan(?:s)?)\b/;
+const CHAT_PREVIEW_DRAFT_TYPES = new Set(['lesson', 'quiz', 'flashcards']);
+const CHAT_PREVIEW_CONTENT_TYPE_MAP = {
+  lesson: 'LESSON',
+  quiz: 'QUIZ',
+  flashcards: 'FLASHCARD_DECK',
+};
+const CHAT_SUBJECT_MAP = {
+  MATHS: 'MATH',
+  MATHEMATICS: 'MATH',
+  ELA: 'ENGLISH',
+  LANGUAGE_ARTS: 'ENGLISH',
+  LITERATURE: 'ENGLISH',
+  SOCIAL_STUDIES: 'SOCIAL_STUDIES',
+  SOCIALSTUDIES: 'SOCIAL_STUDIES',
+  HISTORY: 'HISTORY',
+  GEOGRAPHY: 'GEOGRAPHY',
+  SCIENCE: 'SCIENCE',
+  ENGLISH: 'ENGLISH',
+  ARABIC: 'ARABIC',
+  ART: 'ART',
+  MUSIC: 'MUSIC',
+  PE: 'PE',
+  PHYSICAL_EDUCATION: 'PE',
+  TECHNOLOGY: 'TECHNOLOGY',
+  COMPUTER_SCIENCE: 'COMPUTER_SCIENCE',
+  COMPUTERSCIENCE: 'COMPUTER_SCIENCE',
+};
+
+function normalizeAgentSubject(subject) {
+  if (!subject) return undefined;
+  const normalized = String(subject)
+    .trim()
+    .toUpperCase()
+    .replace(/&/g, 'AND')
+    .replace(/[^\w\s]/g, ' ')
+    .replace(/\s+/g, '_');
+  return CHAT_SUBJECT_MAP[normalized] || CHAT_SUBJECT_MAP[normalized.replace(/_/g, '')] || undefined;
+}
+
+function getActionResultKey(actionResult) {
+  if (!actionResult) return null;
+  return actionResult.interactionId
+    || actionResult.draftContentId
+    || actionResult.approvedContentId
+    || actionResult.contentId
+    || `${actionResult.type}:${actionResult.content?.title || actionResult.preview || 'untitled'}`;
+}
+
+function actionResultsMatch(candidate, target) {
+  if (!candidate || !target) return false;
+  if (candidate.interactionId && target.interactionId) {
+    return candidate.interactionId === target.interactionId;
+  }
+  if (candidate.draftContentId && target.draftContentId) {
+    return candidate.draftContentId === target.draftContentId && candidate.type === target.type;
+  }
+  if (candidate.approvedContentId && target.approvedContentId) {
+    return candidate.approvedContentId === target.approvedContentId && candidate.type === target.type;
+  }
+  if (candidate.contentId && target.contentId) {
+    return candidate.contentId === target.contentId && candidate.type === target.type;
+  }
+  return candidate.type === target.type && (
+    (candidate.content?.title && target.content?.title && candidate.content.title === target.content.title)
+    || (candidate.preview && target.preview && candidate.preview === target.preview)
+  );
+}
+
+function buildDraftContentPayload(actionResult) {
+  const mappedType = CHAT_PREVIEW_CONTENT_TYPE_MAP[actionResult?.type];
+  const generatedContent = actionResult?.content;
+  if (!mappedType || !generatedContent) return null;
+
+  const payload = {
+    title: generatedContent.title || generatedContent.subject || actionResult.preview || 'Untitled',
+    description: generatedContent.description || actionResult.preview || undefined,
+    subject: normalizeAgentSubject(generatedContent.subject),
+    gradeLevel: generatedContent.gradeLevel || generatedContent.grade || undefined,
+    contentType: mappedType,
+    sourceType: 'TEXT',
+    status: 'DRAFT',
+  };
+
+  if (mappedType === 'LESSON') {
+    return {
+      ...payload,
+      lessonContent: generatedContent,
+    };
+  }
+
+  if (mappedType === 'QUIZ') {
+    return {
+      ...payload,
+      quizContent: generatedContent,
+    };
+  }
+
+  if (mappedType === 'FLASHCARD_DECK') {
+    return {
+      ...payload,
+      flashcardContent: generatedContent,
+    };
+  }
+
+  return null;
+}
+
+function buildAgentOutputDestination(buildPath, actionResult) {
+  if (!actionResult?.type) {
+    return { path: buildPath('/teacher/content') };
+  }
+
+  if ((actionResult.type === 'parent_email' || actionResult.type === 'report_comments') && actionResult.contentId) {
+    return {
+      path: buildPath('/teacher/communications'),
+      options: {
+        state: {
+          tab: actionResult.type === 'parent_email' ? 'emails' : 'comments',
+          expandedId: actionResult.contentId,
+        },
+      },
+    };
+  }
+
+  return {
+    path: getTeacherContentDetailPath(buildPath, {
+      id: actionResult.approvedContentId || actionResult.draftContentId || actionResult.contentId || null,
+      contentType: actionResult.type,
+    }),
+  };
+}
+
 function detectDirectNavigationTarget(content) {
   const normalized = String(content || '')
     .toLowerCase()
@@ -85,7 +218,8 @@ const AgentChatPage = () => {
   const [lessonReviewRefreshing, setLessonReviewRefreshing] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [panelActionResult, setPanelActionResult] = useState(null);
-  const [approvalModal, setApprovalModal] = useState({ open: false, type: null, title: null, contentId: null });
+  const [openingFullOutputKey, setOpeningFullOutputKey] = useState(null);
+  const [approvalModal, setApprovalModal] = useState({ open: false, type: null, title: null, contentId: null, savedToLibrary: false });
   const ensureSessionPromiseRef = useRef(null);
   const inputBarRef = useRef(null);
 
@@ -326,11 +460,12 @@ const AgentChatPage = () => {
       } else if (resolvedNavigationTarget === 'communications') {
         const tab = assistantMsg.actionResult?.content?.tab;
         navigate(buildPath('/teacher/communications'), tab ? { state: { tab } } : undefined);
-      } else if (assistantActionType === 'iep' && data.actionResult?.contentId) {
-        navigate(getTeacherContentDetailPath(buildPath, {
-          id: data.actionResult.contentId,
-          contentType: 'iep',
-        }));
+      } else if (
+        ['iep', 'sub_plan', 'parent_email', 'report_comments'].includes(assistantActionType) &&
+        data.actionResult?.contentId
+      ) {
+        const destination = buildAgentOutputDestination(buildPath, data.actionResult);
+        navigate(destination.path, destination.options);
       }
 
       // Auto-open content panel for generated content (not navigation/redirects)
@@ -339,7 +474,7 @@ const AgentChatPage = () => {
         const c = firstAr.content;
         const isGenerated = c && !c.missingFields && !c.prefillingSource && !c.options &&
           (c.title || c.questions || c.cards || c.goals || c.generatedGoals || c.comments || c.sections || c.body);
-        if (isGenerated) {
+        if (isGenerated && !['iep', 'sub_plan', 'parent_email', 'report_comments'].includes(firstAr.type)) {
           setPanelActionResult(firstAr);
           setPanelOpen(true);
         }
@@ -416,19 +551,8 @@ const AgentChatPage = () => {
       }
     }
 
-    const matchesActionResult = (candidate) => {
-      if (!candidate || !actionResult) return false;
-      if (actionResult.interactionId && candidate.interactionId) {
-        return candidate.interactionId === actionResult.interactionId;
-      }
-      if (actionResult.contentId && candidate.contentId) {
-        return candidate.contentId === actionResult.contentId && candidate.type === actionResult.type;
-      }
-      return false;
-    };
-
     const markApproved = (candidate) => {
-      if (!matchesActionResult(candidate)) return candidate;
+      if (!actionResultsMatch(candidate, actionResult)) return candidate;
       return {
         ...candidate,
         isApproved: true,
@@ -510,7 +634,7 @@ const AgentChatPage = () => {
     });
 
     setPanelActionResult((prev) => {
-      if (!matchesActionResult(prev)) return prev;
+      if (!actionResultsMatch(prev, actionResult)) return prev;
       return {
         ...prev,
         isApproved: true,
@@ -521,16 +645,148 @@ const AgentChatPage = () => {
     // Close content panel and show success modal
     setPanelOpen(false);
     const title = actionResult.content?.title || actionResult.content?.subject || actionResult.preview || 'Untitled';
-    setApprovalModal({ open: true, type: actionResult.type, title, contentId: createdContentId });
+    setApprovalModal({
+      open: true,
+      type: actionResult.type,
+      title,
+      contentId: createdContentId || actionResult.contentId || null,
+      savedToLibrary: Boolean(createdContentId),
+    });
   };
 
   const handleViewApprovedAction = useCallback((actionResult) => {
-    const approvedContentId = actionResult?.approvedContentId || null;
-    navigate(getTeacherContentDetailPath(buildPath, {
-      id: approvedContentId,
-      contentType: actionResult?.type,
-    }));
+    const destination = buildAgentOutputDestination(buildPath, actionResult);
+    navigate(destination.path, destination.options);
   }, [navigate, buildPath]);
+
+  const handleOpenFullOutput = useCallback(async (actionResult) => {
+    if (!actionResult) return;
+
+    const existingId = actionResult.approvedContentId || actionResult.draftContentId || actionResult.contentId;
+    if (!CHAT_PREVIEW_DRAFT_TYPES.has(actionResult.type) || existingId) {
+      const destination = buildAgentOutputDestination(buildPath, actionResult);
+      setPanelOpen(false);
+      navigate(destination.path, destination.options);
+      return;
+    }
+
+    const payload = buildDraftContentPayload(actionResult);
+    if (!payload) return;
+
+    const actionResultKey = getActionResultKey(actionResult);
+    setOpeningFullOutputKey(actionResultKey);
+
+    try {
+      const response = await teacherAPI.createContent(payload);
+      const draftContentId = response?.data?.id;
+
+      if (!response?.success || !draftContentId) {
+        throw new Error(response?.error || 'Failed to create draft');
+      }
+
+      const patchActionResult = (candidate) => {
+        if (!actionResultsMatch(candidate, actionResult)) return candidate;
+        return {
+          ...candidate,
+          draftContentId,
+        };
+      };
+
+      setSession((prev) => {
+        if (!prev?.messages?.length) return prev;
+
+        let hasChanges = false;
+        const nextMessages = prev.messages.map((message) => {
+          let messageChanged = false;
+          let nextMessage = message;
+
+          if (Array.isArray(message.actionResults) && message.actionResults.length > 0) {
+            const nextActionResults = message.actionResults.map((item) => {
+              const nextItem = patchActionResult(item);
+              if (nextItem !== item) {
+                hasChanges = true;
+                messageChanged = true;
+              }
+              return nextItem;
+            });
+
+            if (messageChanged) {
+              nextMessage = {
+                ...nextMessage,
+                actionResults: nextActionResults,
+              };
+            }
+          }
+
+          if (message.actionResult?._multi && Array.isArray(message.actionResult.items)) {
+            const nextItems = message.actionResult.items.map((item) => {
+              const nextItem = patchActionResult(item);
+              if (nextItem !== item) {
+                hasChanges = true;
+                messageChanged = true;
+              }
+              return nextItem;
+            });
+            const nextPrimary = patchActionResult(message.actionResult.primary);
+            if (nextPrimary !== message.actionResult.primary) {
+              hasChanges = true;
+              messageChanged = true;
+            }
+
+            if (messageChanged) {
+              nextMessage = {
+                ...nextMessage,
+                actionResult: {
+                  ...message.actionResult,
+                  primary: nextPrimary,
+                  items: nextItems,
+                },
+              };
+            }
+          } else if (message.actionResult) {
+            const nextActionResult = patchActionResult(message.actionResult);
+            if (nextActionResult !== message.actionResult) {
+              hasChanges = true;
+              nextMessage = {
+                ...nextMessage,
+                actionResult: nextActionResult,
+              };
+            }
+          }
+
+          return nextMessage;
+        });
+
+        return hasChanges
+          ? {
+              ...prev,
+              messages: nextMessages,
+            }
+          : prev;
+      });
+
+      const nextActionResult = {
+        ...actionResult,
+        draftContentId,
+      };
+      setPanelActionResult((prev) => (
+        actionResultsMatch(prev, actionResult)
+          ? {
+              ...prev,
+              draftContentId,
+            }
+          : prev
+      ));
+      setPanelOpen(false);
+
+      const destination = buildAgentOutputDestination(buildPath, nextActionResult);
+      navigate(destination.path, destination.options);
+    } catch {
+      window.alert(t('agent.actions.openFullError', 'Unable to open the full editor right now. Please try again.'));
+    } finally {
+      setOpeningFullOutputKey(null);
+    }
+  }, [buildPath, navigate, t]);
 
   const handleEditAction = async (actionResult) => {
     if (!actionResult) return;
@@ -808,9 +1064,11 @@ const AgentChatPage = () => {
           actionResult={panelActionResult}
           onApprove={handleApproveAction}
           onViewApproved={handleViewApprovedAction}
+          onOpenFullOutput={handleOpenFullOutput}
           onEdit={handleEditAction}
           onRegenerate={handleRegenerateAction}
           onSendFollowUp={handlePanelFollowUp}
+          isOpeningFullOutput={Boolean(panelActionResult && getActionResultKey(panelActionResult) === openingFullOutputKey)}
         />
         </div>
       </div>
@@ -827,13 +1085,17 @@ const AgentChatPage = () => {
       {/* Approval success modal */}
       <ApprovalSuccessModal
         isOpen={approvalModal.open}
-        onClose={() => setApprovalModal({ open: false, type: null, title: null, contentId: null })}
-        onNavigateToContent={() => navigate(getTeacherContentDetailPath(buildPath, {
-          id: approvalModal.contentId,
-          contentType: approvalModal.type,
-        }))}
+        onClose={() => setApprovalModal({ open: false, type: null, title: null, contentId: null, savedToLibrary: false })}
+        onNavigateToContent={() => {
+          const destination = buildAgentOutputDestination(buildPath, {
+            type: approvalModal.type,
+            contentId: approvalModal.contentId,
+          });
+          navigate(destination.path, destination.options);
+        }}
         contentType={approvalModal.type}
         contentTitle={approvalModal.title}
+        savedToLibrary={approvalModal.savedToLibrary}
       />
     </TeacherLayout>
   );

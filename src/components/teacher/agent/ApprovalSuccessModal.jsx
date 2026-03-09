@@ -56,6 +56,7 @@ export default function ApprovalSuccessModal({
   onNavigateToContent,
   contentType,
   contentTitle,
+  savedToLibrary = true,
 }) {
   const meta = TYPE_META[contentType] || TYPE_META.lesson;
   const TypeIcon = meta.icon;
@@ -149,7 +150,7 @@ export default function ApprovalSuccessModal({
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.25 }}
                 >
-                  Saved to My Content
+                  {savedToLibrary ? 'Saved to My Content' : 'Ready to Review'}
                 </motion.h3>
 
                 {/* Description */}
@@ -159,7 +160,9 @@ export default function ApprovalSuccessModal({
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
                 >
-                  You can find it anytime in your content library.
+                  {savedToLibrary
+                    ? 'You can find it anytime in your content library.'
+                    : 'Open the dedicated page to review the full output.'}
                 </motion.p>
 
                 {/* Content card preview */}
@@ -193,7 +196,7 @@ export default function ApprovalSuccessModal({
                     onClick={handleNavigate}
                     className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-teacher-chalk to-teacher-chalkLight border-2 border-teacher-chalkDark/30 hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm shadow-teacher-chalk/20"
                   >
-                    View in My Content
+                    {savedToLibrary ? 'View in My Content' : 'Open Output'}
                     <ArrowRight className="w-4 h-4" />
                   </button>
                   <button

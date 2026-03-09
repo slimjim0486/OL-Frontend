@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -91,6 +92,8 @@ const PERFORMANCE_LEVELS = [
 
 const CommunicationsPage = () => {
   const { t } = useTranslation('teacher');
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState('emails');
   const [communications, setCommunications] = useState([]);
@@ -145,6 +148,22 @@ const CommunicationsPage = () => {
     setGenerationError('');
     loadCommunications();
   }, [loadCommunications]);
+
+  useEffect(() => {
+    const state = location.state;
+    if (!state || (state.tab == null && state.expandedId == null)) return;
+
+    if (state.tab && state.tab !== activeTab) {
+      setActiveTab(state.tab);
+      return;
+    }
+
+    if (state.expandedId) {
+      setExpandedId(state.expandedId);
+    }
+
+    navigate(location.pathname, { replace: true, state: {} });
+  }, [activeTab, location.pathname, location.state, navigate]);
 
   const handleGenerateEmail = async (e) => {
     e.preventDefault();

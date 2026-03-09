@@ -14,6 +14,10 @@ const CONTENT_TYPE_ALIASES = {
   iep: 'IEP_GOALS',
   IEP: 'IEP_GOALS',
   IEP_GOALS: 'IEP_GOALS',
+  parent_email: 'PARENT_EMAIL',
+  PARENT_EMAIL: 'PARENT_EMAIL',
+  report_comments: 'REPORT_COMMENTS',
+  REPORT_COMMENTS: 'REPORT_COMMENTS',
 };
 
 export function normalizeTeacherContentType(contentType) {
@@ -37,6 +41,9 @@ export function getTeacherContentDetailPath(buildPath, { id, contentType }) {
       return buildPath(`/teacher/sub-plans/${id}`);
     case 'IEP_GOALS':
       return buildPath(`/teacher/iep-goals/${id}`);
+    case 'PARENT_EMAIL':
+    case 'REPORT_COMMENTS':
+      return buildPath('/teacher/communications');
     default:
       return buildPath(`/teacher/content/${id}`);
   }

@@ -6,7 +6,7 @@ const pillars = [
   {
     icon: Users,
     title: 'Knows Your Students',
-    description: 'Tell Ollie your grade level, subjects, and student groups once. Every weekly plan and resource starts from your real classroom context.',
+    description: 'Tell Ollie your grade level, subjects, and student groups once. Every lesson, quiz, email, and resource starts from your real classroom context.',
     color: '#2D5A4A',
   },
   {

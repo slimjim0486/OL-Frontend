@@ -21,23 +21,23 @@ const TeacherHeroSection = () => {
   const chatMessages = [
     {
       sender: 'ollie',
-      text: t('landing.hero.chat.ollie1', "Good morning, Ms. Chen! I see you're teaching fractions this week. Want me to plan the whole week?"),
+      text: t('landing.hero.chat.ollie1', 'Good morning, Ms. Chen. Want me to build a fractions lesson, quiz, or parent email for today?'),
     },
     {
       sender: 'teacher',
-      text: t('landing.hero.chat.teacher1', 'Yes, but make the worksheets easier for Group B'),
+      text: t('landing.hero.chat.teacher1', 'Start with the lesson and make the practice easier for Group B.'),
     },
     {
       sender: 'ollie',
-      text: t('landing.hero.chat.ollie2', 'Done! I created 5 days of materials with Group B scaffolding. Your Monday warm-up is ready to preview.'),
+      text: t('landing.hero.chat.ollie2', 'Done. Your lesson draft is ready, and I queued a differentiated quiz right after it.'),
     },
   ];
 
   const previewCards = [
     { label: t('landing.hero.chat.card1', 'Lesson'), color: '#3B82F6' },
     { label: t('landing.hero.chat.card2', 'Quiz'), color: '#7BAE7F' },
-    { label: t('landing.hero.chat.card3', 'Worksheet'), color: '#D4A853' },
-    { label: t('landing.hero.chat.card4', 'Exit Ticket'), color: '#9333EA' },
+    { label: t('landing.hero.chat.card3', 'Parent Email'), color: '#D4A853' },
+    { label: t('landing.hero.chat.card4', 'Sub Plan'), color: '#9333EA' },
   ];
 
   // Auto-playing chat simulation
@@ -151,7 +151,7 @@ const TeacherHeroSection = () => {
               transition={{ duration: 0.5, delay: 0.1 }}
               className="text-3xl sm:text-4xl md:text-5xl lg:text-5xl xl:text-6xl font-black font-display leading-[1.1] mb-5"
             >
-              <span className="text-teacher-ink">{t('landing.hero.headline', 'Your AI Teaching Assistant That ')} </span>
+              <span className="text-teacher-ink">{t('landing.hero.headline', 'Your AI Teaching Agent That ')} </span>
               <span className="relative inline-block">
                 <span className="text-teacher-chalk">{t('landing.hero.headlineHighlight', 'Actually Knows You')}</span>
                 <motion.svg
@@ -180,7 +180,7 @@ const TeacherHeroSection = () => {
               transition={{ duration: 0.5, delay: 0.2 }}
               className="text-base md:text-lg lg:text-xl text-teacher-inkLight mb-8 max-w-xl mx-auto lg:mx-0"
             >
-              {t('landing.hero.subheadline', 'Ollie remembers your students, learns your style, remembers your favorite formats, and plans your entire week -- so you can focus on what made you become a teacher.')}
+              {t('landing.hero.subheadline', 'Ollie remembers your students, learns your style, and turns a quick prompt into classroom-ready lessons, quizzes, emails, sub plans, and more.')}
             </motion.p>
 
             {/* CTA */}

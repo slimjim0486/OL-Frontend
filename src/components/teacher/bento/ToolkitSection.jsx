@@ -1,7 +1,7 @@
 /**
  * ToolkitSection Component
  *
- * A full-width section containing the Teacher Toolkit tools:
+ * A full-width section for the next best classroom workflows:
  * Audio Updates, Sub Plans, and IEP Goals grouped together.
  */
 
@@ -9,7 +9,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Mic, ClipboardList, Target, ChevronRight, Wrench } from 'lucide-react';
+import { Mic, ClipboardList, Target, ChevronRight, Sparkles } from 'lucide-react';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 const toolkitItems = [
@@ -54,9 +54,9 @@ const ToolkitSection = ({ delay = 0 }) => {
     >
       {/* Section label */}
       <div className="flex items-center gap-2 mb-4 px-1">
-        <Wrench className="w-5 h-5 text-teacher-inkLight" />
+        <Sparkles className="w-5 h-5 text-teacher-inkLight" />
         <h3 className="text-base font-semibold text-teacher-inkLight uppercase tracking-wider">
-          {t('dashboard.teacherToolkit', 'Teacher Toolkit')}
+          {t('dashboard.teacherToolkit', 'More Ways Ollie Can Help')}
         </h3>
       </div>
 
@@ -90,9 +90,9 @@ const ToolkitSection = ({ delay = 0 }) => {
                 </h4>
                 <p className="text-sm text-teacher-inkLight truncate mt-0.5">
                   {t(`bento.toolkit.${item.id.replace('-', '')}.desc`,
-                    item.id === 'audio-updates' ? 'Podcast-style parent updates' :
-                    item.id === 'sub-plans' ? 'Ready-to-use sub plans' :
-                    'SMART goals & accommodations'
+                    item.id === 'audio-updates' ? 'Send polished parent updates in minutes' :
+                    item.id === 'sub-plans' ? 'Leave a ready-to-teach day plan' :
+                    'Draft SMART goals and accommodations'
                   )}
                 </p>
               </div>

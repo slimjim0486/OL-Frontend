@@ -1,8 +1,8 @@
 /**
  * CreditsPill Component
  *
- * A compact plan/credits indicator for the header.
- * Shows plan status for download pricing, or remaining credits for legacy models.
+ * A compact plan/usage indicator for the header.
+ * Shows current export plan for teacher billing, or remaining credits for legacy models.
  */
 
 import React from 'react';
@@ -55,10 +55,10 @@ const CreditsPill = ({
         </div>
         <div className="flex flex-col leading-tight">
           <span className="text-[11px] font-bold uppercase tracking-wide">
-            {isUnlimitedPlan ? t('header.unlimitedDownloads', 'Unlimited Downloads') : t('header.freeToCreate', 'Free to Create')}
+            {isUnlimitedPlan ? t('header.teacherUnlimited', 'Teacher Unlimited') : t('header.freePlan', 'Free Plan')}
           </span>
           <span className="text-[10px] text-teacher-inkLight">
-            {isUnlimitedPlan ? t('header.allExports', 'All exports included') : t('header.exportWhenReady', 'Export when you\'re ready')}
+            {isUnlimitedPlan ? t('header.allExports', 'Unlimited exports included') : t('header.monthlyExports', '3 exports each month')}
           </span>
         </div>
       </Link>

@@ -414,7 +414,7 @@ const AgentSettingsPanel = () => {
               {t('settings.assistant.classrooms.title', 'Classrooms')}
             </h3>
             <p className="text-sm text-teacher-inkLight">
-              {t('settings.assistant.classrooms.subtitle', 'Used for differentiation (groups) and weekly planning.')}
+              {t('settings.assistant.classrooms.subtitle', 'Used for differentiation, batching, and stronger classroom-ready outputs.')}
             </p>
           </div>
           <button
@@ -525,7 +525,7 @@ const AgentSettingsPanel = () => {
           {t('settings.assistant.curriculum.title', 'Curriculum Progress (Topics)')}
         </h3>
         <p className="text-sm text-teacher-inkLight mb-4">
-          {t('settings.assistant.curriculum.subtitle', 'This helps Ollie avoid repeating questions and improves weekly planning.')}
+          {t('settings.assistant.curriculum.subtitle', 'This helps Ollie avoid repeating questions and improves future lessons, quizzes, and other drafts.')}
         </p>
 
         {subjectsInAgent.length === 0 ? (

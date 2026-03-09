@@ -99,7 +99,7 @@ const ExportLoadingModal = ({
       case 'drive':
         return {
           icon: FileText,
-          title: 'Creating Google Slides',
+          title: 'Creating Google Slides Deck',
           time: '15-30 seconds',
           subtitle: null,
           accentClass: 'bg-teacher-sage',
@@ -131,7 +131,7 @@ const ExportLoadingModal = ({
   const ExportIcon = exportInfo.icon;
   const backgroundMessage = exportType === 'drive'
     ? 'You can keep working or leave this page. We will finish saving to Drive in the background.'
-    : 'You can keep working or leave this page. We will save your file to Downloads and email you when it is ready.';
+    : 'You can keep working or leave this page. We will save your file in Exports and email you when it is ready.';
 
   return (
     <AnimatePresence>
@@ -254,7 +254,7 @@ const ExportLoadingModal = ({
                   transition={{ duration: 1, repeat: Infinity }}
                 />
                 <span className="text-xs text-teacher-inkLight">
-                  Ollie is preparing your file
+                  Ollie is preparing your classroom-ready file
                 </span>
               </div>
 

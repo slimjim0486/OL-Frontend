@@ -9,7 +9,7 @@ const TeacherTestimonialsSection = () => {
 
   const testimonials = [
     {
-      quote: "Ollie remembers that my ELL group needs extra scaffolding and my advanced kids need challenge extensions. I said 'Plan My Week' on Sunday night and had everything ready in 3 minutes. This isn't just AI -- it's a colleague.",
+      quote: "Ollie remembers that my ELL group needs extra scaffolding and my advanced kids need challenge extensions. I asked for a lesson and quiz on Sunday night and had both ready in 3 minutes. This isn't just AI -- it's a colleague.",
       name: 'Priya Sharma',
       role: 'IB PYP Teacher',
       school: 'International Academy, Dubai',
@@ -27,7 +27,7 @@ const TeacherTestimonialsSection = () => {
       rating: 5,
     },
     {
-      quote: "What sets Ollie apart is that it gets better over time. Week 1 was good. By week 4, the materials felt like I wrote them myself. It learned my tone, my style, even the way I like exit tickets formatted. Nothing else does this.",
+      quote: "What sets Ollie apart is that it gets better over time. The first drafts were good. A few weeks later, the materials felt like I wrote them myself. It learned my tone, my style, even the way I like exit tickets formatted. Nothing else does this.",
       name: 'James Wright',
       role: 'Grade 5 Teacher',
       school: 'Kensington Primary, London',

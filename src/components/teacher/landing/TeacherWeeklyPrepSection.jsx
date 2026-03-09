@@ -112,17 +112,17 @@ const TeacherWeeklyPrepSection = () => {
         >
           <span className="inline-flex items-center gap-2 bg-teacher-terracotta/10 text-teacher-terracotta px-4 py-2 rounded-full font-bold text-sm border border-teacher-terracotta/20 mb-6">
             <Calendar className="w-4 h-4" />
-            {t('landing.weeklyPrep.badge', 'Signature Feature')}
+            {t('landing.weeklyPrep.badge', 'Optional Workflow')}
           </span>
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black font-display mb-4">
-            <span className="text-teacher-ink">{t('landing.weeklyPrep.headline1', "Say '")} </span>
-            <span className="text-teacher-chalk">{t('landing.weeklyPrep.headlineHighlight', 'Plan My Week')}</span>
-            <span className="text-teacher-ink">{t('landing.weeklyPrep.headline2', "' and Go Home Early")}</span>
+            <span className="text-teacher-ink">{t('landing.weeklyPrep.headline1', 'When you need a full week,')} </span>
+            <span className="text-teacher-chalk">{t('landing.weeklyPrep.headlineHighlight', 'Ollie can batch it')}</span>
+            <span className="text-teacher-ink">{t('landing.weeklyPrep.headline2', '')}</span>
           </h2>
 
           <p className="text-base md:text-lg lg:text-xl text-teacher-inkLight max-w-3xl mx-auto">
-            {t('landing.weeklyPrep.subheadline', 'One button. Five days of differentiated materials across every subject. Warm-ups, lessons, worksheets, exit tickets -- all tailored to your students and reinforced by your saved favorites.')}
+            {t('landing.weeklyPrep.subheadline', 'Use one prompt to build a multi-day set of differentiated materials. Weekly prep is one powerful workflow inside an agent that can also create one-off classroom artifacts on demand.')}
           </p>
         </motion.div>
 
@@ -267,7 +267,7 @@ const TeacherWeeklyPrepSection = () => {
             className="group inline-flex items-center gap-2 bg-teacher-chalk text-white font-bold text-lg px-8 py-4 rounded-xl border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] transition-all"
           >
             <Calendar className="w-5 h-5" />
-            {t('landing.weeklyPrep.ctaButton', 'Plan Your First Week Free')}
+            {t('landing.weeklyPrep.ctaButton', 'Try Ollie Free')}
             <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform rtl:rotate-180 rtl:group-hover:-translate-x-1" />
           </Link>
         </motion.div>

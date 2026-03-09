@@ -14,15 +14,15 @@
       "badge": "Meet Ollie — Your AI Co-Teacher",
       "headline": "Your AI Teaching Assistant That ",
       "headlineHighlight": "Actually Knows You",
-      "subheadline": "Ollie remembers your students, learns your style, remembers your favorite formats, and plans your entire week — so you can focus on what made you become a teacher.",
+      "subheadline": "Ollie remembers your students, learns your style, and turns a quick prompt into classroom-ready lessons, quizzes, emails, sub plans, and more.",
       "ctaButton": "Meet Ollie — It's Free",
       "trustBadge1": "Save 10+ hours/week",
       "trustBadge2": "Works with any curriculum",
       "trustBadge3": "Free to start",
       "chat": {
-        "ollie1": "Good morning, Ms. Chen! I see you're teaching fractions this week. Want me to plan the whole week?",
-        "teacher": "Yes, but make the worksheets easier for Group B",
-        "ollie2": "Done! I created 5 days of materials with Group B scaffolding. Your Monday warm-up is ready to preview.",
+        "ollie1": "Good morning, Ms. Chen. Want me to build a fractions lesson, quiz, or parent email for today?",
+        "teacher": "Start with the lesson and make the practice easier for Group B.",
+        "ollie2": "Done. Your lesson draft is ready, and I queued a differentiated quiz right after it.",
         "preview1": "Warm-Up",
         "preview2": "Lesson",
         "preview3": "Worksheet",
@@ -100,17 +100,17 @@
       }
     },
     "weeklyPrep": {
-      "badge": "Signature Feature",
-      "headline": "Say 'Plan My Week' and",
-      "headlineHighlight": "Go Home Early",
-      "subheadline": "One button. Five days of differentiated materials across every subject. Warm-ups, lessons, worksheets, exit tickets — all tailored to your students and reinforced by your saved favorites.",
+      "badge": "Optional Workflow",
+      "headline": "When You Need a Full Week,",
+      "headlineHighlight": "Ollie Can Batch It",
+      "subheadline": "Use one prompt to build a multi-day set of differentiated materials. Weekly prep is one powerful workflow inside an agent that can also create one-off classroom artifacts on demand.",
       "stat1Value": "~20",
       "stat1Label": "materials/day",
       "stat2Value": "Auto",
       "stat2Label": "differentiated",
       "stat3Value": "1-click",
       "stat3Label": "approve or edit",
-      "ctaButton": "Plan Your First Week Free",
+      "ctaButton": "Try Ollie Free",
       "weekPlanned": "Week planned!",
       "mondayShort": "Mon",
       "tuesdayShort": "Tue",
@@ -124,10 +124,14 @@
       "headlineHighlight": "Just Ask.",
       "subheadline": "From lesson plans to IEP goals, Ollie generates professional content through natural conversation.",
       "demo": {
-        "message1": "Plan my week for 4th grade math and ELA",
+        "message1": "Create a fractions quiz for grade 4 with answer key",
         "message2": "Create a sub plan for tomorrow — I have the flu",
         "message3": "Write IEP goals for a student with dyslexia",
-        "message4": "Generate Monday's warm-up about fractions"
+        "message4": "Write a parent email about this week's reading progress",
+        "result1": "Standards-aligned quiz draft with answer key",
+        "result2": "Emergency sub plan ready to print",
+        "result3": "5 SMART goals with accommodations",
+        "result4": "Parent email draft with a warm, family-ready tone"
       },
       "large": {
         "lessons": {
@@ -135,8 +139,8 @@
           "description": "Complete, structured lessons with objectives, activities, and assessments"
         },
         "weeklyPrep": {
-          "title": "Weekly Prep",
-          "description": "Full week of materials across all subjects with one click"
+          "title": "Classroom Packs",
+          "description": "Multi-day sets of differentiated materials when you need more than one artifact"
         }
       },
       "medium": {
@@ -172,9 +176,9 @@
     },
     "howItWorks": {
       "badge": "Quick Setup",
-      "headline": "From Sign-Up to '",
-      "headlineHighlight": "Plan My Week",
-      "headline2": "' in 5 Minutes",
+      "headline": "From Sign-Up to",
+      "headlineHighlight": "First Draft",
+      "headline2": " in 5 Minutes",
       "step1": {
         "title": "Tell Ollie About You",
         "description": "3-minute conversational onboarding. Tell Ollie your grade, subjects, curriculum, and student groups.",
@@ -183,9 +187,9 @@
         "detail3": "Student groups and needs"
       },
       "step2": {
-        "title": "Create or Plan",
-        "description": "Chat naturally or hit \"Plan My Week\" for a full week of differentiated materials.",
-        "detail1": "Natural chat or one-click planning",
+        "title": "Ask for What You Need",
+        "description": "Start with a lesson, quiz, parent email, sub plan, IEP draft, or a full week if that is the job at hand.",
+        "detail1": "Natural chat with artifact-specific prompts",
         "detail2": "Auto-differentiated for your groups",
         "detail3": "13+ content types available"
       },
@@ -257,13 +261,13 @@
     "pricing": {
       "headline": "Create Free.",
       "headlineHighlight": "Scale with Seats.",
-      "subheadline": "All agent features are free — memory, weekly prep, 13+ content types. Download one-off or add a teacher seat for unlimited exports.",
+      "subheadline": "All core agent features are free — classroom memory, differentiated generation, and 13+ content types. Upgrade only when you need unlimited exports.",
       "perMonth": "/mo",
       "free": {
         "name": "Free to Create",
         "tagline": "Generate & preview unlimited content",
         "feature1": "Unlimited generation, all 13+ content types",
-        "feature2": "Agent memory, weekly prep, differentiation",
+        "feature2": "Agent memory, differentiated outputs, artifact saving",
         "feature3": "Full-quality previews + save to library",
         "cta": "Start Free"
       },
@@ -281,7 +285,7 @@
         "tagline": "$119.88/year (save 33%)",
         "feature1": "1 teacher seat + unlimited downloads",
         "feature2": "Slides + PowerPoint exports",
-        "feature3": "Priority AI generation",
+        "feature3": "Best fit once Ollie is part of your daily workflow",
         "cta": "Start Teacher Seat"
       },
       "popularBadge": "Best Value",
@@ -292,11 +296,11 @@
       "headlineHighlight": "Questions",
       "q1": {
         "question": "What makes Ollie different from ChatGPT?",
-        "answer": "ChatGPT starts from zero every conversation. Ollie remembers your grade level, subjects, curriculum framework, student groups, teaching style, and favorite formats. It learns from every interaction — when you approve, edit, or regenerate materials, Ollie adapts. Plus, features like \"Plan My Week\" generate a full week of differentiated materials in one click, something generic AI tools can't do."
+        "answer": "ChatGPT starts from zero every conversation. Ollie remembers your grade level, subjects, curriculum framework, student groups, teaching style, and favorite formats. It learns from every approval, edit, and regeneration so the next lesson, quiz, email, sub plan, or IEP draft gets closer to how you actually teach."
       },
       "q2": {
-        "question": "Is weekly planning really free?",
-        "answer": "Yes. All AI features are completely free — agent memory, weekly prep, differentiation, all 13+ content types. You can generate and preview unlimited materials at no cost. You only pay when you download or export (PDF, PowerPoint). Single downloads start at $1.99, or add a Teacher Seat for $14.99/month ($119.88/year)."
+        "question": "What is included for free?",
+        "answer": "All core AI features are free — classroom memory, differentiated generation, and 13+ content types. You can generate, preview, and save unlimited materials at no cost. You only pay when you download or export (PDF, PowerPoint, or Slides), or you can add a Teacher Seat for unlimited exports."
       },
       "q3": {
         "question": "How does Ollie learn my teaching style?",
@@ -310,6 +314,14 @@
         "question": "How does auto-differentiation work?",
         "answer": "During onboarding, you tell Ollie about your student groups (e.g., advanced, on-level, below-level, ELL). After that, every material Ollie generates automatically includes differentiated versions for each group. Worksheets get scaffolding adjustments, quizzes get complexity changes, and lessons get modified pacing — all without extra work from you."
       },
+      "q6": {
+        "question": "Do I have to use weekly prep?",
+        "answer": "No. Orbit Learn is agent-first. You can start with a single lesson, quiz, parent email, sub plan, or IEP draft and only use weekly prep when a multi-day batch is actually helpful."
+      },
+      "q7": {
+        "question": "How do I get value quickly?",
+        "answer": "Most teachers start by asking Ollie for one immediate classroom artifact they need right now. The fastest path is usually a lesson, quiz, parent email, sub plan, or IEP draft, then refining from there."
+      },
       "moreQuestions": "More questions?",
       "emailUs": "Email us",
       "ctaTitle": "Ready to level up?",
@@ -320,7 +332,7 @@
     },
     "finalCta": {
       "headline": "Your Students Deserve a Teacher Who Isn't Exhausted",
-      "subheadline": "Let Ollie handle the prep. You handle the magic.",
+      "subheadline": "Let Ollie handle the heavy drafting. You handle the teaching.",
       "ctaButton": "Meet Ollie — Start Free",
       "footerNote": "All AI features free • Pay per download or add a seat • No credit card required"
     },
@@ -333,7 +345,7 @@
       "badge": "FREE TOOLKIT",
       "headline": "Wait! Meet Your",
       "headlineHighlight": "AI Teaching Assistant",
-      "subheadline": "Ollie remembers your classroom and plans your week",
+      "subheadline": "Ollie remembers your classroom and drafts what you need fast",
       "feature1": "Lesson plan templates",
       "feature2": "Time-saving strategies",
       "feature3": "AI prompt guides",

@@ -891,7 +891,7 @@ const FlashcardViewPage = () => {
     } catch (error) {
       console.error('PDF export error:', error);
       alert(error.message?.includes('already in progress')
-        ? 'An export is already in progress. Check your Downloads page.'
+        ? 'An export is already in progress. Check Exports.'
         : 'Failed to export PDF. Please try again.');
     } finally {
       setIsExporting(false);
@@ -1131,7 +1131,7 @@ const FlashcardViewPage = () => {
           ) : (
             <Download className="w-4 h-4" />
           )}
-          <span className="hidden sm:inline">Export</span>
+          <span className="hidden sm:inline">Export & share</span>
         </button>
 
         <AnimatePresence>
@@ -1158,15 +1158,15 @@ const FlashcardViewPage = () => {
                     )}
                   </div>
                   <div>
-                    <div className="font-medium text-teacher-ink text-sm">Download PDF</div>
-                    <div className="text-xs text-teacher-inkLight">Print & study at home</div>
+                    <div className="font-medium text-teacher-ink text-sm">Export PDF</div>
+                    <div className="text-xs text-teacher-inkLight">Print or share a study set</div>
                   </div>
                 </button>
 
               </div>
               <div className="px-3 py-2 bg-teacher-paper/50 border-t border-teacher-ink/5">
                 <p className="text-xs text-teacher-inkLight">
-                  Export all {cards.length} cards as printable PDF
+                  Save all {cards.length} cards as a printable PDF in Exports
                 </p>
               </div>
             </motion.div>

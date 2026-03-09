@@ -160,7 +160,7 @@ const PersistentDownloadBanner = ({
                     onClick={onGoToDownloads}
                   >
                     <FolderOpen size={16} />
-                    <span>View all downloads</span>
+                    <span>View all exports</span>
                   </button>
                 </div>
               </motion.div>

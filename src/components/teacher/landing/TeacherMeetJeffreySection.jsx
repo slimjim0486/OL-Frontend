@@ -93,7 +93,7 @@ const TeacherMeetJeffreySection = () => {
         >
           <span className="inline-flex items-center gap-2 bg-teacher-gold/15 text-teacher-gold px-4 py-2 rounded-full font-bold text-sm border border-teacher-gold/25 mb-6">
             <Sparkles className="w-4 h-4" />
-            {t('landing.meetOllie.badge', 'Your AI Teaching Assistant')}
+            {t('landing.meetOllie.badge', 'Your AI Teaching Agent')}
           </span>
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black font-display mb-4">

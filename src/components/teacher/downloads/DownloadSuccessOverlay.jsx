@@ -284,7 +284,7 @@ const DownloadSuccessOverlay = ({
                     <path d="M21 7l-9-5-9 5" stroke="currentColor" strokeWidth="1.5" />
                     <path d="M12 11v6m0 0l-2-2m2 2l2-2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                   </svg>
-                  View all downloads
+                  View all exports
                 </button>
               </motion.div>
             )}
@@ -297,7 +297,7 @@ const DownloadSuccessOverlay = ({
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.8 }}
               >
-                You can always re-download from your Downloads page
+                You can always re-download from Exports
               </motion.p>
             )}
           </motion.div>

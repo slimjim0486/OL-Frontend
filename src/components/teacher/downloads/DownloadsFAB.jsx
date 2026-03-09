@@ -180,7 +180,7 @@ const DownloadsFAB = ({
             {/* Footer Action */}
             <button className="panel-action" onClick={onGoToDownloads}>
               <FolderOpen size={18} />
-              View all downloads
+              View all exports
               <ExternalLink size={14} />
             </button>
           </motion.div>

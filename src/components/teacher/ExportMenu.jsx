@@ -218,11 +218,11 @@ export default function ExportMenu({
       }
 
       // Timed out - user will get email notification
-      alert('Your PDF is still being generated. You\'ll receive an email when it\'s ready, or check your Downloads page.');
+      alert('Your PDF is still being generated. You can keep working. We\'ll save it in Exports and email you when it\'s ready.');
     } catch (error) {
       console.error('PDF export error:', error);
       if (error.message?.includes('already in progress')) {
-        alert('An export is already in progress for this content. Check your Downloads page.');
+        alert('An export is already in progress for this content. Check Exports.');
       } else {
         alert('Failed to export PDF. Please try again.');
       }
@@ -328,12 +328,12 @@ export default function ExportMenu({
 
       if (!downloadedSuccessfully) {
         // Timed out - user will get email notification
-        alert('Your PowerPoint is still being generated. You\'ll receive an email when it\'s ready, or check your Downloads page.');
+        alert('Your PowerPoint is still being generated. You can keep working. We\'ll save it in Exports and email you when it\'s ready.');
       }
     } catch (error) {
       console.error('PPTX export error:', error);
       if (error.message?.includes('already in progress')) {
-        alert('An export is already in progress for this content. Check your Downloads page.');
+        alert('An export is already in progress for this content. Check Exports.');
       } else {
         alert('Failed to export PowerPoint. Please try again.');
       }
@@ -463,7 +463,7 @@ export default function ExportMenu({
         if (response.data?.webViewLink) {
           window.open(response.data.webViewLink, '_blank');
         }
-        alert('Google Slides presentation is ready.');
+        alert('Your Google Slides deck is ready in a new tab.');
       }
 
       setIsOpen(false);
@@ -497,7 +497,7 @@ export default function ExportMenu({
         {isExporting ? (
           <>
             <span className="spinner" />
-            Exporting...
+            Preparing...
           </>
         ) : (
           <>
@@ -506,7 +506,7 @@ export default function ExportMenu({
               <polyline points="7,10 12,15 17,10" />
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            Export
+            Export & Share
           </>
         )}
       </button>
@@ -523,7 +523,7 @@ export default function ExportMenu({
           />
           <div className="export-dropdown">
           <div className="export-dropdown-header">
-            <span>Export Options</span>
+            <span>Choose an export</span>
             <button
               className="options-toggle"
               onClick={() => setShowOptions(!showOptions)}
@@ -644,7 +644,7 @@ export default function ExportMenu({
                   <polyline points="10,9 9,9 8,9" />
                 </svg>
               )}
-              <span>Download PDF</span>
+              <span>Export PDF</span>
             </button>
 
             {/* PowerPoint button */}
@@ -665,7 +665,7 @@ export default function ExportMenu({
                     <rect x="12" y="11" width="5" height="2" rx="0.5" fill="currentColor" />
                   </svg>
                 )}
-                <span>Download PowerPoint</span>
+                <span>Export PowerPoint</span>
               </button>
             )}
 

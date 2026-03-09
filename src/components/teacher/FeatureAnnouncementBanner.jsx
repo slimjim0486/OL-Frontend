@@ -139,7 +139,7 @@ const FeatureAnnouncementBanner = () => {
 
                     {/* Description */}
                     <p className="text-sm text-teacher-inkLight leading-relaxed max-w-xl">
-                      PowerPoint and PDF exports are now automatically saved to your Downloads page.
+                      PowerPoint and PDF exports are now automatically saved in Exports.
                       <span className="hidden sm:inline"> You'll also receive an email with download links</span>
                       <span className="inline-flex items-center gap-1 ml-1 text-teacher-chalk font-medium">
                         <Mail className="w-3.5 h-3.5" />
@@ -161,7 +161,7 @@ const FeatureAnnouncementBanner = () => {
                       className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white bg-gradient-to-r from-teacher-chalk to-teacher-chalkLight hover:from-teacher-chalkLight hover:to-teacher-chalk shadow-sm hover:shadow-md transition-all duration-200 group"
                     >
                       <Download className="w-4 h-4" />
-                      View Downloads
+                      View Exports
                       <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   </motion.div>

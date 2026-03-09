@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { MessageSquare, Calendar, ThumbsUp, Sparkles, ArrowRight, CheckCircle } from 'lucide-react';
+import { MessageSquare, Wand2, ThumbsUp, Sparkles, ArrowRight, CheckCircle } from 'lucide-react';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 
 const TeacherHowItWorksSection = () => {
@@ -24,12 +24,12 @@ const TeacherHowItWorksSection = () => {
     },
     {
       number: '02',
-      icon: Calendar,
-      title: t('landing.howItWorks.step2.title', 'Create or Plan'),
-      description: t('landing.howItWorks.step2.description', 'Chat naturally or hit "Plan My Week" for a full week of differentiated materials.'),
+      icon: Wand2,
+      title: t('landing.howItWorks.step2.title', 'Ask for What You Need'),
+      description: t('landing.howItWorks.step2.description', 'Start with a lesson, quiz, parent email, sub plan, IEP draft, or a full week if that is the job at hand.'),
       color: '#D4A853',
       details: [
-        t('landing.howItWorks.step2.detail1', 'Natural chat or one-click planning'),
+        t('landing.howItWorks.step2.detail1', 'Natural chat with artifact-specific prompts'),
         t('landing.howItWorks.step2.detail2', 'Auto-differentiated for your groups'),
         t('landing.howItWorks.step2.detail3', '13+ content types available'),
       ],
@@ -89,9 +89,9 @@ const TeacherHowItWorksSection = () => {
           </span>
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black font-display mb-4">
-            <span className="text-teacher-ink">{t('landing.howItWorks.headline', "From Sign-Up to '")} </span>
-            <span className="text-teacher-chalk">{t('landing.howItWorks.headlineHighlight', 'Plan My Week')}</span>
-            <span className="text-teacher-ink">{t('landing.howItWorks.headline2', "' in 5 Minutes")}</span>
+            <span className="text-teacher-ink">{t('landing.howItWorks.headline', 'From Sign-Up to')} </span>
+            <span className="text-teacher-chalk">{t('landing.howItWorks.headlineHighlight', 'First Draft')}</span>
+            <span className="text-teacher-ink">{t('landing.howItWorks.headline2', ' in 5 Minutes')}</span>
           </h2>
         </motion.div>
 

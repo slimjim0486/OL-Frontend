@@ -28,7 +28,7 @@ const PRODUCTS = [
     resources: '~300-400 resources',
     icon: Clock,
     features: [
-      'Progressive weekly delivery',
+      'Phased delivery across the term',
       'Complete pacing guide included',
       'Full standards coverage map',
     ],
@@ -43,7 +43,7 @@ const PRODUCTS = [
     icon: Star,
     features: [
       'All subjects, ~36 weeks',
-      'Progressive delivery with weekly drops',
+      'Progressive delivery across the school year',
       'Standards alignment across everything',
     ],
     highlight: true,

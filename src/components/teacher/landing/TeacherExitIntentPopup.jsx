@@ -281,10 +281,10 @@ const TeacherExitIntentPopup = () => {
                       <h2 className="text-2xl sm:text-3xl font-black font-display text-white mb-2 leading-tight tracking-tight">
                         {t('landing.exitPopup.headline', 'Wait! Meet Your')}
                         <br />
-                        <span className="text-teacher-gold">{t('landing.exitPopup.headlineHighlight', 'AI Teaching Assistant')}</span>
+                        <span className="text-teacher-gold">{t('landing.exitPopup.headlineHighlight', 'AI Teaching Agent')}</span>
                       </h2>
                       <p className="text-teacher-sage/90 text-sm font-medium">
-                        {t('landing.exitPopup.subheadline', 'Ollie remembers your classroom and plans your week')}
+                        {t('landing.exitPopup.subheadline', 'Ollie remembers your classroom and drafts what you need fast')}
                       </p>
                     </motion.div>
                   </div>
@@ -306,10 +306,10 @@ const TeacherExitIntentPopup = () => {
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-bold text-teacher-ink text-base leading-snug mb-1">
-                          {t('landing.exitPopup.resourceTitle', 'The AI Teaching Toolkit')}
+                          {t('landing.exitPopup.resourceTitle', 'The AI Teaching Agent Playbook')}
                         </h3>
                         <p className="text-sm text-teacher-inkLight leading-relaxed">
-                          {t('landing.exitPopup.resourceDescription', 'Templates, prompts, and strategies to supercharge your teaching with AI.')}
+                          {t('landing.exitPopup.resourceDescription', 'Prompts, templates, and workflows for planning faster with Ollie.')}
                         </p>
                       </div>
                     </div>

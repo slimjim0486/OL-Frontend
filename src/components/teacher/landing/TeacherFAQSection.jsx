@@ -13,15 +13,15 @@ const TeacherFAQSection = () => {
   const faqs = [
     {
       question: t('landing.faq.q1.question', 'What is included on the free plan?'),
-      answer: t('landing.faq.q1.answer', 'The free plan includes unlimited generation and preview across lesson plans, quizzes, flashcards, weekly prep, IEP goals, substitute plans, communications, and more. You also get 3 exports each month before needing Teacher Unlimited.'),
+      answer: t('landing.faq.q1.answer', 'The free plan includes unlimited generation and preview across lesson plans, quizzes, flashcards, IEP goals, substitute plans, communications, and more. You also get 3 exports each month before needing Teacher Unlimited.'),
     },
     {
       question: t('landing.faq.q2.question', 'How is this different from Teachers Pay Teachers?'),
-      answer: t('landing.faq.q2.answer', 'Teachers Pay Teachers gives you fixed resources. Ollie plans and generates materials for your actual classroom — your curriculum, your student groups, your teaching style, and your weekly needs. The more you use Ollie, the better it gets.'),
+      answer: t('landing.faq.q2.answer', 'Teachers Pay Teachers gives you fixed resources. Ollie generates materials for your actual classroom — your curriculum, your student groups, your teaching style, and the artifact you need right now. The more you use Ollie, the better it gets.'),
     },
     {
       question: t('landing.faq.q3.question', 'How does Ollie personalize my materials?'),
-      answer: t('landing.faq.q3.answer', 'After signing up, you tell Ollie about your grades, subjects, curriculum, and student groups. Ollie uses that classroom memory to generate better weekly plans and materials, then refines its output based on every approval, edit, and regeneration.'),
+      answer: t('landing.faq.q3.answer', 'After signing up, you tell Ollie about your grades, subjects, curriculum, and student groups. Ollie uses that classroom memory to generate better lessons, quizzes, emails, sub plans, and more, then refines its output based on every approval, edit, and regeneration.'),
     },
     {
       question: t('landing.faq.q4.question', 'How much does Teacher Unlimited cost?'),
@@ -29,11 +29,11 @@ const TeacherFAQSection = () => {
     },
     {
       question: t('landing.faq.q5.question', 'How does it work?'),
-      answer: t('landing.faq.q5.answer', 'Sign up free, tell Ollie about your classroom, then start with Weekly Prep or ask for a specific resource. Review what Ollie made, export what you need, and let your feedback improve the next round.'),
+      answer: t('landing.faq.q5.answer', 'Sign up free, tell Ollie about your classroom, then ask for the resource you need most right now. Review what Ollie made, export what you need, and let your feedback improve the next round.'),
     },
     {
-      question: t('landing.faq.q6.question', 'What about Weekly Prep?'),
-      answer: t('landing.faq.q6.answer', 'Weekly Prep is the highest-leverage workflow in Orbit Learn. Ollie generates a week of differentiated warm-ups, lessons, worksheets, and exit tickets so you can review the week instead of building it from scratch.'),
+      question: t('landing.faq.q6.question', 'Do I have to use Weekly Prep?'),
+      answer: t('landing.faq.q6.answer', 'No. Orbit Learn is agent-first. You can start with a lesson, quiz, parent email, sub plan, or IEP draft and only use weekly prep when a multi-day batch is actually useful.'),
     },
     {
       question: t('landing.faq.q7.question', 'What curricula do you support?'),
@@ -132,7 +132,7 @@ const TeacherFAQSection = () => {
         >
           <div className="text-center">
             <p className="text-sm text-teacher-inkLight mb-4">
-              {t('landing.faq.ctaSubtitle', 'Ready to get personalized teaching resources?')}
+              {t('landing.faq.ctaSubtitle', 'Ready to get classroom-ready drafts from Ollie?')}
             </p>
             <Link
               to={buildPath('/teacher/signup')}

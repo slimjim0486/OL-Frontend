@@ -45,7 +45,7 @@ const TeacherToolkitSection = () => {
         >
           <div className="inline-flex items-center gap-2 bg-teacher-gold/15 text-teacher-gold px-3 py-1.5 rounded-full font-bold text-xs border border-teacher-gold/25 mb-4">
             <Sparkles className="w-3 h-3" />
-            {t('landing.toolkit.badge', 'Teacher Toolkit')}
+            {t('landing.toolkit.badge', 'More Ways Ollie Can Help')}
           </div>
           <h2 className="text-xl sm:text-2xl md:text-3xl font-black font-display">
             <span className="text-teacher-ink">{t('landing.toolkit.headline', 'Beyond lessons.')} </span>

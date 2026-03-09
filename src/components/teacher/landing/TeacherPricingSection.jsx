@@ -18,7 +18,7 @@ const TeacherPricingSection = () => {
       shadowColor: 'rgba(123,174,127,0.5)',
       features: [
         t('landing.pricing.free.feature1', 'Unlimited generation, all 13+ content types'),
-        t('landing.pricing.free.feature2', 'Weekly Prep, differentiation, and classroom memory'),
+        t('landing.pricing.free.feature2', 'Agent memory, differentiated outputs, and saved artifacts'),
         t('landing.pricing.free.feature3', '3 exports per month + full-quality previews'),
       ],
       cta: t('landing.pricing.free.cta', 'Start Free'),
@@ -36,7 +36,7 @@ const TeacherPricingSection = () => {
       features: [
         t('landing.pricing.unlimited.feature1', 'Unlimited exports across PDF, PowerPoint, and Drive'),
         t('landing.pricing.unlimited.feature2', 'Everything in free, without monthly export limits'),
-        t('landing.pricing.unlimited.feature3', 'Best fit once Ollie becomes part of your weekly workflow'),
+        t('landing.pricing.unlimited.feature3', 'Best fit once Ollie becomes part of your daily workflow'),
       ],
       cta: t('landing.pricing.unlimited.cta', 'Start Teacher Unlimited'),
       ctaLink: '/teacher/signup?plan=unlimited',
@@ -62,7 +62,7 @@ const TeacherPricingSection = () => {
           </h2>
 
           <p className="text-base text-teacher-inkLight max-w-lg mx-auto">
-            {t('landing.pricing.subheadline', 'Everything important happens before the paywall: classroom memory, weekly prep, and generation. Upgrade only when you need unlimited exports.')}
+            {t('landing.pricing.subheadline', 'Everything important happens before the paywall: classroom memory, differentiated generation, and strong first drafts. Upgrade only when you need unlimited exports.')}
           </p>
         </motion.div>
 

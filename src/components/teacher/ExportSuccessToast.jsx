@@ -6,7 +6,7 @@ import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 
 /**
  * Toast notification shown after successful export download
- * Guides users to find their file and mentions the Downloads page
+ * Guides users to find their file and mentions Exports
  */
 const ExportSuccessToast = ({
   isVisible,
@@ -63,13 +63,13 @@ const ExportSuccessToast = ({
                   <FolderDown className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
                   <span>
                     Check your device's <strong className="text-teacher-ink">Downloads folder</strong>.
-                    {' '}Also saved to your{' '}
+                    {' '}Also saved in{' '}
                     <Link
                       to={buildPath('/teacher/downloads')}
                       className="text-teacher-chalk hover:text-teacher-chalkLight font-medium underline underline-offset-2"
                       onClick={onClose}
                     >
-                      Downloads page
+                      Exports
                     </Link>
                     .
                   </span>

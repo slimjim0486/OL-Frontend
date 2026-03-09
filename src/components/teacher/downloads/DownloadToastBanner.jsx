@@ -194,7 +194,7 @@ const DownloadToastBanner = ({
                         <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" strokeWidth="1.5" />
                         <path d="M12 8v8m0 0l-3-3m3 3l3-3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                       </svg>
-                      View all downloads
+                      View all exports
                       {downloadCount > 1 && (
                         <span className="download-count">{downloadCount}</span>
                       )}

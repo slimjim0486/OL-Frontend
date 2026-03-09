@@ -111,7 +111,7 @@ const DownloadPaywallModal = ({
                       Teacher Unlimited
                     </h3>
                     <p className="text-xs text-teacher-inkLight mt-1">
-                      Best once Ollie is part of your weekly teaching workflow.
+                      Best once Ollie is part of your regular teaching workflow.
                     </p>
                   </div>
                   <div className="text-xs text-teacher-sage font-semibold">Cancel anytime</div>
@@ -159,7 +159,7 @@ const DownloadPaywallModal = ({
                   {[
                     'Unlimited exports across all formats',
                     'PDF, PowerPoint, and Google Drive exports',
-                    'No weekly workflow interruptions',
+                    'No workflow interruptions when you need to export fast',
                     'Keep reviewing, approving, and exporting without limits',
                   ].map((item) => (
                     <li key={item} className="flex items-center gap-2">

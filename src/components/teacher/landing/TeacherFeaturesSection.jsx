@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
-  BookOpen, ClipboardCheck, Layers, Calendar,
+  BookOpen, ClipboardCheck, Layers, FolderKanban,
   FileText, Target, Mic, Image,
   Zap, PenTool, GraduationCap, Users, Sparkles
 } from 'lucide-react';
@@ -15,10 +15,10 @@ const TeacherFeaturesSection = () => {
   const [isTyping, setIsTyping] = useState(true);
 
   const demoMessages = useMemo(() => [
-    t('landing.features.demo.message1', 'Plan my week for 4th grade math and ELA'),
+    t('landing.features.demo.message1', 'Create a fractions quiz for grade 4 with answer key'),
     t('landing.features.demo.message2', "Create a sub plan for tomorrow -- I have the flu"),
     t('landing.features.demo.message3', 'Write IEP goals for a student with dyslexia'),
-    t('landing.features.demo.message4', "Generate Monday's warm-up about fractions"),
+    t('landing.features.demo.message4', "Write a parent email about this week's reading progress"),
   ], [t]);
 
   // Large cards (2-col span on grid)
@@ -30,9 +30,9 @@ const TeacherFeaturesSection = () => {
       color: '#2D5A4A',
     },
     {
-      icon: Calendar,
-      title: t('landing.features.weeklyPrep.title', 'Weekly Prep'),
-      description: t('landing.features.weeklyPrep.description', 'Full week of differentiated materials across all subjects with one click.'),
+      icon: FolderKanban,
+      title: t('landing.features.weeklyPrep.title', 'Classroom Packs'),
+      description: t('landing.features.weeklyPrep.description', 'Multi-day sets of differentiated materials when you need more than one artifact.'),
       color: '#3B82F6',
     },
   ], [t]);
@@ -162,10 +162,10 @@ const TeacherFeaturesSection = () => {
                     )}
                     {!isTyping && (
                       <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-sm font-semibold text-teacher-ink">
-                        {currentMessageIndex === 0 && t('landing.features.demo.result1', '40 materials generated for Mon-Fri')}
+                        {currentMessageIndex === 0 && t('landing.features.demo.result1', 'Standards-aligned quiz draft with answer key')}
                         {currentMessageIndex === 1 && t('landing.features.demo.result2', 'Emergency sub plan ready to print')}
                         {currentMessageIndex === 2 && t('landing.features.demo.result3', '5 SMART goals with accommodations')}
-                        {currentMessageIndex === 3 && t('landing.features.demo.result4', 'Fraction warm-up with visual models')}
+                        {currentMessageIndex === 3 && t('landing.features.demo.result4', 'Parent email draft with a warm, family-ready tone')}
                       </motion.p>
                     )}
                   </motion.div>

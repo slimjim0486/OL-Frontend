@@ -44,7 +44,7 @@ function isGeneratedContent(actionResult) {
   // Follow-up prompts and redirects have these markers
   if (c.missingFields || c.prefillingSource || c.options) return false;
   // Generated content has a title, questions, cards, goals, etc.
-  return !!(c.title || c.questions || c.cards || c.goals || c.comments || c.sections);
+  return !!(c.title || c.questions || c.cards || c.goals || c.generatedGoals || c.comments || c.sections);
 }
 
 const ActionResultCard = ({ actionResult, onSendMessage, onApprove, onEdit, onRegenerate, onOpenContentPanel }) => {
@@ -76,7 +76,9 @@ const ActionResultCard = ({ actionResult, onSendMessage, onApprove, onEdit, onRe
       if (actionResult.type === 'quiz' && c?.questions?.length) return `${c.questions.length} questions`;
       if (actionResult.type === 'flashcards' && c?.cards?.length) return `${c.cards.length} cards`;
       if (actionResult.type === 'lesson' && c?.sections?.length) return `${c.sections.length} sections`;
-      if (actionResult.type === 'iep' && c?.goals?.length) return `${c.goals.length} goals`;
+      if (actionResult.type === 'iep' && (c?.goals?.length || c?.generatedGoals?.length)) {
+        return `${c.goals?.length || c.generatedGoals.length} goals`;
+      }
       if (actionResult.type === 'report_comments' && c?.comments?.length) return `${c.comments.length} comments`;
       if (actionResult.type === 'parent_email') return 'Ready to review';
       if (actionResult.type === 'sub_plan') return 'Ready to review';

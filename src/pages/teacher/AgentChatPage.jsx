@@ -288,7 +288,7 @@ const AgentChatPage = () => {
       const ACTION_NAV_MAP = {
         audio: 'audio',
         communications: 'communications',
-        // lesson, quiz, flashcards, iep, sub_plan: content now stays inline in chat
+        // lesson, quiz, flashcards, sub_plan: content stays inline in chat
       };
       const actionNavigationTarget = ACTION_NAV_MAP[assistantActionType] || null;
       const resolvedNavigationTarget = isFollowUpPrompt ? null : (directNavigationTarget || actionNavigationTarget);
@@ -326,6 +326,11 @@ const AgentChatPage = () => {
       } else if (resolvedNavigationTarget === 'communications') {
         const tab = assistantMsg.actionResult?.content?.tab;
         navigate(buildPath('/teacher/communications'), tab ? { state: { tab } } : undefined);
+      } else if (assistantActionType === 'iep' && data.actionResult?.contentId) {
+        navigate(getTeacherContentDetailPath(buildPath, {
+          id: data.actionResult.contentId,
+          contentType: 'iep',
+        }));
       }
 
       // Auto-open content panel for generated content (not navigation/redirects)
@@ -333,7 +338,7 @@ const AgentChatPage = () => {
         const firstAr = data.actionResult;
         const c = firstAr.content;
         const isGenerated = c && !c.missingFields && !c.prefillingSource && !c.options &&
-          (c.title || c.questions || c.cards || c.goals || c.comments || c.sections || c.body);
+          (c.title || c.questions || c.cards || c.goals || c.generatedGoals || c.comments || c.sections || c.body);
         if (isGenerated) {
           setPanelActionResult(firstAr);
           setPanelOpen(true);

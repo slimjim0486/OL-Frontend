@@ -79,6 +79,38 @@
 # Legacy HTML file access - redirect to clean URLs
 /teacher-special-ed-landing.html /iep-goal-generator 301
 
+# ===== /en/* PUBLIC PAGE REDIRECTS (canonical URLs are non-prefixed) =====
+# These prevent "Alternate page with proper canonical tag" issues in Google Search Console
+# by issuing server-level 301s before the SPA renders duplicate pages
+
+# Core public pages
+/en/teacher /teacher 301
+/en/about /about 301
+/en/home / 301
+/en/faq /faq 301
+/en/contact /contact 301
+/en/glossary /glossary 301
+/en/how-it-works /how-it-works 301
+
+# Legal pages
+/en/coppa /coppa 301
+/en/terms /terms 301
+/en/privacy-policy /privacy-policy 301
+
+# Blog
+/en/blog /blog 301
+/en/blog/* /blog/:splat 301
+
+# Pricing (served by static HTML at /pricing)
+/en/pricing /pricing 301
+
+# ===== MISLINKED / BOT-CRAWLED URL FIXES =====
+# /pricing/terms was crawled by Google but doesn't exist — redirect to /terms
+/pricing/terms /terms 301
+
+# /curriculum was crawled by Google but doesn't exist — redirect to teacher landing
+/curriculum /teacher 301
+
 # SPA fallback - serve index.html for all routes and let React Router handle them
 # Use 200 status to rewrite (not redirect) so the URL stays the same
 /*    /index.html   200

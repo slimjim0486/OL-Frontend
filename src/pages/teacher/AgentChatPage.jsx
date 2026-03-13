@@ -921,7 +921,7 @@ const AgentChatPage = () => {
                 animate={{ x: 0 }}
                 exit={{ x: -288 }}
                 transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-                className="fixed top-0 left-0 bottom-0 z-50 lg:hidden"
+                className="fixed top-[60px] left-0 bottom-0 z-50 lg:hidden"
               >
                 <SessionSidebar
                   sessions={sessions}

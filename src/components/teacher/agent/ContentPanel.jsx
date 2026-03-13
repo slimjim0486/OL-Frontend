@@ -129,10 +129,10 @@ export default function ContentPanel({
     <AnimatePresence>
       {isOpen && actionResult && (
         <>
-          {/* Backdrop — only visible on tablet (sm-lg) where panel doesn't fill screen */}
+          {/* Backdrop — visible on mobile & tablet (below lg) where panel overlays content */}
           <motion.div
             key="panel-backdrop"
-            className="fixed inset-0 bg-teacher-ink/20 backdrop-blur-sm z-20 hidden sm:block lg:hidden"
+            className="fixed inset-0 bg-teacher-ink/20 backdrop-blur-sm z-[59] block lg:hidden"
             variants={backdropVariants}
             initial="hidden"
             animate="visible"
@@ -143,21 +143,21 @@ export default function ContentPanel({
           {/* Panel — full-screen on mobile, 480px slide-over on tablet, inline flex on desktop */}
           <motion.div
             key="content-panel"
-            className="fixed inset-0 z-30 flex flex-col bg-white sm:inset-auto sm:top-0 sm:right-0 sm:h-full sm:w-[480px] sm:border-l sm:border-teacher-ink/10 sm:shadow-2xl sm:shadow-teacher-ink/10 lg:static lg:z-auto lg:w-[45%] lg:min-w-[400px] lg:max-w-[540px] lg:h-auto lg:shadow-none lg:border-l lg:border-teacher-ink/10"
+            className="fixed inset-0 z-[60] flex flex-col bg-white sm:inset-auto sm:top-0 sm:right-0 sm:h-full sm:w-[480px] sm:border-l sm:border-teacher-ink/10 sm:shadow-2xl sm:shadow-teacher-ink/10 lg:static lg:z-auto lg:w-[45%] lg:min-w-[400px] lg:max-w-[540px] lg:h-auto lg:shadow-none lg:border-l lg:border-teacher-ink/10"
             variants={panelVariants}
             initial="hidden"
             animate="visible"
             exit="exit"
           >
             {/* Header — mobile: prominent back button. Desktop: compact with X */}
-            <div className="flex items-center gap-3 px-4 sm:px-5 py-3 sm:py-4 border-b border-teacher-ink/8 bg-[#FDF8F3]">
-              {/* Mobile back button */}
+            <div className="flex items-center gap-3 px-4 sm:px-5 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-4 py-3 sm:py-4 border-b border-teacher-ink/8 bg-[#FDF8F3]">
+              {/* Mobile back button — large touch target */}
               <button
                 onClick={onClose}
-                className="sm:hidden flex items-center gap-1.5 -ml-1 px-2 py-1.5 rounded-lg text-sm font-medium text-teacher-chalk hover:bg-teacher-chalk/8 active:scale-95 transition-all"
+                className="sm:hidden flex items-center gap-1.5 -ml-1 px-3 py-2 rounded-xl text-sm font-semibold text-teacher-chalk bg-teacher-chalk/8 hover:bg-teacher-chalk/15 active:scale-95 transition-all"
               >
-                <ArrowLeft className="w-4 h-4" />
-                Chat
+                <ArrowLeft className="w-4.5 h-4.5" />
+                Back to Chat
               </button>
 
               <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold ${config.bg} text-${config.accent} ${config.border} border`}>
@@ -254,41 +254,48 @@ export default function ContentPanel({
                   </button>
                 </div>
               ) : (
-                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                  {canOpenFullOutput && (
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 sm:gap-3">
+                  {/* Primary actions — full width on mobile, flex on tablet+ */}
+                  <div className="flex items-center gap-2 sm:contents">
+                    {canOpenFullOutput && (
+                      <button
+                        onClick={handleOpenFullOutput}
+                        disabled={isOpeningFullOutput}
+                        className="flex-1 sm:min-w-[160px] py-3 sm:py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-teacher-chalk hover:bg-teacher-chalkLight disabled:opacity-70 disabled:cursor-not-allowed active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm"
+                      >
+                        {isOpeningFullOutput ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Eye className="w-4 h-4" />}
+                        {isOpeningFullOutput ? 'Opening...' : openFullLabel}
+                      </button>
+                    )}
                     <button
-                      onClick={handleOpenFullOutput}
-                      disabled={isOpeningFullOutput}
-                      className="flex-1 min-w-[160px] py-3 sm:py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-teacher-chalk hover:bg-teacher-chalkLight disabled:opacity-70 disabled:cursor-not-allowed active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm"
+                      onClick={isApproved ? handleViewApproved : handleApprove}
+                      className={`flex-1 sm:min-w-[140px] py-3 sm:py-2.5 px-4 rounded-xl text-sm font-semibold active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm ${
+                        isApproved
+                          ? 'text-teacher-chalk bg-white border-2 border-teacher-chalk/20 hover:bg-teacher-chalk/5'
+                          : 'text-white bg-teacher-sage hover:bg-teacher-sage/90'
+                      }`}
                     >
-                      {isOpeningFullOutput ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Eye className="w-4 h-4" />}
-                      {isOpeningFullOutput ? 'Opening...' : openFullLabel}
+                      {isApproved ? <Eye className="w-4 h-4" /> : <ThumbsUp className="w-4 h-4" />}
+                      {isApproved ? 'View' : 'Approve'}
                     </button>
-                  )}
-                  <button
-                    onClick={isApproved ? handleViewApproved : handleApprove}
-                    className={`flex-1 min-w-[140px] py-3 sm:py-2.5 px-4 rounded-xl text-sm font-semibold active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm ${
-                      isApproved
-                        ? 'text-teacher-chalk bg-white border-2 border-teacher-chalk/20 hover:bg-teacher-chalk/5'
-                        : 'text-white bg-teacher-sage hover:bg-teacher-sage/90'
-                    }`}
-                  >
-                    {isApproved ? <Eye className="w-4 h-4" /> : <ThumbsUp className="w-4 h-4" />}
-                    {isApproved ? 'View' : 'Approve'}
-                  </button>
-                  <button
-                    onClick={handleStartEdit}
-                    className="py-3 sm:py-2.5 px-4 rounded-xl text-sm font-medium text-teacher-ink bg-white border-2 border-teacher-ink/15 hover:bg-teacher-paper active:scale-[0.98] transition-all flex items-center gap-2"
-                  >
-                    <Pencil className="w-4 h-4" />
-                    <span className="hidden sm:inline">Edit</span>
-                  </button>
-                  <button
-                    onClick={handleRegenerate}
-                    className="py-3 sm:py-2.5 px-4 rounded-xl text-sm font-medium text-teacher-gold bg-teacher-gold/8 border border-teacher-gold/25 hover:bg-teacher-gold/15 active:scale-[0.98] transition-all flex items-center gap-2"
-                  >
-                    <RefreshCw className="w-4 h-4" />
-                  </button>
+                  </div>
+                  {/* Secondary actions — row below on mobile */}
+                  <div className="flex items-center gap-2 sm:contents">
+                    <button
+                      onClick={handleStartEdit}
+                      className="flex-1 sm:flex-initial py-3 sm:py-2.5 px-4 rounded-xl text-sm font-medium text-teacher-ink bg-white border-2 border-teacher-ink/15 hover:bg-teacher-paper active:scale-[0.98] transition-all flex items-center justify-center sm:justify-start gap-2"
+                    >
+                      <Pencil className="w-4 h-4" />
+                      Edit
+                    </button>
+                    <button
+                      onClick={handleRegenerate}
+                      className="flex-1 sm:flex-initial py-3 sm:py-2.5 px-4 rounded-xl text-sm font-medium text-teacher-gold bg-teacher-gold/8 border border-teacher-gold/25 hover:bg-teacher-gold/15 active:scale-[0.98] transition-all flex items-center justify-center sm:justify-start gap-2"
+                    >
+                      <RefreshCw className="w-4 h-4" />
+                      Regenerate
+                    </button>
+                  </div>
                 </div>
               )}
             </div>

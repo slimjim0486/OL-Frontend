@@ -129,10 +129,10 @@ export default function ContentPanel({
     <AnimatePresence>
       {isOpen && actionResult && (
         <>
-          {/* Backdrop — visible on mobile & tablet (below lg) where panel overlays content */}
+          {/* Backdrop — only on tablet (sm-lg) where panel is a fixed slide-over */}
           <motion.div
             key="panel-backdrop"
-            className="fixed inset-0 bg-teacher-ink/20 backdrop-blur-sm z-[59] block lg:hidden"
+            className="fixed inset-0 bg-teacher-ink/20 backdrop-blur-sm z-[59] hidden sm:block lg:hidden"
             variants={backdropVariants}
             initial="hidden"
             animate="visible"
@@ -140,23 +140,23 @@ export default function ContentPanel({
             onClick={onClose}
           />
 
-          {/* Panel — full-screen on mobile, 480px slide-over on tablet, inline flex on desktop */}
+          {/* Panel — inline on mobile (replaces chat), fixed slide-over on tablet, inline flex on desktop */}
           <motion.div
             key="content-panel"
-            className="fixed inset-0 z-[60] flex flex-col bg-white sm:inset-auto sm:top-0 sm:right-0 sm:h-full sm:w-[480px] sm:border-l sm:border-teacher-ink/10 sm:shadow-2xl sm:shadow-teacher-ink/10 lg:static lg:z-auto lg:w-[45%] lg:min-w-[400px] lg:max-w-[540px] lg:h-auto lg:shadow-none lg:border-l lg:border-teacher-ink/10"
+            className="flex flex-col flex-1 min-h-0 bg-white sm:fixed sm:inset-auto sm:top-0 sm:right-0 sm:h-full sm:w-[480px] sm:z-[60] sm:flex-none sm:border-l sm:border-teacher-ink/10 sm:shadow-2xl sm:shadow-teacher-ink/10 lg:static lg:z-auto lg:w-[45%] lg:min-w-[400px] lg:max-w-[540px] lg:h-auto lg:shadow-none lg:border-l lg:border-teacher-ink/10"
             variants={panelVariants}
             initial="hidden"
             animate="visible"
             exit="exit"
           >
-            {/* Header — mobile: prominent back button. Desktop: compact with X */}
-            <div className="flex items-center gap-3 px-4 sm:px-5 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-4 py-3 sm:py-4 border-b border-teacher-ink/8 bg-[#FDF8F3]">
+            {/* Header — mobile: prominent back button. Tablet: X button. Desktop: X button */}
+            <div className="flex items-center gap-3 px-4 sm:px-5 py-3 sm:py-4 border-b border-teacher-ink/8 bg-[#FDF8F3]">
               {/* Mobile back button — large touch target */}
               <button
                 onClick={onClose}
                 className="sm:hidden flex items-center gap-1.5 -ml-1 px-3 py-2 rounded-xl text-sm font-semibold text-teacher-chalk bg-teacher-chalk/8 hover:bg-teacher-chalk/15 active:scale-95 transition-all"
               >
-                <ArrowLeft className="w-4.5 h-4.5" />
+                <ArrowLeft className="w-4 h-4" />
                 Back to Chat
               </button>
 
@@ -167,7 +167,7 @@ export default function ContentPanel({
               <h3 className="flex-1 font-display text-sm sm:text-base font-semibold text-teacher-ink truncate">
                 {title}
               </h3>
-              {/* Desktop/tablet close button */}
+              {/* Tablet/Desktop close button */}
               <button
                 onClick={onClose}
                 className="hidden sm:block p-1.5 rounded-lg text-teacher-inkLight hover:text-teacher-ink hover:bg-teacher-ink/5 transition-colors"

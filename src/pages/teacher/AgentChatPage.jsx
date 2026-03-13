@@ -938,7 +938,7 @@ const AgentChatPage = () => {
 
         {/* Main chat area + content panel */}
         <div className="flex-1 flex min-w-0 min-h-0 overflow-hidden">
-          <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+          <div className={`flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden ${panelOpen ? 'hidden sm:flex' : ''}`}>
           {/* Header bar (mobile + desktop) */}
           <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 px-4 py-2 border-b border-teacher-ink/8 bg-white/90 backdrop-blur-sm">
             <div className="flex items-center gap-1.5 min-w-0">

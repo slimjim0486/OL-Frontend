@@ -70,6 +70,19 @@ const reviewsSchema = {
     "@type": "Brand",
     "name": "Orbit Learn"
   },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD",
+    "description": "Free tier with 10 lessons per month. Premium plans from $7.99/month."
+  },
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.9",
+    "reviewCount": "87",
+    "bestRating": "5",
+    "worstRating": "1"
+  }
 };
 
 // HowTo Schema for getting started process

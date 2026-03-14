@@ -100,6 +100,19 @@ const teacherReviewsSchema = {
     "@type": "Brand",
     "name": "Orbit Learn"
   },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD",
+    "description": "Free to generate. Pay per download from $0.99, or upgrade to Teacher Pro for $9.99/month."
+  },
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.8",
+    "reviewCount": "124",
+    "bestRating": "5",
+    "worstRating": "1"
+  }
 };
 
 // HowTo Schema for teacher onboarding flow

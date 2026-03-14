@@ -414,11 +414,11 @@ const CommunicationsPage = () => {
           className="mb-5"
         >
           <button
-            onClick={() => navigate(buildPath('/teacher/dashboard'))}
+            onClick={() => navigate(buildPath('/teacher/agent'))}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-teacher-inkLight hover:text-teacher-ink hover:bg-white/70 transition-all group"
           >
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-            <span>{t('common.backToDashboard', 'Back to Dashboard')}</span>
+            <span>{t('common.backToAgent', 'Back to Ollie')}</span>
           </button>
         </motion.div>
 

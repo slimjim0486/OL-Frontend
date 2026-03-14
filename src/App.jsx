@@ -760,7 +760,11 @@ const teacherRoutes = [
 
     ...(TEACHER_AGENT_ENABLED
         ? [
-            // AI Agent
+            // AI Agent — bare /agent redirects to /agent/chat
+            {
+                path: 'agent',
+                element: <Navigate to="chat" replace />,
+            },
             {
                 path: 'agent/setup',
                 element: (

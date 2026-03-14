@@ -284,6 +284,44 @@ function LanguageRedirect() {
     return <PageLoader />;
 }
 
+// Root "/" handler: serve teacher landing directly for web (no redirect for SEO),
+// but redirect native app users to the splash screen.
+function NativeOrTeacherLanding() {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const { i18n } = useTranslation();
+    const [isNative, setIsNative] = useState(null);
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setIsNative(isNativeApp());
+        }, 50);
+        return () => clearTimeout(timer);
+    }, []);
+
+    useEffect(() => {
+        if (isNative === true) {
+            const storedLang = localStorage.getItem('i18nextLng');
+            let targetLang = storedLang || i18n.language || 'en';
+            if (!['en', 'ar'].includes(targetLang)) targetLang = 'en';
+            navigate(`/${targetLang}/splash${location.search}${location.hash}`, { replace: true });
+        }
+    }, [isNative, navigate, location, i18n]);
+
+    if (isNative === null || isNative === true) {
+        return <PageLoader />;
+    }
+
+    // Web users: render teacher landing page directly at "/" (no redirect for SEO)
+    return (
+        <TeacherAuthProvider>
+            <Suspense fallback={<PageLoader />}>
+                <TeacherLandingPage />
+            </Suspense>
+        </TeacherAuthProvider>
+    );
+}
+
 // Redirect /teacher/* to /:lang/teacher/*
 function TeacherLanguageRedirect() {
     const navigate = useNavigate();
@@ -1059,10 +1097,11 @@ const mainRoutes = [
 ];
 
 const router = createBrowserRouter([
-    // Root redirect - sends to /:lang based on preference
+    // Root "/" — serve teacher landing directly for SEO (no JS redirect).
+    // Native app users still get redirected to splash screen.
     {
         path: '/',
-        element: <LanguageRedirect />,
+        element: <NativeOrTeacherLanding />,
     },
     // Language-prefixed routes (primary routes)
     {

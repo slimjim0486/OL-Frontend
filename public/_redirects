@@ -76,6 +76,26 @@
 /differentiation-tool /differentiated-lesson-plans 301
 /tiered-lesson-plans /differentiated-lesson-plans 301
 
+# Worksheet Generator - Primary SEO URL
+/worksheet-generator /worksheet-generator-landing.html 200
+
+# Worksheet Generator URL variations
+/worksheet-maker /worksheet-generator 301
+/ai-worksheet-generator /worksheet-generator 301
+/ai-worksheet-maker /worksheet-generator 301
+/free-worksheet-generator /worksheet-generator 301
+/printable-worksheet-maker /worksheet-generator 301
+
+# Report Card Comment Generator - Primary SEO URL
+/report-card-comments /report-card-comment-generator-landing.html 200
+
+# Report Card Comment Generator URL variations
+/report-card-comment-generator /report-card-comments 301
+/report-card-writer /report-card-comments 301
+/progress-report-comments /report-card-comments 301
+/student-comments /report-card-comments 301
+/report-card-phrases /report-card-comments 301
+
 # Legacy HTML file access - redirect to clean URLs
 /teacher-special-ed-landing.html /iep-goal-generator 301
 

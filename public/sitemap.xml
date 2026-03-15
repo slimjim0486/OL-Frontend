@@ -87,6 +87,22 @@
     <priority>0.9</priority>
   </url>
 
+  <!-- Worksheet Generator Landing Page (SEO landing page - static HTML) -->
+  <url>
+    <loc>https://orbitlearn.app/worksheet-generator</loc>
+    <lastmod>2026-03-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- Report Card Comment Generator Landing Page (SEO landing page - static HTML) -->
+  <url>
+    <loc>https://orbitlearn.app/report-card-comments</loc>
+    <lastmod>2026-03-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
   <!-- ===== INFORMATIONAL PAGES ===== -->
 
   <!-- About Page -->

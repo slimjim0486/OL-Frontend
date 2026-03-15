@@ -7,6 +7,8 @@ import {
   CheckCircle2,
   AlertCircle,
   Sparkles,
+  Copy,
+  Link as LinkIcon,
 } from 'lucide-react';
 import { teacherAPI } from '../../../services/api/teacherAPI';
 
@@ -32,6 +34,8 @@ export default function ShareContentModal({ isOpen, onClose, content, onUpdated 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const [successMessage, setSuccessMessage] = useState(null);
+  const [publicSlug, setPublicSlug] = useState(content?.slug || null);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   const isPublished = content?.status === 'PUBLISHED';
   const isPublic = !!content?.isPublic;
@@ -42,7 +46,9 @@ export default function ShareContentModal({ isOpen, onClose, content, onUpdated 
     setSubmitting(false);
     setError(null);
     setSuccessMessage(null);
-  }, [isOpen, content?.id, content?.shareCategory, content?.isPublic, content?.status]);
+    setPublicSlug(content?.slug || null);
+    setLinkCopied(false);
+  }, [isOpen, content?.id, content?.shareCategory, content?.isPublic, content?.status, content?.slug]);
 
   const selectedCategoryMeta = useMemo(
     () => SHARE_CATEGORIES.find((c) => c.value === category),
@@ -66,9 +72,11 @@ export default function ShareContentModal({ isOpen, onClose, content, onUpdated 
 
       const updated = await teacherAPI.shareContent(content.id, category);
       const merged = { ...latestContent, ...(updated || {}) };
+      if (updated?.slug) {
+        setPublicSlug(updated.slug);
+      }
       setSuccessMessage(isPublished ? 'Shared publicly.' : 'Published and shared.');
       onUpdated?.(merged);
-      setTimeout(() => onClose?.(true), 600);
     } catch (err) {
       setError(err.message || 'Failed to share content.');
     } finally {
@@ -216,6 +224,44 @@ export default function ShareContentModal({ isOpen, onClose, content, onUpdated 
               {successMessage && (
                 <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl text-sm">
                   {successMessage}
+                </div>
+              )}
+
+              {/* Public Link (shown when content is shared or just shared) */}
+              {(isPublic || publicSlug) && publicSlug && (
+                <div className="bg-teacher-paper border border-teacher-ink/10 rounded-xl p-4">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-teacher-ink mb-2">
+                    <LinkIcon className="w-3.5 h-3.5" />
+                    Public Link
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      readOnly
+                      value={`https://orbitlearn.app/resources/${publicSlug}`}
+                      className="flex-1 text-sm bg-white border border-teacher-ink/10 rounded-lg px-3 py-2 text-teacher-inkLight select-all"
+                    />
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(`https://orbitlearn.app/resources/${publicSlug}`);
+                          setLinkCopied(true);
+                          setTimeout(() => setLinkCopied(false), 2000);
+                        } catch { /* ignore */ }
+                      }}
+                      className="teacher-btn-secondary inline-flex items-center gap-1.5 flex-shrink-0"
+                    >
+                      {linkCopied ? (
+                        <><CheckCircle2 className="w-4 h-4 text-emerald-600" /> Copied!</>
+                      ) : (
+                        <><Copy className="w-4 h-4" /> Copy</>
+                      )}
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-teacher-inkLight mt-2">
+                    Anyone with this link can view your content — no account needed.
+                  </p>
                 </div>
               )}
             </div>

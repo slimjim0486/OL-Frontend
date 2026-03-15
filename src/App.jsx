@@ -77,6 +77,7 @@ const HowItWorksPage = lazyWithRetry(() => import(/* webpackChunkName: "static" 
 const ContactPage = lazyWithRetry(() => import(/* webpackChunkName: "static" */ './pages/ContactPage'));
 const BlogPage = lazyWithRetry(() => import(/* webpackChunkName: "blog" */ './pages/BlogPage'));
 const BlogPostPage = lazyWithRetry(() => import(/* webpackChunkName: "blog" */ './pages/BlogPostPage'));
+const PublicResourcePage = lazyWithRetry(() => import(/* webpackChunkName: "public-resource" */ './pages/PublicResourcePage'));
 const FAQPage = lazyWithRetry(() => import(/* webpackChunkName: "static" */ './pages/FAQPage'));
 const GlossaryPage = lazyWithRetry(() => import(/* webpackChunkName: "static" */ './pages/GlossaryPage'));
 const NotFoundPage = lazyWithRetry(() => import(/* webpackChunkName: "static" */ './pages/NotFoundPage'));
@@ -1163,6 +1164,7 @@ const router = createBrowserRouter([
             { path: 'contact', element: <ContactPage /> },
             { path: 'blog', element: <BlogPage /> },
             { path: 'blog/:slug', element: <BlogPostPage /> },
+            { path: 'resources/:slug', element: <PublicResourcePage /> },
             { path: 'faq', element: <FAQPage /> },
             { path: 'glossary', element: <GlossaryPage /> },
             { path: 'privacy-policy', element: <PrivacyPolicyPage /> },

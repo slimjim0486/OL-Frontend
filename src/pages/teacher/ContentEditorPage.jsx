@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
@@ -248,8 +248,31 @@ const GoogleDriveIcon = () => (
   </svg>
 );
 
+// Subject icons mapping
+const subjectIcons = {
+  MATH: Calculator,
+  SCIENCE: Beaker,
+  ENGLISH: BookOpen,
+  ARABIC: Languages,
+  SOCIAL_STUDIES: Globe,
+  HISTORY: Globe,
+  GEOGRAPHY: Globe,
+};
+
+// Subject colors mapping (matching SamplePreviewPage)
+const subjectColors = {
+  MATH: { gradient: 'from-teacher-gold to-teacher-goldLight', bg: 'bg-teacher-gold/10', text: 'text-teacher-gold', border: 'border-teacher-gold', raw: colors.gold, rawLight: colors.goldLight },
+  SCIENCE: { gradient: 'from-teacher-sage to-teacher-sageLight', bg: 'bg-teacher-sage/10', text: 'text-teacher-sage', border: 'border-teacher-sage', raw: colors.sage, rawLight: colors.sageLight },
+  ENGLISH: { gradient: 'from-teacher-chalk to-teacher-chalkLight', bg: 'bg-teacher-chalk/10', text: 'text-teacher-chalk', border: 'border-teacher-chalk', raw: colors.chalk, rawLight: colors.chalkLight },
+  ARABIC: { gradient: 'from-teacher-plum to-teacher-plumLight', bg: 'bg-teacher-plum/10', text: 'text-teacher-plum', border: 'border-teacher-plum', raw: colors.plum, rawLight: colors.plumLight },
+  SOCIAL_STUDIES: { gradient: 'from-teacher-terracotta to-teacher-terracottaLight', bg: 'bg-teacher-terracotta/10', text: 'text-teacher-terracotta', border: 'border-teacher-terracotta', raw: colors.terracotta, rawLight: colors.terracottaLight },
+  HISTORY: { gradient: 'from-teacher-terracotta to-teacher-terracottaLight', bg: 'bg-teacher-terracotta/10', text: 'text-teacher-terracotta', border: 'border-teacher-terracotta', raw: colors.terracotta, rawLight: colors.terracottaLight },
+  GEOGRAPHY: { gradient: 'from-teacher-terracotta to-teacher-terracottaLight', bg: 'bg-teacher-terracotta/10', text: 'text-teacher-terracotta', border: 'border-teacher-terracotta', raw: colors.terracotta, rawLight: colors.terracottaLight },
+};
+
 const ExportOptionsCard = ({
   contentType,
+  content: cardContent,
   exporting,
   exportType,
   checkingDownloadAccess,
@@ -257,6 +280,7 @@ const ExportOptionsCard = ({
   onExportPDF,
   onExportPPTX,
   onExportDrive,
+  isEditing,
 }) => {
   const canExportPptx =
     contentType === 'LESSON' ||
@@ -266,18 +290,65 @@ const ExportOptionsCard = ({
   const isCheckingPptx = checkingDownloadAccess && checkingDownloadType === 'pptx';
   const isCheckingDrive = checkingDownloadAccess && checkingDownloadType === 'drive';
 
+  const duration = cardContent?.lessonContent?.estimatedDuration || cardContent?.estimatedDuration || 30;
+  const sections = cardContent?.lessonContent?.sections?.length || 0;
+  const questions = cardContent?.quizContent?.questions?.length || 0;
+  const flashcards = cardContent?.flashcardContent?.cards?.length || 0;
+  const SubjectIcon = subjectIcons[cardContent?.subject] || BookOpen;
+
   return (
     <div style={styles.actionCard}>
-      <div style={styles.actionCardHeader}>
+      {/* Quick Stats — compact horizontal grid */}
+      {!isEditing && (
+        <>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
+            <div style={{
+              width: '40px', height: '40px', borderRadius: '10px',
+              background: `linear-gradient(135deg, ${(subjectColors[cardContent?.subject] || subjectColors.ENGLISH).raw}, ${(subjectColors[cardContent?.subject] || subjectColors.ENGLISH).rawLight})`,
+              display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+            }}>
+              <SubjectIcon style={{ width: '20px', height: '20px', color: 'white' }} />
+            </div>
+            <div>
+              <div style={{ fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: colors.chalk }}>
+                {cardContent?.subject?.replace('_', ' ') || 'Subject'}
+              </div>
+              <div style={{ fontSize: '14px', fontWeight: 600, color: colors.ink, fontFamily: "'Fraunces', Georgia, serif" }}>
+                {cardContent?.gradeLevel ? `Grade ${cardContent.gradeLevel}` : 'All Grades'}
+              </div>
+            </div>
+          </div>
+          <div style={{
+            display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '20px',
+            padding: '12px', background: colors.paper, borderRadius: '10px',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: colors.inkLight }}>
+              <Clock style={{ width: '14px', height: '14px' }} />
+              <span><strong style={{ color: colors.ink }}>{duration}</strong> min</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: colors.inkLight }}>
+              <BookOpen style={{ width: '14px', height: '14px' }} />
+              <span><strong style={{ color: colors.ink }}>{sections}</strong> sections</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: colors.inkLight }}>
+              <FileQuestion style={{ width: '14px', height: '14px' }} />
+              <span><strong style={{ color: colors.ink }}>{questions}</strong> questions</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: colors.inkLight }}>
+              <Layers style={{ width: '14px', height: '14px' }} />
+              <span><strong style={{ color: colors.ink }}>{flashcards}</strong> cards</span>
+            </div>
+          </div>
+          <div style={{ height: '1px', background: `${colors.ink}08`, margin: '0 0 16px 0' }} />
+        </>
+      )}
+
+      {/* Export buttons */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
         <div style={styles.actionCardIconWrapper}>
           <DownloadIcon />
         </div>
-        <div>
-          <h3 style={styles.actionCardTitle}>Export & Share</h3>
-          <p style={styles.actionCardDescription}>
-            Turn this into a classroom-ready file
-          </p>
-        </div>
+        <h3 style={{ ...styles.actionCardTitle, margin: 0 }}>Export</h3>
       </div>
       <div style={styles.generateButtons}>
         <button
@@ -348,28 +419,6 @@ const ExportOptionsCard = ({
       </div>
     </div>
   );
-};
-
-// Subject icons mapping
-const subjectIcons = {
-  MATH: Calculator,
-  SCIENCE: Beaker,
-  ENGLISH: BookOpen,
-  ARABIC: Languages,
-  SOCIAL_STUDIES: Globe,
-  HISTORY: Globe,
-  GEOGRAPHY: Globe,
-};
-
-// Subject colors mapping (matching SamplePreviewPage)
-const subjectColors = {
-  MATH: { gradient: 'from-teacher-gold to-teacher-goldLight', bg: 'bg-teacher-gold/10', text: 'text-teacher-gold', border: 'border-teacher-gold', raw: colors.gold, rawLight: colors.goldLight },
-  SCIENCE: { gradient: 'from-teacher-sage to-teacher-sageLight', bg: 'bg-teacher-sage/10', text: 'text-teacher-sage', border: 'border-teacher-sage', raw: colors.sage, rawLight: colors.sageLight },
-  ENGLISH: { gradient: 'from-teacher-chalk to-teacher-chalkLight', bg: 'bg-teacher-chalk/10', text: 'text-teacher-chalk', border: 'border-teacher-chalk', raw: colors.chalk, rawLight: colors.chalkLight },
-  ARABIC: { gradient: 'from-teacher-plum to-teacher-plumLight', bg: 'bg-teacher-plum/10', text: 'text-teacher-plum', border: 'border-teacher-plum', raw: colors.plum, rawLight: colors.plumLight },
-  SOCIAL_STUDIES: { gradient: 'from-teacher-terracotta to-teacher-terracottaLight', bg: 'bg-teacher-terracotta/10', text: 'text-teacher-terracotta', border: 'border-teacher-terracotta', raw: colors.terracotta, rawLight: colors.terracottaLight },
-  HISTORY: { gradient: 'from-teacher-terracotta to-teacher-terracottaLight', bg: 'bg-teacher-terracotta/10', text: 'text-teacher-terracotta', border: 'border-teacher-terracotta', raw: colors.terracotta, rawLight: colors.terracottaLight },
-  GEOGRAPHY: { gradient: 'from-teacher-terracotta to-teacher-terracottaLight', bg: 'bg-teacher-terracotta/10', text: 'text-teacher-terracotta', border: 'border-teacher-terracotta', raw: colors.terracotta, rawLight: colors.terracottaLight },
 };
 
 // Flashcard component with flip animation - Mobile optimized
@@ -1154,6 +1203,7 @@ const TeacherSelectionControls = ({
 export default function ContentEditorPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { buildPath } = useLocalizedPath();
   const { teacher } = useTeacherAuth();
   const {
@@ -1163,6 +1213,9 @@ export default function ContentEditorPage() {
     checkCredits,
     showModal,
   } = useTeacherCreditLimit();
+
+  // Hero moment after creation
+  const [justCreated, setJustCreated] = useState(() => searchParams.get('justCreated') === 'true');
 
   const [content, setContent] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -1196,6 +1249,10 @@ export default function ContentEditorPage() {
 
   // Export options modal (header)
   const [showExportOptionsModal, setShowExportOptionsModal] = useState(false);
+
+  // More actions dropdown
+  const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const moreMenuRef = useRef(null);
 
   // Expandable sections
   const [expandedSections, setExpandedSections] = useState({});
@@ -1238,6 +1295,18 @@ export default function ContentEditorPage() {
   );
   const isWeeklyPrepLinkedLesson = Boolean(weeklyPrepMaterialId) && content?.contentType === 'LESSON';
 
+  // Auto-dismiss hero moment and clean URL
+  useEffect(() => {
+    if (!justCreated) return;
+    // Clean the URL param without navigation
+    const newParams = new URLSearchParams(searchParams);
+    newParams.delete('justCreated');
+    setSearchParams(newParams, { replace: true });
+    // Auto-dismiss after 4 seconds
+    const timer = setTimeout(() => setJustCreated(false), 4000);
+    return () => clearTimeout(timer);
+  }, [justCreated, searchParams, setSearchParams]);
+
   // Detect mobile viewport
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth <= 768);
@@ -1253,6 +1322,18 @@ export default function ContentEditorPage() {
     document.addEventListener('click', handleClickOutside);
     return () => document.removeEventListener('click', handleClickOutside);
   }, [showMobileExportMenu]);
+
+  // Close more actions menu when clicking outside
+  useEffect(() => {
+    if (!showMoreMenu) return;
+    const handleClickOutside = (e) => {
+      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target)) {
+        setShowMoreMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showMoreMenu]);
 
   useEffect(() => {
     return () => {
@@ -2375,42 +2456,23 @@ export default function ContentEditorPage() {
                   <Play className="w-4 h-4" style={{ marginRight: '6px' }} /> Take Quiz
                 </Link>
               )}
+              {/* Primary: Export */}
               <button
                 onClick={() => setShowExportOptionsModal(true)}
-                style={styles.secondaryButton}
+                style={styles.primaryButton}
                 className="header-export-button"
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = 'translateY(-2px)';
-                  e.currentTarget.style.boxShadow = `0 4px 0 ${colors.inkLight}40`;
+                  e.currentTarget.style.boxShadow = `0 5px 0 ${colors.chalkDark}`;
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = `0 3px 0 ${colors.inkLight}30`;
+                  e.currentTarget.style.boxShadow = `0 4px 0 ${colors.chalkDark}`;
                 }}
               >
                 <DownloadIcon /> Export
               </button>
-              <button
-                onClick={() => navigate(buildPath('/teacher/downloads'))}
-                style={styles.secondaryButton}
-                title={
-                  checkingExports
-                    ? 'Checking downloads...'
-                    : hasExports
-                      ? 'View your exported files'
-                      : 'No downloads yet - exports will appear here'
-                }
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-2px)';
-                  e.currentTarget.style.boxShadow = `0 4px 0 ${colors.inkLight}40`;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = `0 3px 0 ${colors.inkLight}30`;
-                }}
-              >
-                <FolderDownIcon /> Downloads
-              </button>
+              {/* Secondary: Edit */}
               <button
                 onClick={() => setIsEditing(true)}
                 style={styles.secondaryButton}
@@ -2425,49 +2487,74 @@ export default function ContentEditorPage() {
               >
                 <EditIcon /> Edit
               </button>
-              <button
-                onClick={handleDuplicate}
-                style={styles.secondaryButton}
-                disabled={saving}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-2px)';
-                  e.currentTarget.style.boxShadow = `0 4px 0 ${colors.inkLight}40`;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = `0 3px 0 ${colors.inkLight}30`;
-                }}
-              >
-                <DuplicateIcon /> Duplicate
-              </button>
-              <button
-                onClick={() => setShowSaveAsTemplateModal(true)}
-                style={styles.secondaryButton}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-2px)';
-                  e.currentTarget.style.boxShadow = `0 4px 0 ${colors.inkLight}40`;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = `0 3px 0 ${colors.inkLight}30`;
-                }}
-              >
-                <TemplateIcon /> Save as Template
-              </button>
-              <button
-                onClick={() => setShowDeleteModal(true)}
-                style={styles.dangerButton}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-2px)';
-                  e.currentTarget.style.boxShadow = `0 4px 0 ${colors.coral}90`;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = `0 3px 0 ${colors.coral}70`;
-                }}
-              >
-                <DeleteIcon /> Delete
-              </button>
+              {/* More actions dropdown */}
+              <div ref={moreMenuRef} style={{ position: 'relative' }}>
+                <button
+                  onClick={() => setShowMoreMenu(!showMoreMenu)}
+                  style={styles.secondaryButton}
+                  className="header-more-button"
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = 'translateY(-2px)';
+                    e.currentTarget.style.boxShadow = `0 4px 0 ${colors.inkLight}40`;
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.boxShadow = `0 3px 0 ${colors.inkLight}30`;
+                  }}
+                >
+                  <MoreHorizontal className="w-4 h-4" /> More
+                </button>
+                {showMoreMenu && (
+                  <div style={{
+                    position: 'absolute',
+                    top: 'calc(100% + 8px)',
+                    right: 0,
+                    background: 'white',
+                    borderRadius: '12px',
+                    border: `1px solid ${colors.ink}12`,
+                    boxShadow: '0 8px 24px rgba(30,42,58,0.12), 0 2px 8px rgba(30,42,58,0.08)',
+                    minWidth: '200px',
+                    zIndex: 50,
+                    overflow: 'hidden',
+                    padding: '6px 0',
+                  }}>
+                    <button
+                      onClick={() => { navigate(buildPath('/teacher/downloads')); setShowMoreMenu(false); }}
+                      style={styles.moreMenuItem}
+                      onMouseEnter={(e) => e.currentTarget.style.background = colors.paper}
+                      onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                    >
+                      <FolderDownIcon /> Downloads
+                    </button>
+                    <button
+                      onClick={() => { handleDuplicate(); setShowMoreMenu(false); }}
+                      style={styles.moreMenuItem}
+                      disabled={saving}
+                      onMouseEnter={(e) => e.currentTarget.style.background = colors.paper}
+                      onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                    >
+                      <DuplicateIcon /> Duplicate
+                    </button>
+                    <button
+                      onClick={() => { setShowSaveAsTemplateModal(true); setShowMoreMenu(false); }}
+                      style={styles.moreMenuItem}
+                      onMouseEnter={(e) => e.currentTarget.style.background = colors.paper}
+                      onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                    >
+                      <TemplateIcon /> Save as Template
+                    </button>
+                    <div style={{ height: '1px', background: `${colors.ink}10`, margin: '6px 0' }} />
+                    <button
+                      onClick={() => { setShowDeleteModal(true); setShowMoreMenu(false); }}
+                      style={{ ...styles.moreMenuItem, color: colors.coral }}
+                      onMouseEnter={(e) => e.currentTarget.style.background = `${colors.coral}08`}
+                      onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                    >
+                      <DeleteIcon /> Delete
+                    </button>
+                  </div>
+                )}
+              </div>
             </>
           ) : (
             <>
@@ -2579,6 +2666,59 @@ export default function ContentEditorPage() {
           >
             <span>{error}</span>
             <button onClick={() => setError(null)} style={styles.dismissButton}>×</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Hero moment after content creation */}
+      <AnimatePresence>
+        {justCreated && content && (
+          <motion.div
+            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+            transition={{ duration: 0.4 }}
+            style={{
+              background: `linear-gradient(135deg, ${colors.chalk} 0%, ${colors.chalkLight} 100%)`,
+              borderRadius: '16px',
+              padding: '24px 28px',
+              marginBottom: '20px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '16px',
+              color: 'white',
+              position: 'relative',
+              overflow: 'hidden',
+            }}
+          >
+            <div style={{
+              position: 'absolute', top: '-20px', right: '-20px', width: '120px', height: '120px',
+              borderRadius: '50%', background: 'rgba(255,255,255,0.06)',
+            }} />
+            <div style={{
+              width: '48px', height: '48px', borderRadius: '14px',
+              background: 'rgba(255,255,255,0.15)', display: 'flex',
+              alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+            }}>
+              <CheckCircle style={{ width: '24px', height: '24px' }} />
+            </div>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: '18px', fontWeight: 700, marginBottom: '4px' }}>
+                Ollie created your {content.contentType === 'FLASHCARD_DECK' ? 'flashcards' : content.contentType === 'QUIZ' ? 'quiz' : 'lesson'}!
+              </div>
+              <div style={{ fontSize: '14px', opacity: 0.85, lineHeight: 1.4 }}>
+                {content.lessonContent?.sections?.length ? `${content.lessonContent.sections.length} sections` : ''}
+                {content.quizContent?.questions?.length ? `${content.lessonContent?.sections?.length ? ' · ' : ''}${content.quizContent.questions.length} quiz questions` : ''}
+                {content.flashcardContent?.cards?.length ? `${(content.lessonContent?.sections?.length || content.quizContent?.questions?.length) ? ' · ' : ''}${content.flashcardContent.cards.length} flashcards` : ''}
+                {' — ready for your review'}
+              </div>
+            </div>
+            <button
+              onClick={() => setJustCreated(false)}
+              style={{ background: 'transparent', border: 'none', color: 'rgba(255,255,255,0.6)', cursor: 'pointer', padding: '4px', fontSize: '18px' }}
+            >
+              <X style={{ width: '18px', height: '18px' }} />
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
@@ -3321,9 +3461,10 @@ export default function ContentEditorPage() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.4, delay: 0.3 }}
         >
-          {/* Export Options */}
+          {/* Export & Stats (combined card) */}
           <ExportOptionsCard
             contentType={content?.contentType}
+            content={content}
             exporting={exporting}
             exportType={exportType}
             checkingDownloadAccess={checkingDownloadAccess}
@@ -3331,143 +3472,8 @@ export default function ContentEditorPage() {
             onExportPDF={handleExportPDF}
             onExportPPTX={handleExportPPTX}
             onExportDrive={handleSaveToDrive}
+            isEditing={isEditing}
           />
-
-          {/* Teacher Unlimited nudge — only for non-subscribers */}
-          {teacher && !['BASIC', 'PROFESSIONAL'].includes(teacher.subscriptionTier) && (
-            <div
-              style={{
-                borderRadius: '16px',
-                border: `2px solid ${colors.chalk}25`,
-                background: `linear-gradient(135deg, ${colors.chalk}08, ${colors.gold}06)`,
-                padding: '20px',
-                marginTop: '0',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
-                <div
-                  style={{
-                    width: '36px',
-                    height: '36px',
-                    borderRadius: '10px',
-                    background: `linear-gradient(135deg, ${colors.chalk}, ${colors.chalkLight})`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                    color: 'white',
-                  }}
-                >
-                  <SparklesIcon />
-                </div>
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '14px', color: colors.ink }}>
-                    Teacher Unlimited
-                  </div>
-                  <div style={{ fontSize: '12px', color: colors.inkLight }}>
-                    $9.99/mo &middot; Cancel anytime
-                  </div>
-                </div>
-              </div>
-              <ul style={{ listStyle: 'none', padding: 0, margin: '12px 0 16px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                {['Unlimited exports across all formats', 'PDF, PowerPoint, Google Slides', 'Keep classroom-ready drafting and exports flowing'].map((item) => (
-                  <li key={item} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: colors.ink }}>
-                    <Check style={{ width: '14px', height: '14px', color: colors.sage, flexShrink: 0 }} />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-              <button
-                onClick={() => navigate(buildPath('/teacher/billing'))}
-                style={{
-                  width: '100%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '8px',
-                  padding: '10px 16px',
-                  borderRadius: '12px',
-                  background: `linear-gradient(135deg, ${colors.gold}, ${colors.goldLight})`,
-                  border: `2px solid ${colors.goldDark}`,
-                  boxShadow: `0 3px 0 ${colors.goldDark}`,
-                  color: colors.ink,
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                }}
-                onMouseEnter={(e) => { e.currentTarget.style.filter = 'brightness(1.05)'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.filter = 'none'; }}
-              >
-                <SparklesIcon />
-                Upgrade to Unlimited
-              </button>
-            </div>
-          )}
-
-          {/* Quick Stats Card - Like SamplePreviewPage (Hidden on mobile - replaced by mobile action bar) */}
-          {!isEditing && (
-            <div className="teacher-card p-6 desktop-quick-stats">
-              <div className="flex items-center gap-3 mb-6">
-                <div className={`
-                  w-12 h-12 rounded-xl flex items-center justify-center
-                  bg-gradient-to-br ${(subjectColors[content?.subject] || subjectColors.ENGLISH).gradient}
-                `}>
-                  {(() => {
-                    const SubjectIcon = subjectIcons[content?.subject] || BookOpen;
-                    return <SubjectIcon className="w-6 h-6 text-white" />;
-                  })()}
-                </div>
-                <div>
-                  <span className={`text-xs font-semibold uppercase tracking-wide ${(subjectColors[content?.subject] || subjectColors.ENGLISH).text}`}>
-                    {content?.subject?.replace('_', ' ') || 'Subject'}
-                  </span>
-                  <p className="font-display font-semibold text-teacher-ink">
-                    {content?.gradeLevel ? `Grade ${content.gradeLevel}` : 'All Grades'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                <div className="flex items-center justify-between py-3 border-b border-teacher-ink/5">
-                  <span className="text-sm text-teacher-inkLight flex items-center gap-2">
-                    <Clock className="w-4 h-4" />
-                    Duration
-                  </span>
-                  <span className="font-medium text-teacher-ink">
-                    {content?.lessonContent?.estimatedDuration || content?.estimatedDuration || 30} min
-                  </span>
-                </div>
-                <div className="flex items-center justify-between py-3 border-b border-teacher-ink/5">
-                  <span className="text-sm text-teacher-inkLight flex items-center gap-2">
-                    <BookOpen className="w-4 h-4" />
-                    Sections
-                  </span>
-                  <span className="font-medium text-teacher-ink">
-                    {content?.lessonContent?.sections?.length || 0}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between py-3 border-b border-teacher-ink/5">
-                  <span className="text-sm text-teacher-inkLight flex items-center gap-2">
-                    <FileQuestion className="w-4 h-4" />
-                    Quiz Questions
-                  </span>
-                  <span className="font-medium text-teacher-ink">
-                    {content?.quizContent?.questions?.length || 0}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between py-3">
-                  <span className="text-sm text-teacher-inkLight flex items-center gap-2">
-                    <Layers className="w-4 h-4" />
-                    Flashcards
-                  </span>
-                  <span className="font-medium text-teacher-ink">
-                    {content?.flashcardContent?.cards?.length || 0}
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
 
           {/* Info Card (Hidden on mobile for cleaner view) */}
           <div style={styles.infoCard} className="desktop-quick-stats">
@@ -3894,6 +3900,21 @@ const styles = {
     cursor: 'pointer',
     boxShadow: `0 3px 0 ${colors.inkLight}30`,
     transition: 'all 0.15s ease',
+  },
+  moreMenuItem: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '10px',
+    width: '100%',
+    padding: '10px 16px',
+    background: 'transparent',
+    color: colors.ink,
+    border: 'none',
+    fontSize: '14px',
+    fontWeight: '500',
+    cursor: 'pointer',
+    transition: 'background 0.15s ease',
+    textAlign: 'left',
   },
   disabledButton: {
     display: 'flex',

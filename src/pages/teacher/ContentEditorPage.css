@@ -551,26 +551,20 @@
 .content-editor-header-actions {
   display: flex;
   gap: 10px;
+  align-items: center;
   flex-wrap: wrap;
 }
 
 @media (max-width: 640px) {
   .content-editor-header-actions {
     width: 100%;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
-  .content-editor-header-actions button,
-  .content-editor-header-actions > div {
-    justify-content: center;
-  }
-
-  /* Make Export button span full width on first row */
   .content-editor-header-actions .header-export-button {
-    grid-column: 1 / -1;
-    width: 100%;
+    flex: 1;
     justify-content: center;
   }
 }
@@ -587,11 +581,6 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-  }
-
-  /* Keep button text visible for clarity */
-  .content-editor-header-actions button span {
-    display: inline;
   }
 }
 

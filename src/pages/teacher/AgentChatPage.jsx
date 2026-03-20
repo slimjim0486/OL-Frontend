@@ -1,8 +1,8 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Menu, Loader2, ChevronDown, Shield, Plus } from 'lucide-react';
+import { Menu, Loader2, Shield, Plus } from 'lucide-react';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import AgentChatInterface from '../../components/teacher/agent/AgentChatInterface';
 import SessionSidebar from '../../components/teacher/agent/SessionSidebar';
@@ -12,21 +12,7 @@ import LessonReviewModal from '../../components/teacher/agent/LessonReviewModal'
 import { getTeacherContentDetailPath } from '../../utils/teacherContentRouting';
 import { agentAPI } from '../../services/api/agentAPI';
 import { teacherAPI } from '../../services/api/teacherAPI';
-import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
-
-const AUTONOMY_OPTIONS = [
-  {
-    value: 'COACH',
-    label: 'Coach',
-    description: 'Suggestions only. You decide what to apply.',
-  },
-  {
-    value: 'PLANNER',
-    label: 'Planner',
-    description: 'I help structure the week in chat and draft the materials you want next.',
-  },
-];
 
 const NAV_ACTION_RE =
   /\b(?:take me to|go to|open(?: up)?(?:\s+(?:it|that|this|the|my|to|me|page|tab|screen|view|quiz|flashcards?|cards?))?|show(?: me)?|bring me to|bring me over to|navigate to|navigate me to|head to|jump to|pull up|send me to|get me to|launch|route me to|drop me in|move me to|pop open|redirect me to)\b/;
@@ -202,7 +188,6 @@ const AgentChatPage = () => {
   const location = useLocation();
   const { sessionId } = useParams();
   const { buildPath } = useLocalizedPath();
-  const { teacher } = useTeacherAuth();
 
   const [agent, setAgent] = useState(null);
   const [session, setSession] = useState(null);
@@ -212,8 +197,6 @@ const AgentChatPage = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sessionsLoading, setSessionsLoading] = useState(true);
   const [checkingOnboarding, setCheckingOnboarding] = useState(true);
-  const [autonomyMenuOpen, setAutonomyMenuOpen] = useState(false);
-  const [savingAutonomy, setSavingAutonomy] = useState(false);
   const [lessonReviewModalOpen, setLessonReviewModalOpen] = useState(false);
   const [lessonReviewRefreshing, setLessonReviewRefreshing] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
@@ -298,31 +281,6 @@ const AgentChatPage = () => {
 
     return ensureSessionPromiseRef.current;
   }, [session, navigate, buildPath]);
-
-  const currentAutonomy = (agent?.planningAutonomy || 'COACH');
-  const currentAutonomyLabel = useMemo(() => {
-    const normalizedAutonomy = currentAutonomy === 'AUTOPILOT' ? 'PLANNER' : currentAutonomy;
-    const match = AUTONOMY_OPTIONS.find((o) => o.value === normalizedAutonomy);
-    return match?.label || 'Coach';
-  }, [currentAutonomy]);
-
-  const setAutonomyMode = useCallback(async (mode) => {
-    if (!agent || savingAutonomy) return;
-    setSavingAutonomy(true);
-    try {
-      const res = await agentAPI.updateIdentity({
-        planningAutonomy: mode,
-        planningAutonomyAcknowledged: true,
-      });
-      const data = res?.data ?? res;
-      setAgent(data?.agent || agent);
-    } catch {
-      // ignore
-    } finally {
-      setSavingAutonomy(false);
-      setAutonomyMenuOpen(false);
-    }
-  }, [agent, savingAutonomy]);
 
   // Load an existing session (only after onboarding check passes)
   useEffect(() => {
@@ -961,74 +919,12 @@ const AgentChatPage = () => {
             </div>
 
             <div className="flex items-center gap-2 flex-shrink-0 w-full sm:w-auto justify-end">
-              {/* Autonomy pill */}
-              <div className="relative">
-                <button
-                  onClick={() => setAutonomyMenuOpen((v) => !v)}
-                  className="inline-flex items-center justify-center gap-2 w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-lg border border-teacher-ink/10 bg-white text-sm font-semibold text-teacher-ink hover:border-teacher-chalk/30 hover:shadow-sm transition-all"
-                  aria-label={t('agent.chat.autonomy', 'Planning autonomy')}
-                >
-                  <Shield className="w-4 h-4 text-teacher-chalk" />
-                  <span className="hidden sm:inline">{currentAutonomyLabel}</span>
-                  {!agent?.planningAutonomyAcknowledged && (
-                    <span className="inline-block w-2 h-2 rounded-full bg-teacher-gold" />
-                  )}
-                  <ChevronDown className="hidden sm:block w-4 h-4 text-teacher-inkLight/50" />
-                </button>
-
-                <AnimatePresence>
-                  {autonomyMenuOpen && (
-                    <>
-                      <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-10"
-                        onClick={() => setAutonomyMenuOpen(false)}
-                      />
-
-                      <motion.div
-                        initial={{ opacity: 0, y: -6, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -6, scale: 0.98 }}
-                        transition={{ duration: 0.15 }}
-                        className="absolute right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-teacher-ink/10 bg-white shadow-teacher-lg overflow-hidden z-20"
-                      >
-                        <div className="px-4 py-3 border-b border-teacher-ink/5 bg-teacher-paper/50">
-                          <div className="text-sm font-semibold text-teacher-ink">
-                            {t('agent.chat.autonomyTitle', 'Planning autonomy')}
-                          </div>
-                          <div className="text-xs text-teacher-inkLight mt-0.5">
-                            {t('agent.chat.autonomySubtitle', 'Change how hands-off Ollie should be for planning.')}
-                          </div>
-                        </div>
-
-                        <div className="p-2">
-                          {AUTONOMY_OPTIONS.map((opt) => (
-                            <button
-                              key={opt.value}
-                              onClick={() => setAutonomyMode(opt.value)}
-                              disabled={savingAutonomy}
-                              className={`w-full text-left px-3 py-2.5 rounded-lg hover:bg-teacher-chalk/5 transition-colors disabled:opacity-60 ${
-                                (currentAutonomy === 'AUTOPILOT' ? 'PLANNER' : currentAutonomy) === opt.value ? 'bg-teacher-chalk/8' : ''
-                              }`}
-                            >
-                              <div className="flex items-center justify-between gap-2">
-                                <div className="text-base font-semibold text-teacher-ink">{opt.label}</div>
-                                {(currentAutonomy === 'AUTOPILOT' ? 'PLANNER' : currentAutonomy) === opt.value && (
-                                  <span className="text-xs font-semibold text-teacher-chalk bg-teacher-chalk/10 px-2 py-0.5 rounded-full">
-                                    {t('agent.chat.current', 'Current')}
-                                  </span>
-                                )}
-                              </div>
-                              <div className="text-sm text-teacher-inkLight mt-0.5">{opt.description}</div>
-                            </button>
-                          ))}
-                        </div>
-                      </motion.div>
-                    </>
-                  )}
-                </AnimatePresence>
+              <div
+                className="inline-flex items-center justify-center gap-2 w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-lg border border-teacher-ink/10 bg-white text-sm font-semibold text-teacher-ink"
+                aria-label={t('agent.chat.mode', 'Ollie mode')}
+              >
+                <Shield className="w-4 h-4 text-teacher-chalk" />
+                <span className="hidden sm:inline">{t('agent.chat.agentMode', 'Agent')}</span>
               </div>
             </div>
           </div>
@@ -1046,7 +942,6 @@ const AgentChatPage = () => {
                 onSendMessage={handleSendMessage}
                 prefillDraft={null}
                 isLoading={isSending}
-                onOpenAutonomyMenu={() => setAutonomyMenuOpen(true)}
                 inputBarRef={inputBarRef}
                 onApprove={handleApproveAction}
                 onEdit={handleEditAction}

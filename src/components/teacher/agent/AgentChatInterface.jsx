@@ -291,12 +291,10 @@ const QUICK_REPLIES = [
 ];
 
 const AgentChatInterface = ({
-  agent,
   session,
   onSendMessage,
   prefillDraft,
   isLoading = false,
-  onOpenAutonomyMenu,
   inputBarRef,
   onApprove,
   onEdit,
@@ -355,12 +353,6 @@ const AgentChatInterface = ({
     [handleSend, inputBarRef]
   );
 
-  const autonomyLabel = agent?.planningAutonomy === 'PLANNER'
-    ? 'Planner'
-    : agent?.planningAutonomy === 'AUTOPILOT'
-      ? 'Planner'
-      : 'Coach';
-
   return (
     <div className="flex flex-col h-full min-h-0 bg-teacher-cream/40">
       {/* Messages area */}
@@ -406,19 +398,6 @@ const AgentChatInterface = ({
                 </button>
               ))}
             </div>
-
-            {/* Subtle autonomy one-liner for unacknowledged users */}
-            {agent && !agent.planningAutonomyAcknowledged && (
-              <p className="mt-4 text-xs text-teacher-inkLight">
-                {t('agent.chat.autonomyOneLiner', `I'm in ${autonomyLabel} mode -- I'll suggest, you decide.`)}{' '}
-                <button
-                  onClick={() => onOpenAutonomyMenu?.()}
-                  className="text-teacher-chalk font-medium underline underline-offset-2 hover:text-teacher-chalkLight"
-                >
-                  {t('agent.chat.changeMode', 'Change')}
-                </button>
-              </p>
-            )}
           </motion.div>
         )}
 

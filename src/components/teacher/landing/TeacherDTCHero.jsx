@@ -121,7 +121,7 @@ const TeacherDTCHero = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.05 }}
-              className="text-3xl sm:text-4xl md:text-5xl lg:text-[2.75rem] xl:text-[3.25rem] font-black font-display leading-[1.1] mb-5"
+              className="text-[1.625rem] sm:text-4xl md:text-5xl lg:text-[2.75rem] xl:text-[3.25rem] font-black font-display leading-[1.1] mb-5"
             >
               <span className="text-teacher-ink">Monday-Ready Materials.</span>
               <br className="hidden sm:block" />
@@ -226,13 +226,13 @@ const TeacherDTCHero = () => {
             initial={{ opacity: 0, y: 30, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.7, delay: 0.25, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="relative"
+            className="relative overflow-hidden sm:overflow-visible"
           >
             {/* Glow behind the card */}
-            <div className="absolute -inset-4 bg-gradient-to-br from-teacher-chalk/8 to-teacher-gold/8 rounded-[2rem] blur-2xl" />
+            <div className="absolute inset-0 sm:-inset-4 bg-gradient-to-br from-teacher-chalk/8 to-teacher-gold/8 rounded-[2rem] blur-2xl" />
 
             {/* Chat window */}
-            <div className="relative bg-white rounded-2xl border-2 sm:border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] sm:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
+            <div className="relative bg-white rounded-2xl border-2 sm:border-3 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] sm:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
               {/* Titlebar */}
               <div className="flex items-center gap-3 px-4 py-3 bg-teacher-chalk border-b-3 border-black">
                 <div className="w-8 h-8 rounded-full border-2 border-white/30 overflow-hidden bg-white/20 flex-shrink-0">

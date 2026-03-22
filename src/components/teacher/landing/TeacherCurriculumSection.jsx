@@ -94,7 +94,7 @@ const TeacherCurriculumSection = () => {
         </motion.div>
 
         {/* Tabs */}
-        <div className="flex gap-2 overflow-x-auto pb-2 mb-6 scrollbar-hide md:justify-center md:flex-wrap -mx-6 px-6 md:mx-0 md:px-0">
+        <div className="flex gap-2 overflow-x-auto pb-2 mb-6 no-scrollbar md:justify-center md:flex-wrap -mx-6 px-6 md:mx-0 md:px-0">
           {curricula.map((curr, i) => (
             <button
               key={curr.name}

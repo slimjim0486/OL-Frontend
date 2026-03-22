@@ -232,7 +232,7 @@ const TeacherLandingPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-teacher-cream overflow-x-hidden">
+    <div className="min-h-screen bg-teacher-cream overflow-x-hidden overflow-clip-x" style={{ overflowX: 'clip' }}>
       {/* SEO Meta Tags */}
       <Helmet>
         <title>Ollie Is Your AI Teaching Agent | Create Classroom Materials with Orbit Learn</title>

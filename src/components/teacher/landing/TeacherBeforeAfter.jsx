@@ -20,7 +20,7 @@ const afterItems = [
 
 const TeacherBeforeAfter = () => {
   return (
-    <section className="py-16 lg:py-24 bg-gradient-to-b from-white to-teacher-cream relative overflow-hidden">
+    <section className="py-10 md:py-16 lg:py-24 bg-gradient-to-b from-white to-teacher-cream relative overflow-hidden">
       <div className="absolute top-20 left-[10%] w-48 h-48 bg-teacher-coral/5 rounded-full blur-3xl" />
 
       <div className="max-w-5xl mx-auto px-6 md:px-8 relative z-10">
@@ -31,7 +31,7 @@ const TeacherBeforeAfter = () => {
           viewport={{ once: true }}
           className="text-center mb-12"
         >
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-display mb-4">
+          <h2 className="text-2xl sm:text-3xl md:text-5xl font-black font-display mb-4">
             <span className="text-teacher-ink">What Changes When </span>
             <span className="text-teacher-chalk">You Have Ollie</span>
           </h2>

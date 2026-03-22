@@ -22,7 +22,7 @@ const diffLevels = [
 
 const TeacherWhatsInside = () => {
   return (
-    <section id="whats-inside" className="py-16 lg:py-24 bg-white relative overflow-hidden">
+    <section id="whats-inside" className="py-10 md:py-16 lg:py-24 bg-white relative overflow-hidden">
       <div className="absolute bottom-0 right-1/4 w-64 h-64 bg-teacher-sage/5 rounded-full blur-3xl" />
 
       <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
@@ -33,7 +33,7 @@ const TeacherWhatsInside = () => {
           viewport={{ once: true }}
           className="text-center mb-12"
         >
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-display mb-4">
+          <h2 className="text-2xl sm:text-3xl md:text-5xl font-black font-display mb-4">
             <span className="text-teacher-ink">What Ollie Can Build </span>
             <span className="text-teacher-chalk">in One Workflow</span>
           </h2>
@@ -53,7 +53,7 @@ const TeacherWhatsInside = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.06 }}
-                className="bg-teacher-cream/50 rounded-2xl border-2 border-teacher-ink/8 p-5 hover:border-teacher-chalk/30 hover:bg-white transition-all group"
+                className="bg-teacher-cream/50 rounded-2xl border-2 border-teacher-ink/8 p-3 sm:p-5 hover:border-teacher-chalk/30 hover:bg-white transition-all group"
               >
                 <div
                   className="w-12 h-12 rounded-xl flex items-center justify-center mb-3 border-2 border-black/10 group-hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,0.1)] transition-all"

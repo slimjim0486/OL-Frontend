@@ -222,7 +222,7 @@ const LandingFooter = () => {
         <FooterEmailCapture isTeacher={isTeacherPage} t={t} />
 
         {/* Top section */}
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-8 mb-12">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6 sm:gap-8 mb-12">
           {/* Brand column */}
           <div className="col-span-2">
             <Link to={`/${lang || 'en'}`} className="flex items-center mb-4">

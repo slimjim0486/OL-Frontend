@@ -31,7 +31,7 @@ const benefits = [
 
 const TeacherValueProps = () => {
   return (
-    <section id="features" className="py-16 lg:py-20 bg-teacher-cream relative overflow-hidden">
+    <section id="features" className="py-10 md:py-16 lg:py-20 bg-teacher-cream relative overflow-hidden">
       <div className="absolute top-0 right-1/4 w-64 h-64 bg-teacher-gold/5 rounded-full blur-3xl" />
 
       <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
@@ -41,13 +41,13 @@ const TeacherValueProps = () => {
           viewport={{ once: true }}
           className="text-center mb-12"
         >
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-display mb-4">
+          <h2 className="text-2xl sm:text-3xl md:text-5xl font-black font-display mb-4">
             <span className="text-teacher-ink">Why Teachers Switch from </span>
             <span className="text-teacher-chalk">Prompt-and-Pray AI</span>
           </h2>
         </motion.div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
           {benefits.map((benefit, i) => {
             const Icon = benefit.icon;
             return (

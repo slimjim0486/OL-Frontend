@@ -27,7 +27,7 @@ const badges = ['Stripe Secure', 'FERPA', 'COPPA', 'SSL Encrypted'];
 
 const TeacherGuaranteeSection = () => {
   return (
-    <section className="py-16 lg:py-20 bg-white relative overflow-hidden">
+    <section className="py-10 md:py-16 lg:py-20 bg-white relative overflow-hidden">
       <div className="max-w-5xl mx-auto px-6 md:px-8 relative z-10">
         {/* Header */}
         <motion.div
@@ -36,7 +36,7 @@ const TeacherGuaranteeSection = () => {
           viewport={{ once: true }}
           className="text-center mb-12"
         >
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-display mb-4">
+          <h2 className="text-2xl sm:text-3xl md:text-5xl font-black font-display mb-4">
             <span className="text-teacher-ink">Start With </span>
             <span className="text-teacher-chalk">Confidence</span>
           </h2>

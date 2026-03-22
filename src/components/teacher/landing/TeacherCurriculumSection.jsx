@@ -67,7 +67,7 @@ const TeacherCurriculumSection = () => {
   const activeCurriculum = curricula[activeTab];
 
   return (
-    <section className="py-16 lg:py-24 bg-gradient-to-b from-white to-teacher-cream relative overflow-hidden">
+    <section className="py-10 md:py-16 lg:py-24 bg-gradient-to-b from-white to-teacher-cream relative overflow-hidden">
       <div className="absolute top-0 left-1/4 w-64 h-64 bg-teacher-gold/5 rounded-full blur-3xl" />
 
       <div className="max-w-5xl mx-auto px-6 md:px-8 relative z-10">
@@ -83,7 +83,7 @@ const TeacherCurriculumSection = () => {
             {t('landing.curriculum.badge', '6 Curricula')}
           </span>
 
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-display mb-4">
+          <h2 className="text-2xl sm:text-3xl md:text-5xl font-black font-display mb-4">
             <span className="text-teacher-ink">{t('landing.curriculum.headline', 'Speaks Your Curriculum ')} </span>
             <span className="text-teacher-chalk">{t('landing.curriculum.headlineHighlight', 'Fluently')}</span>
           </h2>
@@ -94,7 +94,7 @@ const TeacherCurriculumSection = () => {
         </motion.div>
 
         {/* Tabs */}
-        <div className="flex gap-2 overflow-x-auto pb-2 mb-6 scrollbar-hide justify-center flex-wrap">
+        <div className="flex gap-2 overflow-x-auto pb-2 mb-6 scrollbar-hide md:justify-center md:flex-wrap -mx-6 px-6 md:mx-0 md:px-0">
           {curricula.map((curr, i) => (
             <button
               key={curr.name}
@@ -120,7 +120,7 @@ const TeacherCurriculumSection = () => {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.25 }}
-            className="bg-white rounded-2xl border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] overflow-hidden"
+            className="bg-white rounded-2xl border-3 md:border-4 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] md:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] overflow-hidden"
           >
             {/* Header bar */}
             <div

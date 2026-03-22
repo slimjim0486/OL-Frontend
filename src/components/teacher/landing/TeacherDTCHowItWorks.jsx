@@ -32,7 +32,7 @@ const TeacherDTCHowItWorks = () => {
   const { buildPath } = useLocalizedPath();
 
   return (
-    <section id="how-it-works" className="py-16 lg:py-24 bg-white relative overflow-hidden scroll-mt-16">
+    <section id="how-it-works" className="py-10 md:py-16 lg:py-24 bg-white relative overflow-hidden scroll-mt-16">
       <div className="absolute top-20 right-[10%] w-48 h-48 bg-teacher-gold/5 rounded-full blur-3xl" />
 
       <div className="max-w-5xl mx-auto px-6 md:px-8 relative z-10">
@@ -43,7 +43,7 @@ const TeacherDTCHowItWorks = () => {
           viewport={{ once: true }}
           className="text-center mb-14"
         >
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-display mb-4">
+          <h2 className="text-2xl sm:text-3xl md:text-5xl font-black font-display mb-4">
             <span className="text-teacher-ink">From Sign-Up to </span>
             <span className="text-teacher-chalk">Monday-Ready</span>
           </h2>

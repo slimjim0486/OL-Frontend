@@ -65,7 +65,7 @@ const TeacherDTCHero = () => {
   };
 
   return (
-    <section className="relative pt-28 pb-16 lg:pt-36 lg:pb-24 overflow-hidden">
+    <section className="relative pt-24 pb-10 sm:pt-28 sm:pb-16 lg:pt-36 lg:pb-24 overflow-hidden">
       {/* Background — subtle grid + floating accents */}
       <div className="absolute inset-0 bg-teacher-cream">
         <div className="absolute inset-0 bg-teacher-mesh opacity-70" />
@@ -97,8 +97,8 @@ const TeacherDTCHero = () => {
         />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-8">
-        <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-14 items-center">
           {/* ============================================ */}
           {/*  LEFT — Headlines, CTAs, Social Proof        */}
           {/* ============================================ */}
@@ -232,7 +232,7 @@ const TeacherDTCHero = () => {
             <div className="absolute -inset-4 bg-gradient-to-br from-teacher-chalk/8 to-teacher-gold/8 rounded-[2rem] blur-2xl" />
 
             {/* Chat window */}
-            <div className="relative bg-white rounded-2xl border-3 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
+            <div className="relative bg-white rounded-2xl border-2 sm:border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] sm:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
               {/* Titlebar */}
               <div className="flex items-center gap-3 px-4 py-3 bg-teacher-chalk border-b-3 border-black">
                 <div className="w-8 h-8 rounded-full border-2 border-white/30 overflow-hidden bg-white/20 flex-shrink-0">
@@ -253,7 +253,7 @@ const TeacherDTCHero = () => {
               </div>
 
               {/* Chat messages */}
-              <div className="px-4 py-4 space-y-3 bg-gradient-to-b from-teacher-cream/40 to-white min-h-[280px] md:min-h-[320px]">
+              <div className="px-3 sm:px-4 py-3 sm:py-4 space-y-3 bg-gradient-to-b from-teacher-cream/40 to-white min-h-[220px] sm:min-h-[280px] md:min-h-[320px]">
                 {/* User message */}
                 <motion.div
                   initial={{ opacity: 0, x: 20 }}
@@ -360,12 +360,12 @@ const TeacherDTCHero = () => {
               </div>
             </div>
 
-            {/* Floating badge — bottom right */}
+            {/* Floating badge — bottom right (hidden on very small screens) */}
             <motion.div
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 2.6, type: 'spring', stiffness: 200 }}
-              className="absolute -bottom-3 -right-2 md:-right-4 bg-white rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] px-3 py-2 flex items-center gap-2"
+              className="hidden sm:flex absolute -bottom-3 right-0 sm:-right-2 md:-right-4 bg-white rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] px-3 py-2 items-center gap-2"
             >
               <div className="w-6 h-6 rounded-full bg-teacher-sage/15 flex items-center justify-center">
                 <CheckCircle2 className="w-4 h-4 text-teacher-sage" />
@@ -376,12 +376,12 @@ const TeacherDTCHero = () => {
               </div>
             </motion.div>
 
-            {/* Floating badge — top left */}
+            {/* Floating badge — top left (hidden on very small screens) */}
             <motion.div
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 2.8, type: 'spring', stiffness: 200 }}
-              className="absolute -top-3 -left-2 md:-left-4 bg-white rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] px-3 py-2 flex items-center gap-2"
+              className="hidden sm:flex absolute -top-3 left-0 sm:-left-2 md:-left-4 bg-white rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] px-3 py-2 items-center gap-2"
             >
               <div className="w-6 h-6 rounded-full bg-teacher-gold/15 flex items-center justify-center">
                 <Sparkles className="w-4 h-4 text-teacher-gold" />

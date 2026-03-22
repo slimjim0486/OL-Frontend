@@ -26,7 +26,7 @@ const pillars = [
 
 const TeacherPersonalization = () => {
   return (
-    <section className="py-16 lg:py-24 bg-teacher-cream relative overflow-hidden">
+    <section className="py-10 md:py-16 lg:py-24 bg-teacher-cream relative overflow-hidden">
       <div className="absolute top-0 left-1/3 w-72 h-72 bg-teacher-gold/5 rounded-full blur-3xl" />
 
       <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
@@ -37,7 +37,7 @@ const TeacherPersonalization = () => {
           viewport={{ once: true }}
           className="text-center mb-12"
         >
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-display mb-4">
+          <h2 className="text-2xl sm:text-3xl md:text-5xl font-black font-display mb-4">
             <span className="text-teacher-ink">This Is Why Ollie Feels Like </span>
             <span className="text-teacher-chalk">a Partner, Not a Tool.</span>
           </h2>

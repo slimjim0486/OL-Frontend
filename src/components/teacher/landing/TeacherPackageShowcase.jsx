@@ -77,7 +77,7 @@ const TeacherPackageShowcase = () => {
   const { buildPath } = useLocalizedPath();
 
   return (
-    <section id="showcase" className="py-16 lg:py-24 bg-gradient-to-b from-teacher-cream to-white relative overflow-hidden">
+    <section id="showcase" className="py-10 md:py-16 lg:py-24 bg-gradient-to-b from-teacher-cream to-white relative overflow-hidden">
       <div className="absolute top-0 left-1/4 w-64 h-64 bg-teacher-chalk/5 rounded-full blur-3xl" />
 
       <div className="max-w-7xl mx-auto px-6 md:px-8 relative z-10">
@@ -92,7 +92,7 @@ const TeacherPackageShowcase = () => {
             <Sparkles className="w-4 h-4" />
             Classroom-Ready Outputs
           </span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black font-display mb-4">
+          <h2 className="text-2xl sm:text-3xl md:text-5xl font-black font-display mb-4">
             <span className="text-teacher-ink">Start with the Output </span>
             <span className="text-teacher-chalk">You Need Next</span>
           </h2>

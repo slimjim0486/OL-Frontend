@@ -1649,6 +1649,7 @@ export const teacherAPI = {
     if (options.includeTeacherNotes !== undefined) params.append('includeTeacherNotes', options.includeTeacherNotes);
     if (options.paperSize) params.append('paperSize', options.paperSize);
     if (options.colorScheme) params.append('colorScheme', options.colorScheme);
+    if (options.answerKeyOnly) params.append('answerKeyOnly', 'true');
 
     const makeRequest = async (token) => fetch(`${API_BASE_URL}/api/teacher/export/${contentId}?${params}`, {
       method: 'GET',

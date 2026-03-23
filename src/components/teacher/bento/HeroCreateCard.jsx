@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { Sparkles, CalendarDays, ChevronRight, BookOpen, Bot } from 'lucide-react';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 import { TEACHER_AGENT_ENABLED } from '../../../constants/featureFlags';
+import { EMPTY_AGENT_CHAT_STATE } from '../../../utils/agentChatNavigation';
 
 const HeroCreateCard = ({
   recentSubjects = [],
@@ -24,7 +25,7 @@ const HeroCreateCard = ({
   const navigate = useNavigate();
   const primaryActionPath = TEACHER_AGENT_ENABLED ? '/teacher/agent/chat' : '/teacher/weekly-prep';
   const primaryActionState = TEACHER_AGENT_ENABLED
-    ? { initialMessage: 'Create a classroom-ready resource for my class. Start with the strongest lesson, quiz, email, sub plan, or IEP draft.' }
+    ? EMPTY_AGENT_CHAT_STATE
     : undefined;
   const PrimaryActionIcon = TEACHER_AGENT_ENABLED ? Bot : CalendarDays;
 

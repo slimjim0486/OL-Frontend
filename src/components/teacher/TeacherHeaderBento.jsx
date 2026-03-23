@@ -30,6 +30,7 @@ import CreditsPill from './CreditsPill';
 import ActivityDropdown from './ActivityDropdown';
 import LanguageSwitcher from '../LanguageSwitcher';
 import { TEACHER_AGENT_ENABLED } from '../../constants/featureFlags';
+import { EMPTY_AGENT_CHAT_STATE } from '../../utils/agentChatNavigation';
 
 const TeacherHeaderBento = ({ onMenuToggle }) => {
   const { t } = useTranslation('teacher');
@@ -62,7 +63,7 @@ const TeacherHeaderBento = ({ onMenuToggle }) => {
   const pricingModel = quota?.pricingModel || null;
   const primaryHeaderPath = TEACHER_AGENT_ENABLED ? '/teacher/agent/chat' : '/teacher/weekly-prep';
   const primaryHeaderState = TEACHER_AGENT_ENABLED
-    ? { initialMessage: 'Create a classroom-ready resource for my class. Start with the most useful artifact.' }
+    ? EMPTY_AGENT_CHAT_STATE
     : undefined;
   const PrimaryHeaderIcon = TEACHER_AGENT_ENABLED ? Bot : Calendar;
   const primaryHeaderLabel = TEACHER_AGENT_ENABLED ? 'Ask Ollie' : 'Plan My Week';

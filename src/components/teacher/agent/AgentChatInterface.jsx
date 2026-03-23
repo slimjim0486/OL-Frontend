@@ -377,12 +377,12 @@ const AgentChatInterface = ({
             />
 
             <h3 className="text-xl font-semibold text-teacher-ink mb-1">
-              {t('agent.chat.emptyTitle', "Hi, I'm Ollie, your teaching assistant")}
+              {t('agent.chat.emptyTitle', "Hi, I'm Ollie. What can I help you make today?")}
             </h3>
             <p className="text-base text-teacher-inkLight mb-5">
               {t(
                 'agent.chat.emptyDescriptionAgent',
-                'Ask for a lesson, quiz, parent email, sub plan, or IEP draft to get started fast.'
+                'Type what you need in plain language and I will help you turn it into a lesson, quiz, parent email, sub plan, or IEP draft.'
               )}
             </p>
 

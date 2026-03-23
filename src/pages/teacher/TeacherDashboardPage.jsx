@@ -29,6 +29,7 @@ import TeacherTutorial from '../../components/teacher/TeacherTutorial';
 import { useTeacherFirstTimeExperience } from '../../hooks/useTeacherFirstTimeExperience';
 import ClassicDashboardContent from './ClassicDashboardContent';
 import { TEACHER_AGENT_ENABLED } from '../../constants/featureFlags';
+import { EMPTY_AGENT_CHAT_STATE } from '../../utils/agentChatNavigation';
 
 // Feature flag for bento dashboard - default to true for new experience
 const USE_BENTO_DASHBOARD = true;
@@ -39,7 +40,7 @@ const TeacherDashboardPage = () => {
   const { teacher } = useTeacherAuth();
   const primaryStartPath = TEACHER_AGENT_ENABLED ? '/teacher/agent/chat' : '/teacher/weekly-prep';
   const primaryStartState = TEACHER_AGENT_ENABLED
-    ? { initialMessage: 'Create a classroom-ready resource for my class. Start with the most useful artifact.' }
+    ? EMPTY_AGENT_CHAT_STATE
     : undefined;
   const PrimaryStartIcon = TEACHER_AGENT_ENABLED ? Bot : CalendarDays;
 
@@ -167,7 +168,7 @@ const ClassicDashboard = ({ agentBootstrapError = '', onRetryAgentBootstrap }) =
   const { teacher, quota, needsEmailVerification, resendVerificationLink } = useTeacherAuth();
   const primaryStartPath = TEACHER_AGENT_ENABLED ? '/teacher/agent/chat' : '/teacher/weekly-prep';
   const primaryStartState = TEACHER_AGENT_ENABLED
-    ? { initialMessage: 'Create a classroom-ready resource for my class. Start with the most useful artifact.' }
+    ? EMPTY_AGENT_CHAT_STATE
     : undefined;
   const PrimaryStartIcon = TEACHER_AGENT_ENABLED ? Bot : CalendarDays;
   const primaryStartLabel = TEACHER_AGENT_ENABLED

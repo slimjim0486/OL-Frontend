@@ -188,6 +188,7 @@ const AgentChatPage = () => {
   const location = useLocation();
   const { sessionId } = useParams();
   const { buildPath } = useLocalizedPath();
+  const shouldStartEmptyChat = Boolean(location.state?.startEmptyChat);
 
   const [agent, setAgent] = useState(null);
   const [session, setSession] = useState(null);
@@ -294,6 +295,11 @@ const AgentChatPage = () => {
         if (cancelled) return;
 
         if (!sessionId) {
+          if (shouldStartEmptyChat) {
+            setSession(null);
+            return;
+          }
+
           const mostRecentSession = availableSessions?.[0];
           if (mostRecentSession?.id) {
             setSession(null);
@@ -336,7 +342,7 @@ const AgentChatPage = () => {
     return () => {
       cancelled = true;
     };
-  }, [sessionId, navigate, buildPath, loadSessions, checkingOnboarding]);
+  }, [sessionId, navigate, buildPath, loadSessions, checkingOnboarding, shouldStartEmptyChat]);
 
   // Send initial message from dashboard navigation
   useEffect(() => {

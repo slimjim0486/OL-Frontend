@@ -1,7 +1,7 @@
 import { useEffect, useRef, useCallback, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
+import { Clock3, Loader2, Sparkles } from 'lucide-react';
 import AgentMessageBubble from './AgentMessageBubble';
 import AgentInputBar from './AgentInputBar';
 
@@ -268,19 +268,6 @@ function detectLoadingPhase(message, requestedType, followUpType) {
   return requestedType ? 'planning' : 'thinking';
 }
 
-function getSmartLoadingState(messages) {
-  const lastUserMessage = [...messages].reverse().find((message) => message.role === 'user');
-  const lastAssistantMessage = [...messages]
-    .reverse()
-    .find((message) => message.role === 'assistant');
-  const followUpType = FOLLOW_UP_PROMPT_TO_TYPE[lastAssistantMessage?.actionResult?.type] || null;
-  const requestedType = followUpType || detectRequestedContentType(lastUserMessage?.content) || 'generic';
-  const phase = detectLoadingPhase(lastUserMessage?.content, requestedType, followUpType);
-  const typeCopy = LOADING_COPY[requestedType] || LOADING_COPY.generic;
-
-  return typeCopy[phase] || typeCopy.creating || typeCopy.planning || LOADING_COPY.generic.thinking;
-}
-
 const QUICK_REPLIES = [
   { key: 'lesson', label: 'Create a lesson', message: 'I need to create a lesson' },
   { key: 'quiz', label: 'Make a quiz', message: 'I need to make a quiz' },
@@ -289,6 +276,95 @@ const QUICK_REPLIES = [
   { key: 'iep', label: 'Draft an IEP goal', message: 'I need to draft an IEP goal' },
   { key: 'other', label: 'Something else...', action: 'focus_input' },
 ];
+
+const LONG_RUNNING_CONTENT_TYPES = new Set([
+  'lesson',
+  'quiz',
+  'flashcards',
+  'sub_plan',
+  'iep',
+  'planning',
+  'parent_email',
+  'report_comments',
+]);
+
+const CONTENT_PROGRESS_LABELS = {
+  lesson: 'lesson',
+  quiz: 'quiz',
+  flashcards: 'flashcard set',
+  sub_plan: 'sub plan',
+  iep: 'IEP draft',
+  planning: 'weekly plan',
+  parent_email: 'email draft',
+  report_comments: 'report comments',
+  generic: 'draft',
+};
+
+function formatElapsedTime(totalSeconds) {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+function getLoadingMeta(messages) {
+  const lastUserMessage = [...messages].reverse().find((message) => message.role === 'user');
+  const lastAssistantMessage = [...messages]
+    .reverse()
+    .find((message) => message.role === 'assistant');
+  const followUpType = FOLLOW_UP_PROMPT_TO_TYPE[lastAssistantMessage?.actionResult?.type] || null;
+  const requestedType = followUpType || detectRequestedContentType(lastUserMessage?.content) || 'generic';
+  const phase = detectLoadingPhase(lastUserMessage?.content, requestedType, followUpType);
+  const typeCopy = LOADING_COPY[requestedType] || LOADING_COPY.generic;
+  const copy = typeCopy[phase] || typeCopy.creating || typeCopy.planning || LOADING_COPY.generic.thinking;
+
+  return {
+    requestedType,
+    phase,
+    isLongRunning: LONG_RUNNING_CONTENT_TYPES.has(requestedType) && phase === 'creating',
+    contentLabel: CONTENT_PROGRESS_LABELS[requestedType] || CONTENT_PROGRESS_LABELS.generic,
+    ...copy,
+  };
+}
+
+function getProgressStatus(meta, elapsedSeconds) {
+  if (!meta?.isLongRunning) {
+    return {
+      badge: 'Thinking',
+      helper: 'Ollie is working on this response now.',
+      expectation: 'This should only take a few seconds.',
+    };
+  }
+
+  if (elapsedSeconds < 20) {
+    return {
+      badge: 'In progress',
+      helper: `Ollie is starting your ${meta.contentLabel}.`,
+      expectation: 'Most drafts are ready in under a minute.',
+    };
+  }
+
+  if (elapsedSeconds < 45) {
+    return {
+      badge: 'In progress',
+      helper: `Ollie is building your ${meta.contentLabel}.`,
+      expectation: 'Keep this tab open while the draft comes together.',
+    };
+  }
+
+  if (elapsedSeconds < 90) {
+    return {
+      badge: 'Still working',
+      helper: `Ollie is polishing the ${meta.contentLabel}.`,
+      expectation: 'Larger or more detailed requests can take a little longer.',
+    };
+  }
+
+  return {
+    badge: 'Still working',
+    helper: `Ollie is still generating your ${meta.contentLabel}.`,
+    expectation: 'Thanks for waiting. Complex lesson drafts can take 1 to 2 minutes.',
+  };
+}
 
 const AgentChatInterface = ({
   session,
@@ -304,9 +380,14 @@ const AgentChatInterface = ({
   const { t } = useTranslation('teacher');
   const scrollRef = useRef(null);
   const [loadingDetailIndex, setLoadingDetailIndex] = useState(0);
+  const [loadingElapsedSeconds, setLoadingElapsedSeconds] = useState(0);
   const messages = session?.messages || [];
   const isEmpty = messages.length === 0;
-  const smartLoadingState = useMemo(() => getSmartLoadingState(messages), [messages]);
+  const loadingMeta = useMemo(() => getLoadingMeta(messages), [messages]);
+  const loadingStatus = useMemo(
+    () => getProgressStatus(loadingMeta, loadingElapsedSeconds),
+    [loadingMeta, loadingElapsedSeconds]
+  );
 
   // Auto-scroll to bottom on new messages
   useEffect(() => {
@@ -318,12 +399,26 @@ const AgentChatInterface = ({
 
   useEffect(() => {
     if (!isLoading) {
+      setLoadingElapsedSeconds(0);
+      return undefined;
+    }
+
+    setLoadingElapsedSeconds(0);
+    const interval = window.setInterval(() => {
+      setLoadingElapsedSeconds((prev) => prev + 1);
+    }, 1000);
+
+    return () => window.clearInterval(interval);
+  }, [isLoading]);
+
+  useEffect(() => {
+    if (!isLoading) {
       setLoadingDetailIndex(0);
       return undefined;
     }
 
     setLoadingDetailIndex(0);
-    const details = smartLoadingState?.details || [];
+    const details = loadingMeta?.details || [];
     if (details.length <= 1) return undefined;
 
     const interval = window.setInterval(() => {
@@ -331,7 +426,7 @@ const AgentChatInterface = ({
     }, 1800);
 
     return () => window.clearInterval(interval);
-  }, [isLoading, smartLoadingState]);
+  }, [isLoading, loadingMeta]);
 
   const handleSend = useCallback(
     (text) => {
@@ -429,23 +524,46 @@ const AgentChatInterface = ({
               alt="Ollie"
               className="w-8 h-8 rounded-full flex-shrink-0 object-cover"
             />
-            <div className="max-w-sm bg-white border border-teacher-ink/8 rounded-2xl rounded-bl-md px-4 py-3.5 shadow-sm">
-              <div className="flex items-center gap-2 text-sm font-semibold text-teacher-ink">
+            <div className="max-w-md bg-white border border-teacher-ink/8 rounded-2xl rounded-bl-md px-4 py-3.5 shadow-sm">
+              <div className="flex items-center justify-between gap-3">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-teacher-chalk/8 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-teacher-chalk">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{loadingStatus.badge}</span>
+                </div>
+                {loadingMeta.isLongRunning && (
+                  <div className="inline-flex items-center gap-1.5 text-xs font-medium text-teacher-inkLight">
+                    <Clock3 className="w-3.5 h-3.5" />
+                    <span className="font-mono tabular-nums">{formatElapsedTime(loadingElapsedSeconds)}</span>
+                    <span>elapsed</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-3 flex items-center gap-2 text-sm font-semibold text-teacher-ink">
                 <Loader2 className="w-4 h-4 animate-spin text-teacher-chalk" />
-                <span>{smartLoadingState.title}</span>
+                <span>{loadingMeta.title}</span>
               </div>
               <p className="mt-1.5 text-sm text-teacher-inkLight leading-relaxed">
-                {smartLoadingState.details?.[loadingDetailIndex] || 'Give me a few seconds.'}
+                {loadingMeta.details?.[loadingDetailIndex] || 'Give me a few seconds.'}
               </p>
-              <div className="mt-2.5 flex gap-1">
-                {[0, 1, 2].map((i) => (
-                  <motion.div
-                    key={i}
-                    className="w-1.5 h-1.5 rounded-full bg-teacher-chalk/70"
-                    animate={{ y: [0, -5, 0], opacity: [0.45, 1, 0.45] }}
-                    transition={{ duration: 0.8, delay: i * 0.14, repeat: Infinity }}
-                  />
-                ))}
+
+              <div className="mt-3 rounded-full bg-teacher-paper/80 h-2 overflow-hidden">
+                <motion.div
+                  className="h-full w-2/5 rounded-full bg-gradient-to-r from-teacher-chalk/30 via-teacher-chalk to-teacher-chalkLight/40"
+                  animate={{ x: ['-120%', '260%'] }}
+                  transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                />
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                <span className="rounded-full bg-teacher-paper px-2.5 py-1 font-medium text-teacher-ink">
+                  {loadingStatus.helper}
+                </span>
+                {loadingMeta.isLongRunning && (
+                  <span className="rounded-full bg-amber-50 px-2.5 py-1 font-medium text-amber-700">
+                    {loadingStatus.expectation}
+                  </span>
+                )}
               </div>
             </div>
           </motion.div>
@@ -459,6 +577,15 @@ const AgentChatInterface = ({
         isLoading={isLoading}
         disabled={false}
         prefillDraft={prefillDraft}
+        loadingStatus={isLoading ? {
+          title: loadingMeta.isLongRunning
+            ? `Ollie is generating your ${loadingMeta.contentLabel}`
+            : 'Ollie is working on your reply',
+          subtitle: loadingMeta.isLongRunning
+            ? loadingStatus.expectation
+            : 'Give me a few seconds.',
+          elapsed: loadingMeta.isLongRunning ? formatElapsedTime(loadingElapsedSeconds) : null,
+        } : null}
       />
     </div>
   );

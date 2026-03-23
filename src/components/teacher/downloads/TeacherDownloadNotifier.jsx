@@ -32,7 +32,9 @@ const TeacherDownloadNotifier = () => {
       if (!response.success) return;
       const exportList = response.data?.exports || response.data?.downloads || [];
       const completedExports = exportList.filter((exportItem) => (
-        exportItem.status === 'COMPLETED' && exportItem.downloadUrl
+        exportItem.status === 'COMPLETED' &&
+        exportItem.downloadUrl &&
+        exportItem.notificationEligible !== false
       ));
 
       const newestTimestamp = completedExports.reduce((max, item) => {

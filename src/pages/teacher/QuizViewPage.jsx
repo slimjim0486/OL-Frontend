@@ -302,7 +302,7 @@ export default function QuizViewPage() {
   // Quiz preview state
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [showAnswers, setShowAnswers] = useState(false);
-  const [viewMode, setViewMode] = useState('single'); // 'single' or 'list'
+  const [viewMode, setViewMode] = useState('list'); // 'single' or 'list'
 
   // Export state
   const [showExportMenu, setShowExportMenu] = useState(false);

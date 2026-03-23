@@ -42,7 +42,7 @@ const TeacherHowItWorksSection = () => {
       color: '#7BAE7F',
       details: [
         t('landing.howItWorks.step3.detail1', 'One-click approve or regenerate'),
-        t('landing.howItWorks.step3.detail2', 'Export to PDF, PPTX, or print'),
+        t('landing.howItWorks.step3.detail2', 'Download as PDF, PPTX, or print'),
         t('landing.howItWorks.step3.detail3', 'Ollie learns from every interaction'),
       ],
     },

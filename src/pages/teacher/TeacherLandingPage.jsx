@@ -148,8 +148,8 @@ const teacherHowToSchema = {
     {
       "@type": "HowToStep",
       "position": 3,
-      "name": "Generate, Review & Export",
-      "text": "Ask Ollie for the lesson, quiz, worksheet, or classroom material you need, review the differentiated output, then use your 3 free exports each month or upgrade for unlimited exports.",
+      "name": "Generate, Review & Download",
+      "text": "Ask Ollie for the lesson, quiz, worksheet, or classroom material you need, review the differentiated output, then use your 3 free downloads each month or upgrade for unlimited downloads.",
       "url": "https://orbitlearn.app/teacher/signup"
     }
   ]

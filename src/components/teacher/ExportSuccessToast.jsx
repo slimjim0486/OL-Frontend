@@ -69,7 +69,7 @@ const ExportSuccessToast = ({
                       className="text-teacher-chalk hover:text-teacher-chalkLight font-medium underline underline-offset-2"
                       onClick={onClose}
                     >
-                      Exports
+                      Downloads
                     </Link>
                     .
                   </span>

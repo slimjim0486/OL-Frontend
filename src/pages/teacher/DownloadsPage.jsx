@@ -6,6 +6,7 @@ import TeacherLayout from '../../components/teacher/TeacherLayout';
 import { useNavigate } from 'react-router-dom';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { TEACHER_AGENT_ENABLED } from '../../constants/featureFlags';
+import { EMPTY_AGENT_CHAT_STATE } from '../../utils/agentChatNavigation';
 import { getTeacherContentDetailPath } from '../../utils/teacherContentRouting';
 import {
   Bot,
@@ -110,7 +111,7 @@ const DownloadsPage = () => {
   const { buildPath } = useLocalizedPath();
   const primaryCreatePath = TEACHER_AGENT_ENABLED ? '/teacher/agent/chat' : '/teacher/weekly-prep';
   const primaryCreateState = TEACHER_AGENT_ENABLED
-    ? { initialMessage: 'Create a classroom-ready resource for my class. Start with the most useful artifact.' }
+    ? EMPTY_AGENT_CHAT_STATE
     : undefined;
   const PrimaryCreateIcon = TEACHER_AGENT_ENABLED ? Bot : Calendar;
   const primaryCreateLabel = TEACHER_AGENT_ENABLED ? 'Ask Ollie' : 'Plan My Week';
@@ -230,7 +231,7 @@ const DownloadsPage = () => {
             </div>
             <div>
               <h1 className="text-xl sm:text-2xl font-bold text-teacher-ink">
-                Exports & Downloads
+                Downloads
               </h1>
               <p className="text-sm sm:text-base text-teacher-inkLight mt-0.5">
                 Classroom-ready files, edit links, and email backups
@@ -244,7 +245,7 @@ const DownloadsPage = () => {
             className="flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-teacher-ink bg-white border border-teacher-inkLight/20 rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-50 self-start sm:self-auto"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh exports</span>
+            <span>Refresh downloads</span>
           </button>
         </div>
 
@@ -259,7 +260,7 @@ const DownloadsPage = () => {
         {loading && downloads.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16">
             <Loader2 className="w-10 h-10 text-teacher-chalk animate-spin mb-4" />
-            <p className="text-teacher-inkLight">Loading exports...</p>
+            <p className="text-teacher-inkLight">Loading downloads...</p>
           </div>
         ) : downloads.length === 0 ? (
           /* Empty State */
@@ -267,9 +268,9 @@ const DownloadsPage = () => {
             <div className="w-16 h-16 bg-teacher-chalk/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
               <FolderOpen className="w-8 h-8 text-teacher-chalk" />
             </div>
-            <h3 className="text-lg font-semibold text-teacher-ink mb-2">No exports yet</h3>
+            <h3 className="text-lg font-semibold text-teacher-ink mb-2">No downloads yet</h3>
             <p className="text-teacher-inkLight max-w-md mx-auto mb-6">
-              Exported lessons, decks, and handouts show up here with download links, edit links, and email backup once they are ready.
+              Downloaded lessons, decks, and handouts show up here with download links, edit links, and email backup once they are ready.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <button
@@ -295,7 +296,7 @@ const DownloadsPage = () => {
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-teacher-inkLight">
-                    Export workflow
+                    Download workflow
                   </h2>
                   <p className="text-sm text-teacher-ink mt-1">
                     Ready files stay here even after download, so teachers can re-open, re-download, or jump back into the original lesson.

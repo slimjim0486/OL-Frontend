@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { getTeacherContentDetailPath } from '../../utils/teacherContentRouting';
+import { EMPTY_AGENT_CHAT_STATE } from '../../utils/agentChatNavigation';
 import {
   BookOpen,
   Bot,
@@ -57,7 +58,7 @@ const ClassicDashboardContent = ({
   const { buildPath } = useLocalizedPath();
   const primaryToolkitPath = TEACHER_AGENT_ENABLED ? '/teacher/agent/chat' : '/teacher/weekly-prep';
   const primaryToolkitState = TEACHER_AGENT_ENABLED
-    ? { initialMessage: 'Create a classroom-ready resource for my class. Start with the most useful artifact.' }
+    ? EMPTY_AGENT_CHAT_STATE
     : undefined;
   const PrimaryToolkitIcon = TEACHER_AGENT_ENABLED ? Bot : CalendarDays;
   const primaryToolkitTitle = TEACHER_AGENT_ENABLED
@@ -199,10 +200,10 @@ const ClassicDashboardContent = ({
               <div>
                 <p className="text-base font-medium text-teacher-inkLight">Plan</p>
                 <p className="text-2xl sm:text-3xl font-display font-bold text-teacher-ink mt-1">
-                  {isUnlimitedPlan ? 'Teacher Unlimited' : 'Free + 3 Exports'}
+                  {isUnlimitedPlan ? 'Teacher Unlimited' : 'Free + 3 Downloads'}
                 </p>
                 <p className="text-sm text-teacher-inkLight mt-1">
-                  {isUnlimitedPlan ? 'Unlimited exports across all formats' : 'Unlimited generation and preview, plus 3 exports/month'}
+                  {isUnlimitedPlan ? 'Unlimited downloads across all formats' : 'Unlimited generation and preview, plus 3 downloads/month'}
                 </p>
               </div>
               <div className="p-2 rounded-lg bg-teacher-gold/10">

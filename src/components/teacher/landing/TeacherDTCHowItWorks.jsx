@@ -22,8 +22,8 @@ const steps = [
   {
     number: '3',
     icon: Sparkles,
-    title: 'Review, Export & Improve',
-    description: 'Review what Ollie made, export with your 3 free monthly exports, or upgrade for unlimited. Every approval and edit sharpens future results.',
+    title: 'Review, Download & Improve',
+    description: 'Review what Ollie made, download with your 3 free monthly downloads, or upgrade for unlimited. Every approval and edit sharpens future results.',
     color: '#7BAE7F',
   },
 ];

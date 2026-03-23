@@ -225,7 +225,7 @@ const TermsOfServicePage = () => {
                 <li><strong>AI-Powered Grading:</strong> Automated assessment with rubrics and feedback</li>
                 <li><strong>Batch Processing:</strong> Grade multiple student submissions simultaneously</li>
                 <li><strong>Custom Rubrics:</strong> Create and save grading criteria</li>
-                <li><strong>Teacher Billing:</strong> Free generation with 3 free exports per month, then optional unlimited subscription plans</li>
+                <li><strong>Teacher Billing:</strong> Free generation with 3 free downloads per month, then optional unlimited subscription plans</li>
               </ul>
 
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
@@ -458,7 +458,7 @@ const TermsOfServicePage = () => {
                       <td className="px-4 py-3 font-medium">Free to Create</td>
                       <td className="px-4 py-3">$0</td>
                       <td className="px-4 py-3">$0</td>
-                      <td className="px-4 py-3">Unlimited generation + previews + 3 monthly exports</td>
+                      <td className="px-4 py-3">Unlimited generation + previews + 3 monthly downloads</td>
                     </tr>
                     <tr className="bg-gray-50">
                       <td className="px-4 py-3 font-medium">Teacher Unlimited</td>
@@ -507,7 +507,7 @@ const TermsOfServicePage = () => {
                   <h4 className="font-medium text-purple-900 mb-2">Teacher Portal</h4>
                   <ul className="list-disc pl-5 text-purple-800 space-y-1 text-sm">
                     <li>Seat limits apply for organization subscriptions</li>
-                    <li>Teacher accounts include 3 free exports per month when not on an active paid seat</li>
+                    <li>Teacher accounts include 3 free downloads per month when not on an active paid seat</li>
                     <li>Fair use and anti-abuse controls apply to all AI operations</li>
                   </ul>
                 </div>
@@ -522,7 +522,7 @@ const TermsOfServicePage = () => {
                   <li>Refund requests must be submitted via support@orbitlearn.app</li>
                   <li>Refunds processed within 10 business days</li>
                 </ul>
-                <p className="text-amber-800 mt-2"><strong>Export Quota:</strong> Free monthly export allowances are non-transferable, reset monthly, and do not roll over.</p>
+                <p className="text-amber-800 mt-2"><strong>Download Quota:</strong> Free monthly download allowances are non-transferable, reset monthly, and do not roll over.</p>
               </div>
             </SectionHeader>
 

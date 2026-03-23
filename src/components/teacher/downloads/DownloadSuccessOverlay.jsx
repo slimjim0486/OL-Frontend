@@ -297,7 +297,7 @@ const DownloadSuccessOverlay = ({
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.8 }}
               >
-                You can always re-download from Exports
+                You can always re-download from Downloads
               </motion.p>
             )}
           </motion.div>

@@ -205,7 +205,7 @@ export default function GradingJobPage() {
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Export failed:', err);
-      setError(err.message || 'Failed to export results');
+      setError(err.message || 'Failed to download results');
     } finally {
       setExporting(false);
     }
@@ -468,7 +468,7 @@ export default function GradingJobPage() {
               ) : (
                 <Download className="w-4 h-4" />
               )}
-              Export CSV
+              Download CSV
             </button>
           </div>
         </div>

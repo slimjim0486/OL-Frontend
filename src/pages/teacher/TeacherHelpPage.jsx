@@ -90,20 +90,20 @@ const FAQ_ITEMS = [
     ],
   },
   {
-    category: 'Exporting & Sharing',
+    category: 'Downloading & Sharing',
     icon: Download,
     questions: [
       {
-        q: 'How do I export my content?',
-        a: 'Open any content item and click the Export button. You can export to PDF (for printing) or PowerPoint (for presentations). Options include paper size, color scheme, and whether to include answers/teacher notes.',
+        q: 'How do I download my content?',
+        a: 'Open any content item and click the Download button. You can download as PDF (for printing) or PowerPoint (for presentations). Options include paper size, color scheme, and whether to include answers/teacher notes.',
       },
       {
         q: 'Can I connect to Google Drive?',
-        a: 'Yes! Go to any content\'s export menu and select "Save to Google Drive". You\'ll be prompted to connect your Google account. Once connected, exports will save directly to an "Orbit Learn" folder in your Drive.',
+        a: 'Yes! Go to any content\'s download menu and select "Save to Google Drive". You\'ll be prompted to connect your Google account. Once connected, files will save directly to an "Orbit Learn" folder in your Drive.',
       },
       {
         q: 'Can I share content with other teachers?',
-        a: 'Direct sharing between teachers is coming soon! For now, you can export your content as PDF or PowerPoint and share those files manually.',
+        a: 'Direct sharing between teachers is coming soon! For now, you can download your content as PDF or PowerPoint and share those files manually.',
       },
     ],
   },
@@ -407,7 +407,7 @@ const TeacherHelpPage = () => {
             {[
               { keys: ['Ctrl', 'N'], action: 'Create new content' },
               { keys: ['Ctrl', 'S'], action: 'Save current content' },
-              { keys: ['Ctrl', 'E'], action: 'Export to PDF' },
+              { keys: ['Ctrl', 'E'], action: 'Download as PDF' },
               { keys: ['Ctrl', '/'], action: 'Open command palette' },
               { keys: ['Esc'], action: 'Close modal/dialog' },
               { keys: ['?'], action: 'Show keyboard shortcuts' },

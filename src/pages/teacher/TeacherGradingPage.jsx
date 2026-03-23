@@ -89,7 +89,7 @@ const TeacherGradingPage = () => {
     {
       step: 4,
       title: 'Review & Finalize',
-      description: 'Approve, adjust, and export grades',
+      description: 'Approve, adjust, and download grades',
       icon: CheckCircle,
     },
   ];

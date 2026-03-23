@@ -556,7 +556,7 @@ const IEPGoalDetailPage = () => {
         ) : (
           <Download className="w-4 h-4" />
         )}
-        <span className="hidden sm:inline">Export PDF</span>
+        <span className="hidden sm:inline">Download PDF</span>
       </button>
       <button
         onClick={handleDelete}
@@ -886,7 +886,7 @@ const IEPGoalDetailPage = () => {
               ) : (
                 <Download className="w-4 h-4" />
               )}
-              Export PDF
+              Download PDF
             </button>
           </div>
         </motion.div>

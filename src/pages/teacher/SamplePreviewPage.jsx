@@ -851,10 +851,10 @@ const SamplePreviewPage = () => {
           <div className="teacher-card p-6">
             <h3 className="font-display text-lg font-semibold text-teacher-ink mb-2 flex items-center gap-2">
               <Download className="w-5 h-5 text-teacher-chalk" />
-              Try Export
+              Try Download
             </h3>
             <p className="text-sm text-teacher-inkLight mb-4">
-              Download this sample to see how exports look in PDF and PowerPoint formats.
+              Download this sample to see how your content looks in PDF and PowerPoint formats.
             </p>
 
             <div className="space-y-2">

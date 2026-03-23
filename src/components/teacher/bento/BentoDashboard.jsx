@@ -281,7 +281,7 @@ const BentoDashboard = () => {
 
         <UtilityCard
           title={t('nav.downloads', 'Downloads')}
-          subtitle={t('bento.downloads.subtitle', 'Export content')}
+          subtitle={t('bento.downloads.subtitle', 'Download content')}
           icon={Download}
           to="/teacher/downloads"
           iconBg="bg-teacher-sage/10"

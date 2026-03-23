@@ -423,7 +423,7 @@ export default function QuizViewPage() {
       if (!access) {
         setExportProgress({
           status: 'error',
-          message: 'Payment received. We are still syncing your purchase. Please try exporting again in a moment.',
+          message: 'Payment received. We are still syncing your purchase. Please try downloading again in a moment.',
         });
         setTimeout(() => {
           setShowExportModal(false);
@@ -648,7 +648,7 @@ export default function QuizViewPage() {
       }, 2000);
     } catch (err) {
       console.error('Export error:', err);
-      setExportProgress({ status: 'error', message: err.message || 'Export failed' });
+      setExportProgress({ status: 'error', message: err.message || 'Download failed' });
       setTimeout(() => {
         setShowExportModal(false);
         setExportProgress(null);
@@ -776,7 +776,7 @@ export default function QuizViewPage() {
           ) : (
             <Download className="w-4 h-4" />
           )}
-          <span className="hidden sm:inline">Export & share</span>
+          <span className="hidden sm:inline">Download & share</span>
         </button>
 
         <AnimatePresence>
@@ -803,7 +803,7 @@ export default function QuizViewPage() {
                     )}
                   </div>
                   <div>
-                    <div className="font-medium text-teacher-ink text-sm">Export PDF</div>
+                    <div className="font-medium text-teacher-ink text-sm">Download PDF</div>
                     <div className="text-xs text-teacher-inkLight">Print, email, or share with students</div>
                   </div>
                 </button>

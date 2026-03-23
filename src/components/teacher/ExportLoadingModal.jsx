@@ -113,7 +113,7 @@ const ExportLoadingModal = ({
       default:
         return {
           icon: FileText,
-          title: 'Exporting',
+          title: 'Downloading',
           time: '30 seconds',
           subtitle: null,
           accentClass: 'bg-teacher-chalk',
@@ -131,7 +131,7 @@ const ExportLoadingModal = ({
   const ExportIcon = exportInfo.icon;
   const backgroundMessage = exportType === 'drive'
     ? 'You can keep working or leave this page. We will finish saving to Drive in the background.'
-    : 'You can keep working or leave this page. We will save your file in Exports and email you when it is ready.';
+    : 'You can keep working or leave this page. We will save your file in Downloads and email you when it is ready.';
 
   return (
     <AnimatePresence>

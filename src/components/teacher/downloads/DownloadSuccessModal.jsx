@@ -244,17 +244,17 @@ const DownloadSuccessModal = ({
                 <div className="access-method inapp-method">
                   <div className="method-header">
                     <FolderOpen className="method-icon-svg" size={20} />
-                    <span className="method-title">Exports</span>
+                    <span className="method-title">Downloads</span>
                   </div>
                   <p className="method-description">
-                    All your exports stay saved in the app:
+                    All your downloads stay saved in the app:
                   </p>
                   <button
                     className="open-downloads-btn"
                     onClick={handleOpenDownloads}
                   >
                     <FolderOpen size={18} />
-                    Go to Exports
+                    Go to Downloads
                     <ExternalLink size={14} />
                   </button>
                 </div>
@@ -287,7 +287,7 @@ const DownloadSuccessModal = ({
               <p className="dont-worry">
                 Don't worry – you can always re-download from your{' '}
                 <button className="link-btn" onClick={handleOpenDownloads}>
-                  Exports
+                  Downloads
                 </button>
               </p>
             </motion.div>

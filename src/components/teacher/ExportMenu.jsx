@@ -218,13 +218,13 @@ export default function ExportMenu({
       }
 
       // Timed out - user will get email notification
-      alert('Your PDF is still being generated. You can keep working. We\'ll save it in Exports and email you when it\'s ready.');
+      alert('Your PDF is still being generated. You can keep working. We\'ll save it in Downloads and email you when it\'s ready.');
     } catch (error) {
       console.error('PDF export error:', error);
       if (error.message?.includes('already in progress')) {
-        alert('An export is already in progress for this content. Check Exports.');
+        alert('A download is already in progress for this content. Check Downloads.');
       } else {
-        alert('Failed to export PDF. Please try again.');
+        alert('Failed to download PDF. Please try again.');
       }
     } finally {
       isExportingRef.current = false;
@@ -328,14 +328,14 @@ export default function ExportMenu({
 
       if (!downloadedSuccessfully) {
         // Timed out - user will get email notification
-        alert('Your PowerPoint is still being generated. You can keep working. We\'ll save it in Exports and email you when it\'s ready.');
+        alert('Your PowerPoint is still being generated. You can keep working. We\'ll save it in Downloads and email you when it\'s ready.');
       }
     } catch (error) {
       console.error('PPTX export error:', error);
       if (error.message?.includes('already in progress')) {
-        alert('An export is already in progress for this content. Check Exports.');
+        alert('A download is already in progress for this content. Check Downloads.');
       } else {
-        alert('Failed to export PowerPoint. Please try again.');
+        alert('Failed to download PowerPoint. Please try again.');
       }
     } finally {
       isExportingRef.current = false;
@@ -506,7 +506,7 @@ export default function ExportMenu({
               <polyline points="7,10 12,15 17,10" />
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            Export & Share
+            Download & Share
           </>
         )}
       </button>
@@ -523,7 +523,7 @@ export default function ExportMenu({
           />
           <div className="export-dropdown">
           <div className="export-dropdown-header">
-            <span>Choose an export</span>
+            <span>Choose a download format</span>
             <button
               className="options-toggle"
               onClick={() => setShowOptions(!showOptions)}
@@ -644,7 +644,7 @@ export default function ExportMenu({
                   <polyline points="10,9 9,9 8,9" />
                 </svg>
               )}
-              <span>Export PDF</span>
+              <span>Download PDF</span>
             </button>
 
             {/* PowerPoint button */}
@@ -665,7 +665,7 @@ export default function ExportMenu({
                     <rect x="12" y="11" width="5" height="2" rx="0.5" fill="currentColor" />
                   </svg>
                 )}
-                <span>Export PowerPoint</span>
+                <span>Download PowerPoint</span>
               </button>
             )}
 

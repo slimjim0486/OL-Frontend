@@ -226,7 +226,7 @@ const glossaryTerms = [
   },
   {
     term: 'Teacher Portal',
-    definition: 'Orbit Learn\'s dedicated platform for educators to create AI-powered lessons, quizzes, flashcards, IEP goals, substitute plans, and audio class updates. Generate and preview for free, use 3 free exports each month, then unlock unlimited exports with Teacher Unlimited.',
+    definition: 'Orbit Learn\'s dedicated platform for educators to create AI-powered lessons, quizzes, flashcards, IEP goals, substitute plans, and audio class updates. Generate and preview for free, use 3 free downloads each month, then unlock unlimited downloads with Teacher Unlimited.',
     category: 'Orbit Learn',
     related: ['Lesson Plan', 'Content Generation', 'Downloads'],
   },

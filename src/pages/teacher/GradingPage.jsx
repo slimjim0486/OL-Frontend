@@ -738,7 +738,7 @@ export default function GradingPage() {
               <p className="text-sm text-gray-600">
                 {mode === 'single'
                   ? 'Grade one submission and jump straight into review.'
-                  : 'Grade a whole set of student papers in one job (with progress + export).'}
+                  : 'Grade a whole set of student papers in one job (with progress + download).'}
               </p>
             </div>
 

@@ -133,13 +133,13 @@ const FeatureAnnouncementBanner = () => {
                         New
                       </span>
                       <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink">
-                        Your Exports, Saved & Emailed
+                        Your Downloads, Saved & Emailed
                       </h3>
                     </div>
 
                     {/* Description */}
                     <p className="text-sm text-teacher-inkLight leading-relaxed max-w-xl">
-                      PowerPoint and PDF exports are now automatically saved in Exports.
+                      PowerPoint and PDF downloads are now automatically saved in Downloads.
                       <span className="hidden sm:inline"> You'll also receive an email with download links</span>
                       <span className="inline-flex items-center gap-1 ml-1 text-teacher-chalk font-medium">
                         <Mail className="w-3.5 h-3.5" />
@@ -161,7 +161,7 @@ const FeatureAnnouncementBanner = () => {
                       className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white bg-gradient-to-r from-teacher-chalk to-teacher-chalkLight hover:from-teacher-chalkLight hover:to-teacher-chalk shadow-sm hover:shadow-md transition-all duration-200 group"
                     >
                       <Download className="w-4 h-4" />
-                      View Exports
+                      View Downloads
                       <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   </motion.div>

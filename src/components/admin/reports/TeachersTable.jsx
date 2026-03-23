@@ -727,9 +727,9 @@ const TeacherDetailsPanel = ({ details, isLoading }) => {
             <dd>{details.subPlansCount || 0}</dd>
             <dt>IEP Goals</dt>
             <dd>{details.iepGoalsCount || 0}</dd>
-            <dt>PPT Exports</dt>
+            <dt>PPT Downloads</dt>
             <dd>{details.pptxExportsCount || 0}</dd>
-            <dt>PDF Exports</dt>
+            <dt>PDF Downloads</dt>
             <dd>{details.pdfExportsCount || 0}</dd>
           </dl>
         </div>

@@ -109,7 +109,7 @@ export default function ProgressReportsPage() {
         URL.revokeObjectURL(url);
       }
     } catch (err) {
-      setError(err.message || 'Failed to export report');
+      setError(err.message || 'Failed to download report');
     } finally {
       setExporting(false);
     }
@@ -187,7 +187,7 @@ export default function ProgressReportsPage() {
             onClick={handleExport}
             disabled={exporting || !report}
           >
-            {exporting ? 'Exporting...' : 'Export Report'}
+            {exporting ? 'Downloading...' : 'Download Report'}
           </button>
         </div>
       </div>

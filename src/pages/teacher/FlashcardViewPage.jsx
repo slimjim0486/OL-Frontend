@@ -603,7 +603,7 @@ const FlashcardViewPage = () => {
         return;
       }
       if (!access) {
-        alert('Payment received. We are still syncing your purchase. Please try exporting again in a moment.');
+        alert('Payment received. We are still syncing your purchase. Please try downloading again in a moment.');
         setShowExportModal(false);
         return;
       }
@@ -891,8 +891,8 @@ const FlashcardViewPage = () => {
     } catch (error) {
       console.error('PDF export error:', error);
       alert(error.message?.includes('already in progress')
-        ? 'An export is already in progress. Check Exports.'
-        : 'Failed to export PDF. Please try again.');
+        ? 'A download is already in progress. Check Downloads.'
+        : 'Failed to download PDF. Please try again.');
     } finally {
       setIsExporting(false);
       setExportType(null);
@@ -1131,7 +1131,7 @@ const FlashcardViewPage = () => {
           ) : (
             <Download className="w-4 h-4" />
           )}
-          <span className="hidden sm:inline">Export & share</span>
+          <span className="hidden sm:inline">Download & share</span>
         </button>
 
         <AnimatePresence>
@@ -1158,7 +1158,7 @@ const FlashcardViewPage = () => {
                     )}
                   </div>
                   <div>
-                    <div className="font-medium text-teacher-ink text-sm">Export PDF</div>
+                    <div className="font-medium text-teacher-ink text-sm">Download PDF</div>
                     <div className="text-xs text-teacher-inkLight">Print or share a study set</div>
                   </div>
                 </button>
@@ -1166,7 +1166,7 @@ const FlashcardViewPage = () => {
               </div>
               <div className="px-3 py-2 bg-teacher-paper/50 border-t border-teacher-ink/5">
                 <p className="text-xs text-teacher-inkLight">
-                  Save all {cards.length} cards as a printable PDF in Exports
+                  Save all {cards.length} cards as a printable PDF in Downloads
                 </p>
               </div>
             </motion.div>

@@ -178,8 +178,8 @@ const TeacherUsagePage = () => {
   if (isDownloadPricing) {
     return (
       <TeacherLayout
-        title="Plans & Exports"
-        subtitle="Create and preview for free. Includes 3 free exports per month, then upgrade for unlimited."
+        title="Plans & Downloads"
+        subtitle="Create and preview for free. Includes 3 free downloads per month, then upgrade for unlimited."
       >
         <div className="teacher-card p-6 mb-8">
           <div className="flex items-center gap-3 mb-3">
@@ -188,15 +188,15 @@ const TeacherUsagePage = () => {
             </div>
             <div>
               <h3 className="text-lg font-bold text-teacher-ink">How pricing works</h3>
-              <p className="text-sm text-teacher-inkLight">Simple: free monthly exports, then unlimited plan.</p>
+              <p className="text-sm text-teacher-inkLight">Simple: free monthly downloads, then unlimited plan.</p>
             </div>
           </div>
 
           <ul className="text-sm text-teacher-inkLight space-y-2">
             <li>✅ Generate and preview unlimited content for free</li>
-            <li>🎁 3 free exports every month (PDF, PowerPoint, or Google Drive)</li>
+            <li>🎁 3 free downloads every month (PDF, PowerPoint, or Google Drive)</li>
             <li>⭐ Teacher Unlimited: $9.99/month or $95.99/year</li>
-            <li>🗓️ Best for teachers exporting every week</li>
+            <li>🗓️ Best for teachers downloading every week</li>
           </ul>
 
           <div className="mt-5 flex flex-wrap gap-3">
@@ -212,7 +212,7 @@ const TeacherUsagePage = () => {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-teacher-ink/20 text-teacher-ink font-semibold hover:bg-teacher-paper transition"
             >
               <FileText className="w-4 h-4" />
-              View Exports
+              View Downloads
             </Link>
           </div>
         </div>
@@ -224,7 +224,7 @@ const TeacherUsagePage = () => {
                 <FileText className="w-5 h-5 text-teacher-chalk" />
               </div>
               <div>
-                <h4 className="font-semibold text-teacher-ink">Free Exports</h4>
+                <h4 className="font-semibold text-teacher-ink">Free Downloads</h4>
                 <p className="text-xs text-teacher-inkLight">Included every month</p>
               </div>
             </div>

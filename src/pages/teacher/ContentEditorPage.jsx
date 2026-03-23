@@ -348,7 +348,7 @@ const ExportOptionsCard = ({
         <div style={styles.actionCardIconWrapper}>
           <DownloadIcon />
         </div>
-        <h3 style={{ ...styles.actionCardTitle, margin: 0 }}>Export</h3>
+        <h3 style={{ ...styles.actionCardTitle, margin: 0 }}>Download</h3>
       </div>
       <div style={styles.generateButtons}>
         <button
@@ -368,7 +368,7 @@ const ExportOptionsCard = ({
             {(exporting && exportType === 'pdf') || isCheckingPdf ? <SpinnerIcon /> : <PDFIcon />}
           </span>
           <span style={styles.generateText}>
-            <span style={styles.generateLabel}>Export PDF</span>
+            <span style={styles.generateLabel}>Download PDF</span>
             <span style={styles.generateHint}>Printable handout or lesson</span>
           </span>
         </button>
@@ -390,7 +390,7 @@ const ExportOptionsCard = ({
               {(exporting && exportType === 'pptx') || isCheckingPptx ? <SpinnerIcon /> : <PowerPointIcon />}
             </span>
             <span style={styles.generateText}>
-              <span style={styles.generateLabel}>Export PowerPoint</span>
+              <span style={styles.generateLabel}>Download PowerPoint</span>
               <span style={styles.generateHint}>Slides ready for class</span>
             </span>
           </button>
@@ -1629,7 +1629,7 @@ export default function ContentEditorPage() {
   };
 
   const createDownloadsAction = () => ({
-    label: 'View Exports',
+    label: 'View Downloads',
     onClick: () => {
       clearSuccessNotice();
       navigate(buildPath('/teacher/downloads'));
@@ -1641,8 +1641,8 @@ export default function ContentEditorPage() {
     const message = type === 'drive'
       ? 'Saving to Google Drive in the background. You can leave this page and come back when it is ready.'
       : label
-        ? `${label} export is running in the background. You can leave this page. We will save it in Exports and email you when it is ready.`
-        : 'Export is running in the background. You can leave this page. We will save it in Exports and email you when it is ready.';
+        ? `${label} download is running in the background. You can leave this page. We will save it in Downloads and email you when it is ready.`
+        : 'Download is running in the background. You can leave this page. We will save it in Downloads and email you when it is ready.';
     setShowExportModal(false);
     showSuccessNotice(message, {
       duration: 6000,
@@ -1695,8 +1695,8 @@ export default function ContentEditorPage() {
     const fileName = exportItem.filename || `${content?.title || 'Lesson'} - Orbit Learn.pptx`;
     const isComplete = exportItem.status === 'COMPLETED';
     const message = isComplete
-      ? `PowerPoint export already complete. "${fileName}" is in Exports and your device's Downloads folder. Edit the lesson to export a new version.`
-      : `PowerPoint export is already running. We will add "${fileName}" to Exports and your device's Downloads folder when it is ready.`;
+      ? `PowerPoint already complete. "${fileName}" is in Downloads and your device's Downloads folder. Edit the lesson to download a new version.`
+      : `PowerPoint download is already running. We will add "${fileName}" to Downloads and your device's Downloads folder when it is ready.`;
     showSuccessNotice(message, {
       duration: 7000,
       action: createDownloadsAction(),
@@ -1708,8 +1708,8 @@ export default function ContentEditorPage() {
     const fileName = exportItem.filename || `${content?.title || 'Lesson'} - Orbit Learn.pdf`;
     const isComplete = exportItem.status === 'COMPLETED';
     const message = isComplete
-      ? `PDF export already complete. "${fileName}" is in Exports. Edit the lesson to export a new version.`
-      : `PDF export is already running. We will add "${fileName}" to Exports when it is ready.`;
+      ? `PDF already complete. "${fileName}" is in Downloads. Edit the lesson to download a new version.`
+      : `PDF download is already running. We will add "${fileName}" to Downloads when it is ready.`;
     showSuccessNotice(message, {
       duration: 7000,
       action: createDownloadsAction(),
@@ -2037,7 +2037,7 @@ export default function ContentEditorPage() {
         { duration: 5000, action: createDownloadsAction() }
       );
     } catch (err) {
-      setError(err.message || 'Failed to export PDF');
+      setError(err.message || 'Failed to download PDF');
     } finally {
       setExporting(false);
       setExportType(null);
@@ -2134,7 +2134,7 @@ export default function ContentEditorPage() {
         { duration: 5000, action: createDownloadsAction() }
       );
     } catch (err) {
-      setError(err.message || 'Failed to export PowerPoint');
+      setError(err.message || 'Failed to download PowerPoint');
     } finally {
       setExporting(false);
       setExportType(null);
@@ -2470,7 +2470,7 @@ export default function ContentEditorPage() {
                   e.currentTarget.style.boxShadow = `0 4px 0 ${colors.chalkDark}`;
                 }}
               >
-                <DownloadIcon /> Export
+                <DownloadIcon /> Download
               </button>
               {/* Secondary: Edit */}
               <button
@@ -2877,7 +2877,7 @@ export default function ContentEditorPage() {
               <button
                 className="mobile-action-btn"
                 onClick={() => setShowMobileExportMenu(!showMobileExportMenu)}
-                aria-label="Export and share options"
+                aria-label="Download and share options"
               >
                 {checkingDownloadAccess ? <SpinnerIcon /> : <FileDown />}
               </button>
@@ -2905,7 +2905,7 @@ export default function ContentEditorPage() {
                           <polyline points="14,2 14,8 20,8" />
                         </svg>
                       </span>
-                      Export PDF
+                      Download PDF
                     </button>
                     {(content?.contentType === 'LESSON' || content?.contentType === 'FLASHCARD_DECK' || content?.contentType === 'WORKSHEET') && (
                       <button
@@ -2955,7 +2955,7 @@ export default function ContentEditorPage() {
                           <polyline points="9 14 12 17 15 14" />
                         </svg>
                       </span>
-                      Exports
+                      Downloads
                     </button>
                   </motion.div>
                 )}

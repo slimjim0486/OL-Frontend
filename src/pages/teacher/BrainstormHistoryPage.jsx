@@ -239,7 +239,7 @@ const BrainstormHistoryPage = () => {
                       disabled={exportingId === session.id}
                     >
                       <Download className="w-4 h-4" />
-                      {exportingId === session.id ? 'Exporting...' : 'Export'}
+                      {exportingId === session.id ? 'Downloading...' : 'Download'}
                     </button>
                     <button
                       type="button"

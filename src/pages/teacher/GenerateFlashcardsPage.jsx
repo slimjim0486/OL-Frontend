@@ -31,6 +31,7 @@ import {
   ChevronRight,
   Shuffle,
   Tag,
+  Download,
 } from 'lucide-react';
 
 // Ollie Avatar
@@ -473,7 +474,7 @@ const GenerateFlashcardsPage = () => {
     }
   };
 
-  // Save flashcards as standalone content
+  // Save flashcards and download as PDF
   const handleSaveFlashcards = async () => {
     if (!generatedFlashcards) return;
 
@@ -485,11 +486,27 @@ const GenerateFlashcardsPage = () => {
         contentType: 'FLASHCARD_DECK',
         flashcardContent: generatedFlashcards,
         gradeLevel: flashcardConfig.gradeLevel || undefined,
-        status: 'PUBLISHED', // Mark as PUBLISHED since the flashcards are complete and ready to use
+        status: 'PUBLISHED',
       });
 
       if (result.success) {
-        navigate(buildPath(`/teacher/flashcards/${result.data.id}`));
+        const contentId = result.data.id;
+        setSavedContentId(contentId);
+        try {
+          const { blob, filename } = await teacherAPI.exportContentPDF(contentId);
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        } catch (exportErr) {
+          // PDF export failed — navigate to flashcards page as fallback
+          navigate(buildPath(`/teacher/flashcards/${contentId}`));
+          return;
+        }
       } else {
         throw new Error(result.error || 'Failed to save flashcards');
       }
@@ -1030,8 +1047,8 @@ const GenerateFlashcardsPage = () => {
                         </>
                       ) : (
                         <>
-                          <Save className="w-4 h-4" />
-                          Save Deck
+                          <Download className="w-4 h-4" />
+                          Download Flashcards
                         </>
                       )}
                     </button>
@@ -1107,8 +1124,8 @@ const GenerateFlashcardsPage = () => {
                         </>
                       ) : (
                         <>
-                          <Save className="w-4 h-4" />
-                          Save Deck
+                          <Download className="w-4 h-4" />
+                          Download Flashcards
                         </>
                       )}
                     </button>

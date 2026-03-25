@@ -470,11 +470,26 @@ const GenerateQuizPage = () => {
         contentType: 'QUIZ',
         quizContent: generatedQuiz,
         gradeLevel: quizConfig.gradeLevel || undefined,
-        status: 'PUBLISHED', // Mark as PUBLISHED since the quiz is complete and ready to use
+        status: 'PUBLISHED',
       });
 
       if (result.success) {
-        navigate(buildPath(`/teacher/quiz/${result.data.id}`));
+        const contentId = result.data.id;
+        try {
+          const { blob, filename } = await teacherAPI.exportContentPDF(contentId, { includeAnswers: true });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        } catch (exportErr) {
+          // PDF export failed — navigate to quiz page as fallback so they can retry
+          navigate(buildPath(`/teacher/quiz/${contentId}`));
+          return;
+        }
       } else {
         throw new Error(result.error || 'Failed to save quiz');
       }
@@ -1082,8 +1097,8 @@ const GenerateQuizPage = () => {
                       </>
                     ) : (
                       <>
-                        <BookOpen className="w-5 h-5" />
-                        Save & Take Quiz
+                        <Download className="w-5 h-5" />
+                        Download Quiz
                       </>
                     )}
                   </button>

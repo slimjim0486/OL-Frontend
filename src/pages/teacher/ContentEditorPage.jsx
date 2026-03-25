@@ -2351,6 +2351,12 @@ export default function ContentEditorPage() {
     }
   };
 
+  const openGenerateModal = useCallback((type) => {
+    if (generating || !type) return;
+    setGenerateType(type);
+    setShowGenerateModal(true);
+  }, [generating]);
+
   const downloadSelectionOptions = getDownloadSelectionOptions(downloadSelectorAccess);
 
   if (loading) {
@@ -3363,8 +3369,19 @@ export default function ContentEditorPage() {
                           ) : (
                             <div className="teacher-card p-6 sm:p-8 text-center">
                               <FileQuestion className="w-10 h-10 sm:w-12 sm:h-12 text-teacher-inkLight mx-auto mb-3 sm:mb-4" />
-                              <p className="text-teacher-inkLight text-sm sm:text-base">No quiz questions yet.</p>
-                              <p className="text-xs sm:text-sm text-teacher-inkLight mt-1">Generate a quiz from the lesson content!</p>
+                              <p className="text-teacher-ink text-sm sm:text-base font-semibold">No quiz yet.</p>
+                              <p className="text-xs sm:text-sm text-teacher-inkLight mt-1 max-w-md mx-auto">
+                                Generate a quiz from this lesson without leaving the page.
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => openGenerateModal('quiz')}
+                                disabled={generating}
+                                className="mt-4 inline-flex items-center gap-2 rounded-full bg-teacher-plum px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-teacher-plum/90 disabled:cursor-not-allowed disabled:opacity-60"
+                              >
+                                <SparklesIcon />
+                                {generating && generateType === 'quiz' ? 'Generating Quiz...' : 'Generate Quiz'}
+                              </button>
                             </div>
                           )}
                         </motion.div>
@@ -3412,8 +3429,19 @@ export default function ContentEditorPage() {
                           ) : (
                             <div className="teacher-card p-6 sm:p-8 text-center">
                               <Layers className="w-10 h-10 sm:w-12 sm:h-12 text-teacher-inkLight mx-auto mb-3 sm:mb-4" />
-                              <p className="text-teacher-inkLight text-sm sm:text-base">No flashcards yet.</p>
-                              <p className="text-xs sm:text-sm text-teacher-inkLight mt-1">Generate flashcards from the lesson content!</p>
+                              <p className="text-teacher-ink text-sm sm:text-base font-semibold">No flashcards yet.</p>
+                              <p className="text-xs sm:text-sm text-teacher-inkLight mt-1 max-w-md mx-auto">
+                                Generate a flashcard deck from this lesson without leaving the page.
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => openGenerateModal('flashcards')}
+                                disabled={generating}
+                                className="mt-4 inline-flex items-center gap-2 rounded-full bg-teacher-terracotta px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-teacher-terracotta/90 disabled:cursor-not-allowed disabled:opacity-60"
+                              >
+                                <SparklesIcon />
+                                {generating && generateType === 'flashcards' ? 'Generating Flashcards...' : 'Generate Flashcards'}
+                              </button>
                             </div>
                           )}
                         </motion.div>

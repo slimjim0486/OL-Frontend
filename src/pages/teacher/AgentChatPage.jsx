@@ -182,6 +182,100 @@ function detectDirectNavigationTarget(content) {
   return null;
 }
 
+function isGeneratedActionResult(actionResult) {
+  const content = actionResult?.content;
+  if (!content) return false;
+  if (content.missingFields || content.prefillingSource || content.options) return false;
+
+  return Boolean(
+    content.title ||
+    content.questions ||
+    content.cards ||
+    content.goals ||
+    content.generatedGoals ||
+    content.comments ||
+    content.sections ||
+    content.body
+  );
+}
+
+function patchSessionActionResult(prevSession, targetActionResult, updater) {
+  if (!prevSession?.messages?.length) return prevSession;
+
+  let hasChanges = false;
+  const nextMessages = prevSession.messages.map((message) => {
+    let messageChanged = false;
+    let nextMessage = message;
+
+    if (Array.isArray(message.actionResults) && message.actionResults.length > 0) {
+      const nextActionResults = message.actionResults.map((item) => {
+        const nextItem = actionResultsMatch(item, targetActionResult) ? updater(item) : item;
+        if (nextItem !== item) {
+          hasChanges = true;
+          messageChanged = true;
+        }
+        return nextItem;
+      });
+
+      if (messageChanged) {
+        nextMessage = {
+          ...nextMessage,
+          actionResults: nextActionResults,
+        };
+      }
+    }
+
+    if (message.actionResult?._multi && Array.isArray(message.actionResult.items)) {
+      const nextItems = message.actionResult.items.map((item) => {
+        const nextItem = actionResultsMatch(item, targetActionResult) ? updater(item) : item;
+        if (nextItem !== item) {
+          hasChanges = true;
+          messageChanged = true;
+        }
+        return nextItem;
+      });
+      const nextPrimary = actionResultsMatch(message.actionResult.primary, targetActionResult)
+        ? updater(message.actionResult.primary)
+        : message.actionResult.primary;
+      if (nextPrimary !== message.actionResult.primary) {
+        hasChanges = true;
+        messageChanged = true;
+      }
+
+      if (messageChanged) {
+        nextMessage = {
+          ...nextMessage,
+          actionResult: {
+            ...message.actionResult,
+            primary: nextPrimary,
+            items: nextItems,
+          },
+        };
+      }
+    } else if (message.actionResult) {
+      const nextActionResult = actionResultsMatch(message.actionResult, targetActionResult)
+        ? updater(message.actionResult)
+        : message.actionResult;
+      if (nextActionResult !== message.actionResult) {
+        hasChanges = true;
+        nextMessage = {
+          ...nextMessage,
+          actionResult: nextActionResult,
+        };
+      }
+    }
+
+    return nextMessage;
+  });
+
+  return hasChanges
+    ? {
+        ...prevSession,
+        messages: nextMessages,
+      }
+    : prevSession;
+}
+
 const AgentChatPage = () => {
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
@@ -206,6 +300,57 @@ const AgentChatPage = () => {
   const [approvalModal, setApprovalModal] = useState({ open: false, type: null, title: null, contentId: null, savedToLibrary: false });
   const ensureSessionPromiseRef = useRef(null);
   const inputBarRef = useRef(null);
+
+  const updateActionResultState = useCallback((targetActionResult, updater) => {
+    setSession((prev) => patchSessionActionResult(prev, targetActionResult, updater));
+    setPanelActionResult((prev) => (
+      actionResultsMatch(prev, targetActionResult)
+        ? updater(prev)
+        : prev
+    ));
+  }, []);
+
+  const ensureDraftContentForActionResult = useCallback(async (actionResult, options = {}) => {
+    if (!actionResult) return actionResult;
+
+    const existingId = actionResult.approvedContentId || actionResult.draftContentId || actionResult.contentId;
+    if (!CHAT_PREVIEW_DRAFT_TYPES.has(actionResult.type) || existingId) {
+      return actionResult;
+    }
+
+    const payload = buildDraftContentPayload(actionResult);
+    if (!payload) {
+      throw new Error('Missing draft payload');
+    }
+
+    const actionResultKey = getActionResultKey(actionResult);
+    if (options.trackLoading) {
+      setOpeningFullOutputKey(actionResultKey);
+    }
+
+    try {
+      const response = await teacherAPI.createContent(payload);
+      const draftContentId = response?.data?.id;
+
+      if (!response?.success || !draftContentId) {
+        throw new Error(response?.error || 'Failed to create draft');
+      }
+
+      updateActionResultState(actionResult, (candidate) => ({
+        ...candidate,
+        draftContentId,
+      }));
+
+      return {
+        ...actionResult,
+        draftContentId,
+      };
+    } finally {
+      if (options.trackLoading) {
+        setOpeningFullOutputKey(null);
+      }
+    }
+  }, [updateActionResultState]);
 
   // Redirect to setup if onboarding not complete
   useEffect(() => {
@@ -432,13 +577,24 @@ const AgentChatPage = () => {
         navigate(destination.path, destination.options);
       }
 
+      const firstAr = data.actionResult;
+      const isGenerated = isGeneratedActionResult(firstAr);
+
+      if (firstAr?.type === 'lesson' && isGenerated) {
+        try {
+          const lessonActionResult = await ensureDraftContentForActionResult(firstAr);
+          const destination = buildAgentOutputDestination(buildPath, lessonActionResult);
+          navigate(destination.path, destination.options);
+        } catch {
+          setPanelActionResult(firstAr);
+          setPanelOpen(true);
+          window.alert(t('agent.actions.openFullError', 'Unable to open the full editor right now. Please try again.'));
+        }
+      }
+
       // Auto-open content panel for generated content (not navigation/redirects)
       if (data.actionResult && !resolvedNavigationTarget) {
-        const firstAr = data.actionResult;
-        const c = firstAr.content;
-        const isGenerated = c && !c.missingFields && !c.prefillingSource && !c.options &&
-          (c.title || c.questions || c.cards || c.goals || c.generatedGoals || c.comments || c.sections || c.body);
-        if (isGenerated && !['iep', 'sub_plan', 'parent_email', 'report_comments'].includes(firstAr.type)) {
+        if (isGenerated && !['lesson', 'iep', 'sub_plan', 'parent_email', 'report_comments'].includes(firstAr.type)) {
           setPanelActionResult(firstAr);
           setPanelOpen(true);
         }
@@ -524,87 +680,9 @@ const AgentChatPage = () => {
       };
     };
 
-    setSession((prev) => {
-      if (!prev?.messages?.length) return prev;
-
-      let hasChanges = false;
-      const nextMessages = prev.messages.map((message) => {
-        let messageChanged = false;
-        let nextMessage = message;
-
-        if (Array.isArray(message.actionResults) && message.actionResults.length > 0) {
-          const nextActionResults = message.actionResults.map((item) => {
-            const nextItem = markApproved(item);
-            if (nextItem !== item) {
-              hasChanges = true;
-              messageChanged = true;
-            }
-            return nextItem;
-          });
-
-          if (messageChanged) {
-            nextMessage = {
-              ...nextMessage,
-              actionResults: nextActionResults,
-            };
-          }
-        }
-
-        if (message.actionResult?._multi && Array.isArray(message.actionResult.items)) {
-          const nextItems = message.actionResult.items.map((item) => {
-            const nextItem = markApproved(item);
-            if (nextItem !== item) {
-              hasChanges = true;
-              messageChanged = true;
-            }
-            return nextItem;
-          });
-          const nextPrimary = markApproved(message.actionResult.primary);
-          if (nextPrimary !== message.actionResult.primary) {
-            hasChanges = true;
-            messageChanged = true;
-          }
-
-          if (messageChanged) {
-            nextMessage = {
-              ...nextMessage,
-              actionResult: {
-                ...message.actionResult,
-                primary: nextPrimary,
-                items: nextItems,
-              },
-            };
-          }
-        } else if (message.actionResult) {
-          const nextActionResult = markApproved(message.actionResult);
-          if (nextActionResult !== message.actionResult) {
-            hasChanges = true;
-            nextMessage = {
-              ...nextMessage,
-              actionResult: nextActionResult,
-            };
-          }
-        }
-
-        return nextMessage;
-      });
-
-      return hasChanges
-        ? {
-            ...prev,
-            messages: nextMessages,
-          }
-        : prev;
-    });
-
-    setPanelActionResult((prev) => {
-      if (!actionResultsMatch(prev, actionResult)) return prev;
-      return {
-        ...prev,
-        isApproved: true,
-        approvedContentId: createdContentId || prev?.approvedContentId || null,
-      };
-    });
+    updateActionResultState(actionResult, (candidate) => (
+      markApproved(candidate)
+    ));
 
     // Close content panel and show success modal
     setPanelOpen(false);
@@ -626,131 +704,16 @@ const AgentChatPage = () => {
   const handleOpenFullOutput = useCallback(async (actionResult) => {
     if (!actionResult) return;
 
-    const existingId = actionResult.approvedContentId || actionResult.draftContentId || actionResult.contentId;
-    if (!CHAT_PREVIEW_DRAFT_TYPES.has(actionResult.type) || existingId) {
-      const destination = buildAgentOutputDestination(buildPath, actionResult);
-      setPanelOpen(false);
-      navigate(destination.path, destination.options);
-      return;
-    }
-
-    const payload = buildDraftContentPayload(actionResult);
-    if (!payload) return;
-
-    const actionResultKey = getActionResultKey(actionResult);
-    setOpeningFullOutputKey(actionResultKey);
-
     try {
-      const response = await teacherAPI.createContent(payload);
-      const draftContentId = response?.data?.id;
-
-      if (!response?.success || !draftContentId) {
-        throw new Error(response?.error || 'Failed to create draft');
-      }
-
-      const patchActionResult = (candidate) => {
-        if (!actionResultsMatch(candidate, actionResult)) return candidate;
-        return {
-          ...candidate,
-          draftContentId,
-        };
-      };
-
-      setSession((prev) => {
-        if (!prev?.messages?.length) return prev;
-
-        let hasChanges = false;
-        const nextMessages = prev.messages.map((message) => {
-          let messageChanged = false;
-          let nextMessage = message;
-
-          if (Array.isArray(message.actionResults) && message.actionResults.length > 0) {
-            const nextActionResults = message.actionResults.map((item) => {
-              const nextItem = patchActionResult(item);
-              if (nextItem !== item) {
-                hasChanges = true;
-                messageChanged = true;
-              }
-              return nextItem;
-            });
-
-            if (messageChanged) {
-              nextMessage = {
-                ...nextMessage,
-                actionResults: nextActionResults,
-              };
-            }
-          }
-
-          if (message.actionResult?._multi && Array.isArray(message.actionResult.items)) {
-            const nextItems = message.actionResult.items.map((item) => {
-              const nextItem = patchActionResult(item);
-              if (nextItem !== item) {
-                hasChanges = true;
-                messageChanged = true;
-              }
-              return nextItem;
-            });
-            const nextPrimary = patchActionResult(message.actionResult.primary);
-            if (nextPrimary !== message.actionResult.primary) {
-              hasChanges = true;
-              messageChanged = true;
-            }
-
-            if (messageChanged) {
-              nextMessage = {
-                ...nextMessage,
-                actionResult: {
-                  ...message.actionResult,
-                  primary: nextPrimary,
-                  items: nextItems,
-                },
-              };
-            }
-          } else if (message.actionResult) {
-            const nextActionResult = patchActionResult(message.actionResult);
-            if (nextActionResult !== message.actionResult) {
-              hasChanges = true;
-              nextMessage = {
-                ...nextMessage,
-                actionResult: nextActionResult,
-              };
-            }
-          }
-
-          return nextMessage;
-        });
-
-        return hasChanges
-          ? {
-              ...prev,
-              messages: nextMessages,
-            }
-          : prev;
-      });
-
-      const nextActionResult = {
-        ...actionResult,
-        draftContentId,
-      };
-      setPanelActionResult((prev) => (
-        actionResultsMatch(prev, actionResult)
-          ? {
-              ...prev,
-              draftContentId,
-            }
-          : prev
-      ));
+      const nextActionResult = await ensureDraftContentForActionResult(actionResult, { trackLoading: true });
       setPanelOpen(false);
 
       const destination = buildAgentOutputDestination(buildPath, nextActionResult);
       navigate(destination.path, destination.options);
     } catch {
       window.alert(t('agent.actions.openFullError', 'Unable to open the full editor right now. Please try again.'));
-    } finally {
-      setOpeningFullOutputKey(null);
     }
-  }, [buildPath, navigate, t]);
+  }, [buildPath, ensureDraftContentForActionResult, navigate, t]);
 
   const handleEditAction = async (actionResult) => {
     if (!actionResult) return;
@@ -790,9 +753,13 @@ const AgentChatPage = () => {
 
   const handleOpenContentPanel = useCallback((actionResult) => {
     if (!actionResult) return;
+    if (actionResult.type === 'lesson') {
+      void handleOpenFullOutput(actionResult);
+      return;
+    }
     setPanelActionResult(actionResult);
     setPanelOpen(true);
-  }, []);
+  }, [handleOpenFullOutput]);
 
   const handleCloseContentPanel = useCallback(() => {
     setPanelOpen(false);

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -14,6 +14,7 @@ import {
   ArrowLeft,
   Sparkles,
   LayoutGrid,
+  Settings,
 } from 'lucide-react';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import agentAPI from '../../services/api/agentAPI';
@@ -44,6 +45,7 @@ const WeeklyPrepPage = () => {
   const [isCreating, setIsCreating] = useState(false);
   const [busyWeekKey, setBusyWeekKey] = useState(null);
   const [pageError, setPageError] = useState('');
+  const [needsSetup, setNeedsSetup] = useState(false);
   const [viewMode, setViewMode] = useState(() => {
     try {
       return localStorage.getItem(HUB_VIEW_MODE_KEY) || 'list';
@@ -53,8 +55,25 @@ const WeeklyPrepPage = () => {
   });
 
   useEffect(() => {
-    loadPreps();
+    checkAgentAndLoadPreps();
   }, []);
+
+  const checkAgentAndLoadPreps = async () => {
+    try {
+      const agentRes = await agentAPI.getAgent();
+      const agent = agentRes?.data?.agent || agentRes?.agent;
+      if (!agent?.onboardingComplete) {
+        setNeedsSetup(true);
+        setIsLoading(false);
+        return;
+      }
+    } catch {
+      setNeedsSetup(true);
+      setIsLoading(false);
+      return;
+    }
+    await loadPreps();
+  };
 
   const loadPreps = async () => {
     try {
@@ -129,6 +148,38 @@ const WeeklyPrepPage = () => {
             <Loader2 className="w-8 h-8 text-white animate-spin" />
           </div>
           <p className="text-sm text-teacher-inkLight font-medium">Loading weekly preps...</p>
+        </motion.div>
+      </div>
+    );
+  }
+
+  if (needsSetup) {
+    return (
+      <div className="bg-teacher-cream min-h-screen flex items-center justify-center px-4">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="max-w-md w-full text-center"
+        >
+          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-teacher-chalk to-teacher-chalkLight flex items-center justify-center mx-auto mb-6 shadow-lg shadow-teacher-chalk/20">
+            <Calendar className="w-10 h-10 text-white" />
+          </div>
+          <h1 className="font-display text-2xl font-semibold text-teacher-ink mb-3">
+            Set up your classroom first
+          </h1>
+          <p className="text-teacher-inkLight mb-6">
+            Weekly Prep generates a full week of differentiated materials based on your grade level, subjects, and schedule. Set up your profile so Ollie knows what to plan.
+          </p>
+          <Link
+            to={buildPath('/teacher/agent/setup')}
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-teacher-chalk to-teacher-chalkLight text-white font-semibold shadow-[0_4px_0_#1E4035] hover:shadow-[0_2px_0_#1E4035] hover:translate-y-0.5 transition-all"
+          >
+            <Settings className="w-5 h-5" />
+            Set Up My Classroom
+          </Link>
+          <p className="text-xs text-teacher-inkLight mt-4">
+            Takes about 2 minutes. You only need to do this once.
+          </p>
         </motion.div>
       </div>
     );

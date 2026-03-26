@@ -13,6 +13,42 @@ const FOLLOW_UP_PROMPT_TO_TYPE = {
   iep_followup_prompt: 'iep',
 };
 
+const CONTEXT_PLACEHOLDER_HINTS = {
+  lesson: 'Describe the lesson — topic, grade, any details...',
+  quiz: 'What should the quiz cover? Topic, grade, # of questions...',
+  flashcards: 'What topic for the flashcards? Grade level, concept...',
+  sub_plan: 'Tell Ollie about the day — grade, subjects, notes...',
+  iep: 'Describe the student and the goals you need...',
+};
+
+function getContextPlaceholder(messages) {
+  if (!messages?.length) return null;
+
+  const lastMsg = messages[messages.length - 1];
+  if (lastMsg.role !== 'assistant') return null;
+
+  const actionType = lastMsg.actionResult?.type;
+
+  if (actionType) {
+    // Follow-up prompts → content-specific guidance
+    const followUpType = FOLLOW_UP_PROMPT_TO_TYPE[actionType];
+    if (followUpType) {
+      return CONTEXT_PLACEHOLDER_HINTS[followUpType] || 'Tell Ollie what you need...';
+    }
+    // Content was just generated → suggest next action
+    return 'Want changes? Tell Ollie, or ask for something new...';
+  }
+
+  // If Ollie asked a question
+  const content = (lastMsg.content || '').trim();
+  if (content.endsWith('?')) {
+    return 'Type your reply...';
+  }
+
+  // Generic assistant message
+  return 'Ask a follow-up, or start something new...';
+}
+
 const LOADING_COPY = {
   generic: {
     thinking: {
@@ -383,6 +419,8 @@ const AgentChatInterface = ({
   const [loadingElapsedSeconds, setLoadingElapsedSeconds] = useState(0);
   const messages = session?.messages || [];
   const isEmpty = messages.length === 0;
+  const contextPlaceholder = useMemo(() => getContextPlaceholder(messages), [messages]);
+  const awaitingInput = !isLoading && messages.length > 0 && messages[messages.length - 1]?.role === 'assistant';
   const loadingMeta = useMemo(() => getLoadingMeta(messages), [messages]);
   const loadingStatus = useMemo(
     () => getProgressStatus(loadingMeta, loadingElapsedSeconds),
@@ -577,6 +615,8 @@ const AgentChatInterface = ({
         isLoading={isLoading}
         disabled={false}
         prefillDraft={prefillDraft}
+        contextPlaceholder={contextPlaceholder}
+        awaitingInput={awaitingInput}
         loadingStatus={isLoading ? {
           title: loadingMeta.isLongRunning
             ? `Ollie is generating your ${loadingMeta.contentLabel}`

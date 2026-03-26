@@ -10,7 +10,7 @@ import {
 import { useRealtimeTranscription } from '../../../hooks/useRealtimeTranscription';
 import VoiceDictationOverlay from './VoiceDictationOverlay';
 
-const AgentInputBar = forwardRef(({ onSend, isLoading = false, disabled = false, prefillDraft = null, loadingStatus = null }, ref) => {
+const AgentInputBar = forwardRef(({ onSend, isLoading = false, disabled = false, prefillDraft = null, loadingStatus = null, contextPlaceholder = null, awaitingInput = false }, ref) => {
   const { t } = useTranslation('teacher');
   const [inputValue, setInputValue] = useState('');
   const inputRef = useRef(null);
@@ -73,6 +73,14 @@ const AgentInputBar = forwardRef(({ onSend, isLoading = false, disabled = false,
 
   const showMic = voiceSupported && !isLoading && !disabled;
 
+  // Glow when it's the teacher's turn and they haven't started typing
+  const showGlow = awaitingInput && !isLoading && !disabled && !inputValue.trim();
+
+  // Context-aware placeholder
+  const placeholder = isLoading
+    ? 'Ollie is working on it...'
+    : contextPlaceholder || t('agent.chat.placeholder', 'Ask Ollie anything...');
+
   return (
     <div className="flex-shrink-0 sticky bottom-0 z-30 bg-white/95 backdrop-blur-sm px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] border-t border-teacher-ink/8">
       {isLoading && loadingStatus && (
@@ -114,16 +122,25 @@ const AgentInputBar = forwardRef(({ onSend, isLoading = false, disabled = false,
         ) : (
           /* Normal text input */
           <>
-            <input
-              ref={inputRef}
-              type="text"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder={t('agent.chat.placeholder', 'Ask Ollie anything...')}
-              disabled={isLoading || disabled}
-              className="flex-1 px-4 py-2.5 rounded-xl border border-teacher-ink/10 bg-teacher-paper/50 text-base text-teacher-ink placeholder:text-teacher-inkLight/50 focus:outline-none focus:ring-2 focus:ring-teacher-chalk/30 focus:border-teacher-chalk/40 disabled:opacity-50 transition-all"
-            />
+            {/* Input with contextual glow */}
+            <div className={`flex-1 rounded-2xl ${showGlow ? 'agent-input-glow' : ''}`}>
+              <input
+                ref={inputRef}
+                type="text"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder={placeholder}
+                disabled={isLoading || disabled}
+                className={`w-full px-4 py-3 rounded-2xl border-2 text-base text-teacher-ink focus:outline-none focus:ring-2 focus:ring-teacher-chalk/20 focus:border-teacher-chalk/40 disabled:opacity-50 transition-all duration-300 ${
+                  showGlow
+                    ? 'border-teacher-chalk/25 bg-white placeholder:text-teacher-chalk/40'
+                    : isLoading
+                      ? 'border-teacher-ink/8 bg-teacher-paper/30 placeholder:text-teacher-inkLight/40'
+                      : 'border-teacher-ink/10 bg-teacher-paper/50 placeholder:text-teacher-inkLight/50'
+                }`}
+              />
+            </div>
 
             {/* Mic button */}
             {showMic && (
@@ -151,6 +168,17 @@ const AgentInputBar = forwardRef(({ onSend, isLoading = false, disabled = false,
           </>
         )}
       </div>
+
+      {/* Glow animation keyframes */}
+      <style>{`
+        .agent-input-glow {
+          animation: agentGlow 2.5s ease-in-out infinite;
+        }
+        @keyframes agentGlow {
+          0%, 100% { box-shadow: 0 0 0 2px rgba(45,90,74,0.06), 0 0 12px 2px rgba(45,90,74,0.04); }
+          50% { box-shadow: 0 0 0 3px rgba(45,90,74,0.14), 0 0 20px 4px rgba(45,90,74,0.07); }
+        }
+      `}</style>
     </div>
   );
 });

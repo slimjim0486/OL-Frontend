@@ -7,7 +7,6 @@ import { useTextSelection } from '../../hooks/useTextSelection';
 import ExportLoadingModal from '../../components/teacher/ExportLoadingModal';
 import DownloadPaywallModal from '../../components/teacher/DownloadPaywallModal';
 import DownloadSelectionModal from '../../components/teacher/DownloadSelectionModal';
-import { useDownloadNotificationContext } from '../../components/teacher/downloads';
 import SaveAsTemplateModal from '../../components/teacher/SaveAsTemplateModal';
 import ShareContentModal from '../../components/teacher/sharing/ShareContentModal';
 import RemixAttribution from '../../components/teacher/sharing/RemixAttribution';
@@ -1288,7 +1287,7 @@ export default function ContentEditorPage() {
   const [hasExports, setHasExports] = useState(false);
   const [checkingExports, setCheckingExports] = useState(true);
 
-  const { notifyDownload } = useDownloadNotificationContext();
+  const notifyDownload = () => {}; // Download notification system removed
   const weeklyPrepMaterialId = useMemo(
     () => extractWeeklyPrepMaterialId(content?.extractedText),
     [content?.extractedText]

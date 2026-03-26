@@ -118,7 +118,6 @@ const TeacherDashboardPage = lazyWithRetry(() => import(/* webpackChunkName: "te
 const ContentListPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/ContentListPage'));
 const CreateContentPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/CreateContentPage'));
 const ContentEditorPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/ContentEditorPage'));
-const TeacherContentCreatePage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/TeacherContentCreatePage'));
 const TemplatesPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/TemplatesPage'));
 const DiscoverPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-sharing" */ './pages/teacher/DiscoverPage'));
 const SharedContentViewPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-sharing" */ './pages/teacher/SharedContentViewPage'));
@@ -165,7 +164,6 @@ const GoogleDriveCallbackPage = lazyWithRetry(() => import(/* webpackChunkName: 
 const GoogleAuthCallbackPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-auth" */ './pages/teacher/GoogleAuthCallbackPage'));
 const SamplePreviewPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-content" */ './pages/teacher/SamplePreviewPage'));
 const DownloadsPage = lazyWithRetry(() => import(/* webpackChunkName: "teacher-settings" */ './pages/teacher/DownloadsPage'));
-const DownloadNotificationDemo = lazyWithRetry(() => import(/* webpackChunkName: "teacher-demo" */ './components/teacher/downloads/DownloadNotificationDemo'));
 
 // Admin Pages
 const AdminLoginPage = lazyWithRetry(() => import(/* webpackChunkName: "admin" */ './pages/admin/AdminLoginPage'));
@@ -989,12 +987,6 @@ const teacherRoutes = [
     {
         path: 'auth/google/callback',
         element: <GoogleAuthCallbackPage />,
-    },
-
-    // Demo page for testing download notifications (dev only - no auth required)
-    {
-        path: 'demo/download-notifications',
-        element: <DownloadNotificationDemo />,
     },
 
     // 404 Page for unmatched teacher routes

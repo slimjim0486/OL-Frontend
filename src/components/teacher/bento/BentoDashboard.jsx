@@ -16,9 +16,13 @@ import {
   Gamepad2,
   Compass,
   Bot,
+  Sparkles,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useTeacherAuth } from '../../../context/TeacherAuthContext';
 import { teacherAPI } from '../../../services/api/teacherAPI';
+import { agentAPI } from '../../../services/api/agentAPI';
+import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
 import { useTeacherFirstTimeExperience } from '../../../hooks/useTeacherFirstTimeExperience';
 import BentoGrid from './BentoGrid';
 import HeroCreateCard from './HeroCreateCard';
@@ -27,6 +31,7 @@ import ToolkitSection from './ToolkitSection';
 import UtilityCard from './UtilityCard';
 import FeatureAnnouncementBanner from '../FeatureAnnouncementBanner';
 import TeacherTutorial from '../TeacherTutorial';
+import { getGenerationCount } from '../FirstGenerationCelebration';
 
 const BentoDashboard = () => {
   const { t } = useTranslation('teacher');
@@ -39,9 +44,32 @@ const BentoDashboard = () => {
   const [emailResent, setEmailResent] = useState(false);
   const [dismissedBanner, setDismissedBanner] = useState(false);
 
+  const { buildPath } = useLocalizedPath();
   const heroCreateRef = useRef(null);
   const toolkitSectionRef = useRef(null);
   const ollieCardRef = useRef(null);
+
+  // Ollie nudge: show after 3+ generations if agent not set up
+  const [showOllieNudge, setShowOllieNudge] = useState(false);
+  const [nudgeDismissed, setNudgeDismissed] = useState(() => {
+    try { return localStorage.getItem('orbit_ollie_nudge_dismissed') === '1'; } catch { return false; }
+  });
+
+  useEffect(() => {
+    if (nudgeDismissed) return;
+    const count = getGenerationCount();
+    if (count < 3) return;
+
+    // Check if agent is already set up
+    agentAPI.getAgent()
+      .then(res => {
+        const agent = res?.data?.agent || res?.agent;
+        if (!agent?.onboardingComplete) {
+          setShowOllieNudge(true);
+        }
+      })
+      .catch(() => setShowOllieNudge(true));
+  }, [nudgeDismissed]);
 
   const {
     showTutorial,
@@ -174,6 +202,49 @@ const BentoDashboard = () => {
       </AnimatePresence>
 
       <FeatureAnnouncementBanner />
+
+      {/* Ollie nudge — appears after 3+ generations if agent not set up */}
+      <AnimatePresence>
+        {showOllieNudge && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="rounded-xl bg-gradient-to-r from-teacher-chalk/8 to-teacher-gold/8 border border-teacher-chalk/15 p-4 flex items-center gap-4"
+          >
+            <div className="p-2.5 rounded-xl bg-teacher-chalk/10 flex-shrink-0">
+              <Sparkles className="w-5 h-5 text-teacher-chalk" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-teacher-ink">
+                Ollie can remember your grade, subject, and preferences
+              </p>
+              <p className="text-xs text-teacher-inkLight mt-0.5">
+                Set up your profile once and never re-enter them.
+              </p>
+            </div>
+            <Link
+              to={buildPath('/teacher/agent/setup')}
+              className="flex-shrink-0 px-4 py-2 rounded-xl bg-teacher-chalk text-white text-sm font-semibold hover:bg-teacher-chalkLight transition-colors"
+            >
+              Set up Ollie
+            </Link>
+            <button
+              onClick={() => {
+                setShowOllieNudge(false);
+                setNudgeDismissed(true);
+                try { localStorage.setItem('orbit_ollie_nudge_dismissed', '1'); } catch {}
+              }}
+              className="flex-shrink-0 p-1 text-teacher-inkLight hover:text-teacher-ink transition-colors"
+              aria-label="Dismiss"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Main Bento Grid */}
       <BentoGrid>

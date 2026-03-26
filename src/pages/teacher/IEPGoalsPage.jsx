@@ -7,6 +7,9 @@ import TeacherLayout from '../../components/teacher/TeacherLayout';
 import TeacherCreditLimitModal from '../../components/teacher/TeacherCreditLimitModal';
 import { useTeacherCreditLimit } from '../../hooks/useTeacherCreditLimit';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
+import { useTeacherDefaults, saveTeacherDefaults } from '../../hooks/useTeacherDefaults';
+import TrySampleButton from '../../components/teacher/TrySampleButton';
+import FirstGenerationCelebration, { recordGeneration } from '../../components/teacher/FirstGenerationCelebration';
 import {
   Target,
   Plus,
@@ -781,6 +784,7 @@ const IEPGoalsPage = () => {
     OPERATION_CREDITS,
   } = useTeacherCreditLimit();
   const isDownloadPricing = quota?.pricingModel === 'DOWNLOADS';
+  const teacherDefaults = useTeacherDefaults();
 
   // Reference data
   const [disabilityCategories, setDisabilityCategories] = useState([]);
@@ -808,6 +812,7 @@ const IEPGoalsPage = () => {
   // Generation state
   const [generating, setGenerating] = useState(false);
   const [generatedData, setGeneratedData] = useState(null);
+  const [showCelebration, setShowCelebration] = useState(false);
 
   // Selection state (for saving selected goals)
   const [selectedGoals, setSelectedGoals] = useState([]);
@@ -845,6 +850,15 @@ const IEPGoalsPage = () => {
     subjectAreas,
     navigate,
   ]);
+
+  // Apply smart defaults (grade level from profile or last usage)
+  useEffect(() => {
+    if (!teacherDefaults.loaded) return;
+    setFormData((prev) => ({
+      ...prev,
+      gradeLevel: prev.gradeLevel || teacherDefaults.gradeLevel,
+    }));
+  }, [teacherDefaults.loaded, teacherDefaults.gradeLevel]);
 
   const loadReferenceData = async () => {
     try {
@@ -938,6 +952,9 @@ const IEPGoalsPage = () => {
       });
 
       if (result.success) {
+        saveTeacherDefaults({ gradeLevel: formData.gradeLevel });
+        const count = recordGeneration();
+        if (count === 1) setShowCelebration(true);
         const session = result.data?.session;
         setGeneratedData(session);
         setSelectedGoals([]);
@@ -1105,6 +1122,27 @@ const IEPGoalsPage = () => {
       backLabel="Back to Dashboard"
     >
       <div className="max-w-6xl mx-auto">
+        {/* Try a Sample */}
+        {iepSessions.length === 0 && !loading && (
+          <div className="mb-4 flex items-center gap-3 p-4 rounded-xl bg-gradient-to-r from-teacher-gold/8 to-transparent border border-teacher-gold/15">
+            <span className="text-sm text-teacher-inkLight">First time? Try a sample:</span>
+            <TrySampleButton
+              label="Reading — 3rd Grade SLD"
+              onClick={() => {
+                setFormData(prev => ({
+                  ...prev,
+                  gradeLevel: '3',
+                  disabilityCategory: 'SPECIFIC_LEARNING_DISABILITY',
+                  subjectArea: 'READING_COMPREHENSION',
+                  presentLevels: 'Student reads at a 1st grade level. Struggles with decoding multisyllabic words and reading fluency. Strong verbal comprehension when text is read aloud.',
+                  studentName: '',
+                }));
+                setShowCreateModal(true);
+              }}
+            />
+          </div>
+        )}
+
         {/* Credit Info Banner */}
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -1361,6 +1399,11 @@ const IEPGoalsPage = () => {
       </div>
 
       {/* Credit Limit Modal */}
+      <FirstGenerationCelebration
+        toolType="iep"
+        show={showCelebration}
+        onDismiss={() => setShowCelebration(false)}
+      />
       <TeacherCreditLimitModal
         isOpen={showLimitModal}
         onClose={() => setShowLimitModal(false)}

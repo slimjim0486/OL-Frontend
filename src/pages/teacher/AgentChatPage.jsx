@@ -499,7 +499,18 @@ const AgentChatPage = () => {
     if (isSending || !normalizedContent) return;
     const directNavigationTarget = detectDirectNavigationTarget(normalizedContent);
     const activeSession = await ensureSession();
-    if (!activeSession?.id) return;
+    if (!activeSession?.id) {
+      setSession((prev) => ({
+        ...(prev || { id: null, messages: [] }),
+        messages: [...(prev?.messages || []), {
+          id: `err-${Date.now()}`,
+          role: 'assistant',
+          content: 'Unable to start a chat session right now. Please refresh the page and try again.',
+          createdAt: new Date().toISOString(),
+        }],
+      }));
+      return;
+    }
 
     // Optimistic user message
     const userMsg = { id: `tmp-${Date.now()}`, role: 'user', content: normalizedContent, createdAt: new Date().toISOString() };

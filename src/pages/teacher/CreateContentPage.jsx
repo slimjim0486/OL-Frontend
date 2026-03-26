@@ -32,6 +32,9 @@ import GenerationLoadingModal from '../../components/teacher/GenerationLoadingMo
 import TeacherCreditLimitModal from '../../components/teacher/TeacherCreditLimitModal';
 import LongContentGuideModal from '../../components/teacher/LongContentGuideModal';
 import { useTeacherCreditLimit } from '../../hooks/useTeacherCreditLimit';
+import { useTeacherDefaults, saveTeacherDefaults } from '../../hooks/useTeacherDefaults';
+import TrySampleButton from '../../components/teacher/TrySampleButton';
+import FirstGenerationCelebration, { recordGeneration } from '../../components/teacher/FirstGenerationCelebration';
 
 // Ollie Avatar using actual asset
 const OllieAvatar = ({ size = 'md' }) => {
@@ -234,6 +237,7 @@ const CreateContentPage = () => {
     OPERATION_CREDITS,
   } = useTeacherCreditLimit();
   const isDownloadPricing = quota?.pricingModel === 'DOWNLOADS';
+  const teacherDefaults = useTeacherDefaults();
 
   // Template state
   const [selectedTemplate, setSelectedTemplate] = useState(null);
@@ -272,6 +276,7 @@ const CreateContentPage = () => {
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState(null);
   const [generatedContent, setGeneratedContent] = useState(null);
+  const [showCelebration, setShowCelebration] = useState(false);
   const [conversationStage, setConversationStage] = useState('initial');
 
   // Progress state for streaming generation
@@ -377,6 +382,16 @@ const CreateContentPage = () => {
     agentPrefillAppliedRef.current = true;
     navigate(location.pathname, { replace: true, state: {} });
   }, [location.state, location.pathname, navigate]);
+
+  // Apply smart defaults (grade level from profile or last usage)
+  useEffect(() => {
+    if (!teacherDefaults.loaded) return;
+    setLessonDetails((prev) => ({
+      ...prev,
+      gradeLevel: prev.gradeLevel || teacherDefaults.gradeLevel,
+      curriculum: prev.curriculum || teacherDefaults.curriculum,
+    }));
+  }, [teacherDefaults.loaded, teacherDefaults.gradeLevel, teacherDefaults.curriculum]);
 
   // Apply template to lesson details and show in chat
   const applyTemplate = (template, isStarter = false) => {
@@ -722,6 +737,9 @@ const CreateContentPage = () => {
 
         if (result.success && result.data) {
           setGeneratedContent(result.data);
+          saveTeacherDefaults({ gradeLevel: lessonDetails.gradeLevel, curriculum: lessonDetails.curriculum });
+          const count = recordGeneration();
+          if (count === 1) setShowCelebration(true);
 
           // Save the content to the database
           const saveResponse = await teacherAPI.createContent({
@@ -924,6 +942,20 @@ const CreateContentPage = () => {
       backLabel="Back to Dashboard"
     >
       <div className="max-w-4xl mx-auto">
+        {/* Try a Sample */}
+        {messages.length <= 1 && !generatedContent && (
+          <div className="mb-4 flex items-center gap-3 p-4 rounded-xl bg-gradient-to-r from-teacher-gold/8 to-transparent border border-teacher-gold/15">
+            <span className="text-sm text-teacher-inkLight">First time? Try a sample:</span>
+            <TrySampleButton
+              label="Photosynthesis — 4th Grade"
+              onClick={() => {
+                setLessonDetails(prev => ({ ...prev, topic: 'Photosynthesis', gradeLevel: '4', subject: 'Science' }));
+                setInputValue('Create a lesson on photosynthesis for 4th grade science');
+              }}
+            />
+          </div>
+        )}
+
         {/* Chat Container */}
         <div className="teacher-card overflow-hidden flex flex-col create-content-chat-container">
           {/* Chat Header */}
@@ -1762,6 +1794,12 @@ const CreateContentPage = () => {
         onClose={() => setShowLongContentModal(false)}
         onSwitchToPaste={handleSwitchToPaste}
         currentLength={inputValue.length}
+      />
+
+      <FirstGenerationCelebration
+        toolType="lesson"
+        show={showCelebration}
+        onDismiss={() => setShowCelebration(false)}
       />
     </TeacherLayout>
   );

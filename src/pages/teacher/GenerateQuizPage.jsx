@@ -7,6 +7,9 @@ import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import TeacherCreditLimitModal from '../../components/teacher/TeacherCreditLimitModal';
 import { useTeacherCreditLimit } from '../../hooks/useTeacherCreditLimit';
+import { useTeacherDefaults, saveTeacherDefaults } from '../../hooks/useTeacherDefaults';
+import TrySampleButton from '../../components/teacher/TrySampleButton';
+import FirstGenerationCelebration, { recordGeneration, getGenerationCount } from '../../components/teacher/FirstGenerationCelebration';
 import {
   ArrowLeft,
   FileQuestion,
@@ -125,6 +128,7 @@ const GenerateQuizPage = () => {
     OPERATION_CREDITS,
   } = useTeacherCreditLimit();
   const isDownloadPricing = quota?.pricingModel === 'DOWNLOADS';
+  const teacherDefaults = useTeacherDefaults();
 
   // Input state
   const [inputMode, setInputMode] = useState('text'); // 'text', 'file', 'lesson'
@@ -153,6 +157,7 @@ const GenerateQuizPage = () => {
 
   // Save state
   const [saving, setSaving] = useState(false);
+  const [showCelebration, setShowCelebration] = useState(false);
   // Load existing lessons on mount
   useEffect(() => {
     loadExistingLessons();
@@ -181,6 +186,15 @@ const GenerateQuizPage = () => {
     // Clear location state to prevent re-applying on navigation
     navigate(location.pathname, { replace: true, state: {} });
   }, [location.state, location.pathname, navigate]);
+
+  // Apply smart defaults (grade level from profile or last usage)
+  useEffect(() => {
+    if (!teacherDefaults.loaded) return;
+    setQuizConfig((prev) => ({
+      ...prev,
+      gradeLevel: prev.gradeLevel || teacherDefaults.gradeLevel,
+    }));
+  }, [teacherDefaults.loaded, teacherDefaults.gradeLevel]);
 
   const parseLessonContent = (lessonContent) => {
     if (!lessonContent) return null;
@@ -421,6 +435,9 @@ const GenerateQuizPage = () => {
 
       if (quizResult.success) {
         setGeneratedQuiz(quizResult.data);
+        saveTeacherDefaults({ gradeLevel: quizConfig.gradeLevel });
+        const count = recordGeneration();
+        if (count === 1) setShowCelebration(true);
         refreshQuota?.();
       } else {
         throw new Error(quizResult.error || 'Quiz generation failed');
@@ -529,6 +546,21 @@ const GenerateQuizPage = () => {
       headerActions={headerActions}
     >
       <div className="max-w-5xl mx-auto">
+        {/* Try a Sample — shown when form is empty */}
+        {!content && !selectedFile && !selectedLesson && !generatedQuiz && (
+          <div className="mb-6 flex items-center gap-3 p-4 rounded-xl bg-gradient-to-r from-teacher-gold/8 to-transparent border border-teacher-gold/15">
+            <span className="text-sm text-teacher-inkLight">First time? Try a sample:</span>
+            <TrySampleButton
+              label="Fractions — 3rd Grade"
+              onClick={() => {
+                setContent('Fractions: adding and subtracting fractions with like denominators, comparing fractions, equivalent fractions');
+                setInputMode('text');
+                setQuizConfig(prev => ({ ...prev, gradeLevel: '3', questionCount: 10, difficulty: 'mixed' }));
+              }}
+            />
+          </div>
+        )}
+
         {/* Main Container */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Left Column: Input & Configuration */}
@@ -1049,6 +1081,13 @@ const GenerateQuizPage = () => {
           )}
         </div>
       </div>
+
+      {/* First generation celebration */}
+      <FirstGenerationCelebration
+        toolType="quiz"
+        show={showCelebration}
+        onDismiss={() => setShowCelebration(false)}
+      />
 
       {/* Sticky Action Bar - appears when quiz is generated */}
       <AnimatePresence>

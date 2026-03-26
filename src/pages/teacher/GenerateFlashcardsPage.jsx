@@ -7,6 +7,9 @@ import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import TeacherCreditLimitModal from '../../components/teacher/TeacherCreditLimitModal';
 import { useTeacherCreditLimit } from '../../hooks/useTeacherCreditLimit';
+import { useTeacherDefaults, saveTeacherDefaults } from '../../hooks/useTeacherDefaults';
+import TrySampleButton from '../../components/teacher/TrySampleButton';
+import FirstGenerationCelebration, { recordGeneration } from '../../components/teacher/FirstGenerationCelebration';
 import {
   ArrowLeft,
   Layers,
@@ -177,6 +180,7 @@ const GenerateFlashcardsPage = () => {
     OPERATION_CREDITS,
   } = useTeacherCreditLimit();
   const isDownloadPricing = quota?.pricingModel === 'DOWNLOADS';
+  const teacherDefaults = useTeacherDefaults();
 
   // Input state
   const [inputMode, setInputMode] = useState('text'); // 'text', 'file', 'lesson'
@@ -209,6 +213,7 @@ const GenerateFlashcardsPage = () => {
 
   // Save state
   const [saving, setSaving] = useState(false);
+  const [showCelebration, setShowCelebration] = useState(false);
   const [savedContentId, setSavedContentId] = useState(null);
 
   // Load existing lessons on mount
@@ -238,6 +243,15 @@ const GenerateFlashcardsPage = () => {
     // Clear location state to prevent re-applying on navigation
     navigate(location.pathname, { replace: true, state: {} });
   }, [location.state, location.pathname, navigate]);
+
+  // Apply smart defaults (grade level from profile or last usage)
+  useEffect(() => {
+    if (!teacherDefaults.loaded) return;
+    setFlashcardConfig((prev) => ({
+      ...prev,
+      gradeLevel: prev.gradeLevel || teacherDefaults.gradeLevel,
+    }));
+  }, [teacherDefaults.loaded, teacherDefaults.gradeLevel]);
 
   const loadExistingLessons = async () => {
     try {
@@ -436,6 +450,9 @@ const GenerateFlashcardsPage = () => {
 
       if (flashcardResult.success) {
         setGeneratedFlashcards(flashcardResult.data);
+        saveTeacherDefaults({ gradeLevel: flashcardConfig.gradeLevel });
+        const count = recordGeneration();
+        if (count === 1) setShowCelebration(true);
         setSavedContentId(contentId);
         refreshQuota?.();
       } else {
@@ -564,6 +581,21 @@ const GenerateFlashcardsPage = () => {
       headerActions={headerActions}
     >
       <div className="max-w-5xl mx-auto">
+        {/* Try a Sample */}
+        {!content && !selectedFile && !selectedLesson && !generatedFlashcards && (
+          <div className="mb-6 flex items-center gap-3 p-4 rounded-xl bg-gradient-to-r from-teacher-gold/8 to-transparent border border-teacher-gold/15">
+            <span className="text-sm text-teacher-inkLight">First time? Try a sample:</span>
+            <TrySampleButton
+              label="Solar System — 5th Grade"
+              onClick={() => {
+                setContent('The Solar System: planets in order from the sun, inner vs outer planets, dwarf planets, asteroid belt, key facts about each planet');
+                setInputMode('text');
+                setFlashcardConfig(prev => ({ ...prev, gradeLevel: '5', cardCount: 15 }));
+              }}
+            />
+          </div>
+        )}
+
         {/* Main Container */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Left Column: Input & Configuration */}
@@ -1158,7 +1190,12 @@ const GenerateFlashcardsPage = () => {
         </div>
       </div>
 
-      {/* Credit Limit Modal */}
+      <FirstGenerationCelebration
+        toolType="flashcards"
+        show={showCelebration}
+        onDismiss={() => setShowCelebration(false)}
+      />
+
       <TeacherCreditLimitModal
         isOpen={showLimitModal}
         onClose={() => setShowLimitModal(false)}

@@ -8,6 +8,9 @@ import TeacherLayout from '../../components/teacher/TeacherLayout';
 import TeacherCreditLimitModal from '../../components/teacher/TeacherCreditLimitModal';
 import { useTeacherCreditLimit } from '../../hooks/useTeacherCreditLimit';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
+import { useTeacherDefaults, saveTeacherDefaults } from '../../hooks/useTeacherDefaults';
+import TrySampleButton from '../../components/teacher/TrySampleButton';
+import FirstGenerationCelebration, { recordGeneration } from '../../components/teacher/FirstGenerationCelebration';
 import { extractText, validateFile, getFileTypeCategory, formatFileSize } from '../../utils/fileProcessors';
 import {
   ClipboardList,
@@ -835,6 +838,7 @@ const SubPlansPage = () => {
     OPERATION_CREDITS,
   } = useTeacherCreditLimit();
   const isDownloadPricing = quota?.pricingModel === 'DOWNLOADS';
+  const teacherDefaults = useTeacherDefaults();
 
   // List state
   const [subPlans, setSubPlans] = useState([]);
@@ -853,6 +857,7 @@ const SubPlansPage = () => {
 
   // Generation state
   const [generating, setGenerating] = useState(false);
+  const [showCelebration, setShowCelebration] = useState(false);
 
   // File upload state
   const [uploadedFile, setUploadedFile] = useState(null);
@@ -1032,6 +1037,15 @@ const SubPlansPage = () => {
     navigate(location.pathname, { replace: true, state: {} });
   }, [location.state, location.pathname, navigate]);
 
+  // Apply smart defaults (grade level from profile or last usage)
+  useEffect(() => {
+    if (!teacherDefaults.loaded) return;
+    setFormData((prev) => ({
+      ...prev,
+      gradeLevel: prev.gradeLevel || teacherDefaults.gradeLevel,
+    }));
+  }, [teacherDefaults.loaded, teacherDefaults.gradeLevel]);
+
   // Estimate credits for sub plan generation
   const estimateSubPlanCredits = () => {
     return OPERATION_CREDITS.SUB_PLAN || 4;
@@ -1081,10 +1095,12 @@ const SubPlansPage = () => {
       const result = await teacherAPI.createSubPlan(requestData);
 
       if (result.success) {
+        saveTeacherDefaults({ gradeLevel: formData.gradeLevel });
+        const count = recordGeneration();
+        if (count === 1) setShowCelebration(true);
         loadSubPlans();
         setShowCreateModal(false);
         refreshQuota?.();
-        // Clear uploaded file after successful generation
         clearUploadedFile();
         const newPlan = result.data || result.subPlan || result;
         if (newPlan?.id) {
@@ -1678,6 +1694,26 @@ const SubPlansPage = () => {
       backLabel="Back to Dashboard"
     >
       <div className="max-w-6xl mx-auto">
+        {/* Try a Sample */}
+        {subPlans.length === 0 && !loading && (
+          <div className="mb-4 flex items-center gap-3 p-4 rounded-xl bg-gradient-to-r from-teacher-gold/8 to-transparent border border-teacher-gold/15">
+            <span className="text-sm text-teacher-inkLight">First time? Try a sample:</span>
+            <TrySampleButton
+              label="Full Day — 2nd Grade"
+              onClick={() => {
+                setFormData(createSubPlanFormState({
+                  title: 'Full Day Sub Plan — 2nd Grade',
+                  gradeLevel: '2',
+                  subject: 'Math',
+                  timePeriod: 'full_day',
+                  classroomNotes: 'Students sit in table groups of 4. Morning meeting starts at 8:15. Lunch helpers are posted on the door.',
+                }));
+                setShowCreateModal(true);
+              }}
+            />
+          </div>
+        )}
+
         {/* Credit Info Banner */}
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -1989,6 +2025,11 @@ const SubPlansPage = () => {
       </div>
 
       {/* Credit Limit Modal */}
+      <FirstGenerationCelebration
+        toolType="sub_plan"
+        show={showCelebration}
+        onDismiss={() => setShowCelebration(false)}
+      />
       <TeacherCreditLimitModal
         isOpen={showLimitModal}
         onClose={() => setShowLimitModal(false)}

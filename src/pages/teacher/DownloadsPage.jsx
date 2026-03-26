@@ -109,12 +109,10 @@ const DownloadsPage = () => {
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
-  const primaryCreatePath = TEACHER_AGENT_ENABLED ? '/teacher/agent/chat' : '/teacher/weekly-prep';
-  const primaryCreateState = TEACHER_AGENT_ENABLED
-    ? EMPTY_AGENT_CHAT_STATE
-    : undefined;
-  const PrimaryCreateIcon = TEACHER_AGENT_ENABLED ? Bot : Calendar;
-  const primaryCreateLabel = TEACHER_AGENT_ENABLED ? 'Ask Ollie' : 'Plan My Week';
+  const primaryCreatePath = '/teacher/dashboard';
+  const primaryCreateState = undefined;
+  const PrimaryCreateIcon = Calendar;
+  const primaryCreateLabel = 'Create More';
 
   // State
   const [downloads, setDownloads] = useState([]);
@@ -307,7 +305,7 @@ const DownloadsPage = () => {
                   className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-teacher-inkLight/20 text-sm font-semibold text-teacher-ink hover:bg-gray-50 transition-colors"
                 >
                   <PrimaryCreateIcon className="w-4 h-4" />
-                  {TEACHER_AGENT_ENABLED ? 'Create another resource' : 'Build another week'}
+                  Create another resource
                 </button>
               </div>
             </div>

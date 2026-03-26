@@ -577,10 +577,10 @@ const teacherRoutes = [
             </ProtectedTeacherRoute>
         ),
     },
-    // Legacy alias: /:lang/teacher/onboarding -> default onboarding destination
+    // Legacy alias: /:lang/teacher/onboarding -> dashboard
     {
         path: 'onboarding',
-        element: <Navigate to={TEACHER_AGENT_ENABLED ? '../agent/setup' : '../dashboard'} replace />,
+        element: <Navigate to="../dashboard" replace />,
     },
 
     // Sample content preview
@@ -795,77 +795,67 @@ const teacherRoutes = [
         ),
     },
 
-    ...(TEACHER_AGENT_ENABLED
-        ? [
-            // AI Agent — bare /agent redirects to /agent/chat
-            {
-                path: 'agent',
-                element: <Navigate to="chat" replace />,
-            },
-            {
-                path: 'agent/setup',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <AgentSetupPage />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-            {
-                path: 'agent/chat',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <AgentChatPage />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-            {
-                path: 'agent/chat/:sessionId',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <AgentChatPage />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-            {
-                path: 'agent/weekly-prep',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <TeacherWeeklyPrepRedirect />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-            {
-                path: 'agent/weekly-prep/:id',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <TeacherWeeklyPrepRedirect />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-            // Standards Coverage Dashboard
-            {
-                path: 'agent/standards',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <StandardsCoveragePage />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-            // Review Summaries
-            {
-                path: 'agent/reviews',
-                element: (
-                    <ProtectedTeacherRoute>
-                        <ReviewSummariesPage />
-                    </ProtectedTeacherRoute>
-                ),
-            },
-        ]
-        : [
-            // Keep URLs valid while agent is hidden.
-            { path: 'agent', element: <Navigate to="../dashboard" replace /> },
-            { path: 'agent/*', element: <Navigate to="../dashboard" replace /> },
-        ]),
+    // AI Agent routes — always available, not the default entry point
+    {
+        path: 'agent',
+        element: <Navigate to="chat" replace />,
+    },
+    {
+        path: 'agent/setup',
+        element: (
+            <ProtectedTeacherRoute>
+                <AgentSetupPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'agent/chat',
+        element: (
+            <ProtectedTeacherRoute>
+                <AgentChatPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'agent/chat/:sessionId',
+        element: (
+            <ProtectedTeacherRoute>
+                <AgentChatPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'agent/weekly-prep',
+        element: (
+            <ProtectedTeacherRoute>
+                <TeacherWeeklyPrepRedirect />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'agent/weekly-prep/:id',
+        element: (
+            <ProtectedTeacherRoute>
+                <TeacherWeeklyPrepRedirect />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'agent/standards',
+        element: (
+            <ProtectedTeacherRoute>
+                <StandardsCoveragePage />
+            </ProtectedTeacherRoute>
+        ),
+    },
+    {
+        path: 'agent/reviews',
+        element: (
+            <ProtectedTeacherRoute>
+                <ReviewSummariesPage />
+            </ProtectedTeacherRoute>
+        ),
+    },
 
     // Communications
     {

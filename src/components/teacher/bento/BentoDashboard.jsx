@@ -1,11 +1,9 @@
 /**
  * BentoDashboard Component
  *
- * The main bento grid dashboard that assembles all cards:
- * - HeroCreateCard (hero, 2x2)
- * - QuickActionCard for Quizzes and Flashcards
- * - ToolkitSection (full width row)
- * - UtilityCards for My Content, Templates, Downloads, Games
+ * Tool-first dashboard. Teachers see concrete tools (Quiz, Flashcards,
+ * Sub Plans, IEP Goals) with one-click access. Ollie chat is a secondary
+ * utility card — discovered, not forced.
  */
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -15,12 +13,9 @@ import {
   FileQuestion,
   Layers,
   BookOpen,
-  Layout,
-  Download,
   Gamepad2,
   Compass,
-  Share2,
-  Sparkles,
+  Bot,
 } from 'lucide-react';
 import { useTeacherAuth } from '../../../context/TeacherAuthContext';
 import { teacherAPI } from '../../../services/api/teacherAPI';
@@ -32,7 +27,7 @@ import ToolkitSection from './ToolkitSection';
 import UtilityCard from './UtilityCard';
 import FeatureAnnouncementBanner from '../FeatureAnnouncementBanner';
 import TeacherTutorial from '../TeacherTutorial';
-import { TEACHER_AGENT_ENABLED } from '../../../constants/featureFlags';
+
 const BentoDashboard = () => {
   const { t } = useTranslation('teacher');
   const { teacher, needsEmailVerification, resendVerificationLink } = useTeacherAuth();
@@ -44,13 +39,10 @@ const BentoDashboard = () => {
   const [emailResent, setEmailResent] = useState(false);
   const [dismissedBanner, setDismissedBanner] = useState(false);
 
-  // Tutorial refs for spotlight targets
   const heroCreateRef = useRef(null);
   const toolkitSectionRef = useRef(null);
-  const brainstormCardRef = useRef(null);
-  const discoverCardRef = useRef(null);
+  const ollieCardRef = useRef(null);
 
-  // Tutorial state
   const {
     showTutorial,
     currentStep,
@@ -62,12 +54,9 @@ const BentoDashboard = () => {
 
   const [tutorialActive, setTutorialActive] = useState(false);
 
-  // Trigger tutorial for new teachers after data loads
   useEffect(() => {
     if (showTutorial && tutorialLoaded && !loading) {
-      const timer = setTimeout(() => {
-        setTutorialActive(true);
-      }, 800);
+      const timer = setTimeout(() => setTutorialActive(true), 800);
       return () => clearTimeout(timer);
     }
   }, [showTutorial, tutorialLoaded, loading]);
@@ -83,13 +72,8 @@ const BentoDashboard = () => {
         teacherAPI.getContentStats().catch(() => ({ success: false })),
         teacherAPI.getRecentContent(3).catch(() => ({ success: false })),
       ]);
-
-      if (statsRes.success) {
-        setContentStats(statsRes.data);
-      }
-      if (recentRes.success) {
-        setRecentContent(recentRes.data || []);
-      }
+      if (statsRes.success) setContentStats(statsRes.data);
+      if (recentRes.success) setRecentContent(recentRes.data || []);
     } catch (err) {
       console.error('Failed to load dashboard data:', err);
     } finally {
@@ -97,7 +81,6 @@ const BentoDashboard = () => {
     }
   };
 
-  // Handle resend verification email
   const handleResendVerification = async () => {
     if (resendingEmail) return;
     try {
@@ -112,20 +95,17 @@ const BentoDashboard = () => {
     }
   };
 
-  // Extract recent subjects for quick start chips
   const recentSubjects = recentContent
     .map(c => c.subject)
     .filter(Boolean)
     .filter((v, i, a) => a.indexOf(v) === i)
     .slice(0, 3);
 
-  // Content counts
   const lessonCount = contentStats?.byType?.LESSON || 0;
   const quizCount = contentStats?.byType?.QUIZ || 0;
   const flashcardCount = contentStats?.byType?.FLASHCARD_DECK || 0;
   const totalContent = lessonCount + quizCount + flashcardCount + (contentStats?.byType?.STUDY_GUIDE || 0);
 
-  // Get greeting based on time of day
   const getGreeting = () => {
     const hour = new Date().getHours();
     if (hour < 12) return t('dashboard.goodMorning', 'Good morning');
@@ -135,7 +115,7 @@ const BentoDashboard = () => {
 
   return (
     <div className="space-y-6">
-      {/* Welcome message */}
+      {/* Welcome */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -145,9 +125,7 @@ const BentoDashboard = () => {
           {getGreeting()}, {teacher?.firstName || 'Teacher'}!
         </h1>
         <p className="text-teacher-inkLight text-sm mt-1">
-          {TEACHER_AGENT_ENABLED
-            ? t('dashboard.agentSubtitle', 'Ask Ollie for a lesson, quiz, parent email, sub plan, or IEP draft.')
-            : t('dashboard.subtitle', "Start with Weekly Prep, then let Ollie help you turn plans into classroom-ready materials.")}
+          Pick a tool below and create something for your classroom in under 60 seconds.
         </p>
       </motion.div>
 
@@ -167,9 +145,9 @@ const BentoDashboard = () => {
                 </svg>
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="font-semibold text-amber-800 text-sm">{t('dashboard.emailVerification.title', 'Verify Your Email')}</h4>
+                <h4 className="font-semibold text-amber-800 text-sm">Verify Your Email</h4>
                 <p className="text-sm text-amber-700 mt-1">
-                  {t('dashboard.emailVerification.description', 'Please verify your email address to access all features.')}
+                  Please verify your email address to access all features.
                 </p>
                 <div className="flex flex-wrap items-center gap-3 mt-3">
                   <button
@@ -177,29 +155,7 @@ const BentoDashboard = () => {
                     disabled={resendingEmail || emailResent}
                     className="inline-flex items-center gap-1.5 text-sm font-medium text-amber-700 hover:text-amber-900 disabled:opacity-50"
                   >
-                    {resendingEmail ? (
-                      <>
-                        <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                        </svg>
-                        {t('dashboard.emailVerification.sending', 'Sending...')}
-                      </>
-                    ) : emailResent ? (
-                      <>
-                        <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                        </svg>
-                        <span className="text-green-700">{t('dashboard.emailVerification.sent', 'Sent!')}</span>
-                      </>
-                    ) : (
-                      <>
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                        </svg>
-                        {t('dashboard.emailVerification.resend', 'Resend verification')}
-                      </>
-                    )}
+                    {resendingEmail ? 'Sending...' : emailResent ? 'Sent!' : 'Resend verification'}
                   </button>
                 </div>
               </div>
@@ -217,25 +173,23 @@ const BentoDashboard = () => {
         )}
       </AnimatePresence>
 
-      {/* Feature Announcement Banner */}
       <FeatureAnnouncementBanner />
 
       {/* Main Bento Grid */}
       <BentoGrid>
-        {/* Row 1: Hero Create + Quizzes + Flashcards */}
+        {/* Row 1: Hero Create Lesson + Quiz + Flashcards */}
         <div ref={heroCreateRef} className="sm:col-span-2 lg:col-span-2 lg:row-span-2">
           <HeroCreateCard
             recentSubjects={recentSubjects}
-            hasDraft={false}
             delay={0}
           />
         </div>
 
         <QuickActionCard
-          title={t('nav.quiz', 'Quizzes')}
-          subtitle={t('bento.quizzes.subtitle', 'AI-powered assessments')}
+          title="Quizzes"
+          subtitle="AI-powered assessments"
           count={quizCount}
-          countLabel={t('bento.created', 'created')}
+          countLabel="created"
           icon={FileQuestion}
           to="/teacher/quiz"
           variant="quiz"
@@ -243,105 +197,68 @@ const BentoDashboard = () => {
         />
 
         <QuickActionCard
-          title={t('nav.flashcards', 'Flashcards')}
-          subtitle={t('bento.flashcards.subtitle', 'Study & memorize')}
+          title="Flashcards"
+          subtitle="Study & review decks"
           count={flashcardCount}
-          countLabel={t('bento.decks', 'decks')}
+          countLabel="decks"
           icon={Layers}
           to="/teacher/flashcards"
           variant="flashcard"
           delay={0.1}
         />
 
-        {/* Row 2: Teacher Toolkit (full width) */}
+        {/* Row 2: Toolkit (Audio Updates, Sub Plans, IEP Goals) */}
         <div ref={toolkitSectionRef} className="col-span-full">
           <ToolkitSection delay={0.15} />
         </div>
 
-        {/* Row 3: Utility Cards */}
+        {/* Row 3: Ollie + Utility Cards */}
+        <div ref={ollieCardRef}>
+          <UtilityCard
+            title="Chat with Ollie"
+            subtitle="Your AI teaching partner"
+            icon={Bot}
+            to="/teacher/agent/chat"
+            iconBg="bg-teacher-chalk/10"
+            iconColor="text-teacher-chalk"
+            delay={0.2}
+          />
+        </div>
+
         <UtilityCard
-          title={t('nav.content', 'My Content')}
-          subtitle={`${totalContent} ${t('bento.items', 'items')}`}
+          title="My Content"
+          subtitle={`${totalContent} items`}
           icon={BookOpen}
           to="/teacher/content"
           iconBg="bg-teacher-chalk/10"
           iconColor="text-teacher-chalk"
-          delay={0.2}
-        />
-
-        <UtilityCard
-          title={t('nav.templates', 'Templates')}
-          subtitle={t('bento.templates.subtitle', 'Save & reuse')}
-          icon={Layout}
-          to="/teacher/templates"
-          iconBg="bg-teacher-plum/10"
-          iconColor="text-teacher-plum"
           delay={0.25}
         />
 
         <UtilityCard
-          title={t('nav.downloads', 'Downloads')}
-          subtitle={t('bento.downloads.subtitle', 'Download content')}
-          icon={Download}
-          to="/teacher/downloads"
-          iconBg="bg-teacher-sage/10"
-          iconColor="text-teacher-sage"
-          delay={0.3}
-        />
-
-        <UtilityCard
-          title={t('nav.games', 'Games')}
-          badge={t('sidebar.badges.new', 'New')}
+          title="Games"
+          badge="New"
           badgeVariant="new"
-          subtitle={t('bento.games.subtitle', 'Interactive learning')}
+          subtitle="Interactive learning"
           icon={Gamepad2}
           to="/teacher/games"
           iconBg="bg-teacher-terracotta/10"
           iconColor="text-teacher-terracotta"
-          delay={0.35}
+          delay={0.3}
         />
 
-        {/* Row 4: Discovery Features */}
-        <div ref={brainstormCardRef}>
-          <UtilityCard
-            title={t('nav.brainstorm', 'Brainstorm')}
-            badge={t('sidebar.badges.new', 'New')}
-            badgeVariant="new"
-            subtitle={t('bento.brainstorm.subtitle', 'AI planning assistant')}
-            icon={Sparkles}
-            to="/teacher/brainstorm"
-            iconBg="bg-teacher-gold/10"
-            iconColor="text-teacher-gold"
-            delay={0.4}
-          />
-        </div>
-
-        <div ref={discoverCardRef}>
-          <UtilityCard
-            title={t('nav.discover', 'Discover')}
-            badge={t('sidebar.badges.new', 'New')}
-            badgeVariant="new"
-            subtitle={t('bento.discover.subtitle', 'Community content')}
-            icon={Compass}
-            to="/teacher/discover"
-            iconBg="bg-teacher-chalk/10"
-            iconColor="text-teacher-chalk"
-            delay={0.45}
-          />
-        </div>
-
         <UtilityCard
-          title={t('nav.myShared', 'My Shared')}
-          subtitle={t('bento.myShared.subtitle', 'Shared content')}
-          icon={Share2}
-          to="/teacher/my-shared"
+          title="Discover"
+          subtitle="Community content"
+          icon={Compass}
+          to="/teacher/discover"
           iconBg="bg-teacher-plum/10"
           iconColor="text-teacher-plum"
-          delay={0.5}
+          delay={0.35}
         />
       </BentoGrid>
 
-      {/* Teacher Tutorial Overlay */}
+      {/* Tutorial */}
       <TeacherTutorial
         isActive={tutorialActive}
         currentStep={currentStep}
@@ -357,8 +274,7 @@ const BentoDashboard = () => {
         targets={{
           heroCreate: heroCreateRef,
           toolkitSection: toolkitSectionRef,
-          brainstormCard: brainstormCardRef,
-          discoverCard: discoverCardRef,
+          brainstormCard: ollieCardRef,
         }}
       />
     </div>

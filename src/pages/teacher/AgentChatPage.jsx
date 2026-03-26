@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate, useParams, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useParams, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Menu, Loader2, Shield, Plus } from 'lucide-react';
@@ -352,26 +352,21 @@ const AgentChatPage = () => {
     }
   }, [updateActionResultState]);
 
-  // Redirect to setup if onboarding not complete
+  // Load agent profile if it exists — chat works with or without setup
   useEffect(() => {
-    const checkOnboarding = async () => {
+    const loadAgent = async () => {
       try {
         const res = await agentAPI.getAgent();
         const data = res?.data ?? res;
         setAgent(data?.agent || null);
-        if (data.setupRequired || data.agent?.setupStatus !== 'FULLY_SETUP') {
-          navigate(buildPath('/teacher/agent/setup'), { replace: true });
-          return;
-        }
       } catch {
-        // No agent profile yet — send to setup
-        navigate(buildPath('/teacher/agent/setup'), { replace: true });
-        return;
+        // No agent profile yet — that's fine, chat still works
+        setAgent(null);
       }
       setCheckingOnboarding(false);
     };
-    checkOnboarding();
-  }, [navigate, buildPath]);
+    loadAgent();
+  }, []);
 
   const refreshAgent = useCallback(async () => {
     try {
@@ -901,6 +896,21 @@ const AgentChatPage = () => {
               </div>
             </div>
           </div>
+
+          {/* Soft setup nudge — shown when agent profile not set up */}
+          {agent?.setupStatus !== 'FULLY_SETUP' ? (
+            <div className="px-4 py-2.5 bg-teacher-gold/8 border-b border-teacher-gold/15 flex items-center justify-between gap-3">
+              <p className="text-sm text-teacher-ink">
+                <span className="font-medium">Tip:</span> Set up your profile so Ollie remembers your grade, subject, and style.
+              </p>
+              <Link
+                to={buildPath('/teacher/agent/setup')}
+                className="flex-shrink-0 text-sm font-semibold text-teacher-chalk hover:text-teacher-chalkLight transition-colors"
+              >
+                Set up
+              </Link>
+            </div>
+          ) : null}
 
           {/* Chat interface */}
           {isLoading ? (

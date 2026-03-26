@@ -14,7 +14,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
-  Bot,
   HelpCircle,
   Menu,
   Settings,
@@ -29,8 +28,6 @@ import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import CreditsPill from './CreditsPill';
 import ActivityDropdown from './ActivityDropdown';
 import LanguageSwitcher from '../LanguageSwitcher';
-import { TEACHER_AGENT_ENABLED } from '../../constants/featureFlags';
-import { EMPTY_AGENT_CHAT_STATE } from '../../utils/agentChatNavigation';
 
 const TeacherHeaderBento = ({ onMenuToggle }) => {
   const { t } = useTranslation('teacher');
@@ -61,12 +58,10 @@ const TeacherHeaderBento = ({ onMenuToggle }) => {
   const creditsUsed = quota?.credits?.used ?? 0;
   const creditsTotal = quota?.credits?.total ?? 30;
   const pricingModel = quota?.pricingModel || null;
-  const primaryHeaderPath = TEACHER_AGENT_ENABLED ? '/teacher/agent/chat' : '/teacher/weekly-prep';
-  const primaryHeaderState = TEACHER_AGENT_ENABLED
-    ? EMPTY_AGENT_CHAT_STATE
-    : undefined;
-  const PrimaryHeaderIcon = TEACHER_AGENT_ENABLED ? Bot : Calendar;
-  const primaryHeaderLabel = TEACHER_AGENT_ENABLED ? 'Ask Ollie' : 'Plan My Week';
+  const primaryHeaderPath = '/teacher/content/create';
+  const primaryHeaderState = undefined;
+  const PrimaryHeaderIcon = Calendar;
+  const primaryHeaderLabel = 'Create';
 
   return (
     <header className="sticky top-0 z-30 bg-teacher-cream/80 backdrop-blur-xl border-b border-teacher-ink/5">

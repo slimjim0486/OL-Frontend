@@ -160,10 +160,8 @@ const WeeklyPrepReviewPage = () => {
   const [isSavingEdit, setIsSavingEdit] = useState(false);
   const [finalizeError, setFinalizeError] = useState('');
   const [pageError, setPageError] = useState('');
-  const reviewBackTarget = TEACHER_AGENT_ENABLED ? '/teacher/agent/chat' : '/teacher/weekly-prep';
-  const reviewBackLabel = TEACHER_AGENT_ENABLED
-    ? t('weeklyPrep.backToAssistant', 'Assistant')
-    : t('weeklyPrep.backToHub', 'Weekly Prep');
+  const reviewBackTarget = '/teacher/weekly-prep';
+  const reviewBackLabel = t('weeklyPrep.backToHub', 'Weekly Prep');
 
   // Load full prep
   const loadPrep = useCallback(async () => {

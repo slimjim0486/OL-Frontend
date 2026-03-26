@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import LanguageSwitcher from '../LanguageSwitcher';
-import { TEACHER_AGENT_ENABLED, TEACHER_DEFAULT_AUTH_PATH } from '../../constants/featureFlags';
+import { TEACHER_DEFAULT_AUTH_PATH } from '../../constants/featureFlags';
 import {
   BookOpen,
   GraduationCap,
@@ -21,17 +21,12 @@ import {
   Coffee,
   HelpCircle,
   X,
-  Mic,
   ClipboardList,
   Target,
-  Download,
   Gamepad2,
-  Share2,
   Bot,
   Calendar,
   Mail,
-  BarChart3,
-  FileBarChart,
 } from 'lucide-react';
 
 const getCurriculumBadge = (curriculum) => {
@@ -100,71 +95,41 @@ const TeacherSidebar = ({ collapsed, onToggle, isMobile = false }) => {
     }
   };
 
-  const navItems = TEACHER_AGENT_ENABLED
-    ? [
-        {
-          section: 'Ollie',
-          items: [
-            { icon: Bot, label: t('nav.assistant', 'Ollie Chat'), path: buildPath('/teacher/agent/chat') },
-          ],
-        },
-        {
-          section: t('sidebar.sections.library', 'Library'),
-          items: [
-            { icon: BookOpen, label: t('nav.content', 'My Content'), path: buildPath('/teacher/content') },
-            { icon: BarChart3, label: t('nav.standards', 'Standards'), path: buildPath('/teacher/agent/standards') },
-          ],
-        },
-        {
-          section: t('sidebar.sections.tools', 'Tools'),
-          items: [
-            { icon: ClipboardCheck, label: t('nav.quizGenerator', 'Quiz Generator'), path: buildPath('/teacher/quiz') },
-            { icon: Mail, label: t('nav.communications', 'Communications'), path: buildPath('/teacher/communications') },
-            { icon: ClipboardList, label: t('nav.subPlans', 'Sub Plans'), path: buildPath('/teacher/sub-plans') },
-            { icon: Target, label: t('nav.iepGoals', 'IEP Goals'), path: buildPath('/teacher/iep-goals') },
-            { icon: Calendar, label: t('nav.weeklyPrep', 'Weekly Prep'), path: buildPath('/teacher/weekly-prep') },
-          ],
-        },
-        {
-          section: t('sidebar.sections.account'),
-          items: [
-            { icon: Settings, label: t('nav.settings'), path: buildPath('/teacher/settings') },
-            { icon: CreditCard, label: t('nav.billing', 'Billing'), path: buildPath('/teacher/billing') },
-            ...(isMobile ? [{ icon: LogOut, label: t('common:nav.logout'), path: '#signout', isSignOut: true }] : []),
-          ],
-        },
-      ]
-    : [
-        {
-          section: 'Ollie',
-          items: [
-            { icon: Calendar, label: t('nav.weeklyPrep', 'Weekly Prep'), path: buildPath('/teacher/weekly-prep') },
-            { icon: BookOpen, label: t('nav.content', 'My Content'), path: buildPath('/teacher/content') },
-          ],
-        },
-        {
-          section: t('sidebar.sections.tools', 'Tools'),
-          items: [
-            { icon: GraduationCap, label: t('nav.createLesson', 'Create Lesson'), path: buildPath('/teacher/content/create') },
-            { icon: ClipboardCheck, label: t('nav.quizGenerator', 'Quiz Generator'), path: buildPath('/teacher/quiz') },
-            { icon: Layers, label: t('nav.flashcards', 'Flashcards'), path: buildPath('/teacher/flashcards') },
-            { icon: ClipboardList, label: t('nav.subPlans', 'Sub Plans'), path: buildPath('/teacher/sub-plans') },
-            { icon: Target, label: t('nav.iepGoals', 'IEP Goals'), path: buildPath('/teacher/iep-goals') },
-            { icon: Mic, label: t('nav.audioUpdates', 'Audio Updates'), path: buildPath('/teacher/audio-updates') },
-            { icon: Mail, label: t('nav.communications', 'Communications'), path: buildPath('/teacher/communications') },
-            { icon: Gamepad2, label: t('nav.games', 'Games'), path: buildPath('/teacher/games') },
-          ],
-        },
-        {
-          section: t('sidebar.sections.account'),
-          items: [
-            { icon: Settings, label: t('nav.settings'), path: buildPath('/teacher/settings') },
-            { icon: CreditCard, label: t('nav.billing', 'Billing'), path: buildPath('/teacher/billing') },
-            { icon: HelpCircle, label: t('nav.help', 'Help'), path: buildPath('/teacher/help') },
-            ...(isMobile ? [{ icon: LogOut, label: t('common:nav.logout'), path: '#signout', isSignOut: true }] : []),
-          ],
-        },
-      ];
+  const navItems = [
+    {
+      section: t('sidebar.sections.tools', 'Create'),
+      items: [
+        { icon: GraduationCap, label: t('nav.createLesson', 'Create Lesson'), path: buildPath('/teacher/content/create') },
+        { icon: ClipboardCheck, label: t('nav.quizGenerator', 'Quiz Generator'), path: buildPath('/teacher/quiz') },
+        { icon: Layers, label: t('nav.flashcards', 'Flashcards'), path: buildPath('/teacher/flashcards') },
+        { icon: ClipboardList, label: t('nav.subPlans', 'Sub Plans'), path: buildPath('/teacher/sub-plans') },
+        { icon: Target, label: t('nav.iepGoals', 'IEP Goals'), path: buildPath('/teacher/iep-goals') },
+        { icon: Mail, label: t('nav.communications', 'Communications'), path: buildPath('/teacher/communications') },
+      ],
+    },
+    {
+      section: 'Ollie',
+      items: [
+        { icon: Bot, label: t('nav.assistant', 'Chat with Ollie'), path: buildPath('/teacher/agent/chat') },
+        { icon: Calendar, label: t('nav.weeklyPrep', 'Weekly Prep'), path: buildPath('/teacher/weekly-prep') },
+      ],
+    },
+    {
+      section: t('sidebar.sections.library', 'Library'),
+      items: [
+        { icon: BookOpen, label: t('nav.content', 'My Content'), path: buildPath('/teacher/content') },
+        { icon: Gamepad2, label: t('nav.games', 'Games'), path: buildPath('/teacher/games') },
+      ],
+    },
+    {
+      section: t('sidebar.sections.account'),
+      items: [
+        { icon: Settings, label: t('nav.settings'), path: buildPath('/teacher/settings') },
+        { icon: CreditCard, label: t('nav.billing', 'Billing'), path: buildPath('/teacher/billing') },
+        ...(isMobile ? [{ icon: LogOut, label: t('common:nav.logout'), path: '#signout', isSignOut: true }] : []),
+      ],
+    },
+  ];
 
   // Determine if sidebar should show expanded content
   const showExpanded = isMobile || !collapsed;

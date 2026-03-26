@@ -9,16 +9,13 @@ const parseBooleanFlag = (rawValue, defaultValue = false) => {
   return defaultValue;
 };
 
-// Keep disabled by default until we intentionally re-enable via env.
+// Agent features are available but not the default entry point.
+// Teachers land on the tool-first dashboard; Ollie chat is opt-in.
 export const TEACHER_AGENT_ENABLED = parseBooleanFlag(
   import.meta.env.VITE_TEACHER_AGENT_ENABLED,
-  false
+  true
 );
 
-export const TEACHER_DEFAULT_AUTH_PATH = TEACHER_AGENT_ENABLED
-  ? '/teacher/agent/chat'
-  : '/teacher/dashboard';
-
-export const TEACHER_DEFAULT_ONBOARDING_PATH = TEACHER_AGENT_ENABLED
-  ? '/teacher/agent/setup'
-  : '/teacher/dashboard';
+// Always land on the tool-first dashboard
+export const TEACHER_DEFAULT_AUTH_PATH = '/teacher/dashboard';
+export const TEACHER_DEFAULT_ONBOARDING_PATH = '/teacher/dashboard';

@@ -5,6 +5,12 @@ import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 
+const TIER_RANK = {
+  FREE: 0,
+  BASIC: 1,
+  PROFESSIONAL: 2,
+};
+
 export default function TeacherProRequiredCard({
   title = 'Teacher Unlimited required',
   description = 'Upgrade to Teacher Unlimited to unlock this feature.',
@@ -21,8 +27,12 @@ export default function TeacherProRequiredCard({
   const [error, setError] = useState(null);
 
   const isTeacherPlanActive = useMemo(() => {
-    return teacher?.subscriptionTier === 'BASIC' && teacher?.subscriptionStatus === 'ACTIVE';
-  }, [teacher?.subscriptionStatus, teacher?.subscriptionTier]);
+    const tier = String(teacher?.subscriptionTier || 'FREE').toUpperCase();
+    const requiredTier = String(checkoutTier || 'BASIC').toUpperCase();
+    const currentRank = TIER_RANK[tier] ?? 0;
+    const requiredRank = TIER_RANK[requiredTier] ?? TIER_RANK.BASIC;
+    return teacher?.subscriptionStatus === 'ACTIVE' && currentRank >= requiredRank;
+  }, [checkoutTier, teacher?.subscriptionStatus, teacher?.subscriptionTier]);
 
   const featureList = useMemo(() => {
     if (Array.isArray(highlights) && highlights.length > 0) return highlights;

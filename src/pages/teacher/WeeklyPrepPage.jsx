@@ -20,6 +20,7 @@ import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import agentAPI from '../../services/api/agentAPI';
 import ViewModeToggle from '../../components/teacher/agent/ViewModeToggle';
 import MonthlyWeeklyPrepCalendarView from '../../components/teacher/agent/MonthlyWeeklyPrepCalendarView';
+import TeacherProRequiredCard from '../../components/teacher/TeacherProRequiredCard';
 
 const STATUS_CONFIG = {
   GENERATING: { icon: Loader2, label: 'Generating...', color: 'text-blue-600 bg-blue-50 border-blue-200', spin: true },
@@ -31,6 +32,9 @@ const STATUS_CONFIG = {
 
 const toErrorMessage = (err, fallback) =>
   err?.message || fallback;
+
+const isTierGateError = (err) =>
+  err?.code === 'PRO_REQUIRED' || err?.code === 'SUBSCRIPTION_REQUIRED';
 
 const HUB_VIEW_MODE_KEY = 'weeklyPrepHubViewMode';
 
@@ -46,6 +50,7 @@ const WeeklyPrepPage = () => {
   const [busyWeekKey, setBusyWeekKey] = useState(null);
   const [pageError, setPageError] = useState('');
   const [needsSetup, setNeedsSetup] = useState(false);
+  const [planRequired, setPlanRequired] = useState(false);
   const [viewMode, setViewMode] = useState(() => {
     try {
       return localStorage.getItem(HUB_VIEW_MODE_KEY) || 'list';
@@ -59,20 +64,25 @@ const WeeklyPrepPage = () => {
   }, []);
 
   const checkAgentAndLoadPreps = async () => {
+    let onboardingRequired = false;
+
     try {
       const agentRes = await agentAPI.getAgent();
       const agent = agentRes?.data?.agent || agentRes?.agent;
-      if (!agent?.onboardingComplete) {
-        setNeedsSetup(true);
-        setIsLoading(false);
-        return;
-      }
+      onboardingRequired = !agent?.onboardingComplete;
     } catch {
       setNeedsSetup(true);
       setIsLoading(false);
       return;
     }
-    await loadPreps();
+
+    const hasAccess = await loadPreps();
+    if (!hasAccess) return;
+
+    if (onboardingRequired) {
+      setNeedsSetup(true);
+      setIsLoading(false);
+    }
   };
 
   const loadPreps = async () => {
@@ -81,10 +91,18 @@ const WeeklyPrepPage = () => {
       const data = res?.data ?? res;
       setPreps(data.preps || []);
       setTotal(data.total || 0);
+      setPlanRequired(false);
       setPageError('');
+      return true;
     } catch (err) {
+      if (isTierGateError(err)) {
+        setPlanRequired(true);
+        setPageError('');
+        return false;
+      }
       console.error('Failed to load weekly preps', err);
       setPageError(toErrorMessage(err, 'Could not load weekly preps. Please try again.'));
+      return false;
     } finally {
       setIsLoading(false);
     }
@@ -97,12 +115,18 @@ const WeeklyPrepPage = () => {
     try {
       const res = await agentAPI.createWeeklyPrep();
       const data = res?.data ?? res;
+      setPlanRequired(false);
       navigate(buildPath(`/teacher/weekly-prep/${data.prepId}`));
     } catch (err) {
+      if (isTierGateError(err)) {
+        setPlanRequired(true);
+        setPageError('');
+        return;
+      }
       console.error('Failed to create weekly prep', err);
       setPageError(toErrorMessage(err, 'Could not create weekly prep. Please try again.'));
-      setIsCreating(false);
     }
+    setIsCreating(false);
   };
 
   const handlePrepClick = (prepId) => {
@@ -125,9 +149,15 @@ const WeeklyPrepPage = () => {
         weekStartDate: weekStartDate?.toISOString(),
       });
       const data = res?.data ?? res;
+      setPlanRequired(false);
       await loadPreps();
       navigate(buildPath(`/teacher/weekly-prep/${data.prepId}`));
     } catch (err) {
+      if (isTierGateError(err)) {
+        setPlanRequired(true);
+        setPageError('');
+        return;
+      }
       console.error('Failed to create weekly prep for week', err);
       setPageError(toErrorMessage(err, 'Could not create weekly prep for this week. Please try again.'));
     } finally {
@@ -181,6 +211,27 @@ const WeeklyPrepPage = () => {
             Takes about 2 minutes. You only need to do this once.
           </p>
         </motion.div>
+      </div>
+    );
+  }
+
+  if (planRequired) {
+    return (
+      <div className="bg-teacher-cream min-h-screen px-4 py-6">
+        <div className="max-w-4xl mx-auto">
+          <TeacherProRequiredCard
+            eyebrow="Ollie Weekly Prep"
+            title="Weekly Prep requires Teacher Unlimited"
+            description="Upgrade to unlock Ollie’s weekly planning workspace, differentiated materials, and ongoing weekly generation."
+            checkoutTier="BASIC"
+            secondaryActionLabel="Compare Plans"
+            highlights={[
+              'Generate a full week of differentiated materials in one workspace.',
+              'Review, edit, approve, and finalize each weekly package with Ollie.',
+              'Keep weekly planning, exports, and follow-up workflows under one paid plan.',
+            ]}
+          />
+        </div>
       </div>
     );
   }
@@ -275,13 +326,13 @@ const WeeklyPrepPage = () => {
                 Full week of warm-ups, lessons, worksheets & exit tickets
               </p>
               <p className="text-xs text-teacher-inkLight mt-1">
-                Weekly prep generation is available for all teacher accounts.
+                Included with Teacher Unlimited.
               </p>
             </div>
           </div>
           <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-teacher-chalk/15 text-teacher-chalk text-xs font-medium">
             <Sparkles className="w-3.5 h-3.5" />
-            Free to generate
+            Teacher Unlimited
           </div>
         </motion.div>
 

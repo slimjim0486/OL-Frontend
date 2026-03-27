@@ -21,6 +21,7 @@ import WeeklyPrepProgressBar from '../../components/teacher/agent/WeeklyPrepProg
 import DayAccordion from '../../components/teacher/agent/DayAccordion';
 import ViewModeToggle from '../../components/teacher/agent/ViewModeToggle';
 import WeeklyPrepCalendarView from '../../components/teacher/agent/WeeklyPrepCalendarView';
+import TeacherProRequiredCard from '../../components/teacher/TeacherProRequiredCard';
 
 const DAY_TABS = [
   { key: 0, label: 'Mon' },
@@ -153,6 +154,7 @@ const WeeklyPrepReviewPage = () => {
   const [isGeneratingAudio, setIsGeneratingAudio] = useState(false);
   const [showAudioScript, setShowAudioScript] = useState(false);
   const [audioProRequired, setAudioProRequired] = useState(false);
+  const [planRequired, setPlanRequired] = useState(false);
   const [editingMaterial, setEditingMaterial] = useState(null);
   const [editText, setEditText] = useState('');
   const [editNotes, setEditNotes] = useState('');
@@ -170,8 +172,14 @@ const WeeklyPrepReviewPage = () => {
       const res = await agentAPI.getWeeklyPrep(id);
       const data = res?.data ?? res;
       setPrep(data.prep);
+      setPlanRequired(false);
       setPageError('');
     } catch (err) {
+      if (isTierGateError(err)) {
+        setPlanRequired(true);
+        setPageError('');
+        return;
+      }
       console.error('Failed to load weekly prep', err);
       setPageError(
         toErrorMessage(err, t('weeklyPrep.loadError', 'Could not load weekly prep. Please refresh and try again.'))
@@ -193,12 +201,17 @@ const WeeklyPrepReviewPage = () => {
           // teacherAPI returns JSON directly; some older endpoints may wrap in { data }
           const res = await agentAPI.getWeeklyPrepProgress(id);
           const data = res?.data ?? res;
+          setPlanRequired(false);
           setPrep((prev) => (prev ? { ...prev, ...data } : prev));
           if (data.status !== 'GENERATING') {
             clearInterval(pollRef.current);
             loadPrep(); // Reload full data when done
           }
         } catch (err) {
+          if (isTierGateError(err)) {
+            setPlanRequired(true);
+            if (pollRef.current) clearInterval(pollRef.current);
+          }
           // ignore poll errors
         }
       }, 3000);
@@ -290,8 +303,13 @@ const WeeklyPrepReviewPage = () => {
         ...payload,
         feedbackNote,
       });
+      setPlanRequired(false);
       await loadPrep();
     } catch (err) {
+      if (isTierGateError(err)) {
+        setPlanRequired(true);
+        return;
+      }
       console.error('Failed to regenerate material', err);
       setFinalizeError(
         toErrorMessage(err, t('weeklyPrep.regenError', 'Could not regenerate this material. Please try again.'))
@@ -311,6 +329,7 @@ const WeeklyPrepReviewPage = () => {
     setApprovingIds((prev) => new Set([...prev, materialId]));
     try {
       await agentAPI.approveMaterial(id, materialId);
+      setPlanRequired(false);
       setPrep((prev) => {
         if (!prev) return prev;
         const updatedMaterials = prev.materials.map((m) =>
@@ -329,6 +348,10 @@ const WeeklyPrepReviewPage = () => {
         };
       });
     } catch (err) {
+      if (isTierGateError(err)) {
+        setPlanRequired(true);
+        return;
+      }
       console.error('Failed to approve material', err);
       setFinalizeError(
         toErrorMessage(err, t('weeklyPrep.approveError', 'Could not approve this material. Please try again.'))
@@ -419,6 +442,7 @@ const WeeklyPrepReviewPage = () => {
         teacherNotes: editNotes?.trim() || undefined,
       });
 
+      setPlanRequired(false);
       setPrep((prev) => {
         if (!prev) return prev;
         const updatedMaterials = prev.materials.map((m) =>
@@ -436,6 +460,10 @@ const WeeklyPrepReviewPage = () => {
       });
       closeEditor();
     } catch (err) {
+      if (isTierGateError(err)) {
+        setPlanRequired(true);
+        return;
+      }
       setEditError(
         typeof err?.message === 'string' && err.message.trim()
           ? err.message
@@ -451,8 +479,13 @@ const WeeklyPrepReviewPage = () => {
     setIsApprovingAll(true);
     try {
       await agentAPI.approveAllMaterials(id);
+      setPlanRequired(false);
       await loadPrep();
     } catch (err) {
+      if (isTierGateError(err)) {
+        setPlanRequired(true);
+        return;
+      }
       console.error('Failed to approve all', err);
       setFinalizeError(
         toErrorMessage(err, t('weeklyPrep.approveAllError', 'Could not approve all materials. Please try again.'))
@@ -495,9 +528,12 @@ const WeeklyPrepReviewPage = () => {
     setIsFinalizingWeek(true);
     try {
       await agentAPI.finalizeWeeklyPrep(id);
+      setPlanRequired(false);
       await loadPrep();
     } catch (err) {
-      if (err?.code === 'WEEKLY_PREP_PENDING_REVIEW') {
+      if (isTierGateError(err)) {
+        setPlanRequired(true);
+      } else if (err?.code === 'WEEKLY_PREP_PENDING_REVIEW') {
         const pending = err?.data?.data?.pendingMaterials || [];
         const previewItems = pending.slice(0, 12);
         const remaining = Math.max(0, pending.length - previewItems.length);
@@ -542,6 +578,27 @@ const WeeklyPrepReviewPage = () => {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <Loader2 className="w-8 h-8 text-teacher-chalk animate-spin" />
+      </div>
+    );
+  }
+
+  if (planRequired) {
+    return (
+      <div className="bg-teacher-cream min-h-dvh">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6">
+          <TeacherProRequiredCard
+            eyebrow="Ollie Weekly Prep"
+            title="Weekly Prep requires Teacher Unlimited"
+            description="Upgrade to open weekly prep packages, review generated materials, and finalize each week with Ollie."
+            checkoutTier="BASIC"
+            secondaryActionLabel="Compare Plans"
+            highlights={[
+              'Open and manage weekly prep packages from the dashboard.',
+              'Approve, edit, regenerate, and finalize each material set.',
+              'Keep audio updates and weekly planning inside the same paid workspace.',
+            ]}
+          />
+        </div>
       </div>
     );
   }

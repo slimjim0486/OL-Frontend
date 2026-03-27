@@ -9,6 +9,7 @@ import SessionSidebar from '../../components/teacher/agent/SessionSidebar';
 import ContentPanel from '../../components/teacher/agent/ContentPanel';
 import ApprovalSuccessModal from '../../components/teacher/agent/ApprovalSuccessModal';
 import LessonReviewModal from '../../components/teacher/agent/LessonReviewModal';
+import TeacherProRequiredCard from '../../components/teacher/TeacherProRequiredCard';
 import { getTeacherContentDetailPath } from '../../utils/teacherContentRouting';
 import { agentAPI } from '../../services/api/agentAPI';
 import { teacherAPI } from '../../services/api/teacherAPI';
@@ -57,6 +58,9 @@ const CHAT_SUBJECT_MAP = {
   COMPUTER_SCIENCE: 'COMPUTER_SCIENCE',
   COMPUTERSCIENCE: 'COMPUTER_SCIENCE',
 };
+
+const isTierGateError = (err) =>
+  err?.code === 'PRO_REQUIRED' || err?.code === 'SUBSCRIPTION_REQUIRED';
 
 function normalizeAgentSubject(subject) {
   if (!subject) return undefined;
@@ -297,6 +301,7 @@ const AgentChatPage = () => {
   const [panelOpen, setPanelOpen] = useState(false);
   const [panelActionResult, setPanelActionResult] = useState(null);
   const [openingFullOutputKey, setOpeningFullOutputKey] = useState(null);
+  const [planRequired, setPlanRequired] = useState(false);
   const [approvalModal, setApprovalModal] = useState({ open: false, type: null, title: null, contentId: null, savedToLibrary: false });
   const ensureSessionPromiseRef = useRef(null);
   const inputBarRef = useRef(null);
@@ -385,9 +390,13 @@ const AgentChatPage = () => {
       const res = await agentAPI.getSessions({ limit: 50 });
       const data = res?.data ?? res;
       const nextSessions = data?.sessions || [];
+      setPlanRequired(false);
       setSessions(nextSessions);
       return nextSessions;
-    } catch {
+    } catch (err) {
+      if (isTierGateError(err)) {
+        setPlanRequired(true);
+      }
       // fail silently
       return [];
     } finally {
@@ -405,6 +414,7 @@ const AgentChatPage = () => {
         const res = await agentAPI.createSession();
         const data = res?.data ?? res;
         const createdSession = data?.session || null;
+        setPlanRequired(false);
         if (!createdSession?.id) return null;
         setSession(createdSession);
         setSessions((prev) => {
@@ -413,7 +423,10 @@ const AgentChatPage = () => {
         });
         navigate(buildPath(`/teacher/agent/chat/${createdSession.id}`), { replace: true });
         return createdSession;
-      } catch {
+      } catch (err) {
+        if (isTierGateError(err)) {
+          setPlanRequired(true);
+        }
         return null;
       } finally {
         ensureSessionPromiseRef.current = null;
@@ -496,7 +509,7 @@ const AgentChatPage = () => {
 
   const handleSendMessage = async (content) => {
     const normalizedContent = String(content || '').trim();
-    if (isSending || !normalizedContent) return;
+    if (isSending || !normalizedContent || planRequired) return;
     const directNavigationTarget = detectDirectNavigationTarget(normalizedContent);
     const activeSession = await ensureSession();
     if (!activeSession?.id) {
@@ -616,7 +629,11 @@ const AgentChatPage = () => {
       if (normalizedContent.toLowerCase().startsWith('/mode')) {
         refreshAgent();
       }
-    } catch {
+    } catch (err) {
+      if (isTierGateError(err)) {
+        setPlanRequired(true);
+        return;
+      }
       const errMsg = {
         id: `err-${Date.now()}`,
         role: 'assistant',
@@ -648,9 +665,13 @@ const AgentChatPage = () => {
     try {
       const res = await agentAPI.getSession(id);
       const data = res?.data ?? res;
+      setPlanRequired(false);
       setSession(data?.session || null);
       loadSessions();
-    } catch {
+    } catch (err) {
+      if (isTierGateError(err)) {
+        setPlanRequired(true);
+      }
       // ignore
     } finally {
       setLessonReviewRefreshing(false);
@@ -671,8 +692,13 @@ const AgentChatPage = () => {
           contentType: actionResult.type,
           generatedContent: actionResult.content,
         });
+        setPlanRequired(false);
         createdContentId = feedbackResponse?.createdContentId || null;
-      } catch {
+      } catch (err) {
+        if (isTierGateError(err)) {
+          setPlanRequired(true);
+          return;
+        }
         // ignore feedback failures (should not block chat)
       }
     }
@@ -748,7 +774,12 @@ const AgentChatPage = () => {
           feedbackNote: note || undefined,
           contentType: actionResult.type,
         });
-      } catch {
+        setPlanRequired(false);
+      } catch (err) {
+        if (isTierGateError(err)) {
+          setPlanRequired(true);
+          return;
+        }
         // ignore
       }
     }
@@ -780,6 +811,7 @@ const AgentChatPage = () => {
     try {
       const res = await agentAPI.createSession();
       const data = res?.data ?? res;
+      setPlanRequired(false);
       setSession(data?.session);
       setSidebarOpen(false);
       if (data?.session?.id) {
@@ -788,7 +820,10 @@ const AgentChatPage = () => {
         navigate(buildPath('/teacher/agent/chat'));
       }
       loadSessions();
-    } catch {
+    } catch (err) {
+      if (isTierGateError(err)) {
+        setPlanRequired(true);
+      }
       // fail silently
     }
   };
@@ -801,6 +836,7 @@ const AgentChatPage = () => {
   const handleDeleteSession = async (id) => {
     try {
       await agentAPI.deleteSession(id);
+      setPlanRequired(false);
       const remainingSessions = (sessions || []).filter((s) => s.id !== id);
       setSessions(remainingSessions);
       if (session?.id === id) {
@@ -812,7 +848,10 @@ const AgentChatPage = () => {
           navigate(buildPath('/teacher/agent/chat'), { replace: true });
         }
       }
-    } catch {
+    } catch (err) {
+      if (isTierGateError(err)) {
+        setPlanRequired(true);
+      }
       // fail silently
     }
   };
@@ -822,6 +861,27 @@ const AgentChatPage = () => {
       <TeacherLayout hideBreadcrumbs noPadding hideFooter>
         <div className="flex items-center justify-center min-h-[60vh]">
           <Loader2 className="w-8 h-8 text-teacher-chalk animate-spin" />
+        </div>
+      </TeacherLayout>
+    );
+  }
+
+  if (planRequired) {
+    return (
+      <TeacherLayout hideBreadcrumbs noPadding hideFooter>
+        <div className="max-w-4xl mx-auto px-4 py-6">
+          <TeacherProRequiredCard
+            eyebrow="Ollie Agent"
+            title="Ollie Agent requires Teacher Unlimited"
+            description="Upgrade to unlock the full chat workspace, lesson review, and agent-powered planning tools in the dashboard."
+            checkoutTier="BASIC"
+            secondaryActionLabel="Compare Plans"
+            highlights={[
+              'Chat with Ollie across lesson, quiz, flashcard, and workflow tasks.',
+              'Use lesson review, saved sessions, and agent follow-up actions in one place.',
+              'Keep weekly prep and advanced dashboard workflows under the same paid plan.',
+            ]}
+          />
         </div>
       </TeacherLayout>
     );

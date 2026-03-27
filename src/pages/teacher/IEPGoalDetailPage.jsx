@@ -5,6 +5,7 @@ import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
+import DownloadPaywallModal from '../../components/teacher/DownloadPaywallModal';
 import {
   Target,
   ArrowLeft,
@@ -75,7 +76,7 @@ const IEPGoalDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
-  const { teacher } = useTeacherAuth();
+  const { teacher, refreshQuota } = useTeacherAuth();
 
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -83,6 +84,9 @@ const IEPGoalDetailPage = () => {
   const [copiedGoalId, setCopiedGoalId] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [exportingPDF, setExportingPDF] = useState(false);
+  const [showPaywall, setShowPaywall] = useState(false);
+  const [paywallContext, setPaywallContext] = useState(null);
+  const [paywallLoading, setPaywallLoading] = useState(false);
 
   useEffect(() => {
     loadSession();
@@ -491,28 +495,97 @@ const IEPGoalDetailPage = () => {
     `;
   };
 
-  const handleExportPDF = () => {
-    if (!session) return;
-    setExportingPDF(true);
-    const printWindow = window.open('', '_blank');
-    if (!printWindow) {
-      window.print();
-      setExportingPDF(false);
-      return;
+  const openDownloadPaywall = (access) => {
+    setPaywallContext({
+      requiredProduct: 'SUBSCRIPTION',
+      access,
+      prices: access?.prices,
+      triggerType: 'pdf',
+    });
+    setShowPaywall(true);
+  };
+
+  const reserveDirectDownload = async () => {
+    const sourceId = id ? `iep-goal:${id}` : 'iep-goal';
+    const accessResponse = await teacherAPI.getDirectDownloadAccess(sourceId);
+    const access = accessResponse.data || accessResponse;
+    const allowed = Boolean(access?.canDownload || access?.isSubscriber || access?.hasPdf || access?.hasBundle);
+
+    if (!allowed) {
+      openDownloadPaywall(access);
+      return false;
     }
-    printWindow.document.write(generatePrintHTML(session));
-    printWindow.document.close();
-    printWindow.focus();
-    printWindow.onafterprint = () => {
-      setExportingPDF(false);
-      printWindow.close();
-    };
-    setTimeout(() => {
-      printWindow.print();
-      setTimeout(() => {
+
+    try {
+      await teacherAPI.consumeDirectDownloadAllowance({
+        exportKind: 'pdf',
+        sourceType: 'IEP_GOAL',
+        sourceId,
+      });
+      refreshQuota?.();
+      return true;
+    } catch (downloadError) {
+      if (downloadError?.status === 403) {
+        openDownloadPaywall({
+          ...access,
+          ...(downloadError?.data || {}),
+          prices: access?.prices,
+        });
+        return false;
+      }
+      throw downloadError;
+    }
+  };
+
+  const handleExportPDF = async () => {
+    if (!session) return;
+    try {
+      setExportingPDF(true);
+      const reserved = await reserveDirectDownload();
+      if (!reserved) {
         setExportingPDF(false);
-      }, 1000);
-    }, 250);
+        return;
+      }
+
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) {
+        window.print();
+        setExportingPDF(false);
+        return;
+      }
+      printWindow.document.write(generatePrintHTML(session));
+      printWindow.document.close();
+      printWindow.focus();
+      printWindow.onafterprint = () => {
+        setExportingPDF(false);
+        printWindow.close();
+      };
+      setTimeout(() => {
+        printWindow.print();
+        setTimeout(() => {
+          setExportingPDF(false);
+        }, 1000);
+      }, 250);
+    } catch (exportError) {
+      setError(exportError.message || 'Failed to export PDF');
+      setExportingPDF(false);
+    }
+  };
+
+  const handlePaywallSubscribe = async (tierOrPlan, maybePlan) => {
+    setPaywallLoading(true);
+    try {
+      const resolvedPlan = typeof maybePlan === 'string' ? maybePlan : tierOrPlan;
+      const redirectUrl = window.location.href;
+      const response = await teacherAPI.createUnlimitedCheckout(resolvedPlan, redirectUrl, redirectUrl);
+      const url = response.data?.url || response.url;
+      if (url) {
+        window.location.href = url;
+      }
+    } catch (paywallError) {
+      setError(paywallError.message || 'Failed to start subscription. Please try again.');
+      setPaywallLoading(false);
+    }
   };
 
   const handleDelete = async () => {
@@ -891,6 +964,18 @@ const IEPGoalDetailPage = () => {
           </div>
         </motion.div>
       </div>
+      <DownloadPaywallModal
+        isOpen={showPaywall}
+        onClose={() => {
+          setShowPaywall(false);
+          setPaywallLoading(false);
+        }}
+        contentTitle={session?.studentIdentifier || 'IEP Goal Session'}
+        access={paywallContext?.access}
+        prices={paywallContext?.prices}
+        onSubscribe={handlePaywallSubscribe}
+        loading={paywallLoading}
+      />
     </TeacherLayout>
   );
 };

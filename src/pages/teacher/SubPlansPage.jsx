@@ -6,6 +6,7 @@ import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import TeacherCreditLimitModal from '../../components/teacher/TeacherCreditLimitModal';
+import DownloadPaywallModal from '../../components/teacher/DownloadPaywallModal';
 import { useTeacherCreditLimit } from '../../hooks/useTeacherCreditLimit';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { useTeacherDefaults, saveTeacherDefaults } from '../../hooks/useTeacherDefaults';
@@ -868,6 +869,9 @@ const SubPlansPage = () => {
   // Action states
   const [actionLoading, setActionLoading] = useState({});
   const [expandedPlan, setExpandedPlan] = useState(null);
+  const [showPaywall, setShowPaywall] = useState(false);
+  const [paywallContext, setPaywallContext] = useState(null);
+  const [paywallLoading, setPaywallLoading] = useState(false);
 
   // Load sub plans on mount
   useEffect(() => {
@@ -1190,7 +1194,52 @@ const SubPlansPage = () => {
     }
   };
 
-  const handlePrint = (plan) => {
+  const openDownloadPaywall = (access) => {
+    setPaywallContext({
+      requiredProduct: 'SUBSCRIPTION',
+      access,
+      prices: access?.prices,
+      triggerType: 'pdf',
+    });
+    setShowPaywall(true);
+  };
+
+  const reserveDirectDownload = async (sourceId) => {
+    const accessResponse = await teacherAPI.getDirectDownloadAccess(sourceId);
+    const access = accessResponse.data || accessResponse;
+    const allowed = Boolean(access?.canDownload || access?.isSubscriber || access?.hasPdf || access?.hasBundle);
+
+    if (!allowed) {
+      openDownloadPaywall(access);
+      return false;
+    }
+
+    try {
+      await teacherAPI.consumeDirectDownloadAllowance({
+        exportKind: 'pdf',
+        sourceType: 'SUB_PLAN',
+        sourceId,
+      });
+      refreshQuota?.();
+      return true;
+    } catch (downloadError) {
+      if (downloadError?.status === 403) {
+        openDownloadPaywall({
+          ...access,
+          ...(downloadError?.data || {}),
+          prices: access?.prices,
+        });
+        return false;
+      }
+      throw downloadError;
+    }
+  };
+
+  const handlePrint = async (plan) => {
+    const sourceId = plan?.id ? `sub-plan:${plan.id}` : 'sub-plan';
+    const reserved = await reserveDirectDownload(sourceId);
+    if (!reserved) return;
+
     // Open print view in new window for printing
     const printContent = generatePrintHTML(plan);
     const printWindow = window.open('', '_blank');
@@ -1199,7 +1248,11 @@ const SubPlansPage = () => {
     printWindow.print();
   };
 
-  const handleDownloadPDF = (plan) => {
+  const handleDownloadPDF = async (plan) => {
+    const sourceId = plan?.id ? `sub-plan:${plan.id}` : 'sub-plan';
+    const reserved = await reserveDirectDownload(sourceId);
+    if (!reserved) return;
+
     // Open print view in new window - user can use browser's "Save as PDF" option
     const printContent = generatePrintHTML(plan);
     const printWindow = window.open('', '_blank');
@@ -1211,7 +1264,11 @@ const SubPlansPage = () => {
     }, 250);
   };
 
-  const handleSaveToFile = (plan) => {
+  const handleSaveToFile = async (plan) => {
+    const sourceId = plan?.id ? `sub-plan:${plan.id}` : 'sub-plan';
+    const reserved = await reserveDirectDownload(sourceId);
+    if (!reserved) return;
+
     // Generate HTML and save as downloadable file
     const printContent = generatePrintHTML(plan);
     const blob = new Blob([printContent], { type: 'text/html' });
@@ -1223,6 +1280,22 @@ const SubPlansPage = () => {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+  };
+
+  const handlePaywallSubscribe = async (tierOrPlan, maybePlan) => {
+    setPaywallLoading(true);
+    try {
+      const resolvedPlan = typeof maybePlan === 'string' ? maybePlan : tierOrPlan;
+      const redirectUrl = window.location.href;
+      const response = await teacherAPI.createUnlimitedCheckout(resolvedPlan, redirectUrl, redirectUrl);
+      const url = response.data?.url || response.url;
+      if (url) {
+        window.location.href = url;
+      }
+    } catch (paywallError) {
+      setError(paywallError.message || 'Failed to start subscription. Please try again.');
+      setPaywallLoading(false);
+    }
   };
 
   const normalizeList = (value) => {
@@ -2034,6 +2107,18 @@ const SubPlansPage = () => {
         isOpen={showLimitModal}
         onClose={() => setShowLimitModal(false)}
         {...modalProps}
+      />
+      <DownloadPaywallModal
+        isOpen={showPaywall}
+        onClose={() => {
+          setShowPaywall(false);
+          setPaywallLoading(false);
+        }}
+        contentTitle="Sub Plan"
+        access={paywallContext?.access}
+        prices={paywallContext?.prices}
+        onSubscribe={handlePaywallSubscribe}
+        loading={paywallLoading}
       />
     </TeacherLayout>
   );

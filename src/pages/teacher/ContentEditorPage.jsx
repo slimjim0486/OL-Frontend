@@ -1204,7 +1204,7 @@ export default function ContentEditorPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { buildPath } = useLocalizedPath();
-  const { teacher } = useTeacherAuth();
+  const { teacher, refreshQuota } = useTeacherAuth();
   const {
     showLimitModal,
     setShowLimitModal,
@@ -2012,6 +2012,7 @@ export default function ContentEditorPage() {
             console.log('[Export] Export completed! Downloading from:', exportData.downloadUrl);
             const filename = exportData.filename || `${content?.title || 'Export'} - Orbit Learn.pdf`;
             const downloadResult = await downloadFile(exportData.downloadUrl, filename);
+            refreshQuota?.();
 
             notifyDownloadReady({
               exportId: exportData?.id || exportId,
@@ -2109,6 +2110,7 @@ export default function ContentEditorPage() {
             console.log('[Export] Export completed! Downloading from:', exportData.downloadUrl);
             const filename = exportData.filename || `${content?.title || 'Export'} - Orbit Learn.pptx`;
             const downloadResult = await downloadFile(exportData.downloadUrl, filename);
+            refreshQuota?.();
 
             notifyDownloadReady({
               exportId: exportData?.id || exportId,
@@ -2193,6 +2195,7 @@ export default function ContentEditorPage() {
                     includeTeacherNotes: true,
                   });
                   if (saveResponse.success) {
+                    refreshQuota?.();
                     if (saveResponse.data?.webViewLink) {
                       setDriveLink(saveResponse.data.webViewLink);
                     }
@@ -2227,6 +2230,7 @@ export default function ContentEditorPage() {
         includeTeacherNotes: true,
       });
       if (response.success) {
+        refreshQuota?.();
         if (response.data?.webViewLink) {
           setDriveLink(response.data.webViewLink);
         }

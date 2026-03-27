@@ -128,7 +128,8 @@
 # /pricing/terms was crawled by Google but doesn't exist — redirect to /terms
 /pricing/terms /terms 301
 
-# /curriculum was crawled by Google but doesn't exist — redirect to teacher landing
+# /curriculum/* was crawled by Google but doesn't exist — redirect to teacher landing
+/curriculum/* /teacher 301
 /curriculum /teacher 301
 
 # SPA fallback - serve index.html for all routes and let React Router handle them

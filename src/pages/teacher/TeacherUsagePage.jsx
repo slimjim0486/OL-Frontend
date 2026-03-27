@@ -92,6 +92,7 @@ const TeacherUsagePage = () => {
   const isTrialActive = Boolean(quota?.trial?.isActive);
   const trialDaysRemaining = quota?.trial?.daysRemaining ?? null;
   const trialEndsAt = quota?.trial?.endsAt ? new Date(quota.trial.endsAt) : null;
+  const downloadQuota = quota?.downloads || null;
 
   // Calculate usage percentage based on subscription credits
   const usagePercent = isTrialActive
@@ -198,6 +199,20 @@ const TeacherUsagePage = () => {
             <li>⭐ Teacher Unlimited: $9.99/month or $95.99/year</li>
             <li>🗓️ Best for teachers downloading every week</li>
           </ul>
+
+          {!downloadQuota?.isSubscriber && (
+            <div className="mt-4 rounded-xl border border-teacher-ink/10 bg-white p-4">
+              <div className="text-sm text-teacher-inkLight">This month</div>
+              <div className="mt-1 text-2xl font-bold text-teacher-ink">
+                {downloadQuota?.remaining ?? 0} of {downloadQuota?.monthlyLimit ?? 3} free downloads left
+              </div>
+              {downloadQuota?.resetDate && (
+                <div className="mt-1 text-xs text-teacher-inkLight">
+                  Resets on {new Date(downloadQuota.resetDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="mt-5 flex flex-wrap gap-3">
             <Link

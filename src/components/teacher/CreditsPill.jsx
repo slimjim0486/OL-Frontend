@@ -28,6 +28,7 @@ const CreditsPill = ({
 
   const isTrialActive = Boolean(trial?.isActive);
   const trialDaysRemaining = trial?.daysRemaining ?? null;
+  const downloadRemaining = Math.max(0, (creditsTotal || 0) - (creditsUsed || 0));
 
   if (isDownloadPricing) {
     return (
@@ -58,7 +59,9 @@ const CreditsPill = ({
             {isUnlimitedPlan ? t('header.teacherUnlimited', 'Teacher Unlimited') : t('header.freePlan', 'Free Plan')}
           </span>
           <span className="text-[10px] text-teacher-inkLight">
-            {isUnlimitedPlan ? t('header.allExports', 'Unlimited downloads included') : t('header.monthlyExports', '3 downloads each month')}
+            {isUnlimitedPlan
+              ? t('header.allExports', 'Unlimited downloads included')
+              : `${downloadRemaining} download${downloadRemaining === 1 ? '' : 's'} left`}
           </span>
         </div>
       </Link>

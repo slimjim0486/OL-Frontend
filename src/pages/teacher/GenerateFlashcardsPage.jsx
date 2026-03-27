@@ -6,6 +6,7 @@ import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import TeacherLayout from '../../components/teacher/TeacherLayout';
 import TeacherCreditLimitModal from '../../components/teacher/TeacherCreditLimitModal';
+import DownloadPaywallModal from '../../components/teacher/DownloadPaywallModal';
 import { useTeacherCreditLimit } from '../../hooks/useTeacherCreditLimit';
 import { useTeacherDefaults, saveTeacherDefaults } from '../../hooks/useTeacherDefaults';
 import TrySampleButton from '../../components/teacher/TrySampleButton';
@@ -215,6 +216,9 @@ const GenerateFlashcardsPage = () => {
   const [saving, setSaving] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
   const [savedContentId, setSavedContentId] = useState(null);
+  const [showPaywall, setShowPaywall] = useState(false);
+  const [paywallContext, setPaywallContext] = useState(null);
+  const [paywallLoading, setPaywallLoading] = useState(false);
 
   // Load existing lessons on mount
   useEffect(() => {
@@ -509,6 +513,21 @@ const GenerateFlashcardsPage = () => {
       if (result.success) {
         const contentId = result.data.id;
         setSavedContentId(contentId);
+        const accessResponse = await teacherAPI.getDownloadAccess(contentId);
+        const access = accessResponse.data || accessResponse;
+        const allowed = Boolean(access?.canDownload || access?.isSubscriber || access?.hasPdf || access?.hasBundle);
+
+        if (!allowed) {
+          setPaywallContext({
+            requiredProduct: 'SUBSCRIPTION',
+            access,
+            prices: access?.prices,
+            triggerType: 'pdf',
+          });
+          setShowPaywall(true);
+          return;
+        }
+
         try {
           const { blob, filename } = await teacherAPI.exportContentPDF(contentId);
           const url = URL.createObjectURL(blob);
@@ -519,7 +538,22 @@ const GenerateFlashcardsPage = () => {
           a.click();
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
+          refreshQuota?.();
         } catch (exportErr) {
+          if (exportErr?.status === 403) {
+            setPaywallContext({
+              requiredProduct: 'SUBSCRIPTION',
+              access: {
+                ...access,
+                ...(exportErr?.data || {}),
+                prices: access?.prices,
+              },
+              prices: access?.prices,
+              triggerType: 'pdf',
+            });
+            setShowPaywall(true);
+            return;
+          }
           // PDF export failed — navigate to flashcards page as fallback
           navigate(buildPath(`/teacher/flashcards/${contentId}`));
           return;
@@ -531,6 +565,22 @@ const GenerateFlashcardsPage = () => {
       setError(err.message || 'Failed to save flashcards');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handlePaywallSubscribe = async (tierOrPlan, maybePlan) => {
+    setPaywallLoading(true);
+    try {
+      const resolvedPlan = typeof maybePlan === 'string' ? maybePlan : tierOrPlan;
+      const redirectUrl = window.location.href;
+      const response = await teacherAPI.createUnlimitedCheckout(resolvedPlan, redirectUrl, redirectUrl);
+      const url = response.data?.url || response.url;
+      if (url) {
+        window.location.href = url;
+      }
+    } catch (paywallError) {
+      setError(paywallError.message || 'Failed to start subscription. Please try again.');
+      setPaywallLoading(false);
     }
   };
 
@@ -1200,6 +1250,18 @@ const GenerateFlashcardsPage = () => {
         isOpen={showLimitModal}
         onClose={() => setShowLimitModal(false)}
         {...modalProps}
+      />
+      <DownloadPaywallModal
+        isOpen={showPaywall}
+        onClose={() => {
+          setShowPaywall(false);
+          setPaywallLoading(false);
+        }}
+        contentTitle={generatedFlashcards?.title || flashcardConfig.title || 'Generated Flashcards'}
+        access={paywallContext?.access}
+        prices={paywallContext?.prices}
+        onSubscribe={handlePaywallSubscribe}
+        loading={paywallLoading}
       />
     </TeacherLayout>
   );

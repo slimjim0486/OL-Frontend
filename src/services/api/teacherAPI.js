@@ -718,6 +718,26 @@ export const teacherAPI = {
   },
 
   /**
+   * Check direct-download access for non-library export flows
+   */
+  getDirectDownloadAccess: async (sourceId = null) => {
+    const params = new URLSearchParams();
+    if (sourceId) params.append('sourceId', sourceId);
+    const suffix = params.toString() ? `?${params.toString()}` : '';
+    return teacherRequest(`/export/access${suffix}`, { method: 'GET' });
+  },
+
+  /**
+   * Consume direct-download allowance for flows that export locally
+   */
+  consumeDirectDownloadAllowance: async (data = {}) => {
+    return teacherRequest('/export/consume', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+
+  /**
    * Deprecated: one-time download purchases removed
    */
   createDownloadPurchase: async (contentId, productType, successUrl, cancelUrl) => {
@@ -1669,7 +1689,14 @@ export const teacherAPI = {
     }
 
     if (!response.ok) {
-      throw new Error('Failed to export content');
+      const errorData = await response.json().catch(() => ({}));
+      const error = new Error(errorData.error || 'Failed to export content');
+      error.status = response.status;
+      error.code = typeof errorData.code === 'string'
+        ? errorData.code
+        : (response.status === 402 ? 'QUOTA_EXCEEDED' : undefined);
+      error.data = errorData;
+      throw error;
     }
 
     const blob = await response.blob();
@@ -1710,7 +1737,13 @@ export const teacherAPI = {
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.error || 'Failed to export PowerPoint');
+      const error = new Error(errorData.error || 'Failed to export PowerPoint');
+      error.status = response.status;
+      error.code = typeof errorData.code === 'string'
+        ? errorData.code
+        : (response.status === 402 ? 'QUOTA_EXCEEDED' : undefined);
+      error.data = errorData;
+      throw error;
     }
 
     const blob = await response.blob();

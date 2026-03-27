@@ -19,6 +19,7 @@ import TeacherLayout from '../../components/teacher/TeacherLayout';
 import ExportLoadingModal from '../../components/teacher/ExportLoadingModal';
 import DownloadPaywallModal from '../../components/teacher/DownloadPaywallModal';
 import DownloadSelectionModal from '../../components/teacher/DownloadSelectionModal';
+import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import {
   ArrowLeft,
   ChevronLeft,
@@ -473,6 +474,7 @@ const FlashcardViewPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
+  const { refreshQuota } = useTeacherAuth();
 
   // Data state
   const [content, setContent] = useState(null);
@@ -883,6 +885,7 @@ const FlashcardViewPage = () => {
         if (exportData?.status === 'COMPLETED' && exportData?.downloadUrl) {
           const filename = exportData.filename || `${content?.title || 'Flashcards'} - Orbit Learn.pdf`;
           await downloadFile(exportData.downloadUrl, filename);
+          refreshQuota?.();
           break;
         } else if (exportData?.status === 'FAILED') {
           throw new Error(exportData.errorMessage || 'Export failed');
@@ -898,7 +901,7 @@ const FlashcardViewPage = () => {
       setExportType(null);
       setShowExportModal(false);
     }
-  }, [id, isExporting, content?.title]);
+  }, [id, isExporting, content?.title, refreshQuota]);
 
   const handleDownloadSelection = async (selected) => {
     if (!Array.isArray(selected)) return;

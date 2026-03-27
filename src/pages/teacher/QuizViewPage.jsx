@@ -16,6 +16,7 @@ import TeacherLayout from '../../components/teacher/TeacherLayout';
 import ExportLoadingModal from '../../components/teacher/ExportLoadingModal';
 import DownloadPaywallModal from '../../components/teacher/DownloadPaywallModal';
 import DownloadSelectionModal from '../../components/teacher/DownloadSelectionModal';
+import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import {
   ArrowLeft,
   ChevronLeft,
@@ -293,6 +294,7 @@ const QuestionCard = ({
 export default function QuizViewPage() {
   const { id } = useParams();
   const { buildPath } = useLocalizedPath();
+  const { refreshQuota } = useTeacherAuth();
 
   // Data state
   const [content, setContent] = useState(null);
@@ -627,6 +629,7 @@ export default function QuizViewPage() {
       ]);
 
       setExportProgress({ status: 'complete', message: 'Downloads starting...' });
+      refreshQuota?.();
 
       const quizTitle = content?.title || 'quiz';
       triggerDownload(

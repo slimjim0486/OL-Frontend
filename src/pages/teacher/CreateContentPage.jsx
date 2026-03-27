@@ -1758,7 +1758,7 @@ const CreateContentPage = () => {
           <Info className="w-4 h-4" />
           <span>
             {isDownloadPricing
-              ? 'Generate and preview for free. Downloads start at $1.99.'
+              ? 'Generate and preview for free. 3 free downloads each month, then upgrade for unlimited.'
               : (lessonDetails.lessonType === 'full'
                 ? 'Full lesson uses approximately 8-12K credits'
                 : 'Lesson guide uses approximately 2-3K credits'

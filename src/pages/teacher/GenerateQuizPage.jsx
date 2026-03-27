@@ -1115,7 +1115,7 @@ const GenerateQuizPage = () => {
           {isDownloadPricing ? (
             <>
               <Sparkles className="w-4 h-4 text-teacher-chalk" />
-              <span>Generate and preview for free. Downloads start at $1.99.</span>
+              <span>Generate and preview for free. 3 free downloads each month, then upgrade for unlimited.</span>
             </>
           ) : (
             <>

@@ -213,6 +213,33 @@ const buildLessonAgentPrefill = (state) => {
   };
 };
 
+const getLessonGenerateDisabledReason = ({
+  generating,
+  inputMode,
+  lessonDetails,
+  selectedFile,
+  pdfAnalysis,
+  pastedContent,
+  contentAnalysis,
+}) => {
+  if (generating) return '';
+  if (lessonDetails.topic) return '';
+
+  if (inputMode === 'pdf') {
+    if (!selectedFile) return 'Upload a PDF or PowerPoint above first.';
+    if (!pdfAnalysis) return 'Click "Analyze Document" above to prefill the lesson topic and details.';
+    return 'Add a clearer lesson topic above before generating.';
+  }
+
+  if (inputMode === 'paste') {
+    if (!pastedContent.trim()) return 'Paste your source content above first.';
+    if (!contentAnalysis) return 'Click "Analyze Content" above to prefill the lesson topic and details.';
+    return 'Add a clearer lesson topic above before generating.';
+  }
+
+  return 'Use Describe above to tell Ollie what lesson you want to create.';
+};
+
 const CreateContentPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -302,6 +329,16 @@ const CreateContentPage = () => {
   // Long content guide modal state
   const [showLongContentModal, setShowLongContentModal] = useState(false);
   const MAX_DESCRIBE_LENGTH = 500;
+  const lessonGenerateDisabledReason = getLessonGenerateDisabledReason({
+    generating,
+    inputMode,
+    lessonDetails,
+    selectedFile,
+    pdfAnalysis,
+    pastedContent,
+    contentAnalysis,
+  });
+  const isLessonGenerateDisabled = generating || Boolean(lessonGenerateDisabledReason);
 
   // Auto-scroll chat
   useEffect(() => {
@@ -1467,30 +1504,38 @@ const CreateContentPage = () => {
                 )}
 
                 {/* Generate Button */}
-                <button
-                  onClick={handleGenerateLesson}
-                  disabled={generating || !lessonDetails.topic}
-                  className="w-full py-3 px-6 bg-gradient-to-r from-teacher-chalk to-teacher-chalkLight text-white font-semibold rounded-xl hover:shadow-teacher-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all"
-                >
-                  {generating ? (
-                    <>
-                      <Loader2 className="w-5 h-5 animate-spin" />
-                      {generationProgress.step === 'starting' ? 'Getting ready...' :
-                       generationProgress.step === 'reconnecting' ? 'Reconnecting...' :
-                       generationProgress.step === 'generating_lesson' ? 'Creating lesson...' :
-                       generationProgress.step === 'generating_quiz' ? 'Creating quiz...' :
-                       generationProgress.step === 'generating_flashcards' ? 'Creating flashcards...' :
-                       generationProgress.step === 'generating_infographic' ? 'Creating infographic...' :
-                       generationProgress.step === 'finalizing' ? 'Finishing up...' :
-                       'Finishing up...'}
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-5 h-5" />
-                      Generate {lessonDetails.lessonType === 'full' ? 'Full Lesson' : 'Lesson Guide'}
-                    </>
+                <div>
+                  <button
+                    onClick={handleGenerateLesson}
+                    disabled={isLessonGenerateDisabled}
+                    className="w-full py-3 px-6 bg-gradient-to-r from-teacher-chalk to-teacher-chalkLight text-white font-semibold rounded-xl hover:shadow-teacher-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all"
+                  >
+                    {generating ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        {generationProgress.step === 'starting' ? 'Getting ready...' :
+                         generationProgress.step === 'reconnecting' ? 'Reconnecting...' :
+                         generationProgress.step === 'generating_lesson' ? 'Creating lesson...' :
+                         generationProgress.step === 'generating_quiz' ? 'Creating quiz...' :
+                         generationProgress.step === 'generating_flashcards' ? 'Creating flashcards...' :
+                         generationProgress.step === 'generating_infographic' ? 'Creating infographic...' :
+                         generationProgress.step === 'finalizing' ? 'Finishing up...' :
+                         'Finishing up...'}
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-5 h-5" />
+                        Generate {lessonDetails.lessonType === 'full' ? 'Full Lesson' : 'Lesson Guide'}
+                      </>
+                    )}
+                  </button>
+                  {lessonGenerateDisabledReason && (
+                    <div className="mt-2 flex items-start gap-2 text-xs text-teacher-inkLight">
+                      <Info className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-teacher-chalk" />
+                      <span>{lessonGenerateDisabledReason}</span>
+                    </div>
                   )}
-                </button>
+                </div>
               </motion.div>
             )}
           </AnimatePresence>

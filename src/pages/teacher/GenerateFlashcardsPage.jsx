@@ -80,6 +80,40 @@ const CARD_COUNT_OPTIONS = [
   { value: 30, label: '30 cards', description: 'Deep dive' },
 ];
 
+const MIN_FLASHCARD_INPUT_LENGTH = 50;
+
+const getFlashcardGenerateDisabledReason = ({
+  generating,
+  inputMode,
+  content,
+  selectedFile,
+  selectedLesson,
+}) => {
+  if (generating) return '';
+
+  const normalizedContent = content.trim();
+
+  if (inputMode === 'file') {
+    if (!selectedFile) return 'Upload a PDF or PowerPoint above first.';
+    if (normalizedContent.length < MIN_FLASHCARD_INPUT_LENGTH) {
+      return 'Click "Extract Content" above so Ollie has enough source text for flashcards.';
+    }
+  }
+
+  if (inputMode === 'lesson') {
+    if (!selectedLesson) return 'Select a lesson above to generate flashcards from.';
+    if (normalizedContent.length < MIN_FLASHCARD_INPUT_LENGTH) {
+      return 'The selected lesson needs more usable content before flashcards can be generated.';
+    }
+  }
+
+  if (normalizedContent.length < MIN_FLASHCARD_INPUT_LENGTH) {
+    return 'Add at least 50 characters of source content above to enable flashcard generation.';
+  }
+
+  return '';
+};
+
 // Flashcard Preview Component
 const FlashcardPreview = ({ card, index, showBack, onFlip }) => {
   return (
@@ -219,6 +253,14 @@ const GenerateFlashcardsPage = () => {
   const [showPaywall, setShowPaywall] = useState(false);
   const [paywallContext, setPaywallContext] = useState(null);
   const [paywallLoading, setPaywallLoading] = useState(false);
+  const flashcardGenerateDisabledReason = getFlashcardGenerateDisabledReason({
+    generating,
+    inputMode,
+    content,
+    selectedFile,
+    selectedLesson,
+  });
+  const isFlashcardGenerateDisabled = generating || Boolean(flashcardGenerateDisabledReason);
 
   // Load existing lessons on mount
   useEffect(() => {
@@ -408,7 +450,9 @@ const GenerateFlashcardsPage = () => {
 
   // Generate flashcards
   const handleGenerateFlashcards = async () => {
-    if (!content || content.length < 50) {
+    const normalizedContent = content.trim();
+
+    if (!normalizedContent || normalizedContent.length < MIN_FLASHCARD_INPUT_LENGTH) {
       setError('Please provide at least 50 characters of content to generate flashcards from.');
       return;
     }
@@ -433,7 +477,7 @@ const GenerateFlashcardsPage = () => {
         title: flashcardConfig.title || 'Flashcard Source Content',
         description: 'Content for flashcard generation',
         contentType: 'LESSON',
-        lessonContent: { rawContent: content },
+        lessonContent: { rawContent: normalizedContent },
         gradeLevel: flashcardConfig.gradeLevel || undefined,
       });
 
@@ -445,7 +489,7 @@ const GenerateFlashcardsPage = () => {
 
       // Generate flashcards
       const flashcardResult = await teacherAPI.generateFlashcards(contentId, {
-        content: content,
+        content: normalizedContent,
         title: flashcardConfig.title || 'Generated Flashcards',
         cardCount: flashcardConfig.cardCount,
         includeHints: flashcardConfig.includeHints,
@@ -696,8 +740,8 @@ const GenerateFlashcardsPage = () => {
                   />
                   <div className="flex justify-between items-center mt-2 text-xs text-teacher-inkLight">
                     <span>{content.length} characters</span>
-                    <span className={content.length >= 50 ? 'text-teacher-sage' : 'text-teacher-coral'}>
-                      {content.length >= 50 ? 'Ready to generate' : 'Minimum 50 characters'}
+                    <span className={content.trim().length >= MIN_FLASHCARD_INPUT_LENGTH ? 'text-teacher-sage' : 'text-teacher-coral'}>
+                      {content.trim().length >= MIN_FLASHCARD_INPUT_LENGTH ? 'Ready to generate' : 'Minimum 50 characters'}
                     </span>
                   </div>
                 </div>
@@ -965,23 +1009,31 @@ const GenerateFlashcardsPage = () => {
               )}
 
               {/* Generate Button */}
-              <button
-                onClick={handleGenerateFlashcards}
-                disabled={generating || content.length < 50}
-                className="w-full mt-4 py-3 px-6 bg-gradient-to-r from-teacher-plum to-teacher-plumLight text-white font-semibold rounded-xl hover:shadow-teacher-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all"
-              >
-                {generating ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    Generating Flashcards...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-5 h-5" />
-                    Generate Flashcards
-                  </>
+              <div className="mt-4">
+                <button
+                  onClick={handleGenerateFlashcards}
+                  disabled={isFlashcardGenerateDisabled}
+                  className="w-full py-3 px-6 bg-gradient-to-r from-teacher-plum to-teacher-plumLight text-white font-semibold rounded-xl hover:shadow-teacher-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all"
+                >
+                  {generating ? (
+                    <>
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                      Generating Flashcards...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-5 h-5" />
+                      Generate Flashcards
+                    </>
+                  )}
+                </button>
+                {flashcardGenerateDisabledReason && (
+                  <div className="mt-2 flex items-start gap-2 text-xs text-teacher-inkLight">
+                    <AlertCircle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-teacher-plum" />
+                    <span>{flashcardGenerateDisabledReason}</span>
+                  </div>
                 )}
-              </button>
+              </div>
             </div>
           </div>
 

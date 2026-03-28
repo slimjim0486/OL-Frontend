@@ -87,6 +87,43 @@ const DIFFICULTY_LEVELS = [
 
 const MIN_QUIZ_INPUT_LENGTH = 5;
 
+const getQuizGenerateDisabledReason = ({
+  generating,
+  inputMode,
+  content,
+  selectedFile,
+  selectedLesson,
+  quizConfig,
+}) => {
+  if (generating) return '';
+
+  const normalizedContent = content.trim();
+
+  if (inputMode === 'file') {
+    if (!selectedFile) return 'Upload a PDF or PowerPoint above first.';
+    if (normalizedContent.length < MIN_QUIZ_INPUT_LENGTH) {
+      return 'Click "Extract Content" above so Ollie has source text for the quiz.';
+    }
+  }
+
+  if (inputMode === 'lesson') {
+    if (!selectedLesson) return 'Select a lesson above to generate a quiz from.';
+    if (normalizedContent.length < MIN_QUIZ_INPUT_LENGTH) {
+      return 'The selected lesson does not have enough content to generate a quiz.';
+    }
+  }
+
+  if (normalizedContent.length < MIN_QUIZ_INPUT_LENGTH) {
+    return 'Add a topic or source text above to enable quiz generation.';
+  }
+
+  if (quizConfig.questionTypes.length === 0) {
+    return 'Select at least one question type.';
+  }
+
+  return '';
+};
+
 function buildQuizAgentPrefill(state) {
   const prefillPayload =
     state?.quizPrefill && typeof state.quizPrefill === 'object' ? state.quizPrefill : null;
@@ -162,6 +199,15 @@ const GenerateQuizPage = () => {
   const [showPaywall, setShowPaywall] = useState(false);
   const [paywallContext, setPaywallContext] = useState(null);
   const [paywallLoading, setPaywallLoading] = useState(false);
+  const quizGenerateDisabledReason = getQuizGenerateDisabledReason({
+    generating,
+    inputMode,
+    content,
+    selectedFile,
+    selectedLesson,
+    quizConfig,
+  });
+  const isQuizGenerateDisabled = generating || Boolean(quizGenerateDisabledReason);
   // Load existing lessons on mount
   useEffect(() => {
     loadExistingLessons();
@@ -955,23 +1001,31 @@ const GenerateQuizPage = () => {
               )}
 
               {/* Generate Button */}
-              <button
-                onClick={handleGenerateQuiz}
-                disabled={generating || content.length < 50}
-                className="w-full mt-4 py-3 px-6 bg-gradient-to-r from-teacher-gold to-teacher-goldLight text-white font-semibold rounded-xl hover:shadow-teacher-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all"
-              >
-                {generating ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    Generating Quiz...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-5 h-5" />
-                    Generate Quiz
-                  </>
+              <div className="mt-4">
+                <button
+                  onClick={handleGenerateQuiz}
+                  disabled={isQuizGenerateDisabled}
+                  className="w-full py-3 px-6 bg-gradient-to-r from-teacher-gold to-teacher-goldLight text-white font-semibold rounded-xl hover:shadow-teacher-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all"
+                >
+                  {generating ? (
+                    <>
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                      Generating Quiz...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-5 h-5" />
+                      Generate Quiz
+                    </>
+                  )}
+                </button>
+                {quizGenerateDisabledReason && (
+                  <div className="mt-2 flex items-start gap-2 text-xs text-teacher-inkLight">
+                    <AlertCircle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-teacher-gold" />
+                    <span>{quizGenerateDisabledReason}</span>
+                  </div>
                 )}
-              </button>
+              </div>
             </div>
           </div>
 

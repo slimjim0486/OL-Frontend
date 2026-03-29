@@ -515,6 +515,7 @@ const FlashcardViewPage = () => {
   const [showDownloadSelector, setShowDownloadSelector] = useState(false);
   const [downloadSelectorDefaults, setDownloadSelectorDefaults] = useState([]);
   const [downloadSelectorLoading, setDownloadSelectorLoading] = useState(false);
+  const [downloadNotice, setDownloadNotice] = useState(null);
   const downloadSuccessHandledRef = useRef(false);
 
   // Share state
@@ -614,6 +615,14 @@ const FlashcardViewPage = () => {
 
     autoDownload();
   }, [id, content]);
+
+  useEffect(() => {
+    if (!downloadNotice) return undefined;
+    const timeoutId = window.setTimeout(() => {
+      setDownloadNotice(null);
+    }, 8000);
+    return () => window.clearTimeout(timeoutId);
+  }, [downloadNotice]);
 
   // Get theme based on subject
   const theme = useMemo(() => {
@@ -884,8 +893,12 @@ const FlashcardViewPage = () => {
 
         if (exportData?.status === 'COMPLETED' && exportData?.downloadUrl) {
           const filename = exportData.filename || `${content?.title || 'Flashcards'} - Orbit Learn.pdf`;
-          await downloadFile(exportData.downloadUrl, filename);
+          const downloadResult = await downloadFile(exportData.downloadUrl, filename);
+          if (!downloadResult.success) {
+            throw downloadResult.error || new Error('Failed to download PDF');
+          }
           refreshQuota?.();
+          setDownloadNotice(`Flashcard PDF download complete. "${filename}" is in your browser downloads.`);
           break;
         } else if (exportData?.status === 'FAILED') {
           throw new Error(exportData.errorMessage || 'Export failed');
@@ -1251,6 +1264,20 @@ const FlashcardViewPage = () => {
       hideBreadcrumbs
     >
       <div className="max-w-6xl mx-auto">
+        <AnimatePresence>
+          {downloadNotice && (
+            <motion.div
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              className="mb-6 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-800 shadow-sm"
+            >
+              <CheckCircle className="h-5 w-5 flex-shrink-0" />
+              <span className="text-sm font-medium">{downloadNotice}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* Controls Bar */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}

@@ -320,6 +320,7 @@ export default function QuizViewPage() {
   const [showDownloadSelector, setShowDownloadSelector] = useState(false);
   const [downloadSelectorDefaults, setDownloadSelectorDefaults] = useState([]);
   const [downloadSelectorLoading, setDownloadSelectorLoading] = useState(false);
+  const [downloadNotice, setDownloadNotice] = useState(null);
   const downloadSuccessHandledRef = useRef(false);
 
   // Refs for click outside
@@ -438,6 +439,14 @@ export default function QuizViewPage() {
 
     autoDownload();
   }, [id, content]);
+
+  useEffect(() => {
+    if (!downloadNotice) return undefined;
+    const timeoutId = window.setTimeout(() => {
+      setDownloadNotice(null);
+    }, 8000);
+    return () => window.clearTimeout(timeoutId);
+  }, [downloadNotice]);
 
   // Navigation
   const goToQuestion = (index) => {
@@ -644,6 +653,8 @@ export default function QuizViewPage() {
           answerKeyResult.filename || `${quizTitle} - Answer Key.pdf`
         );
       }, 500);
+
+      setDownloadNotice('Quiz download complete. Your quiz and answer key PDFs are in your browser downloads.');
 
       setTimeout(() => {
         setShowExportModal(false);
@@ -937,6 +948,20 @@ export default function QuizViewPage() {
       headerActions={headerActions}
     >
       <div className="max-w-5xl mx-auto pb-8">
+        <AnimatePresence>
+          {downloadNotice && (
+            <motion.div
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              className="mb-6 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-800 shadow-sm"
+            >
+              <CheckCircle className="h-5 w-5 flex-shrink-0" />
+              <span className="text-sm font-medium">{downloadNotice}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* Quiz toolbar */}
         <div className="bg-white rounded-2xl shadow-lg border border-teacher-ink/5 p-4 mb-6">
           <div className="flex flex-wrap items-center justify-between gap-4">

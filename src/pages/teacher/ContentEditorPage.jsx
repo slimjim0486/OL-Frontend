@@ -1287,7 +1287,27 @@ export default function ContentEditorPage() {
   const [hasExports, setHasExports] = useState(false);
   const [checkingExports, setCheckingExports] = useState(true);
 
-  const notifyDownload = () => {}; // Download notification system removed
+  function notifyDownload({
+    fileName,
+    fileType,
+    emailSent,
+    fallbackNeeded,
+  }) {
+    const resolvedFileType = fileType || 'File';
+    const resolvedFileName = fileName || `${content?.title || 'Export'} - Orbit Learn`;
+    const deliveryMessage = fallbackNeeded
+      ? `We saved "${resolvedFileName}" in Downloads.`
+      : `${resolvedFileType} download complete. "${resolvedFileName}" is in Downloads and your device's Downloads folder.`;
+    const emailMessage = emailSent
+      ? ' We also emailed you a link in case you need it later.'
+      : '';
+
+    setHasExports(true);
+    showSuccessNotice(`${deliveryMessage}${emailMessage}`, {
+      duration: 9000,
+      action: createDownloadsAction(),
+    });
+  }
   const weeklyPrepMaterialId = useMemo(
     () => extractWeeklyPrepMaterialId(content?.extractedText),
     [content?.extractedText]

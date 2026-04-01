@@ -842,45 +842,45 @@ const LessonSectionEditor = ({
 
               {/* Action Bar */}
               {!isEditing && (
-                <div className="flex items-center gap-1.5 pt-2 border-t border-teacher-ink/5">
+                <div className="flex items-center flex-wrap gap-2 pt-3 border-t border-teacher-ink/5">
                   <button
                     onClick={(e) => { e.stopPropagation(); setIsEditing(true); }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-teacher-inkLight hover:text-teacher-ink hover:bg-teacher-paper rounded-lg transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-teacher-inkLight hover:text-teacher-ink hover:bg-teacher-paper rounded-xl border border-teacher-ink/10 transition-colors"
                     title="Edit this section"
                   >
-                    <Pencil className="w-3.5 h-3.5" /> Edit
+                    <Pencil className="w-4 h-4" /> Edit
                   </button>
                   <button
                     onClick={(e) => { e.stopPropagation(); setShowRegenModal(true); }}
                     disabled={isRegenerating}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-teacher-chalk hover:bg-teacher-chalk/5 rounded-lg transition-colors disabled:opacity-50"
+                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-teacher-chalk hover:bg-teacher-chalk/5 rounded-xl border border-teacher-chalk/20 transition-colors disabled:opacity-50"
                     title="Regenerate this section with AI"
                   >
-                    <RotateCcw className={`w-3.5 h-3.5 ${isRegenerating ? 'animate-spin' : ''}`} /> AI Regenerate
+                    <RotateCcw className={`w-4 h-4 ${isRegenerating ? 'animate-spin' : ''}`} /> AI Regenerate
                   </button>
-                  <div className="flex-1" />
                   <button
                     onClick={(e) => { e.stopPropagation(); onMoveUp(index); }}
                     disabled={index === 0}
-                    className="p-1.5 text-teacher-inkLight hover:text-teacher-ink hover:bg-teacher-paper rounded-lg transition-colors disabled:opacity-30"
+                    className="flex items-center gap-1.5 px-3 py-2 text-sm text-teacher-inkLight hover:text-teacher-ink hover:bg-teacher-paper rounded-xl border border-teacher-ink/10 transition-colors disabled:opacity-30"
                     title="Move up"
                   >
-                    <ChevronDown className="w-3.5 h-3.5 rotate-180" />
+                    <ChevronDown className="w-4 h-4 rotate-180" /> Up
                   </button>
                   <button
                     onClick={(e) => { e.stopPropagation(); onMoveDown(index); }}
                     disabled={index === totalSections - 1}
-                    className="p-1.5 text-teacher-inkLight hover:text-teacher-ink hover:bg-teacher-paper rounded-lg transition-colors disabled:opacity-30"
+                    className="flex items-center gap-1.5 px-3 py-2 text-sm text-teacher-inkLight hover:text-teacher-ink hover:bg-teacher-paper rounded-xl border border-teacher-ink/10 transition-colors disabled:opacity-30"
                     title="Move down"
                   >
-                    <ChevronDown className="w-3.5 h-3.5" />
+                    <ChevronDown className="w-4 h-4" /> Down
                   </button>
+                  <div className="flex-1" />
                   <button
                     onClick={(e) => { e.stopPropagation(); setShowDeleteConfirm(true); }}
-                    className="p-1.5 text-teacher-inkLight hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-red-400 hover:text-red-600 hover:bg-red-50 rounded-xl border border-red-200/50 transition-colors"
                     title="Delete section"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X className="w-4 h-4" /> Delete Section
                   </button>
                 </div>
               )}

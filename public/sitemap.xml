@@ -103,6 +103,30 @@
     <priority>0.9</priority>
   </url>
 
+  <!-- AI Lesson Plan Generator Landing Page (SEO landing page - static HTML) -->
+  <url>
+    <loc>https://orbitlearn.app/ai-lesson-plan-generator</loc>
+    <lastmod>2026-04-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- AI Teaching Assistant Landing Page (SEO landing page - static HTML) -->
+  <url>
+    <loc>https://orbitlearn.app/ai-teaching-assistant</loc>
+    <lastmod>2026-04-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- Educational Games Generator Landing Page (SEO landing page - static HTML) -->
+  <url>
+    <loc>https://orbitlearn.app/educational-games-generator</loc>
+    <lastmod>2026-04-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
   <!-- ===== INFORMATIONAL PAGES ===== -->
 
   <!-- About Page -->
@@ -150,12 +174,108 @@
   <!-- Blog Index -->
   <url>
     <loc>https://orbitlearn.app/blog</loc>
-    <lastmod>2026-03-08</lastmod>
+    <lastmod>2026-03-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
 
-  <!-- Blog Post: 6am Text Substitute Plans -->
+  <!-- Blog Post: Curriculum Choice Expat Parents Guide -->
+  <url>
+    <loc>https://orbitlearn.app/blog/curriculum-choice-expat-parents-guide</loc>
+    <lastmod>2025-01-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Teacher Parent Communication Guide -->
+  <url>
+    <loc>https://orbitlearn.app/blog/teacher-parent-communication-guide</loc>
+    <lastmod>2025-01-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Summer Learning Loss Prevention Guide -->
+  <url>
+    <loc>https://orbitlearn.app/blog/summer-learning-loss-prevention-guide</loc>
+    <lastmod>2025-01-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Supporting Neurodiverse Learners -->
+  <url>
+    <loc>https://orbitlearn.app/blog/supporting-neurodiverse-learners-learning-differences</loc>
+    <lastmod>2025-01-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Motivate Reluctant Learner -->
+  <url>
+    <loc>https://orbitlearn.app/blog/motivate-reluctant-learner-child</loc>
+    <lastmod>2025-01-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Educational Screen Time Without Guilt -->
+  <url>
+    <loc>https://orbitlearn.app/blog/educational-screen-time-without-guilt</loc>
+    <lastmod>2024-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Child Safety AI Learning Guide -->
+  <url>
+    <loc>https://orbitlearn.app/blog/child-safety-ai-learning-guide</loc>
+    <lastmod>2024-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Why Early Childhood Learning Should Feel Like Play -->
+  <url>
+    <loc>https://orbitlearn.app/blog/why-early-childhood-learning-should-feel-like-play</loc>
+    <lastmod>2024-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Child Behind Comparison Trap Personalized Learning -->
+  <url>
+    <loc>https://orbitlearn.app/blog/child-behind-comparison-trap-personalized-learning</loc>
+    <lastmod>2025-01-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Teacher Burnout Solutions AI Tools -->
+  <url>
+    <loc>https://orbitlearn.app/blog/teacher-burnout-solutions-ai-tools-lesson-planning</loc>
+    <lastmod>2025-01-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Bilingual Children Education Gulf Families -->
+  <url>
+    <loc>https://orbitlearn.app/blog/bilingual-children-education-gulf-families</loc>
+    <lastmod>2025-01-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Neurodiverse Children Learning Differences -->
+  <url>
+    <loc>https://orbitlearn.app/blog/neurodiverse-children-learning-differences</loc>
+    <lastmod>2025-01-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: 6am Text Substitute Plans Forever -->
   <url>
     <loc>https://orbitlearn.app/blog/6am-text-substitute-plans-forever</loc>
     <lastmod>2026-01-22</lastmod>
@@ -163,26 +283,26 @@
     <priority>0.7</priority>
   </url>
 
-  <!-- Blog Post: Teacher AI Confession Sunday Planning -->
+  <!-- Blog Post: Confessions Teacher Hated AI Sundays -->
   <url>
-    <loc>https://orbitlearn.app/blog/teacher-ai-confession-sunday-planning</loc>
+    <loc>https://orbitlearn.app/blog/confessions-teacher-hated-ai-sundays</loc>
     <lastmod>2026-01-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
-  <!-- Blog Post: Teacher Grading Hidden Cost Weekend Reckoning -->
+  <!-- Blog Post: Hidden Cost Grading Weekend Reckoning -->
   <url>
-    <loc>https://orbitlearn.app/blog/teacher-grading-hidden-cost-weekend-reckoning</loc>
+    <loc>https://orbitlearn.app/blog/hidden-cost-grading-weekend-reckoning</loc>
     <lastmod>2026-01-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
-  <!-- Blog Post: Curriculum Choice Expat Parents Guide -->
+  <!-- Blog Post: Differentiation Impossible Standard Teacher Story -->
   <url>
-    <loc>https://orbitlearn.app/blog/curriculum-choice-expat-parents-guide</loc>
-    <lastmod>2026-01-20</lastmod>
+    <loc>https://orbitlearn.app/blog/differentiation-impossible-standard-teacher-story</loc>
+    <lastmod>2026-01-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -195,10 +315,66 @@
     <priority>0.7</priority>
   </url>
 
-  <!-- Blog Post: Differentiation Impossible Standard Teacher Story -->
+  <!-- Blog Post: IEP Goal Writing Weekend Better Way -->
   <url>
-    <loc>https://orbitlearn.app/blog/differentiation-impossible-standard-teacher-story</loc>
-    <lastmod>2026-01-29</lastmod>
+    <loc>https://orbitlearn.app/blog/iep-goal-writing-weekend-better-way</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Tracked Lesson Planning Time Results Broke Me -->
+  <url>
+    <loc>https://orbitlearn.app/blog/tracked-lesson-planning-time-results-broke-me</loc>
+    <lastmod>2026-02-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: ChatGPT Lesson Plans What I Was Missing -->
+  <url>
+    <loc>https://orbitlearn.app/blog/chatgpt-lesson-plans-what-i-was-missing</loc>
+    <lastmod>2026-02-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Weekly Prep Revolution Never Plan Monday Friday Again -->
+  <url>
+    <loc>https://orbitlearn.app/blog/weekly-prep-revolution-never-plan-monday-friday-again</loc>
+    <lastmod>2026-02-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Parent Emails Report Cards Silent Time Thief -->
+  <url>
+    <loc>https://orbitlearn.app/blog/parent-emails-report-cards-silent-time-thief</loc>
+    <lastmod>2026-03-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Standards Coverage Gap 3am Panic -->
+  <url>
+    <loc>https://orbitlearn.app/blog/standards-coverage-gap-3am-panic</loc>
+    <lastmod>2026-03-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: End of Year Handover Student Data Lost -->
+  <url>
+    <loc>https://orbitlearn.app/blog/end-of-year-handover-student-data-lost</loc>
+    <lastmod>2026-03-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Teachers Pay Teachers Spending Creating Own Materials -->
+  <url>
+    <loc>https://orbitlearn.app/blog/teachers-pay-teachers-spending-creating-own-materials</loc>
+    <lastmod>2026-03-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

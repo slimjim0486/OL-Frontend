@@ -342,7 +342,7 @@ It took her three years to find the format that worked. You don't have to wait t
 
 *Orbit Learn's Audio Updates feature helps teachers create podcast-style parent communications in minutes instead of hours. Because every teacher deserves to have their updates actually heard—and every parent deserves to feel connected to their child's classroom.*
 `,
-    relatedPosts: ['teacher-time-crisis-reclaiming-hours-lesson-planning'],
+    relatedPosts: ['teacher-burnout-solutions-ai-tools-lesson-planning'],
     schema: {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
@@ -1698,7 +1698,7 @@ If you are exploring AI learning options for your child, we invite you to:
 
 Your child's safety and education are too important for anything less than complete confidence in the tools they use.
     `,
-    relatedPosts: ['how-ai-personalization-works', 'parent-dashboard-guide', 'uae-curriculum-alignment'],
+    relatedPosts: ['educational-screen-time-without-guilt', 'teacher-parent-communication-guide', 'curriculum-choice-expat-parents-guide'],
     schema: {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
@@ -1945,7 +1945,7 @@ And you, dear parent, are the keeper of that flame.
 
 **[Discover how Orbit Learn can help your child fall in love with learning →](/signup)**
     `,
-    relatedPosts: ['child-safety-ai-learning-guide', 'how-ai-personalization-works', 'parent-dashboard-guide'],
+    relatedPosts: ['child-safety-ai-learning-guide', 'educational-screen-time-without-guilt', 'teacher-parent-communication-guide'],
     schema: {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
@@ -2698,7 +2698,7 @@ The answer is to work differently.
 
 And you can start today.
 `,
-    relatedPosts: ['teacher-time-crisis-reclaiming-hours-lesson-planning', 'supporting-neurodiverse-learners-learning-differences', 'educational-screen-time-without-guilt'],
+    relatedPosts: ['teacher-burnout-solutions-ai-tools-lesson-planning', 'supporting-neurodiverse-learners-learning-differences', 'educational-screen-time-without-guilt'],
     schema: {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
@@ -3113,7 +3113,7 @@ And you will know that the struggle was worth it.
 
 *At Orbit Learn, we understand that bilingual children face unique challenges. Our AI-powered platform creates personalized lessons, quizzes, and flashcards calibrated to each child's actual level in each language, so your bilingual learner can build skills without frustration or comparison to monolingual benchmarks. Because every child deserves to love learning in every language they speak.*
 `,
-    relatedPosts: ['comparison-trap-why-your-child-is-not-behind', 'early-childhood-learning-should-feel-like-play', 'supporting-neurodiverse-learners-learning-differences'],
+    relatedPosts: ['child-behind-comparison-trap-personalized-learning', 'why-early-childhood-learning-should-feel-like-play', 'supporting-neurodiverse-learners-learning-differences'],
     schema: {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
@@ -3341,7 +3341,7 @@ Your child deserves that same transformation. Not to become neurotypical—that 
 
 *Orbit Learn's AI-powered platform adapts to each child's unique learning profile, providing personalized pacing, multi-sensory approaches, and IEP goal support. Because every child deserves to feel brilliant—including yours.*
 `,
-    relatedPosts: ['comparison-trap-why-your-child-is-not-behind', 'bilingual-children-education-gulf-families', 'reluctant-learner-when-your-child-hates-learning'],
+    relatedPosts: ['child-behind-comparison-trap-personalized-learning', 'bilingual-children-education-gulf-families', 'motivate-reluctant-learner-child'],
     schema: {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
@@ -3581,7 +3581,7 @@ Take it.
 
 *Orbit Learn's Substitute Teacher Plan Generator transforms your existing lessons into comprehensive substitute plans in minutes. When the unexpected happens, your students still get the instruction they deserve, and you get the rest you need. Because being human should not require heroics.*
 `,
-    relatedPosts: ['teacher-parent-communication-guide', 'the-teacher-time-crisis', 'the-question-that-changed-everything'],
+    relatedPosts: ['teacher-parent-communication-guide', 'tracked-lesson-planning-time-results-broke-me', 'differentiation-impossible-standard-teacher-story'],
     schema: {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
@@ -3860,7 +3860,7 @@ And if you are ready, it can give them back to you too.
 
 *Patricia Mendez has been teaching 4th grade for 24 years. She never thought she would write an article advocating for AI in education, but life has a way of changing our minds when we least expect it. She still makes pancakes every Sunday.*
 `,
-    relatedPosts: ['the-teacher-time-crisis', '6am-text-substitute-plans-forever', 'teacher-parent-communication-guide'],
+    relatedPosts: ['tracked-lesson-planning-time-results-broke-me', '6am-text-substitute-plans-forever', 'teacher-parent-communication-guide'],
     schema: {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
@@ -4093,7 +4093,7 @@ And for the first time in a long time, David is excited about what they might co
 
 *Orbit Learn for Teachers helps educators create AI-powered lessons, quizzes, and flashcards—saving hours every week. Our AI grading feature is coming soon to the Professional tier. Join the waitlist to be among the first teachers to transform grading from a weekend burden into a meaningful learning conversation.*
 `,
-    relatedPosts: ['confessions-teacher-hated-ai-sundays', 'the-teacher-time-crisis', '6am-text-substitute-plans-forever'],
+    relatedPosts: ['confessions-teacher-hated-ai-sundays', 'tracked-lesson-planning-time-results-broke-me', '6am-text-substitute-plans-forever'],
     schema: {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
@@ -5295,7 +5295,7 @@ The stopwatch is waiting. The question is whether you are ready to see what it r
     tags: ['AI for teachers', 'ChatGPT lesson plans', 'personalized AI teaching', 'lesson planning', 'teacher productivity', 'AI lesson plan generator', 'AI teaching assistant'],
     featuredImage: '/images/blog/chatgpt-lesson-plans-missing.jpg',
     featuredImageAlt: 'Teacher at laptop late at night, surrounded by multiple browser tabs and a Google Doc of prompts, looking frustrated while copying and pasting text',
-    relatedPosts: ['weekly-prep-revolution-never-plan-monday-friday-again', 'tracked-lesson-planning-time-results-broke-me', 'teacher-time-crisis-reclaiming-hours-lesson-planning'],
+    relatedPosts: ['weekly-prep-revolution-never-plan-monday-friday-again', 'tracked-lesson-planning-time-results-broke-me', 'teacher-burnout-solutions-ai-tools-lesson-planning'],
     content: `
 *She thought AI was saving her time. Then she realized she had just traded one kind of labor for another.*
 
@@ -5506,7 +5506,7 @@ You deserve that too. You deserve an AI that knows your name.
     tags: ['weekly lesson planning', 'AI for teachers', 'differentiated instruction', 'teacher productivity', 'standards tracking', 'AI weekly lesson planning for teachers', 'Plan My Week'],
     featuredImage: '/images/blog/weekly-prep-revolution.jpg',
     featuredImageAlt: 'Teacher overwhelmed at a kitchen table on Sunday evening, surrounded by curriculum guides, legal pads, and a laptop, representing the weekly planning burden',
-    relatedPosts: ['chatgpt-lesson-plans-what-i-was-missing', 'tracked-lesson-planning-time-results-broke-me', 'teacher-time-crisis-reclaiming-hours-lesson-planning'],
+    relatedPosts: ['chatgpt-lesson-plans-what-i-was-missing', 'tracked-lesson-planning-time-results-broke-me', 'teacher-burnout-solutions-ai-tools-lesson-planning'],
     content: `
 *One teacher's Sunday went from 8 hours of planning to 90 minutes of reviewing. This is what happened in between.*
 

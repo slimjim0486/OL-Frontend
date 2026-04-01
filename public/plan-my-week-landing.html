@@ -12,7 +12,7 @@
     <meta property="og:description" content="AI generates warm-ups, lessons, worksheets & exit tickets for every subject, every day — differentiated for 4 student levels. Free to try.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://orbitlearn.app/plan-my-week">
-    <meta property="og:image" content="https://orbitlearn.app/assets/og/plan-my-week-og.png">
+    <meta property="og:image" content="https://orbitlearn.app/assets/images/og-image-teacher.png">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
@@ -351,8 +351,101 @@
             .diff-cards { grid-template-columns: 1fr; }
         }
     </style>
+    <!-- Early analytics stub -->
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        window.gtag = gtag;
+    </script>
+    <!-- Deferred Analytics Loader -->
+    <script>
+        (function() {
+            var analyticsLoaded = false;
+            function loadAnalytics() {
+                if (analyticsLoaded) return;
+                analyticsLoaded = true;
+                document.removeEventListener('scroll', loadAnalytics);
+                document.removeEventListener('click', loadAnalytics);
+                document.removeEventListener('keydown', loadAnalytics);
+                document.removeEventListener('touchstart', loadAnalytics);
+                (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+                new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+                j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+                'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+                })(window,document,'script','dataLayer','GTM-MGNV8T6X');
+                var gtagScript = document.createElement('script');
+                gtagScript.async = true;
+                gtagScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-CK4F5PJYR1';
+                document.head.appendChild(gtagScript);
+                gtag('js', new Date());
+                gtag('config', 'G-CK4F5PJYR1');
+                !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+                n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+                n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+                t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+                document,'script','https://connect.facebook.net/en_US/fbevents.js');
+                fbq('init', '1827951164520580');
+                fbq('track', 'PageView');
+                !function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=
+                ["page","track","identify","instances","debug","on","off","once","ready","alias",
+                "group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],
+                ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(
+                Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)
+                ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],
+                n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},
+                ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js",
+                o=n&&n.partner;ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},
+                ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};
+                n=document.createElement("script");n.type="text/javascript",n.async=!0,
+                n.src=r+"?sdkid="+e+"&lib="+t;e=document.getElementsByTagName("script")[0];
+                e.parentNode.insertBefore(n,e)};ttq.load('D5O6FOBC77U3FFO974PG');
+                ttq.page();}(window,document,'ttq');
+                var loScript=document.createElement('script');loScript.async=true;loScript.defer=true;
+                loScript.src='https://tools.luckyorange.com/core/lo.js?site-id=e9241677';
+                document.head.appendChild(loScript);
+            }
+            document.addEventListener('scroll', loadAnalytics, {once:true, passive:true});
+            document.addEventListener('click', loadAnalytics, {once:true});
+            document.addEventListener('keydown', loadAnalytics, {once:true});
+            document.addEventListener('touchstart', loadAnalytics, {once:true, passive:true});
+            if ('requestIdleCallback' in window) {
+                requestIdleCallback(function(){setTimeout(loadAnalytics,2000);},{timeout:4000});
+            } else { setTimeout(loadAnalytics, 3000); }
+        })();
+    </script>
+    <!-- Breadcrumb Schema -->
+    <script type="application/ld+json">
+    {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://orbitlearn.app/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Teacher Tools",
+            "item": "https://orbitlearn.app/teacher"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Plan My Week",
+            "item": "https://orbitlearn.app/plan-my-week"
+        }
+    ]
+}
+    </script>
 </head>
 <body>
+    <!-- GTM noscript --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MGNV8T6X" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- Meta Pixel noscript --><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1827951164520580&ev=PageView&noscript=1" /></noscript>
+    <!-- TikTok noscript --><noscript><img height="1" width="1" style="display:none" src="https://analytics.tiktok.com/i18n/pixel/track/?sdkid=D5O6FOBC77U3FFO974PG&event=PageView" /></noscript>
+
     <!-- Header -->
     <header class="header">
         <div class="container">
@@ -367,7 +460,7 @@
                     <a href="/substitute-teacher-plans">Sub Plans</a>
                     <a href="/pricing">Pricing</a>
                 </nav>
-                <a href="/teacher/signup" class="btn btn-primary header-cta">Try Free</a>
+                <a href="https://orbitlearn.app/en/teacher/signup" class="btn btn-primary header-cta">Try Free</a>
             </div>
         </div>
     </header>
@@ -386,7 +479,7 @@
                     for every subject, every day — differentiated for every student group. Free to generate.
                 </p>
                 <div class="hero-cta-group">
-                    <a href="/teacher/signup" class="btn btn-primary btn-large">
+                    <a href="https://orbitlearn.app/en/teacher/signup" class="btn btn-primary btn-large">
                         Try Plan My Week Free
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                     </a>
@@ -478,7 +571,7 @@
                         <li><span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Style-matched</strong> — Adapts to your lesson length, formality, and detail preferences</span></li>
                         <li><span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Review and approve</strong> — Edit, regenerate, or approve each material individually</span></li>
                     </ul>
-                    <a href="/teacher/signup" class="btn btn-primary">Plan Your First Week Free</a>
+                    <a href="https://orbitlearn.app/en/teacher/signup" class="btn btn-primary">Plan Your First Week Free</a>
                 </div>
             </div>
         </div>
@@ -557,7 +650,7 @@
                     <span class="section-label">Automatic Differentiation</span>
                     <h2 style="font-family:var(--font-display);font-size:clamp(28px,3vw,40px);font-weight:600;color:var(--forest-dark);margin:16px 0 20px;line-height:1.2">4 Levels of Differentiation. Zero Extra Hours.</h2>
                     <p style="font-size:18px;color:var(--charcoal-light);margin-bottom:32px">If you've set up student groups in your classroom profile, every single material is automatically created in up to 4 differentiated versions. Same learning objectives. Adjusted complexity.</p>
-                    <a href="/teacher/signup" class="btn btn-primary">Start Differentiating Automatically</a>
+                    <a href="https://orbitlearn.app/en/teacher/signup" class="btn btn-primary">Start Differentiating Automatically</a>
                 </div>
                 <div class="diff-cards">
                     <div class="diff-card">
@@ -631,7 +724,7 @@
             <div class="pricing-highlight">
                 <h3>Generate as much as you want, forever. Free.</h3>
                 <p>No limits on generating weekly plans, lesson plans, or any materials. You only pay when you want to download or export a file.</p>
-                <a href="/teacher/signup" class="btn btn-primary btn-large">Start Planning Free</a>
+                <a href="https://orbitlearn.app/en/teacher/signup" class="btn btn-primary btn-large">Start Planning Free</a>
                 <div class="pricing-row">
                     <div class="price-tag"><div class="price-tag-name">Lesson Plan</div><div class="price-tag-amount">$1.49</div><div class="price-tag-unit">per PDF</div></div>
                     <div class="price-tag"><div class="price-tag-name">Quiz</div><div class="price-tag-amount">$0.99</div><div class="price-tag-unit">per PDF</div></div>
@@ -684,7 +777,7 @@
             <div class="final-cta-content">
                 <h2>Your Sundays Are Waiting</h2>
                 <p>Join thousands of teachers who plan their entire week in one click. Free to generate. No credit card required.</p>
-                <a href="/teacher/signup" class="btn btn-primary btn-large">
+                <a href="https://orbitlearn.app/en/teacher/signup" class="btn btn-primary btn-large">
                     Try Plan My Week Free
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                 </a>
@@ -703,11 +796,19 @@
                 </a>
                 <div class="footer-links">
                     <a href="/teacher">Teacher Tools</a>
-                    <a href="/iep-goal-generator">IEP Goals</a>
+                    <a href="/ai-quiz-generator">Quiz Generator</a>
+                    <a href="/ai-flashcard-maker">Flashcard Maker</a>
+                    <a href="/worksheet-generator">Worksheets</a>
+                    <a href="/differentiated-lesson-plans">Lesson Plans</a>
                     <a href="/substitute-teacher-plans">Sub Plans</a>
+                    <a href="/iep-goal-generator">IEP Goals</a>
+                    <a href="/ai-grading-tool">AI Grading</a>
+                    <a href="/report-card-comments">Report Cards</a>
                     <a href="/pricing">Pricing</a>
+                    <a href="/blog">Blog</a>
                     <a href="/privacy-policy">Privacy</a>
                     <a href="/terms">Terms</a>
+                    <a href="mailto:support@orbitlearn.app">Contact</a>
                 </div>
                 <div class="footer-copy">&copy; 2026 Orbit Learn. All rights reserved.</div>
             </div>

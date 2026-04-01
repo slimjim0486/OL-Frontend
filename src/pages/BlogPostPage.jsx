@@ -454,13 +454,13 @@ const BlogPostPage = () => {
           <meta property="og:url" content={shareUrl} />
           <meta property="og:title" content={post.metaTitle} />
           <meta property="og:description" content={post.metaDescription} />
-          <meta property="og:image" content={post.featuredImage || 'https://orbitlearn.app/assets/images/og-image-home.png'} />
+          <meta property="og:image" content={post.featuredImage ? `https://orbitlearn.app${post.featuredImage}` : 'https://orbitlearn.app/assets/images/og-image-home.png'} />
           <meta property="article:published_time" content={post.publishedAt} />
           <meta property="article:author" content={post.author} />
           <meta name="twitter:card" content="summary_large_image" />
           <meta name="twitter:title" content={post.metaTitle} />
           <meta name="twitter:description" content={post.metaDescription} />
-          <meta name="twitter:image" content={post.featuredImage || 'https://orbitlearn.app/assets/images/og-image-home.png'} />
+          <meta name="twitter:image" content={post.featuredImage ? `https://orbitlearn.app${post.featuredImage}` : 'https://orbitlearn.app/assets/images/og-image-home.png'} />
           <link rel="canonical" href={shareUrl} />
           <script type="application/ld+json">
             {JSON.stringify(post.schema)}

@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free AI Teaching Assistant for K-8 Teachers | Meet Ollie | Orbit Learn</title>
+    <meta name="description" content="Meet Ollie — the AI teaching assistant that remembers your classroom, learns your style, and generates personalized lessons, quizzes, worksheets, and more for K-8 teachers. Free to try.">
+    <meta name="keywords" content="AI teaching assistant, AI teacher assistant, AI for teachers, teaching assistant AI, AI classroom assistant, AI lesson planner, AI education tool, teacher AI assistant, AI teaching tool, personalized teaching assistant">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Free AI Teaching Assistant for K-8 Teachers | Meet Ollie">
+    <meta property="og:description" content="Meet Ollie — the AI teaching assistant that remembers your classroom, learns your style, and generates personalized lessons, quizzes, worksheets, and more. Free to try.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://orbitlearn.app/ai-teaching-assistant">
+    <meta property="og:image" content="https://orbitlearn.app/assets/images/og-image-teacher.png">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Free AI Teaching Assistant for K-8 Teachers | Meet Ollie">
+    <meta name="twitter:description" content="Meet Ollie — the AI teaching assistant that remembers your classroom, learns your style, and generates personalized lessons, quizzes, worksheets, and more.">
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://orbitlearn.app/ai-teaching-assistant">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/assets/images/optimized/logo-80.png">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Schema.org Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Ollie — Orbit Learn AI Teaching Assistant",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web",
+        "url": "https://orbitlearn.app/ai-teaching-assistant",
+        "description": "Ollie is an AI teaching assistant for K-8 teachers that remembers your classroom setup, learns your teaching style, and generates personalized lessons, quizzes, worksheets, flashcards, sub plans, IEP goals, weekly prep packages, report card comments, parent emails, and more.",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD",
+            "description": "Free to generate all content. $0.99-$1.99 per PDF download. Optional Pro subscription for advanced features."
+        },
+        "featureList": [
+            "Personalized lesson plan generation",
+            "Standards-aligned quiz generation",
+            "Flashcard creation",
+            "Worksheet generation",
+            "Substitute teacher plan generation",
+            "IEP goal writing assistance",
+            "Weekly prep package generation (Plan My Week)",
+            "Report card comment generation",
+            "Parent email drafting",
+            "AI-powered grading with rubrics",
+            "Style learning from teacher feedback",
+            "Curriculum-aware content (Common Core, British NC, IB PYP, CBSE, ICSE, Arabic)",
+            "K-8 all subjects coverage",
+            "Differentiated materials for multiple learning levels"
+        ]
+    }
+    </script>
+
+    <!-- FAQ Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "What is Ollie and how does it work as an AI teaching assistant?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Ollie is Orbit Learn's AI teaching assistant built specifically for K-8 teachers. Unlike generic AI chatbots, Ollie remembers your teacher identity, classroom setup, curriculum progress, and teaching style preferences. You chat with Ollie naturally — ask for a lesson plan, quiz, worksheet, or any other teaching material — and Ollie generates personalized content tailored to your specific classroom. Over time, Ollie learns from your feedback (approve, edit, or regenerate) to match your style more closely with each interaction."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "What types of content can the AI teaching assistant generate?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Ollie generates over 10 types of teaching materials: lesson plans, quizzes (multiple choice, short answer, true/false, fill-in-the-blank), flashcards, worksheets, warm-up activities, exit tickets, substitute teacher plans, IEP goals, weekly prep packages, report card comments, parent emails, and homework assignments. All content is standards-aligned and differentiated for different learning levels in your classroom."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "How does Ollie learn my teaching style?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Ollie uses a reinforcement learning system that analyzes your feedback across seven dimensions: lesson length, detail level, vocabulary level, scaffolding amount, formality, question count, and structure preference. Every time you approve, edit, or regenerate a piece of content, Ollie records the signal and updates your style profile. Over time, the content Ollie generates becomes increasingly aligned with your preferences — without you needing to configure anything manually."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "What curricula does the AI teaching assistant support?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Ollie supports six major curricula: American Common Core State Standards (CCSS and NGSS), British National Curriculum, International Baccalaureate Primary Years Programme (IB PYP), Indian CBSE (with NEP 2020 alignment), Indian ICSE, and Arabic curriculum. Each curriculum has deep integration affecting content generation, assessment styles, vocabulary, and parent communication templates."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "What is the Plan My Week feature?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Plan My Week is Ollie's weekly prep feature that generates a full week of differentiated teaching materials in one click. You tell Ollie your subjects and schedule, and it creates warm-ups, lesson plans, worksheets, and exit tickets for every day of the week — all aligned to your curriculum and differentiated for your student groups (above grade, on level, below grade, and ELL scaffolding). A typical weekly package includes 20-30 materials, ready to review and approve."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Is the AI teaching assistant really free?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Yes, generating content with Ollie is completely free. You can create unlimited lessons, quizzes, flashcards, worksheets, and other materials at no cost — no credit card required. If you want to download content as formatted PDFs, there is a small per-download fee ($0.99-$1.99 depending on content type). An optional Pro subscription unlocks advanced features like AI grading, audio updates, and detailed analytics."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "How is Ollie different from using ChatGPT or other AI chatbots for teaching?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Unlike generic AI chatbots, Ollie has persistent memory of your classroom. It knows your grade level, subjects, student groups, curriculum, pacing, and style preferences — so you never have to re-explain your context. Ollie generates standards-aligned, age-appropriate content formatted specifically for classroom use. It tracks your curriculum coverage and proactively suggests what to teach next. And it learns from every interaction, getting better at matching your teaching style over time."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Can Ollie help with differentiation for diverse learners?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Yes. Ollie generates differentiated versions of every material based on the student groups in your classroom. If you have above-grade, on-level, below-grade, and English Language Learner groups, Ollie automatically creates tailored versions of each lesson, worksheet, and quiz — adjusting vocabulary, complexity, scaffolding, and support for each group. This saves you from manually creating three or four separate versions of every resource."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Is my data and my students' information safe?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "We take privacy seriously and follow FERPA guidelines. Ollie does not require individual student data to generate content — it works with general classroom information like grade level, subject, and student group categories. All data is encrypted in transit and at rest, and we never sell or share your information. Orbit Learn is COPPA-compliant and designed with school data privacy regulations in mind."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "What grade levels and subjects does Ollie cover?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Ollie covers grades K through 8 across all core subjects including Mathematics, Science, English Language Arts, Social Studies, Geography, History, Health, Art, and Music. Content is automatically adjusted for age-appropriate vocabulary, complexity, and teaching approach based on the grade level you select. Ollie also adapts to your specific curriculum framework for accurate standards alignment."
+                }
+            }
+        ]
+    }
+    </script>
+
+    <style>
+        :root {
+            --chalk: #2D5A4A;
+            --chalk-dark: #1E4035;
+            --chalk-light: #3D7A6A;
+            --gold: #D4A853;
+            --gold-light: #E8C97A;
+            --gold-dark: #B8923F;
+            --cream: #FDF8F3;
+            --cream-dark: #F0EDE4;
+            --ink: #1E2A3A;
+            --ink-light: #3D4F66;
+            --white: #FFFFFF;
+            --success: #7BAE7F;
+            --coral: #E07B6B;
+            --plum: #7B5EA7;
+            --plum-light: #EDE9FE;
+
+            --font-display: 'Fraunces', Georgia, serif;
+            --font-body: 'Source Sans 3', -apple-system, sans-serif;
+
+            --shadow-soft: 0 4px 20px rgba(45, 90, 74, 0.08);
+            --shadow-medium: 0 8px 40px rgba(45, 90, 74, 0.12);
+            --shadow-strong: 0 12px 60px rgba(45, 90, 74, 0.16);
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-xl: 32px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            font-size: 17px;
+            line-height: 1.6;
+            color: var(--ink);
+            background: var(--cream);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px 32px;
+            font-family: var(--font-body);
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-primary {
+            background: var(--chalk);
+            color: var(--white);
+            box-shadow: 0 4px 16px rgba(45, 90, 74, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--chalk-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(45, 90, 74, 0.4);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: var(--ink);
+            border: 2px solid var(--gold-dark);
+            box-shadow: 0 4px 0 var(--gold-dark);
+            border-radius: 16px;
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 var(--gold-dark);
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--chalk);
+            border: 2px solid var(--chalk);
+        }
+
+        .btn-secondary:hover {
+            background: var(--chalk);
+            color: var(--white);
+        }
+
+        .btn-large {
+            padding: 20px 40px;
+            font-size: 18px;
+            border-radius: var(--radius-lg);
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(253, 248, 243, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(45, 90, 74, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 72px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--chalk);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .logo-text {
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .header-nav {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .header-nav a {
+            color: var(--ink);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .header-nav a:hover {
+            color: var(--chalk);
+        }
+
+        .header-cta {
+            padding: 12px 24px;
+            font-size: 15px;
+        }
+
+        /* Hero */
+        .hero {
+            padding: 140px 0 100px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(45, 90, 74, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(45, 90, 74, 0.08);
+            border-radius: 100px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--chalk);
+            margin-bottom: 24px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(36px, 5vw, 56px);
+            font-weight: 600;
+            line-height: 1.15;
+            color: var(--chalk-dark);
+            margin-bottom: 24px;
+            animation: fadeInUp 0.6s ease-out 0.1s both;
+        }
+
+        .hero h1 span {
+            color: var(--chalk);
+            font-style: italic;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            color: var(--ink-light);
+            max-width: 720px;
+            margin: 0 auto 40px;
+            animation: fadeInUp 0.6s ease-out 0.2s both;
+        }
+
+        .hero-cta-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: center;
+            margin-bottom: 32px;
+            animation: fadeInUp 0.6s ease-out 0.3s both;
+        }
+
+        .hero-note {
+            font-size: 14px;
+            color: var(--ink-light);
+            animation: fadeInUp 0.6s ease-out 0.4s both;
+        }
+
+        .hero-note strong {
+            color: var(--chalk);
+        }
+
+        /* Trust Badges */
+        .trust-section {
+            padding: 48px 0;
+            background: var(--white);
+            border-top: 1px solid rgba(45, 90, 74, 0.08);
+            border-bottom: 1px solid rgba(45, 90, 74, 0.08);
+        }
+
+        .trust-content {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 48px;
+        }
+
+        .trust-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .trust-number {
+            font-family: var(--font-display);
+            font-size: 36px;
+            font-weight: 600;
+            color: var(--chalk);
+            line-height: 1;
+        }
+
+        .trust-label {
+            font-size: 14px;
+            color: var(--ink-light);
+            margin-top: 4px;
+        }
+
+        .trust-divider {
+            width: 1px;
+            height: 48px;
+            background: rgba(45, 90, 74, 0.15);
+        }
+
+        /* Section Styles */
+        .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 80px;
+        }
+
+        .section-label {
+            display: inline-block;
+            padding: 6px 14px;
+            background: rgba(45, 90, 74, 0.08);
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--chalk);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        .section-header h2 {
+            font-family: var(--font-display);
+            font-size: clamp(32px, 4vw, 44px);
+            font-weight: 600;
+            color: var(--chalk-dark);
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .section-header p {
+            font-size: 18px;
+            color: var(--ink-light);
+        }
+
+        /* Demo / Chat Mockup Section */
+        .demo-section {
+            padding: 100px 0;
+            background: var(--cream);
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .demo-mockup {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-strong);
+            overflow: hidden;
+            border: 1px solid rgba(45, 90, 74, 0.1);
+        }
+
+        .mockup-header {
+            background: var(--chalk);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .mockup-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .mockup-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .mockup-title {
+            color: var(--white);
+            font-size: 14px;
+            font-weight: 500;
+            flex: 1;
+            text-align: center;
+            margin-right: 40px;
+        }
+
+        .mockup-content {
+            padding: 24px;
+        }
+
+        .chat-messages {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .chat-msg {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .chat-msg.teacher {
+            flex-direction: row-reverse;
+        }
+
+        .chat-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .chat-avatar.ollie {
+            background: var(--chalk);
+            color: var(--white);
+        }
+
+        .chat-avatar.user {
+            background: var(--gold);
+            color: var(--ink);
+        }
+
+        .chat-bubble {
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 13px;
+            line-height: 1.5;
+            max-width: 80%;
+        }
+
+        .chat-bubble.ollie {
+            background: linear-gradient(135deg, rgba(45, 90, 74, 0.06) 0%, var(--cream) 100%);
+            border: 1px solid rgba(45, 90, 74, 0.1);
+            color: var(--ink);
+        }
+
+        .chat-bubble.user {
+            background: var(--chalk);
+            color: var(--white);
+        }
+
+        .chat-bubble strong {
+            color: var(--chalk-dark);
+        }
+
+        .chat-bubble.ollie strong {
+            color: var(--chalk);
+        }
+
+        .chat-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            padding: 6px 12px;
+            background: var(--white);
+            border: 1px solid rgba(45, 90, 74, 0.15);
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--chalk);
+        }
+
+        .chat-input-mock {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: var(--cream);
+            border: 1px solid var(--cream-dark);
+            border-radius: var(--radius-md);
+        }
+
+        .chat-input-text {
+            font-size: 13px;
+            color: var(--ink-light);
+            flex: 1;
+        }
+
+        .chat-send-btn {
+            width: 32px;
+            height: 32px;
+            background: var(--chalk);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .chat-send-btn svg {
+            width: 14px;
+            height: 14px;
+            color: var(--white);
+        }
+
+        .demo-info h2 {
+            font-family: var(--font-display);
+            font-size: clamp(28px, 3vw, 40px);
+            font-weight: 600;
+            color: var(--chalk-dark);
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .demo-info > p {
+            font-size: 18px;
+            color: var(--ink-light);
+            margin-bottom: 32px;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-bottom: 32px;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 16px;
+            font-size: 16px;
+        }
+
+        .feature-list-icon {
+            width: 24px;
+            height: 24px;
+            background: rgba(45, 90, 74, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .feature-list-icon svg {
+            width: 14px;
+            height: 14px;
+            color: var(--chalk);
+        }
+
+        /* Toolkit Section */
+        .toolkit-section {
+            padding: 120px 0;
+            background: var(--white);
+        }
+
+        .toolkit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+        }
+
+        .toolkit-card {
+            background: var(--cream);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            text-align: center;
+            border: 1px solid rgba(45, 90, 74, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .toolkit-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-medium);
+            border-color: var(--chalk);
+        }
+
+        .toolkit-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(45, 90, 74, 0.08);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+        }
+
+        .toolkit-icon svg {
+            width: 28px;
+            height: 28px;
+            color: var(--chalk);
+        }
+
+        .toolkit-card h3 {
+            font-family: var(--font-display);
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--chalk-dark);
+            margin-bottom: 8px;
+        }
+
+        .toolkit-card p {
+            font-size: 14px;
+            color: var(--ink-light);
+            line-height: 1.5;
+        }
+
+        .toolkit-card.pro-badge::after {
+            content: 'PRO';
+            display: inline-block;
+            margin-top: 10px;
+            padding: 3px 10px;
+            background: var(--plum);
+            color: var(--white);
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* How Ollie Learns Section */
+        .learns-section {
+            padding: 120px 0;
+            background: var(--cream);
+        }
+
+        .learns-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            position: relative;
+        }
+
+        .learns-grid::before {
+            content: '';
+            position: absolute;
+            top: 48px;
+            left: 16%;
+            right: 16%;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(45, 90, 74, 0.15), var(--chalk), rgba(45, 90, 74, 0.15));
+            z-index: 0;
+        }
+
+        .learn-card {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .learn-icon {
+            width: 96px;
+            height: 96px;
+            background: var(--white);
+            border: 3px solid var(--chalk);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+        }
+
+        .learn-icon svg {
+            width: 40px;
+            height: 40px;
+            color: var(--chalk);
+        }
+
+        .learn-card h3 {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--chalk-dark);
+            margin-bottom: 12px;
+        }
+
+        .learn-card p {
+            font-size: 14px;
+            color: var(--ink-light);
+            max-width: 280px;
+            margin: 0 auto;
+        }
+
+        /* Weekly Prep Section */
+        .weekly-section {
+            padding: 100px 0;
+            background: var(--white);
+        }
+
+        .weekly-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .weekly-info h2 {
+            font-family: var(--font-display);
+            font-size: clamp(28px, 3vw, 40px);
+            font-weight: 600;
+            color: var(--chalk-dark);
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .weekly-info > p {
+            font-size: 18px;
+            color: var(--ink-light);
+            margin-bottom: 32px;
+        }
+
+        .weekly-mockup {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-strong);
+            overflow: hidden;
+            border: 1px solid rgba(45, 90, 74, 0.1);
+        }
+
+        .weekly-mockup-header {
+            background: var(--chalk);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .weekly-mockup-title {
+            color: var(--white);
+            font-size: 14px;
+            font-weight: 500;
+            flex: 1;
+            text-align: center;
+        }
+
+        .weekly-mockup-content {
+            padding: 24px;
+        }
+
+        .weekly-day-tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 16px;
+        }
+
+        .weekly-day-tab {
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink-light);
+            background: var(--cream);
+        }
+
+        .weekly-day-tab.active {
+            background: var(--chalk);
+            color: var(--white);
+        }
+
+        .weekly-material-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--cream-dark);
+            margin-bottom: 8px;
+        }
+
+        .weekly-material-type {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .weekly-material-type.warmup { background: #FEF3C7; color: #92400E; }
+        .weekly-material-type.lesson { background: rgba(45, 90, 74, 0.1); color: var(--chalk-dark); }
+        .weekly-material-type.worksheet { background: var(--plum-light); color: var(--plum); }
+        .weekly-material-type.exit { background: #FEE2E2; color: #991B1B; }
+
+        .weekly-material-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .weekly-material-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .weekly-material-meta {
+            font-size: 11px;
+            color: var(--ink-light);
+        }
+
+        .weekly-material-status {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .weekly-material-status.ready {
+            background: rgba(123, 174, 127, 0.15);
+            color: var(--success);
+        }
+
+        .weekly-material-status svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        /* Curriculum Section */
+        .curriculum-section {
+            padding: 100px 0;
+            background: var(--chalk-dark);
+            color: var(--white);
+        }
+
+        .curriculum-section .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 60px;
+        }
+
+        .curriculum-section .section-header h2 {
+            color: var(--white);
+        }
+
+        .curriculum-section .section-header p {
+            font-size: 18px;
+            opacity: 0.9;
+            color: var(--white);
+        }
+
+        .curriculum-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+        }
+
+        .curriculum-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .curriculum-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .curriculum-card .curriculum-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .curriculum-card h3 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .curriculum-card p {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        /* Stats Section */
+        .stats-section {
+            padding: 80px 0;
+            background: var(--white);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 32px;
+            text-align: center;
+        }
+
+        .stat-item {
+            padding: 32px 16px;
+        }
+
+        .stat-number {
+            font-family: var(--font-display);
+            font-size: 48px;
+            font-weight: 600;
+            color: var(--chalk);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 16px;
+            color: var(--ink-light);
+            line-height: 1.4;
+        }
+
+        /* Benefits Grid */
+        .benefits-section {
+            padding: 120px 0;
+            background: var(--cream);
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 32px;
+        }
+
+        .benefit-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 36px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(45, 90, 74, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .benefit-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .benefit-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(45, 90, 74, 0.08);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .benefit-icon svg {
+            width: 28px;
+            height: 28px;
+            color: var(--chalk);
+        }
+
+        .benefit-card h3 {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--chalk-dark);
+            margin-bottom: 12px;
+        }
+
+        .benefit-card p {
+            font-size: 16px;
+            color: var(--ink-light);
+            line-height: 1.6;
+        }
+
+        /* Pricing Callout */
+        .pricing-section {
+            padding: 100px 0;
+            background: var(--white);
+        }
+
+        .pricing-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        .pricing-card {
+            text-align: center;
+            padding: 40px 28px;
+            background: var(--cream);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(45, 90, 74, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .pricing-card.featured {
+            border: 2px solid var(--chalk);
+            position: relative;
+        }
+
+        .pricing-card.featured::before {
+            content: 'Most Popular';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 4px 16px;
+            background: var(--chalk);
+            color: var(--white);
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .pricing-card h3 {
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--chalk-dark);
+            margin-bottom: 8px;
+        }
+
+        .pricing-amount {
+            font-family: var(--font-display);
+            font-size: 36px;
+            font-weight: 600;
+            color: var(--chalk);
+            margin-bottom: 4px;
+        }
+
+        .pricing-note {
+            font-size: 14px;
+            color: var(--ink-light);
+            margin-bottom: 24px;
+        }
+
+        .pricing-features {
+            list-style: none;
+            text-align: left;
+            margin-bottom: 28px;
+        }
+
+        .pricing-features li {
+            padding: 8px 0;
+            font-size: 14px;
+            color: var(--ink);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .pricing-features li svg {
+            width: 16px;
+            height: 16px;
+            color: var(--success);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .pricing-card .btn {
+            width: 100%;
+        }
+
+        /* FAQ */
+        .faq-section {
+            padding: 120px 0;
+            background: var(--cream);
+        }
+
+        .faq-grid {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid var(--cream-dark);
+        }
+
+        .faq-question {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0;
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-align: left;
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--chalk-dark);
+            transition: color 0.3s ease;
+        }
+
+        .faq-question:hover {
+            color: var(--chalk);
+        }
+
+        .faq-icon {
+            width: 32px;
+            height: 32px;
+            background: rgba(45, 90, 74, 0.08);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+            color: var(--chalk);
+        }
+
+        .faq-item.active .faq-icon {
+            background: var(--chalk);
+            color: var(--white);
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 400px;
+            padding-bottom: 24px;
+        }
+
+        .faq-answer p {
+            font-size: 16px;
+            color: var(--ink-light);
+            line-height: 1.7;
+        }
+
+        /* Final CTA */
+        .final-cta {
+            padding: 120px 0;
+            background: linear-gradient(135deg, var(--chalk) 0%, var(--chalk-dark) 100%);
+            color: var(--white);
+            text-align: center;
+        }
+
+        .final-cta-content {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .final-cta h2 {
+            font-family: var(--font-display);
+            font-size: clamp(32px, 4vw, 48px);
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.2;
+            color: var(--white);
+        }
+
+        .final-cta p {
+            font-size: 20px;
+            opacity: 0.9;
+            margin-bottom: 40px;
+        }
+
+        .final-cta .btn-gold {
+            font-size: 18px;
+            padding: 20px 40px;
+        }
+
+        .final-cta-note {
+            margin-top: 20px;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 48px 0;
+            background: var(--ink);
+            color: var(--white);
+        }
+
+        .footer-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--white);
+            text-decoration: none;
+        }
+
+        .footer-logo-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .footer-logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .footer-logo-text {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--white);
+        }
+
+        .footer-copy {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .demo-grid,
+            .weekly-grid {
+                grid-template-columns: 1fr;
+                gap: 48px;
+            }
+            .header-nav {
+                display: none;
+            }
+            .pricing-cards {
+                grid-template-columns: 1fr;
+                max-width: 400px;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-inner {
+                height: 64px;
+            }
+            .hero {
+                padding: 100px 0 60px;
+            }
+            .trust-content {
+                gap: 32px;
+            }
+            .trust-divider {
+                display: none;
+            }
+            .learns-grid {
+                grid-template-columns: 1fr;
+            }
+            .learns-grid::before {
+                display: none;
+            }
+            .curriculum-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            .footer-links {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-cta-group {
+                flex-direction: column;
+            }
+            .btn-large {
+                width: 100%;
+            }
+            .benefits-grid {
+                grid-template-columns: 1fr;
+            }
+            .toolkit-grid {
+                grid-template-columns: 1fr;
+            }
+            .curriculum-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .weekly-day-tabs {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+    <!-- Early analytics stub -->
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        window.gtag = gtag;
+    </script>
+    <!-- Deferred Analytics Loader -->
+    <script>
+        (function() {
+            var analyticsLoaded = false;
+            function loadAnalytics() {
+                if (analyticsLoaded) return;
+                analyticsLoaded = true;
+                document.removeEventListener('scroll', loadAnalytics);
+                document.removeEventListener('click', loadAnalytics);
+                document.removeEventListener('keydown', loadAnalytics);
+                document.removeEventListener('touchstart', loadAnalytics);
+                (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+                new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+                j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+                'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+                })(window,document,'script','dataLayer','GTM-MGNV8T6X');
+                var gtagScript = document.createElement('script');
+                gtagScript.async = true;
+                gtagScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-CK4F5PJYR1';
+                document.head.appendChild(gtagScript);
+                gtag('js', new Date());
+                gtag('config', 'G-CK4F5PJYR1');
+                !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+                n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+                n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+                t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+                document,'script','https://connect.facebook.net/en_US/fbevents.js');
+                fbq('init', '1827951164520580');
+                fbq('track', 'PageView');
+                !function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=
+                ["page","track","identify","instances","debug","on","off","once","ready","alias",
+                "group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],
+                ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(
+                Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)
+                ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],
+                n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},
+                ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js",
+                o=n&&n.partner;ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},
+                ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};
+                n=document.createElement("script");n.type="text/javascript",n.async=!0,
+                n.src=r+"?sdkid="+e+"&lib="+t;e=document.getElementsByTagName("script")[0];
+                e.parentNode.insertBefore(n,e)};ttq.load('D5O6FOBC77U3FFO974PG');
+                ttq.page();}(window,document,'ttq');
+                var loScript=document.createElement('script');loScript.async=true;loScript.defer=true;
+                loScript.src='https://tools.luckyorange.com/core/lo.js?site-id=e9241677';
+                document.head.appendChild(loScript);
+            }
+            document.addEventListener('scroll', loadAnalytics, {once:true, passive:true});
+            document.addEventListener('click', loadAnalytics, {once:true});
+            document.addEventListener('keydown', loadAnalytics, {once:true});
+            document.addEventListener('touchstart', loadAnalytics, {once:true, passive:true});
+            if ('requestIdleCallback' in window) {
+                requestIdleCallback(function(){setTimeout(loadAnalytics,2000);},{timeout:4000});
+            } else { setTimeout(loadAnalytics, 3000); }
+        })();
+    </script>
+    <!-- Breadcrumb Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://orbitlearn.app/"
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "AI Teaching Assistant",
+                "item": "https://orbitlearn.app/ai-teaching-assistant"
+            }
+        ]
+    }
+    </script>
+</head>
+<body>
+    <!-- GTM noscript --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MGNV8T6X" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- Meta Pixel noscript --><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1827951164520580&ev=PageView&noscript=1" /></noscript>
+    <!-- TikTok noscript --><noscript><img height="1" width="1" style="display:none" src="https://analytics.tiktok.com/i18n/pixel/track/?sdkid=D5O6FOBC77U3FFO974PG&event=PageView" /></noscript>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-inner">
+                <a href="/" class="logo">
+                    <div class="logo-icon">
+                        <img src="/assets/images/optimized/logo-160.png" alt="Orbit Learn" width="40" height="40">
+                    </div>
+                    <span class="logo-text">Orbit Learn</span>
+                </a>
+                <nav class="header-nav">
+                    <a href="/teacher">All Teacher Tools</a>
+                    <a href="/ai-lesson-plan-generator">Lesson Plans</a>
+                    <a href="/ai-quiz-generator">Quizzes</a>
+                    <a href="/pricing">Pricing</a>
+                </nav>
+                <a href="https://orbitlearn.app/en/teacher/signup" class="btn btn-primary header-cta">
+                    Try Free
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                    </svg>
+                    AI Teaching Assistant for K-8 Teachers
+                </div>
+                <h1>Meet <span>Ollie</span> — Your AI Teaching Assistant That Actually Knows Your Classroom</h1>
+                <p class="hero-subtitle">
+                    Imagine having a teaching partner who remembers every student group, knows exactly where you are in your curriculum, and generates materials that match your style — without you explaining anything twice. That is Ollie.
+                </p>
+                <div class="hero-cta-group">
+                    <a href="https://orbitlearn.app/en/teacher/signup" class="btn btn-gold btn-large">
+                        Meet Ollie — It's Free
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                    <a href="#what-ollie-can-do" class="btn btn-secondary btn-large">
+                        See What Ollie Does
+                    </a>
+                </div>
+                <p class="hero-note">
+                    <strong>Free to generate all content</strong> — No credit card required. Pay only when you download.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Badges -->
+    <section class="trust-section">
+        <div class="container">
+            <div class="trust-content">
+                <div class="trust-item">
+                    <div class="trust-number">K-8</div>
+                    <div class="trust-label">All Grade Levels</div>
+                </div>
+                <div class="trust-divider"></div>
+                <div class="trust-item">
+                    <div class="trust-number">10+</div>
+                    <div class="trust-label">Content Types</div>
+                </div>
+                <div class="trust-divider"></div>
+                <div class="trust-item">
+                    <div class="trust-number">6</div>
+                    <div class="trust-label">Curricula Supported</div>
+                </div>
+                <div class="trust-divider"></div>
+                <div class="trust-item">
+                    <div class="trust-number">&lt;60s</div>
+                    <div class="trust-label">Per Material</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chat Demo Section -->
+    <section class="demo-section" id="chat-demo">
+        <div class="container">
+            <div class="demo-grid">
+                <div class="demo-mockup">
+                    <div class="mockup-header">
+                        <div class="mockup-dots">
+                            <div class="mockup-dot"></div>
+                            <div class="mockup-dot"></div>
+                            <div class="mockup-dot"></div>
+                        </div>
+                        <div class="mockup-title">Chat with Ollie</div>
+                    </div>
+                    <div class="mockup-content">
+                        <div class="chat-messages">
+                            <div class="chat-msg teacher">
+                                <div class="chat-avatar user">You</div>
+                                <div class="chat-bubble user">I need a fractions lesson for tomorrow. My below-grade group is still struggling with equivalent fractions.</div>
+                            </div>
+                            <div class="chat-msg">
+                                <div class="chat-avatar ollie">O</div>
+                                <div class="chat-bubble ollie">
+                                    I remember your 4th grade math class has three groups. I will create a lesson on equivalent fractions with <strong>visual models for your below-grade group</strong>, standard practice for on-level, and extension problems for your advanced learners. Based on your style, I will keep it at 45 minutes with a warm-up.
+                                    <div class="chat-action">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                        Generating lesson plan...
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chat-msg teacher">
+                                <div class="chat-avatar user">You</div>
+                                <div class="chat-bubble user">Perfect. Also add a quick exit ticket.</div>
+                            </div>
+                            <div class="chat-msg">
+                                <div class="chat-avatar ollie">O</div>
+                                <div class="chat-bubble ollie">
+                                    Done. I have added a <strong>3-question exit ticket</strong> aligned to CCSS 4.NF.A.1. You can review both materials below, or I can start on your quiz for Friday.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chat-input-mock">
+                            <span class="chat-input-text">Ask Ollie anything about your classroom...</span>
+                            <div class="chat-send-btn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="22" y1="2" x2="11" y2="13"/>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="demo-info">
+                    <h2>Not a Chatbot. A Teaching Partner.</h2>
+                    <p>Most AI tools make you start from scratch every time. Ollie remembers your classroom context — your grade level, subjects, student groups, curriculum, pacing, and the style of materials you prefer. Just say what you need.</p>
+                    <ul class="feature-list">
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span><strong>Persistent memory</strong> — Ollie knows your classroom setup, student groups, and where you are in your curriculum</span>
+                        </li>
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span><strong>Natural conversation</strong> — Ask for a lesson, quiz, or worksheet in plain language</span>
+                        </li>
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span><strong>Automatic differentiation</strong> — Materials are tailored for each student group in your classroom</span>
+                        </li>
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span><strong>Standards-aligned</strong> — Every material maps to your curriculum's standards</span>
+                        </li>
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span><strong>Gets better over time</strong> — Approve, edit, or regenerate to train Ollie's style</span>
+                        </li>
+                    </ul>
+                    <a href="https://orbitlearn.app/en/teacher/signup" class="btn btn-primary">
+                        Start Chatting with Ollie Free
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- What Ollie Can Do (Toolkit) -->
+    <section class="toolkit-section" id="what-ollie-can-do">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Your Complete Toolkit</span>
+                <h2>Everything You Need, One Conversation Away</h2>
+                <p>Ollie generates over 10 types of teaching materials — all personalized to your classroom, curriculum, and style. Ask for anything in chat, or use the standalone tools directly.</p>
+            </div>
+            <div class="toolkit-grid">
+                <a href="/ai-lesson-plan-generator" class="toolkit-card" style="text-decoration:none; color:inherit;">
+                    <div class="toolkit-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                        </svg>
+                    </div>
+                    <h3>Lesson Plans</h3>
+                    <p>Full lesson plans with objectives, activities, and differentiation</p>
+                </a>
+                <a href="/ai-quiz-generator" class="toolkit-card" style="text-decoration:none; color:inherit;">
+                    <div class="toolkit-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 11l3 3L22 4"/>
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                        </svg>
+                    </div>
+                    <h3>Quizzes</h3>
+                    <p>Multiple choice, short answer, true/false with answer keys</p>
+                </a>
+                <a href="/ai-flashcard-maker" class="toolkit-card" style="text-decoration:none; color:inherit;">
+                    <div class="toolkit-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                            <line x1="8" y1="21" x2="16" y2="21"/>
+                            <line x1="12" y1="17" x2="12" y2="21"/>
+                        </svg>
+                    </div>
+                    <h3>Flashcards</h3>
+                    <p>Study cards with terms, definitions, and visual cues</p>
+                </a>
+                <a href="/worksheet-generator" class="toolkit-card" style="text-decoration:none; color:inherit;">
+                    <div class="toolkit-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="12" y1="18" x2="12" y2="12"/>
+                            <line x1="9" y1="15" x2="15" y2="15"/>
+                        </svg>
+                    </div>
+                    <h3>Worksheets</h3>
+                    <p>Practice problems with answer keys for any topic</p>
+                </a>
+                <a href="/substitute-teacher-plans" class="toolkit-card" style="text-decoration:none; color:inherit;">
+                    <div class="toolkit-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+                        </svg>
+                    </div>
+                    <h3>Sub Plans</h3>
+                    <p>Complete substitute teacher plans ready in minutes</p>
+                </a>
+                <a href="/iep-goal-generator" class="toolkit-card" style="text-decoration:none; color:inherit;">
+                    <div class="toolkit-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 20h9"/>
+                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                        </svg>
+                    </div>
+                    <h3>IEP Goals</h3>
+                    <p>SMART IEP goals with benchmarks and progress monitoring</p>
+                </a>
+                <a href="/plan-my-week" class="toolkit-card" style="text-decoration:none; color:inherit;">
+                    <div class="toolkit-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                    </div>
+                    <h3>Weekly Prep</h3>
+                    <p>A full week of differentiated materials in one click</p>
+                </a>
+                <a href="/report-card-comments" class="toolkit-card" style="text-decoration:none; color:inherit;">
+                    <div class="toolkit-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                    </div>
+                    <h3>Report Comments</h3>
+                    <p>Personalized report card comments in your voice</p>
+                </a>
+                <div class="toolkit-card">
+                    <div class="toolkit-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                            <polyline points="22,6 12,13 2,6"/>
+                        </svg>
+                    </div>
+                    <h3>Parent Emails</h3>
+                    <p>Newsletters, announcements, and updates drafted for you</p>
+                </div>
+                <a href="/ai-grading-tool" class="toolkit-card pro-badge" style="text-decoration:none; color:inherit;">
+                    <div class="toolkit-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                        </svg>
+                    </div>
+                    <h3>AI Grading</h3>
+                    <p>Grade student work with rubric-based AI feedback</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- How Ollie Learns -->
+    <section class="learns-section" id="how-ollie-learns">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Smarter Over Time</span>
+                <h2>How Ollie Learns Your Teaching Style</h2>
+                <p>Every interaction teaches Ollie something new about how you like your materials. No configuration needed — just use Ollie naturally.</p>
+            </div>
+            <div class="learns-grid">
+                <div class="learn-card">
+                    <div class="learn-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </div>
+                    <h3>Knows Your Classroom</h3>
+                    <p>Ollie remembers your grade level, subjects, student groups, schedules, and classroom setup. You set it up once during onboarding and never repeat yourself.</p>
+                </div>
+                <div class="learn-card">
+                    <div class="learn-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                        </svg>
+                    </div>
+                    <h3>Tracks Your Curriculum</h3>
+                    <p>Ollie knows which standards you have taught, which ones you have assessed, and where the gaps are. It proactively suggests what to cover next based on your pacing.</p>
+                </div>
+                <div class="learn-card">
+                    <div class="learn-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                        </svg>
+                    </div>
+                    <h3>Adapts to Your Style</h3>
+                    <p>Approve, edit, or regenerate any material — and Ollie learns from each signal. It adjusts lesson length, vocabulary, scaffolding, formality, and structure to match your preferences.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Plan My Week Section -->
+    <section class="weekly-section" id="plan-my-week">
+        <div class="container">
+            <div class="weekly-grid">
+                <div class="weekly-info">
+                    <span class="section-label">Plan My Week</span>
+                    <h2>A Full Week of Materials in One Click</h2>
+                    <p>Tell Ollie your subjects and schedule, and it generates a complete week of differentiated teaching materials — warm-ups, lessons, worksheets, and exit tickets for every day. Review, approve, and you are set for the week.</p>
+                    <ul class="feature-list">
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span><strong>20-30 materials per week</strong> — Warm-ups, lessons, worksheets, and exit tickets daily</span>
+                        </li>
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span><strong>Differentiated for every group</strong> — Above grade, on level, below grade, and ELL scaffolding</span>
+                        </li>
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span><strong>Curriculum-aligned</strong> — Picks up where you left off in your standards progression</span>
+                        </li>
+                        <li>
+                            <span class="feature-list-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <span><strong>Review and approve individually</strong> — Edit any material before it goes to your classroom</span>
+                        </li>
+                    </ul>
+                    <a href="https://orbitlearn.app/en/teacher/signup" class="btn btn-primary">
+                        Try Plan My Week Free
+                    </a>
+                </div>
+                <div class="weekly-mockup">
+                    <div class="weekly-mockup-header">
+                        <div class="mockup-dots">
+                            <div class="mockup-dot"></div>
+                            <div class="mockup-dot"></div>
+                            <div class="mockup-dot"></div>
+                        </div>
+                        <div class="weekly-mockup-title">Weekly Prep — April 7-11</div>
+                    </div>
+                    <div class="weekly-mockup-content">
+                        <div class="weekly-day-tabs">
+                            <div class="weekly-day-tab active">Mon</div>
+                            <div class="weekly-day-tab">Tue</div>
+                            <div class="weekly-day-tab">Wed</div>
+                            <div class="weekly-day-tab">Thu</div>
+                            <div class="weekly-day-tab">Fri</div>
+                        </div>
+                        <div class="weekly-material-item">
+                            <span class="weekly-material-type warmup">Warm-Up</span>
+                            <div class="weekly-material-info">
+                                <div class="weekly-material-name">Fraction Review — Equivalent Fractions</div>
+                                <div class="weekly-material-meta">Math / 4th Grade / CCSS 4.NF.A.1</div>
+                            </div>
+                            <div class="weekly-material-status ready">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                            </div>
+                        </div>
+                        <div class="weekly-material-item">
+                            <span class="weekly-material-type lesson">Lesson</span>
+                            <div class="weekly-material-info">
+                                <div class="weekly-material-name">Adding Fractions with Like Denominators</div>
+                                <div class="weekly-material-meta">Math / 4th Grade / CCSS 4.NF.B.3</div>
+                            </div>
+                            <div class="weekly-material-status ready">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                            </div>
+                        </div>
+                        <div class="weekly-material-item">
+                            <span class="weekly-material-type worksheet">Worksheet</span>
+                            <div class="weekly-material-info">
+                                <div class="weekly-material-name">Adding Fractions Practice — 3 Levels</div>
+                                <div class="weekly-material-meta">Math / 4th Grade / Differentiated</div>
+                            </div>
+                            <div class="weekly-material-status ready">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                            </div>
+                        </div>
+                        <div class="weekly-material-item">
+                            <span class="weekly-material-type exit">Exit Ticket</span>
+                            <div class="weekly-material-info">
+                                <div class="weekly-material-name">Can You Add Fractions? — 3 Questions</div>
+                                <div class="weekly-material-meta">Math / 4th Grade / Quick Check</div>
+                            </div>
+                            <div class="weekly-material-status ready">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats / Social Proof -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">10+</div>
+                    <div class="stat-label">Content types Ollie can generate</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">6</div>
+                    <div class="stat-label">International curricula supported</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">5-10h</div>
+                    <div class="stat-label">Saved per teacher per week</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">$0</div>
+                    <div class="stat-label">To generate any content</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefits Section -->
+    <section class="benefits-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Why Teachers Choose Ollie</span>
+                <h2>What Makes Ollie Different from Generic AI</h2>
+                <p>Ollie is not another chatbot you have to re-train every conversation. It is a persistent teaching partner built specifically for how K-8 teachers work.</p>
+            </div>
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                        </svg>
+                    </div>
+                    <h3>Remembers Everything</h3>
+                    <p>Set up your classroom once — grade level, subjects, student groups, curriculum, schedules — and Ollie remembers it all. You never have to re-explain your context or paste in the same instructions again. Every material is generated with your full classroom picture in mind.</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                    </div>
+                    <h3>Hours Back Every Week</h3>
+                    <p>Teachers spend 5-10 hours per week creating materials, writing comments, and planning. Ollie generates all of it in minutes — lesson plans, quizzes, worksheets, report card comments, parent emails — so you can spend that time on what matters: your students.</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </div>
+                    <h3>Differentiation Without Extra Work</h3>
+                    <p>If your classroom has student groups at different levels, Ollie automatically creates differentiated versions of every material — above grade, on level, below grade, and ELL scaffolding. What used to take three separate planning sessions now happens automatically.</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                        </svg>
+                    </div>
+                    <h3>Learns Your Preferences</h3>
+                    <p>Ollie's style profile tracks seven dimensions of your teaching preferences — from lesson length and vocabulary level to scaffolding and formality. The more you use Ollie, the more its output sounds like something you would have written yourself.</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                    </div>
+                    <h3>Curriculum Intelligence</h3>
+                    <p>Ollie tracks which standards you have taught and assessed across the school year. It identifies coverage gaps, suggests what to teach next, and ensures your weekly plans build logically on what students have already learned. No more end-of-year scrambles.</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <h3>Privacy-First Design</h3>
+                    <p>Ollie does not require individual student data — just general classroom information like grade level, subject, and group categories. All data is encrypted, we follow FERPA guidelines, and Orbit Learn is COPPA-compliant. Your content and account information are never sold or shared.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Curriculum Support -->
+    <section class="curriculum-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Deep Curriculum Integration for 6 Frameworks</h2>
+                <p>Ollie does not just slap a standard code on your materials. Each curriculum has its own content generation approach, assessment style, vocabulary, and parent communication templates — so everything feels native to your framework.</p>
+            </div>
+            <div class="curriculum-grid">
+                <div class="curriculum-card">
+                    <div class="curriculum-icon" aria-hidden="true">US</div>
+                    <h3>Common Core</h3>
+                    <p>CCSS, NGSS, C3 standards for Math, ELA, Science, Social Studies</p>
+                </div>
+                <div class="curriculum-card">
+                    <div class="curriculum-icon" aria-hidden="true">UK</div>
+                    <h3>British NC</h3>
+                    <p>National Curriculum for England with Key Stage alignment</p>
+                </div>
+                <div class="curriculum-card">
+                    <div class="curriculum-icon" aria-hidden="true">IB</div>
+                    <h3>IB PYP</h3>
+                    <p>International Baccalaureate Primary Years Programme</p>
+                </div>
+                <div class="curriculum-card">
+                    <div class="curriculum-icon" aria-hidden="true">IN</div>
+                    <h3>CBSE</h3>
+                    <p>Central Board with NEP 2020 alignment for India</p>
+                </div>
+                <div class="curriculum-card">
+                    <div class="curriculum-icon" aria-hidden="true">IN</div>
+                    <h3>ICSE</h3>
+                    <p>Indian Certificate of Secondary Education standards</p>
+                </div>
+                <div class="curriculum-card">
+                    <div class="curriculum-icon" aria-hidden="true">AR</div>
+                    <h3>Arabic</h3>
+                    <p>Arabic curriculum framework for Gulf region schools</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="pricing-section" id="pricing">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">Simple Pricing</span>
+                <h2>Free to Generate. Pay Only When You Download.</h2>
+                <p>Create unlimited teaching materials at no cost. No credit card required. Download formatted PDFs when you need them, or unlock advanced features with Pro.</p>
+            </div>
+            <div class="pricing-cards">
+                <div class="pricing-card">
+                    <h3>Free</h3>
+                    <div class="pricing-amount">$0</div>
+                    <div class="pricing-note">forever</div>
+                    <ul class="pricing-features">
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                            Unlimited content generation
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                            All 10+ content types
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                            Ollie chat with memory
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                            Standards alignment
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                            Style learning
+                        </li>
+                    </ul>
+                    <a href="https://orbitlearn.app/en/teacher/signup" class="btn btn-primary">
+                        Get Started Free
+                    </a>
+                </div>
+                <div class="pricing-card featured">
+                    <h3>Per Download</h3>
+                    <div class="pricing-amount">$0.99+</div>
+                    <div class="pricing-note">per PDF export</div>
+                    <ul class="pricing-features">
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                            Everything in Free
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                            Quizzes & Flashcards: $0.99
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                            Lesson & Sub Plans: $1.49
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                            IEP Goals & PPTX: $1.99
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                            No subscription required
+                        </li>
+                    </ul>
+                    <a href="https://orbitlearn.app/en/teacher/signup" class="btn btn-gold">
+                        Start Creating Free
+                    </a>
+                </div>
+                <div class="pricing-card">
+                    <h3>Pro</h3>
+                    <div class="pricing-amount">Pro</div>
+                    <div class="pricing-note">subscription</div>
+                    <ul class="pricing-features">
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                            Everything in Per Download
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                            AI Grading with rubrics
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                            Audio updates for parents
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                            Advanced analytics
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                            Year-end handover PDF
+                        </li>
+                    </ul>
+                    <a href="/pricing" class="btn btn-secondary">
+                        See Pro Pricing
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section" id="faq">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-label">FAQs</span>
+                <h2>Common Questions About Ollie, the AI Teaching Assistant</h2>
+            </div>
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <button class="faq-question">
+                        What is Ollie and how does it work?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Ollie is Orbit Learn's AI teaching assistant built specifically for K-8 teachers. Unlike generic AI chatbots, Ollie remembers your teacher identity, classroom setup, curriculum progress, and teaching style preferences. You chat with Ollie naturally — ask for a lesson plan, quiz, worksheet, or any other teaching material — and Ollie generates personalized content tailored to your specific classroom. Over time, Ollie learns from your feedback to match your style more closely with each interaction.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        What types of content can Ollie generate?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Ollie generates over 10 types of teaching materials: lesson plans, quizzes (multiple choice, short answer, true/false, fill-in-the-blank), flashcards, worksheets, warm-up activities, exit tickets, substitute teacher plans, IEP goals, weekly prep packages, report card comments, parent emails, and homework assignments. All content is standards-aligned and differentiated for different learning levels in your classroom.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        How does Ollie learn my teaching style?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Ollie uses a reinforcement learning system that analyzes your feedback across seven dimensions: lesson length, detail level, vocabulary level, scaffolding amount, formality, question count, and structure preference. Every time you approve, edit, or regenerate a piece of content, Ollie records the signal and updates your style profile. Over time, the content Ollie generates becomes increasingly aligned with your preferences — without you needing to configure anything manually.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        What curricula does Ollie support?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Ollie supports six major curricula: American Common Core State Standards (CCSS and NGSS), British National Curriculum, International Baccalaureate Primary Years Programme (IB PYP), Indian CBSE (with NEP 2020 alignment), Indian ICSE, and Arabic curriculum. Each curriculum has deep integration affecting content generation, assessment styles, vocabulary, and parent communication templates.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        What is Plan My Week?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Plan My Week is Ollie's weekly prep feature that generates a full week of differentiated teaching materials in one click. You tell Ollie your subjects and schedule, and it creates warm-ups, lesson plans, worksheets, and exit tickets for every day of the week — all aligned to your curriculum and differentiated for your student groups (above grade, on level, below grade, and ELL scaffolding). A typical weekly package includes 20-30 materials, ready to review and approve.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Is the AI teaching assistant really free?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Yes, generating content with Ollie is completely free. You can create unlimited lessons, quizzes, flashcards, worksheets, and other materials at no cost — no credit card required. If you want to download content as formatted PDFs, there is a small per-download fee ($0.99 to $1.99 depending on content type). An optional Pro subscription unlocks advanced features like AI grading, audio updates, and detailed analytics.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        How is Ollie different from ChatGPT or other AI chatbots?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Unlike generic AI chatbots, Ollie has persistent memory of your classroom. It knows your grade level, subjects, student groups, curriculum, pacing, and style preferences — so you never have to re-explain your context. Ollie generates standards-aligned, age-appropriate content formatted specifically for classroom use. It tracks your curriculum coverage and proactively suggests what to teach next. And it learns from every interaction, getting better at matching your teaching style over time.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Can Ollie help with differentiation for diverse learners?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Yes. Ollie generates differentiated versions of every material based on the student groups in your classroom. If you have above-grade, on-level, below-grade, and English Language Learner groups, Ollie automatically creates tailored versions of each lesson, worksheet, and quiz — adjusting vocabulary, complexity, scaffolding, and support for each group. This saves you from manually creating three or four separate versions of every resource.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Is my data and my students' information safe?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>We take privacy seriously and follow FERPA guidelines. Ollie does not require individual student data to generate content — it works with general classroom information like grade level, subject, and student group categories. All data is encrypted in transit and at rest, and we never sell or share your information. Orbit Learn is COPPA-compliant and designed with school data privacy regulations in mind.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        What grade levels and subjects does Ollie cover?
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Ollie covers grades K through 8 across all core subjects including Mathematics, Science, English Language Arts, Social Studies, Geography, History, Health, Art, and Music. Content is automatically adjusted for age-appropriate vocabulary, complexity, and teaching approach based on the grade level you select. Ollie also adapts to your specific curriculum framework for accurate standards alignment.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta">
+        <div class="container">
+            <div class="final-cta-content">
+                <h2>Your Classroom Deserves an AI That Actually Knows It</h2>
+                <p>Stop re-explaining your context to generic chatbots. Meet Ollie — the AI teaching assistant that remembers your classroom, learns your style, and gets better every time you use it.</p>
+                <a href="https://orbitlearn.app/en/teacher/signup" class="btn btn-gold btn-large">
+                    Meet Ollie — Start Free
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </a>
+                <p class="final-cta-note">Free to generate -- No credit card required -- K-8 all subjects</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <a href="/" class="footer-logo">
+                    <div class="footer-logo-icon">
+                        <img src="/assets/images/optimized/logo-80.png" alt="Orbit Learn" width="32" height="32">
+                    </div>
+                    <span class="footer-logo-text">Orbit Learn</span>
+                </a>
+                <div class="footer-links">
+                    <a href="/teacher">Teacher Tools</a>
+                    <a href="/ai-quiz-generator">Quiz Generator</a>
+                    <a href="/ai-flashcard-maker">Flashcard Maker</a>
+                    <a href="/worksheet-generator">Worksheets</a>
+                    <a href="/ai-lesson-plan-generator">Lesson Plans</a>
+                    <a href="/differentiated-lesson-plans">Differentiated Lessons</a>
+                    <a href="/plan-my-week">Plan My Week</a>
+                    <a href="/substitute-teacher-plans">Sub Plans</a>
+                    <a href="/iep-goal-generator">IEP Goals</a>
+                    <a href="/ai-grading-tool">AI Grading</a>
+                    <a href="/report-card-comments">Report Cards</a>
+                    <a href="/pricing">Pricing</a>
+                    <a href="/blog">Blog</a>
+                    <a href="/privacy-policy">Privacy</a>
+                    <a href="/terms">Terms</a>
+                    <a href="mailto:support@orbitlearn.app">Contact</a>
+                </div>
+                <div class="footer-copy">
+                    &copy; 2026 Orbit Learn. All rights reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // FAQ Accordion
+        document.querySelectorAll('.faq-question').forEach(button => {
+            button.addEventListener('click', () => {
+                const item = button.parentElement;
+                const isActive = item.classList.contains('active');
+                document.querySelectorAll('.faq-item').forEach(faq => faq.classList.remove('active'));
+                if (!isActive) item.classList.add('active');
+            });
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // Header scroll effect
+        const header = document.querySelector('.header');
+        window.addEventListener('scroll', () => {
+            header.style.boxShadow = window.scrollY > 50 ? '0 2px 20px rgba(45, 90, 74, 0.1)' : 'none';
+        });
+    </script>
+</body>
+</html>

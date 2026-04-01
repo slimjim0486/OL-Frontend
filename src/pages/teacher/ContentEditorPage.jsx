@@ -493,10 +493,11 @@ const FlashcardItem = ({ card, subjectColor, index }) => {
 };
 
 // Interactive Quiz question component - Mobile optimized
-const InteractiveQuizQuestion = ({ question, index, subjectColor }) => {
+const InteractiveQuizQuestion = ({ question, index, subjectColor, onAdjustDifficulty, isAdjusting }) => {
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const colorTheme = subjectColor || subjectColors.ENGLISH;
   const isCorrect = selectedAnswer === question.correctAnswer;
+  const difficulty = question.difficulty || 'medium';
 
   return (
     <div className="p-3 sm:p-5 border border-teacher-ink/10 rounded-xl bg-white">
@@ -511,19 +512,32 @@ const InteractiveQuizQuestion = ({ question, index, subjectColor }) => {
           <div className="flex items-center gap-2 mb-1 flex-wrap">
             <span className={`
               text-[9px] sm:text-[10px] font-semibold uppercase tracking-wide px-1.5 sm:px-2 py-0.5 rounded-full
-              ${question.difficulty === 'easy' ? 'bg-green-100 text-green-700' :
-                question.difficulty === 'medium' ? 'bg-yellow-100 text-yellow-700' :
+              ${difficulty === 'easy' ? 'bg-green-100 text-green-700' :
+                difficulty === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                 'bg-red-100 text-red-700'}
             `}>
-              {question.difficulty || 'medium'}
+              {difficulty}
             </span>
             <span className="text-[9px] sm:text-[10px] text-teacher-inkLight">
               {question.points || 1} {(question.points || 1) === 1 ? 'pt' : 'pts'}
             </span>
+            {/* Difficulty adjustment button */}
+            {onAdjustDifficulty && (
+              <button
+                onClick={() => onAdjustDifficulty(index, difficulty === 'easy' || difficulty === 'medium' ? 'harder' : 'easier')}
+                disabled={isAdjusting}
+                className={`text-[9px] sm:text-[10px] font-medium px-2 py-0.5 rounded-full border transition-colors ${
+                  difficulty === 'hard'
+                    ? 'border-green-200 text-green-600 hover:bg-green-50'
+                    : 'border-red-200 text-red-500 hover:bg-red-50'
+                } disabled:opacity-40`}
+              >
+                {isAdjusting ? '...' : difficulty === 'hard' ? 'Make easier' : 'Make harder'}
+              </button>
+            )}
           </div>
           <p
             className="font-medium text-teacher-ink text-sm sm:text-base"
-
           >
             {question.question}
           </p>
@@ -1773,6 +1787,69 @@ export default function ContentEditorPage() {
       }
     } catch {
       showSuccessNotice('Failed to add section. Please try again.', { duration: 3000 });
+    }
+  }, [id, showSuccessNotice]);
+
+  // ============================================
+  // QUIZ QUESTION HANDLERS
+  // ============================================
+
+  const [adjustingQuestionIndex, setAdjustingQuestionIndex] = useState(null);
+  const [addingQuestions, setAddingQuestions] = useState(false);
+
+  const handleAdjustQuestionDifficulty = useCallback(async (questionIndex, targetDifficulty) => {
+    const question = content?.quizContent?.questions?.[questionIndex];
+    if (!question) return;
+
+    setAdjustingQuestionIndex(questionIndex);
+    try {
+      const result = await teacherAPI.adjustQuestionDifficulty(id, {
+        questionIndex,
+        currentDifficulty: question.difficulty || 'medium',
+        targetDifficulty,
+        question: question.question,
+        options: question.options,
+        correctAnswer: question.correctAnswer,
+      });
+
+      if (result?.success && result.data) {
+        setContent((prev) => {
+          if (!prev) return prev;
+          const qc = prev.quizContent || {};
+          const questions = [...(qc.questions || [])];
+          questions[questionIndex] = { ...questions[questionIndex], ...result.data };
+          const newQuizContent = { ...qc, questions };
+          teacherAPI.updateContent(id, { quizContent: newQuizContent }).catch(() => {});
+          return { ...prev, quizContent: newQuizContent };
+        });
+      }
+    } catch {
+      showSuccessNotice('Failed to adjust question. Please try again.', { duration: 3000 });
+    } finally {
+      setAdjustingQuestionIndex(null);
+    }
+  }, [id, content, showSuccessNotice]);
+
+  const handleAddQuizQuestions = useCallback(async () => {
+    setAddingQuestions(true);
+    try {
+      const result = await teacherAPI.addQuizQuestions(id, { count: 3 });
+
+      if (result?.success && result.data?.questions?.length) {
+        setContent((prev) => {
+          if (!prev) return prev;
+          const qc = prev.quizContent || {};
+          const existingQuestions = qc.questions || [];
+          const newQuizContent = { ...qc, questions: [...existingQuestions, ...result.data.questions] };
+          teacherAPI.updateContent(id, { quizContent: newQuizContent }).catch(() => {});
+          return { ...prev, quizContent: newQuizContent };
+        });
+        showSuccessNotice(`Added ${result.data.questions.length} new questions.`, { duration: 2000 });
+      }
+    } catch {
+      showSuccessNotice('Failed to add questions. Please try again.', { duration: 3000 });
+    } finally {
+      setAddingQuestions(false);
     }
   }, [id, showSuccessNotice]);
 
@@ -3527,8 +3604,24 @@ export default function ContentEditorPage() {
                                   question={question}
                                   index={i}
                                   subjectColor={currentSubjectColor}
+                                  onAdjustDifficulty={handleAdjustQuestionDifficulty}
+                                  isAdjusting={adjustingQuestionIndex === i}
                                 />
                               ))}
+
+                              {/* Add More Questions */}
+                              <button
+                                type="button"
+                                onClick={handleAddQuizQuestions}
+                                disabled={addingQuestions}
+                                className="w-full py-3 border-2 border-dashed border-teacher-ink/15 rounded-xl text-teacher-inkLight hover:border-teacher-plum hover:text-teacher-plum transition-colors flex items-center justify-center gap-2 text-sm font-medium disabled:opacity-50"
+                              >
+                                {addingQuestions ? (
+                                  <><RotateCcw className="w-4 h-4 animate-spin" /> Generating...</>
+                                ) : (
+                                  <><span className="text-lg leading-none">+</span> Add 3 More Questions</>
+                                )}
+                              </button>
                             </div>
                           ) : (
                             <div className="teacher-card p-6 sm:p-8 text-center">

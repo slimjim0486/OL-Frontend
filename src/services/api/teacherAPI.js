@@ -1162,6 +1162,28 @@ export const teacherAPI = {
   },
 
   /**
+   * Adjust a quiz question's difficulty
+   */
+  adjustQuestionDifficulty: async (contentId, data) => {
+    return teacherRequest(`/content/${contentId}/adjust-question`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+      timeout: GENERATION_TIMEOUT,
+    });
+  },
+
+  /**
+   * Add more quiz questions to an existing quiz
+   */
+  addQuizQuestions: async (contentId, data) => {
+    return teacherRequest(`/content/${contentId}/add-quiz-questions`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+      timeout: GENERATION_TIMEOUT,
+    });
+  },
+
+  /**
    * Generate a quiz directly from topic or source text
    */
   generateQuizPreview: async (data) => {

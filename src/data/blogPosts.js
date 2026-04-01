@@ -6670,7 +6670,7 @@ The spreadsheet is still on her computer. She keeps it the way some people keep 
     featuredImage: '/images/blog/science-of-forgetting.jpg',
     featuredImageAlt: 'Illustration of a brain with a fading gradient representing the forgetting curve, surrounded by icons of flashcards, quizzes, and spaced review intervals',
     relatedPosts: ['teacher-burnout-solutions-ai-tools-lesson-planning', 'chatgpt-lesson-plans-what-i-was-missing', 'weekly-prep-revolution-never-plan-monday-friday-again'],
-    content: \`
+    content: `
 *You taught it. They understood it. They aced the exit ticket. By Monday, it was gone. The problem is not your teaching. It is the architecture of human memory -- and the solution is one of the most well-replicated findings in all of cognitive science.*
 
 ---
@@ -6909,7 +6909,7 @@ The science is settled. The tools are here. The only question left is whether we
 ---
 
 *Orbit Learn's AI teaching assistant Ollie does not just generate content -- it remembers your curriculum, tracks what you have taught, and builds spaced review into every warm-up, flashcard set, and exit ticket. Because the science of memory should not require a second job. [Try it free at orbitlearn.app/teacher](https://orbitlearn.app/teacher).*
-\`,
+`,
     schema: {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
@@ -7325,7 +7325,7 @@ Now go try Slow-Motion Ninja. Report back. We want to hear everything.
     featuredImage: '/images/blog/online-teaching-guide.jpg',
     featuredImageAlt: 'Teacher at a desk with a laptop open to a virtual classroom session, warm lighting, organized workspace with teaching materials visible',
     relatedPosts: ['teacher-burnout-solutions-ai-tools-lesson-planning', 'teacher-parent-communication-guide', 'summer-learning-loss-prevention-guide'],
-    content: \`
+    content: `
 *For every teacher who received the message that school would be online tomorrow -- and had to figure it out alone.*
 
 ---
@@ -7934,7 +7934,7 @@ We all did.
 ---
 
 *Orbit Learn helps teachers generate lessons, quizzes, flashcards, and differentiated materials in minutes -- whether you are teaching in person or online, in a stable classroom or from a temporary setup. When your world is disrupted, your preparation does not have to be. [Try it free at orbitlearn.app/teacher](https://orbitlearn.app/teacher).*
-\`,
+`,
     schema: {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',

@@ -2,7 +2,7 @@ import { useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, CalendarDays, MessageSquare, Loader2 } from 'lucide-react';
+import { ArrowRight, Loader2 } from 'lucide-react';
 import Confetti from 'react-confetti';
 import { agentAPI } from '../../../services/api/agentAPI';
 import { useLocalizedPath } from '../../../hooks/useLocalizedPath';
@@ -38,19 +38,12 @@ const CURRICULA = [
   { value: 'ARABIC', label: 'Arabic' },
 ];
 
-const slideVariants = {
-  enter: (direction) => ({ x: direction > 0 ? 300 : -300, opacity: 0 }),
-  center: { x: 0, opacity: 1 },
-  exit: (direction) => ({ x: direction > 0 ? -300 : 300, opacity: 0 }),
-};
 
 const OnboardingFlow = ({ onComplete }) => {
   const { t } = useTranslation('teacher');
   const navigate = useNavigate();
   const { buildPath } = useLocalizedPath();
 
-  const [step, setStep] = useState(1);
-  const [direction, setDirection] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
   const [error, setError] = useState('');
@@ -62,10 +55,6 @@ const OnboardingFlow = ({ onComplete }) => {
   const [showAllSubjects, setShowAllSubjects] = useState(false);
   const [curriculum, setCurriculum] = useState('AMERICAN');
   const [studentCount, setStudentCount] = useState('');
-
-  // Step 2 state
-  const [currentTopic, setCurrentTopic] = useState('');
-  const [pendingIntent, setPendingIntent] = useState(null);
 
   const canContinue = firstName.trim() && selectedGrades.length > 0 && selectedSubjects.length > 0;
 
@@ -86,20 +75,9 @@ const OnboardingFlow = ({ onComplete }) => {
     );
   }, []);
 
-  const goToStep2 = useCallback(() => {
-    setDirection(1);
-    setStep(2);
-  }, []);
-
-  const goToStep1 = useCallback(() => {
-    setDirection(-1);
-    setStep(1);
-  }, []);
-
-  const completeSetup = useCallback(async (intent) => {
+  const completeSetup = useCallback(async () => {
     setIsSubmitting(true);
     setError('');
-    setPendingIntent(intent);
 
     try {
       await agentAPI.quickSetup({
@@ -108,31 +86,13 @@ const OnboardingFlow = ({ onComplete }) => {
         subjectsTaught: selectedSubjects,
         curriculumType: curriculum || undefined,
         studentCount: studentCount ? parseInt(studentCount, 10) : undefined,
-        currentTopic: currentTopic.trim() || undefined,
       });
 
       setShowCelebration(true);
 
-      // Auto-redirect after celebration
+      // Auto-redirect to dashboard after celebration
       setTimeout(() => {
-        if (intent === 'start_creating') {
-          const message = currentTopic
-            ? `I'm teaching ${currentTopic}. Create the most useful classroom-ready resource to start with.`
-            : 'Create the most useful classroom-ready resource for my class to start with.';
-          navigate(buildPath('/teacher/agent/chat'), {
-            replace: true,
-            state: { initialMessage: message },
-          });
-        } else {
-          if (currentTopic) {
-            navigate(buildPath('/teacher/agent/chat'), {
-              replace: true,
-              state: { initialMessage: `I'm teaching ${currentTopic}. Help me decide whether to start with a lesson, quiz, parent email, sub plan, or IEP draft.` },
-            });
-          } else {
-            navigate(buildPath('/teacher/agent/chat'), { replace: true });
-          }
-        }
+        navigate(buildPath('/teacher/dashboard'), { replace: true });
         onComplete?.();
       }, 1800);
     } catch (err) {
@@ -140,7 +100,7 @@ const OnboardingFlow = ({ onComplete }) => {
       setIsSubmitting(false);
       setShowCelebration(false);
     }
-  }, [firstName, selectedGrades, selectedSubjects, curriculum, studentCount, currentTopic, navigate, buildPath, onComplete]);
+  }, [firstName, selectedGrades, selectedSubjects, curriculum, studentCount, navigate, buildPath, onComplete]);
 
   // ── Celebration Screen ──
   if (showCelebration) {
@@ -182,36 +142,17 @@ const OnboardingFlow = ({ onComplete }) => {
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#FDF8F3] to-white">
-      {/* Progress dots */}
-      <div className="flex items-center justify-center gap-3 pt-8 pb-4">
-        {[1, 2].map((s) => (
-          <motion.div
-            key={s}
-            className={`rounded-full transition-all duration-300 ${
-              s === step
-                ? 'w-8 h-2.5 bg-gradient-to-r from-[#2D5A4A] to-[#3D7A6A]'
-                : s < step
-                ? 'w-2.5 h-2.5 bg-[#2D5A4A]'
-                : 'w-2.5 h-2.5 bg-gray-300'
-            }`}
-            layout
-          />
-        ))}
-      </div>
+      <div className="pt-8 pb-4" />
 
       {/* Step content */}
       <div className="flex-1 flex items-start justify-center px-4 py-4">
         <div className="w-full max-w-lg">
-          <AnimatePresence mode="wait" custom={direction}>
-            {step === 1 && (
+          <AnimatePresence mode="wait">
               <motion.div
-                key="step1"
-                custom={direction}
-                variants={slideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ duration: 0.3, ease: 'easeInOut' }}
+                key="setup"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, ease: 'easeOut' }}
               >
                 {/* Ollie avatar */}
                 <div className="flex justify-center mb-6">
@@ -340,115 +281,20 @@ const OnboardingFlow = ({ onComplete }) => {
                   </div>
                 </div>
 
-                {/* Continue CTA */}
+                {/* Get Started CTA */}
                 <button
                   type="button"
-                  onClick={goToStep2}
-                  disabled={!canContinue}
+                  onClick={completeSetup}
+                  disabled={!canContinue || isSubmitting}
                   className="w-full py-3.5 rounded-2xl text-base font-bold transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed bg-gradient-to-r from-[#D4A853] to-[#E8C97A] text-[#1E2A3A] border-2 border-[#B8923F] hover:shadow-lg hover:shadow-[#D4A853]/20 active:translate-y-[1px]"
-                  style={{ boxShadow: canContinue ? '0 4px 0 #B8923F' : 'none' }}
+                  style={{ boxShadow: canContinue && !isSubmitting ? '0 4px 0 #B8923F' : 'none' }}
                 >
-                  Continue
-                  <ArrowRight className="w-5 h-5" />
-                </button>
-
-                {/* Social proof */}
-                <p className="text-center text-xs text-gray-400 mt-6">
-                  Join 2,000+ teachers using Ollie
-                </p>
-              </motion.div>
-            )}
-
-            {step === 2 && (
-              <motion.div
-                key="step2"
-                custom={direction}
-                variants={slideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ duration: 0.3, ease: 'easeInOut' }}
-              >
-                {/* Back button */}
-                <button
-                  type="button"
-                  onClick={goToStep1}
-                  disabled={isSubmitting}
-                  className="text-sm text-[#3D4F66] hover:text-[#1E2A3A] mb-6 flex items-center gap-1 disabled:opacity-50"
-                >
-                  <ArrowRight className="w-4 h-4 rotate-180" />
-                  Back
-                </button>
-
-                {/* Greeting */}
-                <div className="text-center mb-8">
-                  <motion.img
-                    src="/assets/images/ollie-avatar.png"
-                    alt="Ollie"
-                    className="w-16 h-16 rounded-full object-cover mx-auto mb-4 shadow-lg shadow-[#2D5A4A]/10"
-                    animate={{ y: [0, -4, 0] }}
-                    transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                  />
-                  <h2
-                    className="text-2xl font-bold text-[#1E2A3A] mb-1"
-                    style={{ fontFamily: 'Fraunces, serif' }}
-                  >
-                    Nice to meet you, {firstName}!
-                  </h2>
-                  <p className="text-[#3D4F66]">
-                    What are you teaching right now? I'll turn it into classroom-ready material.
-                  </p>
-                </div>
-
-                {/* Topic input */}
-                <div className="mb-6">
-                  <input
-                    type="text"
-                    value={currentTopic}
-                    onChange={(e) => setCurrentTopic(e.target.value)}
-                    placeholder="e.g., Fractions, Civil War, Photosynthesis..."
-                    autoFocus
-                    disabled={isSubmitting}
-                    className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 text-base bg-white focus:outline-none focus:ring-2 focus:ring-[#2D5A4A]/20 focus:border-[#2D5A4A] transition-all placeholder:text-gray-400 disabled:opacity-50"
-                  />
-                </div>
-
-                {/* Primary CTA — Start creating */}
-                <button
-                  type="button"
-                  onClick={() => completeSetup('start_creating')}
-                  disabled={isSubmitting}
-                  className="w-full py-3.5 rounded-2xl text-base font-bold transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed bg-gradient-to-r from-[#D4A853] to-[#E8C97A] text-[#1E2A3A] border-2 border-[#B8923F] hover:shadow-lg hover:shadow-[#D4A853]/20 active:translate-y-[1px]"
-                  style={{ boxShadow: '0 4px 0 #B8923F' }}
-                >
-                  {isSubmitting && pendingIntent === 'start_creating' ? (
+                  {isSubmitting ? (
                     <Loader2 className="w-5 h-5 animate-spin" />
                   ) : (
-                    <CalendarDays className="w-5 h-5" />
+                    <ArrowRight className="w-5 h-5" />
                   )}
-                  Start with Ollie
-                </button>
-
-                {/* Divider */}
-                <div className="flex items-center gap-3 my-5">
-                  <div className="flex-1 h-px bg-gray-200" />
-                  <span className="text-xs text-gray-400 font-medium">or</span>
-                  <div className="flex-1 h-px bg-gray-200" />
-                </div>
-
-                {/* Secondary — Chat */}
-                <button
-                  type="button"
-                  onClick={() => completeSetup('chat')}
-                  disabled={isSubmitting}
-                  className="w-full py-3 rounded-xl text-sm font-medium text-[#3D4F66] hover:text-[#1E2A3A] hover:bg-gray-50 border-2 border-gray-200 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-                >
-                  {isSubmitting && pendingIntent === 'chat' ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <MessageSquare className="w-4 h-4" />
-                  )}
-                  Open a blank chat
+                  {isSubmitting ? 'Setting up...' : "Get Started"}
                 </button>
 
                 {/* Error */}
@@ -461,8 +307,12 @@ const OnboardingFlow = ({ onComplete }) => {
                     {error}
                   </motion.p>
                 )}
+
+                {/* Social proof */}
+                <p className="text-center text-xs text-gray-400 mt-6">
+                  Join 2,000+ teachers using Ollie
+                </p>
               </motion.div>
-            )}
           </AnimatePresence>
         </div>
       </div>

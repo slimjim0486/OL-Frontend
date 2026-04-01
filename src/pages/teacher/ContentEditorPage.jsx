@@ -3,7 +3,6 @@ import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion';
 import { teacherAPI } from '../../services/api/teacherAPI';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
-import { useTextSelection } from '../../hooks/useTextSelection';
 import ExportLoadingModal from '../../components/teacher/ExportLoadingModal';
 import DownloadPaywallModal from '../../components/teacher/DownloadPaywallModal';
 import DownloadSelectionModal from '../../components/teacher/DownloadSelectionModal';
@@ -15,11 +14,6 @@ import { getTeacherContentDetailPath } from '../../utils/teacherContentRouting';
 import { trackPurchase, getDownloadPrice } from '../../utils/analytics';
 import './ContentEditorPage.css';
 import { useTeacherAuth } from '../../context/TeacherAuthContext';
-import {
-  TeacherSelectionProvider,
-  useTeacherSelectionContext,
-} from '../../context/TeacherSelectionContext';
-import TeacherSelectionToolbar from '../../components/teacher/selection/TeacherSelectionToolbar';
 // import TeacherVoiceInput from '../../components/teacher/voice/TeacherVoiceInput';
 import TeacherCreditLimitModal from '../../components/teacher/TeacherCreditLimitModal';
 import { useTeacherCreditLimit } from '../../hooks/useTeacherCreditLimit';
@@ -44,6 +38,8 @@ import {
   Layout,
   MoreHorizontal,
   FileDown,
+  Sparkles,
+  Pencil,
 } from 'lucide-react';
 
 // Teacher Color Palette
@@ -459,7 +455,7 @@ const FlashcardItem = ({ card, subjectColor, index }) => {
           )}
           <p
             className="font-medium text-teacher-ink text-xs sm:text-sm leading-relaxed px-1"
-            data-selection-path={frontPath}
+
           >
             {card.front || card.term}
           </p>
@@ -478,14 +474,14 @@ const FlashcardItem = ({ card, subjectColor, index }) => {
         >
           <p
             className="font-medium text-xs sm:text-sm leading-relaxed px-1"
-            data-selection-path={backPath}
+
           >
             {card.back || card.definition}
           </p>
           {card.hint && (
             <p className="text-[10px] sm:text-xs mt-1.5 sm:mt-2 opacity-80">
               Hint:{' '}
-              <span data-selection-path={`flashcardContent.cards.${index}.hint`}>
+              <span>
                 {card.hint}
               </span>
             </p>
@@ -527,7 +523,7 @@ const InteractiveQuizQuestion = ({ question, index, subjectColor }) => {
           </div>
           <p
             className="font-medium text-teacher-ink text-sm sm:text-base"
-            data-selection-path={`quizContent.questions.${index}.question`}
+
           >
             {question.question}
           </p>
@@ -576,7 +572,6 @@ const InteractiveQuizQuestion = ({ question, index, subjectColor }) => {
                   </span>
                   <span
                     className="text-xs sm:text-sm flex-1"
-                    data-selection-path={`quizContent.questions.${index}.options.${i}`}
                   >
                     {option}
                   </span>
@@ -599,7 +594,7 @@ const InteractiveQuizQuestion = ({ question, index, subjectColor }) => {
           {selectedAnswer !== null && (
             <p className="text-xs sm:text-sm text-teacher-ink">
               <strong>Answer:</strong>{' '}
-              <span data-selection-path={`quizContent.questions.${index}.correctAnswer`}>
+              <span>
                 {question.correctAnswer}
               </span>
             </p>
@@ -616,7 +611,7 @@ const InteractiveQuizQuestion = ({ question, index, subjectColor }) => {
         >
           <p className="text-xs sm:text-sm text-teacher-inkLight">
             <strong className="text-teacher-ink">Explanation:</strong>{' '}
-            <span data-selection-path={`quizContent.questions.${index}.explanation`}>
+            <span>
               {question.explanation}
             </span>
           </p>
@@ -637,43 +632,77 @@ const InteractiveQuizQuestion = ({ question, index, subjectColor }) => {
   );
 };
 
-// Full Lesson Section component with expand/collapse - Mobile optimized
-const LessonSectionComponent = ({ section, index, subjectColor, isExpanded, onToggle }) => {
+// Section Editor component with edit, regenerate, reorder, delete
+const LessonSectionEditor = ({
+  section, index, totalSections, subjectColor, isExpanded, onToggle,
+  onUpdate, onDelete, onMoveUp, onMoveDown, onRegenerate, isRegenerating,
+}) => {
   const colorTheme = subjectColor || subjectColors.ENGLISH;
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedTitle, setEditedTitle] = useState(section.title);
+  const [editedContent, setEditedContent] = useState(section.content);
+  const [showRegenModal, setShowRegenModal] = useState(false);
+  const [regenInstruction, setRegenInstruction] = useState('');
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const textareaRef = useRef(null);
+
+  useEffect(() => {
+    setEditedTitle(section.title);
+    setEditedContent(section.content);
+    setIsEditing(false);
+  }, [section.title, section.content]);
+
+  useEffect(() => {
+    if (isEditing && textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+      textareaRef.current.style.height = textareaRef.current.scrollHeight + 'px';
+    }
+  }, [isEditing, editedContent]);
+
+  const handleSaveEdit = () => {
+    onUpdate(index, { ...section, title: editedTitle, content: editedContent });
+    setIsEditing(false);
+  };
+
+  const handleCancelEdit = () => {
+    setEditedTitle(section.title);
+    setEditedContent(section.content);
+    setIsEditing(false);
+  };
+
+  const handleRegenerate = async () => {
+    if (!regenInstruction.trim()) return;
+    setShowRegenModal(false);
+    await onRegenerate(index, regenInstruction);
+    setRegenInstruction('');
+  };
 
   return (
     <div className="border border-teacher-ink/10 rounded-xl overflow-hidden bg-white">
+      {/* Header */}
       <button
         onClick={onToggle}
         className="w-full flex items-center justify-between p-3 sm:p-4 hover:bg-teacher-paper/50 transition-colors"
       >
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-          <div className={`
-            w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0
-            ${colorTheme.bg} ${colorTheme.text} font-bold text-sm sm:text-base
-          `}>
+          <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0 ${colorTheme.bg} ${colorTheme.text} font-bold text-sm sm:text-base`}>
             {index + 1}
           </div>
           <div className="text-left min-w-0 flex-1">
-            <span
-              className="font-semibold text-teacher-ink block text-sm sm:text-base truncate"
-              data-selection-path={`lessonContent.sections.${index}.title`}
-            >
-              {section.title}
-            </span>
+            <span className="font-semibold text-teacher-ink block text-sm sm:text-base truncate">{section.title}</span>
             {section.duration && (
               <span className="text-[10px] sm:text-xs text-teacher-inkLight flex items-center gap-1 mt-0.5">
-                <Clock className="w-3 h-3" />
-                {section.duration} min
+                <Clock className="w-3 h-3" />{section.duration} min
               </span>
             )}
           </div>
         </div>
-        <ChevronDown
-          className={`w-4 h-4 sm:w-5 sm:h-5 text-teacher-inkLight transition-transform flex-shrink-0 ml-2 ${
-            isExpanded ? 'rotate-180' : ''
-          }`}
-        />
+        {isRegenerating && (
+          <span className="text-[10px] sm:text-xs text-teacher-chalk flex items-center gap-1 mr-2">
+            <RotateCcw className="w-3 h-3 animate-spin" /> Regenerating...
+          </span>
+        )}
+        <ChevronDown className={`w-4 h-4 sm:w-5 sm:h-5 text-teacher-inkLight transition-transform flex-shrink-0 ml-2 ${isExpanded ? 'rotate-180' : ''}`} />
       </button>
 
       <AnimatePresence>
@@ -686,127 +715,223 @@ const LessonSectionComponent = ({ section, index, subjectColor, isExpanded, onTo
             className="border-t border-teacher-ink/10 overflow-hidden"
           >
             <div className="p-3 sm:p-5 space-y-4 sm:space-y-5">
-              {/* Main Content */}
-              <div className="prose prose-sm max-w-none">
-                <div
-                  className="text-teacher-inkLight whitespace-pre-line leading-relaxed text-sm sm:text-base"
-                  data-selection-path={`lessonContent.sections.${index}.content`}
-                >
-                  {section.content}
+              {/* Edit Mode */}
+              {isEditing ? (
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-medium text-teacher-inkLight mb-1">Section Title</label>
+                    <input
+                      type="text"
+                      value={editedTitle}
+                      onChange={(e) => setEditedTitle(e.target.value)}
+                      className="w-full px-3 py-2 border border-teacher-ink/15 rounded-xl text-sm font-semibold text-teacher-ink focus:outline-none focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-teacher-inkLight mb-1">Content</label>
+                    <textarea
+                      ref={textareaRef}
+                      value={editedContent}
+                      onChange={(e) => setEditedContent(e.target.value)}
+                      className="w-full px-3 py-2 border border-teacher-ink/15 rounded-xl text-sm text-teacher-inkLight leading-relaxed focus:outline-none focus:border-teacher-chalk focus:ring-2 focus:ring-teacher-chalk/10 resize-none min-h-[120px]"
+                      rows={8}
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={handleSaveEdit}
+                      className="px-4 py-2 bg-teacher-chalk text-white rounded-xl text-xs font-semibold hover:bg-teacher-chalkLight transition-colors"
+                    >
+                      Save Changes
+                    </button>
+                    <button
+                      onClick={handleCancelEdit}
+                      className="px-4 py-2 border border-teacher-ink/15 text-teacher-inkLight rounded-xl text-xs font-medium hover:bg-teacher-paper transition-colors"
+                    >
+                      Cancel
+                    </button>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <>
+                  {/* View Mode — Content */}
+                  <div className="prose prose-sm max-w-none">
+                    <div className="text-teacher-inkLight whitespace-pre-line leading-relaxed text-sm sm:text-base">
+                      {section.content}
+                    </div>
+                  </div>
 
-              {/* Activities */}
-              {section.activities && section.activities.length > 0 && (
-                <div className={`p-3 sm:p-4 rounded-xl ${colorTheme.bg}`}>
-                  <h4 className={`font-semibold ${colorTheme.text} mb-2 sm:mb-3 flex items-center gap-2 text-sm sm:text-base`}>
-                    <Play className="w-4 h-4" />
-                    Classroom Activity
-                  </h4>
-                  {section.activities.map((activity, i) => (
-                    <div key={i} className="space-y-2">
-                      <p
-                        className="font-medium text-teacher-ink text-sm sm:text-base"
-                        data-selection-path={typeof activity === 'string'
-                          ? `lessonContent.sections.${index}.activities.${i}`
-                          : `lessonContent.sections.${index}.activities.${i}.name`}
-                      >
-                        {typeof activity === 'string' ? activity : activity.name}
-                      </p>
-                      {typeof activity !== 'string' && activity.description && (
-                        <p
-                          className="text-xs sm:text-sm text-teacher-inkLight"
-                          data-selection-path={`lessonContent.sections.${index}.activities.${i}.description`}
-                        >
-                          {activity.description}
-                        </p>
-                      )}
-                      {typeof activity !== 'string' && activity.materials && activity.materials.length > 0 && (
-                        <div className="mt-2">
-                          <span className="text-[10px] sm:text-xs font-semibold text-teacher-ink">Materials:</span>
-                          <div className="flex flex-wrap gap-1 mt-1">
-                            {activity.materials.map((material, j) => (
-                              <span
-                                key={j}
-                                className="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 bg-white/50 rounded-full text-teacher-inkLight"
-                                data-selection-path={`lessonContent.sections.${index}.activities.${i}.materials.${j}`}
-                              >
-                                {material}
-                              </span>
-                            ))}
-                          </div>
+                  {/* Activities */}
+                  {section.activities && section.activities.length > 0 && (
+                    <div className={`p-3 sm:p-4 rounded-xl ${colorTheme.bg}`}>
+                      <h4 className={`font-semibold ${colorTheme.text} mb-2 sm:mb-3 flex items-center gap-2 text-sm sm:text-base`}>
+                        <Play className="w-4 h-4" /> Classroom Activity
+                      </h4>
+                      {section.activities.map((activity, i) => (
+                        <div key={i} className="space-y-2">
+                          <p className="font-medium text-teacher-ink text-sm sm:text-base">
+                            {typeof activity === 'string' ? activity : activity.name}
+                          </p>
+                          {typeof activity !== 'string' && activity.description && (
+                            <p className="text-xs sm:text-sm text-teacher-inkLight">{activity.description}</p>
+                          )}
+                          {typeof activity !== 'string' && activity.materials?.length > 0 && (
+                            <div className="mt-2">
+                              <span className="text-[10px] sm:text-xs font-semibold text-teacher-ink">Materials:</span>
+                              <div className="flex flex-wrap gap-1 mt-1">
+                                {activity.materials.map((material, j) => (
+                                  <span key={j} className="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 bg-white/50 rounded-full text-teacher-inkLight">{material}</span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                          {typeof activity !== 'string' && activity.discussionQuestions?.length > 0 && (
+                            <div className="mt-2 sm:mt-3">
+                              <span className="text-[10px] sm:text-xs font-semibold text-teacher-ink">Discussion Questions:</span>
+                              <ul className="mt-1 space-y-1">
+                                {activity.discussionQuestions.map((q, j) => (
+                                  <li key={j} className="text-[10px] sm:text-xs text-teacher-inkLight flex items-start gap-2">
+                                    <span className={colorTheme.text}>?</span>
+                                    <span className="flex-1">{q}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
                         </div>
-                      )}
-                      {typeof activity !== 'string' && activity.discussionQuestions && activity.discussionQuestions.length > 0 && (
-                        <div className="mt-2 sm:mt-3">
-                          <span className="text-[10px] sm:text-xs font-semibold text-teacher-ink">Discussion Questions:</span>
-                          <ul className="mt-1 space-y-1">
-                            {activity.discussionQuestions.map((q, j) => (
-                              <li
-                                key={j}
-                                className="text-[10px] sm:text-xs text-teacher-inkLight flex items-start gap-2"
-                                data-selection-path={`lessonContent.sections.${index}.activities.${i}.discussionQuestions.${j}`}
-                              >
-                                <span className={colorTheme.text}>?</span>
-                                <span className="flex-1">{q}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Teaching Tips */}
+                  {section.teachingTips && (
+                    <div className="p-3 sm:p-4 rounded-xl bg-teacher-gold/10 border border-teacher-gold/20">
+                      <h4 className="font-semibold text-teacher-gold mb-2 flex items-center gap-2 text-sm sm:text-base">
+                        <Lightbulb className="w-4 h-4" /> Teaching Tips
+                      </h4>
+                      {Array.isArray(section.teachingTips) ? (
+                        <ul className="space-y-1">
+                          {section.teachingTips.map((tip, i) => (
+                            <li key={i} className="text-xs sm:text-sm text-teacher-inkLight flex items-start gap-2">
+                              <CheckCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teacher-gold flex-shrink-0 mt-0.5" />
+                              <span className="flex-1">{tip}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-xs sm:text-sm text-teacher-inkLight">{section.teachingTips}</p>
                       )}
                     </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Teaching Tips */}
-              {section.teachingTips && (
-                <div className="p-3 sm:p-4 rounded-xl bg-teacher-gold/10 border border-teacher-gold/20">
-                  <h4 className="font-semibold text-teacher-gold mb-2 flex items-center gap-2 text-sm sm:text-base">
-                    <Lightbulb className="w-4 h-4" />
-                    Teaching Tips
-                  </h4>
-                  {Array.isArray(section.teachingTips) ? (
-                    <ul className="space-y-1">
-                      {section.teachingTips.map((tip, i) => (
-                        <li
-                          key={i}
-                          className="text-xs sm:text-sm text-teacher-inkLight flex items-start gap-2"
-                          data-selection-path={`lessonContent.sections.${index}.teachingTips.${i}`}
-                        >
-                          <CheckCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teacher-gold flex-shrink-0 mt-0.5" />
-                          <span className="flex-1">{tip}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p
-                      className="text-xs sm:text-sm text-teacher-inkLight"
-                      data-selection-path={`lessonContent.sections.${index}.teachingTips`}
-                    >
-                      {section.teachingTips}
-                    </p>
                   )}
+
+                  {/* Real World Connections */}
+                  {section.realWorldConnections?.length > 0 && (
+                    <div className="p-3 sm:p-4 rounded-xl bg-teacher-sage/10 border border-teacher-sage/20">
+                      <h4 className="font-semibold text-teacher-sage mb-2 flex items-center gap-2 text-sm sm:text-base">
+                        <Globe className="w-4 h-4" /> Real-World Connections
+                      </h4>
+                      <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                        {section.realWorldConnections.map((connection, i) => (
+                          <span key={i} className="text-xs sm:text-sm px-2 sm:px-3 py-0.5 sm:py-1 bg-white/50 rounded-full text-teacher-inkLight">{connection}</span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {/* Action Bar */}
+              {!isEditing && (
+                <div className="flex items-center gap-1.5 pt-2 border-t border-teacher-ink/5">
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setIsEditing(true); }}
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-teacher-inkLight hover:text-teacher-ink hover:bg-teacher-paper rounded-lg transition-colors"
+                    title="Edit this section"
+                  >
+                    <Pencil className="w-3.5 h-3.5" /> Edit
+                  </button>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setShowRegenModal(true); }}
+                    disabled={isRegenerating}
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-teacher-chalk hover:bg-teacher-chalk/5 rounded-lg transition-colors disabled:opacity-50"
+                    title="Regenerate this section with AI"
+                  >
+                    <RotateCcw className={`w-3.5 h-3.5 ${isRegenerating ? 'animate-spin' : ''}`} /> AI Regenerate
+                  </button>
+                  <div className="flex-1" />
+                  <button
+                    onClick={(e) => { e.stopPropagation(); onMoveUp(index); }}
+                    disabled={index === 0}
+                    className="p-1.5 text-teacher-inkLight hover:text-teacher-ink hover:bg-teacher-paper rounded-lg transition-colors disabled:opacity-30"
+                    title="Move up"
+                  >
+                    <ChevronDown className="w-3.5 h-3.5 rotate-180" />
+                  </button>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); onMoveDown(index); }}
+                    disabled={index === totalSections - 1}
+                    className="p-1.5 text-teacher-inkLight hover:text-teacher-ink hover:bg-teacher-paper rounded-lg transition-colors disabled:opacity-30"
+                    title="Move down"
+                  >
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setShowDeleteConfirm(true); }}
+                    className="p-1.5 text-teacher-inkLight hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                    title="Delete section"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               )}
 
-              {/* Real World Connections */}
-              {section.realWorldConnections && section.realWorldConnections.length > 0 && (
-                <div className="p-3 sm:p-4 rounded-xl bg-teacher-sage/10 border border-teacher-sage/20">
-                  <h4 className="font-semibold text-teacher-sage mb-2 flex items-center gap-2 text-sm sm:text-base">
-                    <Globe className="w-4 h-4" />
-                    Real-World Connections
-                  </h4>
-                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                    {section.realWorldConnections.map((connection, i) => (
-                      <span
-                        key={i}
-                        className="text-xs sm:text-sm px-2 sm:px-3 py-0.5 sm:py-1 bg-white/50 rounded-full text-teacher-inkLight"
-                        data-selection-path={`lessonContent.sections.${index}.realWorldConnections.${i}`}
-                      >
-                        {connection}
-                      </span>
-                    ))}
+              {/* Regenerate Modal */}
+              {showRegenModal && (
+                <div className="p-3 bg-teacher-chalk/5 border border-teacher-chalk/20 rounded-xl space-y-2">
+                  <p className="text-xs font-medium text-teacher-chalk">What should change about this section?</p>
+                  <textarea
+                    value={regenInstruction}
+                    onChange={(e) => setRegenInstruction(e.target.value)}
+                    placeholder="e.g., Make it more interactive, add real-world examples, simplify for younger students..."
+                    className="w-full px-3 py-2 text-xs border border-teacher-chalk/20 rounded-lg focus:outline-none focus:border-teacher-chalk resize-none"
+                    rows={3}
+                    autoFocus
+                  />
+                  <div className="flex gap-2">
+                    <button
+                      onClick={handleRegenerate}
+                      disabled={!regenInstruction.trim()}
+                      className="px-3 py-1.5 bg-teacher-chalk text-white rounded-lg text-xs font-medium hover:bg-teacher-chalkLight transition-colors disabled:opacity-50"
+                    >
+                      Regenerate
+                    </button>
+                    <button
+                      onClick={() => { setShowRegenModal(false); setRegenInstruction(''); }}
+                      className="px-3 py-1.5 text-xs text-teacher-inkLight hover:text-teacher-ink transition-colors"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Delete Confirmation */}
+              {showDeleteConfirm && (
+                <div className="p-3 bg-red-50 border border-red-200 rounded-xl flex items-center justify-between">
+                  <span className="text-xs text-red-700">Delete this section?</span>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => { onDelete(index); setShowDeleteConfirm(false); }}
+                      className="px-3 py-1 bg-red-500 text-white rounded-lg text-xs font-medium hover:bg-red-600 transition-colors"
+                    >
+                      Delete
+                    </button>
+                    <button
+                      onClick={() => setShowDeleteConfirm(false)}
+                      className="px-3 py-1 text-xs text-red-700 hover:bg-red-100 rounded-lg transition-colors"
+                    >
+                      Cancel
+                    </button>
                   </div>
                 </div>
               )}
@@ -815,6 +940,90 @@ const LessonSectionComponent = ({ section, index, subjectColor, isExpanded, onTo
         )}
       </AnimatePresence>
     </div>
+  );
+};
+
+// Add Section Button
+const AddSectionButton = ({ onAdd }) => {
+  const [showOptions, setShowOptions] = useState(false);
+  const [showAIForm, setShowAIForm] = useState(false);
+  const [aiInstruction, setAiInstruction] = useState('');
+  const [adding, setAdding] = useState(false);
+
+  const handleAIAdd = async () => {
+    if (!aiInstruction.trim()) return;
+    setAdding(true);
+    await onAdd(undefined, { useAI: true, instruction: aiInstruction });
+    setAdding(false);
+    setShowAIForm(false);
+    setShowOptions(false);
+    setAiInstruction('');
+  };
+
+  if (showAIForm) {
+    return (
+      <div className="mt-3 p-3 border border-teacher-chalk/20 bg-teacher-chalk/5 rounded-xl space-y-2">
+        <p className="text-xs font-medium text-teacher-chalk">What should this section cover?</p>
+        <textarea
+          value={aiInstruction}
+          onChange={(e) => setAiInstruction(e.target.value)}
+          placeholder="e.g., Add a hands-on group activity for practicing multiplication..."
+          className="w-full px-3 py-2 text-xs border border-teacher-chalk/20 rounded-lg focus:outline-none focus:border-teacher-chalk resize-none"
+          rows={2}
+          autoFocus
+        />
+        <div className="flex gap-2">
+          <button
+            onClick={handleAIAdd}
+            disabled={adding || !aiInstruction.trim()}
+            className="px-3 py-1.5 bg-teacher-chalk text-white rounded-lg text-xs font-medium hover:bg-teacher-chalkLight transition-colors disabled:opacity-50 flex items-center gap-1.5"
+          >
+            {adding ? <RotateCcw className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
+            {adding ? 'Generating...' : 'Generate Section'}
+          </button>
+          <button
+            onClick={() => { setShowAIForm(false); setShowOptions(false); setAiInstruction(''); }}
+            className="px-3 py-1.5 text-xs text-teacher-inkLight hover:text-teacher-ink transition-colors"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (showOptions) {
+    return (
+      <div className="mt-3 flex items-center gap-2 justify-center">
+        <button
+          onClick={() => { onAdd(undefined, { useAI: false }); setShowOptions(false); }}
+          className="px-4 py-2 border border-teacher-ink/15 text-teacher-inkLight rounded-xl text-xs font-medium hover:bg-teacher-paper transition-colors"
+        >
+          Blank Section
+        </button>
+        <button
+          onClick={() => setShowAIForm(true)}
+          className="px-4 py-2 bg-teacher-chalk/10 text-teacher-chalk border border-teacher-chalk/20 rounded-xl text-xs font-medium hover:bg-teacher-chalk/20 transition-colors flex items-center gap-1.5"
+        >
+          <Sparkles className="w-3.5 h-3.5" /> AI Generate Section
+        </button>
+        <button
+          onClick={() => setShowOptions(false)}
+          className="px-3 py-2 text-xs text-teacher-inkLight hover:text-teacher-ink transition-colors"
+        >
+          Cancel
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <button
+      onClick={() => setShowOptions(true)}
+      className="mt-3 w-full py-3 border-2 border-dashed border-teacher-ink/15 rounded-xl text-teacher-inkLight hover:border-teacher-chalk hover:text-teacher-chalk transition-colors flex items-center justify-center gap-2 text-xs sm:text-sm font-medium"
+    >
+      <span className="text-lg leading-none">+</span> Add Section
+    </button>
   );
 };
 
@@ -956,248 +1165,6 @@ const downloadFile = async (url, filename) => {
   }
 };
 
-const TeacherSelectionScope = ({ children, contentId }) => {
-  const containerRef = useRef(null);
-  const {
-    setSelection,
-    isProcessing,
-    result,
-  } = useTeacherSelectionContext();
-
-  const getSelectionSource = useCallback((anchorNode) => {
-    if (!anchorNode) return null;
-    let element = anchorNode.nodeType === Node.TEXT_NODE ? anchorNode.parentElement : anchorNode;
-
-    while (element && element !== containerRef.current) {
-      const { selectionPath } = element.dataset || {};
-      if (selectionPath) {
-        return { path: selectionPath };
-      }
-      element = element.parentElement;
-    }
-    return null;
-  }, []);
-
-  const handleSelect = useCallback((selectionData) => {
-    if (!selectionData?.text) return;
-
-    const windowSelection = window.getSelection();
-    let beforeText = '';
-    let afterText = '';
-
-    try {
-      const range = windowSelection.getRangeAt(0);
-      const container = range.commonAncestorContainer;
-      const fullText = container.textContent || '';
-      const startIndex = fullText.indexOf(selectionData.text);
-
-      if (startIndex !== -1) {
-        beforeText = fullText.substring(Math.max(0, startIndex - 60), startIndex);
-        afterText = fullText.substring(
-          startIndex + selectionData.text.length,
-          startIndex + selectionData.text.length + 60
-        );
-      }
-    } catch (error) {
-      console.warn('Could not extract selection context:', error);
-    }
-
-    const source = getSelectionSource(windowSelection?.anchorNode);
-
-    setSelection({
-      ...selectionData,
-      context: { beforeText, afterText },
-      contentId,
-      source,
-      timestamp: new Date(),
-    });
-  }, [contentId, getSelectionSource, setSelection]);
-
-  const handleDeselect = useCallback(() => {
-    if (isProcessing || result) return;
-    setSelection(null);
-  }, [isProcessing, result, setSelection]);
-
-  useTextSelection({
-    minLength: 3,
-    onSelect: handleSelect,
-    onDeselect: handleDeselect,
-    containerRef,
-  });
-
-  return (
-    <div ref={containerRef} className="teacher-selection-scope">
-      {children}
-    </div>
-  );
-};
-
-const getResultText = (selectionResult) => {
-  const content = selectionResult?.content;
-  if (!content) return '';
-  if (typeof content === 'string') return content;
-  return content.resultText || content.translatedText || '';
-};
-
-const getValueAtPath = (root, pathParts) => {
-  let current = root;
-  for (const part of pathParts) {
-    if (current === null || current === undefined) return undefined;
-    const key = Number.isNaN(Number(part)) ? part : Number(part);
-    current = current?.[key];
-  }
-  return current;
-};
-
-const setValueAtPath = (root, pathParts, value) => {
-  if (!root || !pathParts.length) return false;
-  let current = root;
-  for (let i = 0; i < pathParts.length - 1; i += 1) {
-    const part = pathParts[i];
-    const key = Number.isNaN(Number(part)) ? part : Number(part);
-    if (current?.[key] === undefined || current?.[key] === null) {
-      return false;
-    }
-    current = current[key];
-  }
-  const lastPart = pathParts[pathParts.length - 1];
-  const lastKey = Number.isNaN(Number(lastPart)) ? lastPart : Number(lastPart);
-  current[lastKey] = value;
-  return true;
-};
-
-const updateTextWithSelection = (originalText, selectionText, insertText, mode) => {
-  if (!originalText || !selectionText || !insertText) return null;
-  const index = originalText.indexOf(selectionText);
-  if (index === -1) return null;
-  if (mode === 'replace') {
-    return `${originalText.slice(0, index)}${insertText}${originalText.slice(index + selectionText.length)}`;
-  }
-  const afterIndex = index + selectionText.length;
-  const isMultiline = originalText.includes('\n');
-  const separator = isMultiline
-    ? (originalText.slice(afterIndex).startsWith('\n') ? '\n' : '\n\n')
-    : ' ';
-  return `${originalText.slice(0, afterIndex)}${separator}${insertText}${originalText.slice(afterIndex)}`;
-};
-
-const TeacherSelectionControls = ({
-  content,
-  setContent,
-  contentId,
-  showSuccessNotice,
-}) => {
-  const {
-    currentSelection,
-    actionSelection,
-    result,
-    clearResult,
-    setErrorMessage,
-    clearError,
-  } = useTeacherSelectionContext();
-  const [isApplying, setIsApplying] = useState(false);
-
-  const resultText = getResultText(result);
-  const selectionForApply = actionSelection || currentSelection;
-  const selectionSource = selectionForApply?.source || null;
-  const selectionPath = selectionSource?.path || '';
-  const canApply = Boolean(resultText && selectionPath);
-
-  const applyHint = !selectionPath
-    ? 'Select text in the lesson, quiz, or flashcards to apply.'
-    : '';
-
-  const applySelectionResult = useCallback(async (mode) => {
-    if (!resultText) return;
-    if (!selectionPath) {
-      setErrorMessage('Select text inside the lesson, quiz, or flashcards to apply this result.');
-      return;
-    }
-
-    const selectionText = selectionForApply?.text || '';
-
-    const pathParts = selectionPath.split('.');
-    const rootKey = pathParts[0];
-    const originalText = getValueAtPath(content, pathParts);
-
-    if (typeof originalText !== 'string') {
-      setErrorMessage('This selection cannot be edited. Try selecting plain text.');
-      return;
-    }
-
-    const nextText = updateTextWithSelection(originalText, selectionText, resultText, mode);
-    if (!nextText) {
-      setErrorMessage('Could not apply the result to that selection. Try selecting the text again.');
-      return;
-    }
-
-    setIsApplying(true);
-    clearError();
-    try {
-      let updatePayload = null;
-      let updatedLocalContent = null;
-
-      if (rootKey === 'lessonContent' || rootKey === 'quizContent' || rootKey === 'flashcardContent') {
-        const updatedRoot = JSON.parse(JSON.stringify(content[rootKey] || {}));
-        const didSet = setValueAtPath(updatedRoot, pathParts.slice(1), nextText);
-        if (!didSet) {
-          setErrorMessage('Could not apply the result to that selection. Try selecting the text again.');
-          setIsApplying(false);
-          return;
-        }
-        updatePayload = { [rootKey]: updatedRoot };
-        updatedLocalContent = { ...content, [rootKey]: updatedRoot };
-      } else if (rootKey === 'content') {
-        const field = pathParts[1];
-        if (!field) {
-          setErrorMessage('Could not apply the result to that selection.');
-          setIsApplying(false);
-          return;
-        }
-        updatePayload = { [field]: nextText };
-        updatedLocalContent = { ...content, [field]: nextText };
-      } else {
-        setErrorMessage('Could not apply the result to that selection.');
-        setIsApplying(false);
-        return;
-      }
-
-      const response = await teacherAPI.updateContent(contentId, updatePayload);
-      if (response?.success) {
-        setContent((prev) => prev ? {
-          ...prev,
-          ...response.data,
-          ...(updatedLocalContent || {}),
-        } : prev);
-        showSuccessNotice(
-          mode === 'replace' ? 'Replaced the selected text in your content.' : 'Added the new text to your content.',
-          { duration: 3000 }
-        );
-        clearResult();
-      }
-    } catch (error) {
-      setErrorMessage(error?.message || 'Failed to apply changes to the lesson.');
-    } finally {
-      setIsApplying(false);
-    }
-  }, [clearError, clearResult, content, contentId, resultText, selectionForApply?.text, selectionSource, setContent, setErrorMessage, showSuccessNotice]);
-
-  return (
-    <>
-      <TeacherSelectionToolbar
-        onApplyReplace={() => applySelectionResult('replace')}
-        onApplyInsert={() => applySelectionResult('insert')}
-        isApplying={isApplying}
-        canApply={canApply}
-        applyHint={applyHint}
-      />
-      {/* <TeacherVoiceInput
-        isOpen={showVoiceModal}
-        onClose={() => setShowVoiceModal(false)}
-      /> */}
-    </>
-  );
-};
 
 export default function ContentEditorPage() {
   const { id } = useParams();
@@ -1217,6 +1184,8 @@ export default function ContentEditorPage() {
   const [justCreated, setJustCreated] = useState(() => searchParams.get('justCreated') === 'true');
 
   const [content, setContent] = useState(null);
+  const contentRef = useRef(null);
+  useEffect(() => { contentRef.current = content; }, [content]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -1259,6 +1228,7 @@ export default function ContentEditorPage() {
   // Tab navigation for content display (like SamplePreviewPage)
   const [activeTab, setActiveTab] = useState('overview');
   const [expandedLessonSection, setExpandedLessonSection] = useState(0);
+  const [regeneratingSection, setRegeneratingSection] = useState(null);
 
   // Export state
   const [exporting, setExporting] = useState(false);
@@ -1654,6 +1624,157 @@ export default function ContentEditorPage() {
       navigate(buildPath('/teacher/downloads'));
     },
   });
+
+  // ============================================
+  // SECTION MANAGEMENT HANDLERS
+  // ============================================
+
+  const handleSectionUpdate = useCallback(async (index, updatedSection) => {
+    let savedLessonContent;
+    setContent((prev) => {
+      if (!prev) return prev;
+      const lc = prev.lessonContent || {};
+      const sections = [...(lc.sections || [])];
+      sections[index] = updatedSection;
+      savedLessonContent = { ...lc, sections };
+      return { ...prev, lessonContent: savedLessonContent };
+    });
+    try {
+      if (savedLessonContent) {
+        await teacherAPI.updateContent(id, { lessonContent: savedLessonContent });
+      }
+      showSuccessNotice('Section updated.', { duration: 2000 });
+    } catch {
+      // Revert — re-fetch would be better but inline revert is simpler
+    }
+  }, [id, showSuccessNotice]);
+
+  const handleSectionDelete = useCallback(async (index) => {
+    let savedLessonContent;
+    setContent((prev) => {
+      if (!prev) return prev;
+      const lc = prev.lessonContent || {};
+      const sections = [...(lc.sections || [])];
+      sections.splice(index, 1);
+      savedLessonContent = { ...lc, sections };
+      return { ...prev, lessonContent: savedLessonContent };
+    });
+    try {
+      if (savedLessonContent) {
+        await teacherAPI.updateContent(id, { lessonContent: savedLessonContent });
+      }
+      showSuccessNotice('Section removed.', { duration: 2000 });
+    } catch {
+      // Revert — re-fetch would be better but inline revert is simpler
+    }
+  }, [id, showSuccessNotice]);
+
+  const handleSectionMoveUp = useCallback(async (index) => {
+    if (index === 0) return;
+    let savedLessonContent;
+    setContent((prev) => {
+      if (!prev) return prev;
+      const lc = prev.lessonContent || {};
+      const sections = [...(lc.sections || [])];
+      [sections[index - 1], sections[index]] = [sections[index], sections[index - 1]];
+      savedLessonContent = { ...lc, sections };
+      return { ...prev, lessonContent: savedLessonContent };
+    });
+    setExpandedLessonSection(index - 1);
+    try {
+      if (savedLessonContent) {
+        await teacherAPI.updateContent(id, { lessonContent: savedLessonContent });
+      }
+    } catch {
+      // Silent — order visually updated, persist may have failed
+    }
+  }, [id]);
+
+  const handleSectionMoveDown = useCallback(async (index) => {
+    let savedLessonContent;
+    setContent((prev) => {
+      if (!prev) return prev;
+      const lc = prev.lessonContent || {};
+      const sections = [...(lc.sections || [])];
+      if (index >= sections.length - 1) return prev;
+      [sections[index], sections[index + 1]] = [sections[index + 1], sections[index]];
+      savedLessonContent = { ...lc, sections };
+      return { ...prev, lessonContent: savedLessonContent };
+    });
+    setExpandedLessonSection(index + 1);
+    try {
+      if (savedLessonContent) {
+        await teacherAPI.updateContent(id, { lessonContent: savedLessonContent });
+      }
+    } catch {
+      // Silent — order visually updated, persist may have failed
+    }
+  }, [id]);
+
+  const handleSectionRegenerate = useCallback(async (index, instruction) => {
+    // Read from ref for latest content (avoids stale closure)
+    const latest = contentRef.current;
+    const section = latest?.lessonContent?.sections?.[index];
+    if (!section) return;
+
+    setRegeneratingSection(index);
+    try {
+      const result = await teacherAPI.regenerateSection(id, {
+        sectionIndex: index,
+        instruction,
+        currentContent: section.content,
+        currentTitle: section.title,
+      });
+
+      if (result?.success && result.data) {
+        setContent((prev) => {
+          if (!prev) return prev;
+          const lc = prev.lessonContent || {};
+          const sections = [...(lc.sections || [])];
+          sections[index] = { ...sections[index], ...result.data };
+          const newLessonContent = { ...lc, sections };
+          teacherAPI.updateContent(id, { lessonContent: newLessonContent }).catch(() => {});
+          return { ...prev, lessonContent: newLessonContent };
+        });
+        showSuccessNotice('Section regenerated with AI.', { duration: 2000 });
+      }
+    } catch {
+      showSuccessNotice('Failed to regenerate section. Please try again.', { duration: 3000 });
+    } finally {
+      setRegeneratingSection(null);
+    }
+  }, [id, showSuccessNotice]);
+
+  const handleAddSection = useCallback(async (position, options = {}) => {
+    const { useAI = false, title, instruction } = options;
+
+    try {
+      let newSection;
+      if (useAI) {
+        const result = await teacherAPI.addSection(id, { title, instruction, position, useAI: true });
+        if (result?.success) newSection = result.data;
+      } else {
+        newSection = { title: title || 'New Section', content: '', activities: [] };
+      }
+
+      if (newSection) {
+        setContent((prev) => {
+          if (!prev) return prev;
+          const lc = prev.lessonContent || {};
+          const sections = [...(lc.sections || [])];
+          const insertAt = position ?? sections.length;
+          sections.splice(insertAt, 0, newSection);
+          const newLessonContent = { ...lc, sections };
+          teacherAPI.updateContent(id, { lessonContent: newLessonContent }).catch(() => {});
+          setExpandedLessonSection(insertAt);
+          return { ...prev, lessonContent: newLessonContent };
+        });
+        showSuccessNotice('Section added.', { duration: 2000 });
+      }
+    } catch {
+      showSuccessNotice('Failed to add section. Please try again.', { duration: 3000 });
+    }
+  }, [id, showSuccessNotice]);
 
   const handleExportBackground = (type) => {
     const label = type === 'pptx' ? 'PowerPoint' : type === 'pdf' ? 'PDF' : null;
@@ -2384,11 +2505,7 @@ export default function ContentEditorPage() {
 
   if (loading) {
     return (
-      <TeacherSelectionProvider
-        checkCredits={checkCredits}
-        onQuotaExceeded={() => showModal('insufficient', 1)}
-      >
-        <div style={styles.container} className="content-editor-container">
+      <div style={styles.container} className="content-editor-container">
           <motion.div
             style={styles.loadingContainer}
             className="content-editor-loading"
@@ -2401,17 +2518,12 @@ export default function ContentEditorPage() {
             <span style={styles.loadingText}>Loading content...</span>
           </motion.div>
         </div>
-      </TeacherSelectionProvider>
     );
   }
 
   if (error && !content) {
     return (
-      <TeacherSelectionProvider
-        checkCredits={checkCredits}
-        onQuotaExceeded={() => showModal('insufficient', 1)}
-      >
-        <div style={styles.container} className="content-editor-container">
+      <div style={styles.container} className="content-editor-container">
           <motion.div
             style={styles.errorContainer}
             initial={{ opacity: 0, y: 20 }}
@@ -2425,7 +2537,6 @@ export default function ContentEditorPage() {
             </Link>
           </motion.div>
         </div>
-      </TeacherSelectionProvider>
     );
   }
 
@@ -2434,10 +2545,6 @@ export default function ContentEditorPage() {
   const statusInfo = statusConfig[content?.status] || statusConfig.DRAFT;
 
   return (
-    <TeacherSelectionProvider
-      checkCredits={checkCredits}
-      onQuotaExceeded={() => showModal('insufficient', 1)}
-    >
       <div style={styles.container} className="content-editor-container">
       {/* Header Navigation */}
       <motion.div
@@ -2995,7 +3102,6 @@ export default function ContentEditorPage() {
       )}
 
       {/* Main Content Grid */}
-      <TeacherSelectionScope contentId={id}>
         <div style={styles.contentGrid} className="content-editor-grid">
         {/* Left Column - Details with Tabbed Interface */}
         <motion.div
@@ -3153,7 +3259,7 @@ export default function ContentEditorPage() {
                             </h3>
                             <p
                               className="text-teacher-inkLight leading-relaxed text-sm sm:text-base"
-                              data-selection-path={summaryPath}
+
                             >
                               {lessonContent?.summary || content?.description || 'No description provided.'}
                             </p>
@@ -3186,13 +3292,40 @@ export default function ContentEditorPage() {
                                     <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-teacher-sage flex-shrink-0 mt-0.5" />
                                     <span
                                       className="text-teacher-inkLight text-sm sm:text-base"
-                                      data-selection-path={`lessonContent.objectives.${i}`}
                                     >
                                       {objective}
                                     </span>
                                   </li>
                                 ))}
                               </ul>
+                            </div>
+                          )}
+
+                          {/* Standards Covered */}
+                          {!hasWeeklyTemplate && lessonContent?.standardsCovered && lessonContent.standardsCovered.length > 0 && (
+                            <div className="teacher-card p-4 sm:p-6">
+                              <h3 className="font-display text-base sm:text-lg font-semibold text-teacher-ink mb-3 sm:mb-4 flex items-center gap-2">
+                                <Target className="w-4 h-4 sm:w-5 sm:h-5 text-teacher-terracotta" />
+                                Standards Covered
+                              </h3>
+                              <div className="flex flex-wrap gap-2">
+                                {[...lessonContent.standardsCovered]
+                                  .sort((a, b) => (b.isPrimary ? 1 : 0) - (a.isPrimary ? 1 : 0))
+                                  .map((std, i) => (
+                                    <div
+                                      key={i}
+                                      className={`px-3 py-1.5 rounded-full text-xs font-medium border cursor-default ${
+                                        std.isPrimary
+                                          ? 'bg-teacher-chalk/10 text-teacher-chalk border-teacher-chalk/20'
+                                          : 'bg-gray-100 text-gray-600 border-gray-200'
+                                      }`}
+                                      title={`${std.description}\nAlignment: ${Math.round((std.alignmentStrength || 0) * 100)}%`}
+                                    >
+                                      <span className="font-mono">{std.notation}</span>
+                                      {std.isPrimary && <span className="ml-1.5 opacity-60">Primary</span>}
+                                    </div>
+                                  ))}
+                              </div>
                             </div>
                           )}
 
@@ -3208,20 +3341,20 @@ export default function ContentEditorPage() {
                                   <div key={i} className="p-2.5 sm:p-3 rounded-lg bg-teacher-paper/50">
                                     <p
                                       className={`font-semibold text-sm sm:text-base ${currentSubjectColor.text}`}
-                                      data-selection-path={`lessonContent.vocabulary.${i}.term`}
+
                                     >
                                       {vocab.term}
                                     </p>
                                     <p
                                       className="text-xs sm:text-sm text-teacher-inkLight mt-1"
-                                      data-selection-path={`lessonContent.vocabulary.${i}.definition`}
+
                                     >
                                       {vocab.definition}
                                     </p>
                                     {vocab.example && (
                                       <p className="text-[10px] sm:text-xs text-teacher-inkLight mt-1 italic">
                                         Example:{' '}
-                                        <span data-selection-path={`lessonContent.vocabulary.${i}.example`}>
+                                        <span>
                                           {vocab.example}
                                         </span>
                                       </p>
@@ -3249,7 +3382,6 @@ export default function ContentEditorPage() {
                                     <span className={`${currentSubjectColor.text} flex-shrink-0`}>→</span>
                                     <span
                                       className="flex-1"
-                                      data-selection-path={`lessonContent.prerequisites.${i}`}
                                     >
                                       {prereq}
                                     </span>
@@ -3297,16 +3429,26 @@ export default function ContentEditorPage() {
 
                               <div className="space-y-2 sm:space-y-3">
                                 {lessonContent?.sections?.map((section, i) => (
-                                  <LessonSectionComponent
-                                    key={i}
+                                  <LessonSectionEditor
+                                    key={`section-${i}-${section.title}`}
                                     section={section}
                                     index={i}
+                                    totalSections={lessonContent.sections.length}
                                     subjectColor={currentSubjectColor}
                                     isExpanded={expandedLessonSection === i}
                                     onToggle={() => setExpandedLessonSection(expandedLessonSection === i ? -1 : i)}
+                                    onUpdate={handleSectionUpdate}
+                                    onDelete={handleSectionDelete}
+                                    onMoveUp={handleSectionMoveUp}
+                                    onMoveDown={handleSectionMoveDown}
+                                    onRegenerate={handleSectionRegenerate}
+                                    isRegenerating={regeneratingSection === i}
                                   />
                                 ))}
                               </div>
+
+                              {/* Add Section */}
+                              <AddSectionButton onAdd={handleAddSection} />
 
                               {/* Teacher Notes */}
                               {lessonContent?.teacherNotes && (
@@ -3317,7 +3459,7 @@ export default function ContentEditorPage() {
                                   </h3>
                                   <p
                                     className="text-xs sm:text-sm text-teacher-inkLight leading-relaxed"
-                                    data-selection-path="lessonContent.teacherNotes"
+
                                   >
                                     {lessonContent.teacherNotes}
                                   </p>
@@ -3336,7 +3478,6 @@ export default function ContentEditorPage() {
                                         <CheckCircle className={`w-4 h-4 sm:w-5 sm:h-5 ${currentSubjectColor.text} flex-shrink-0 mt-0.5`} />
                                         <span
                                           className="text-teacher-inkLight text-xs sm:text-sm flex-1"
-                                          data-selection-path={`lessonContent.summaryPoints.${i}`}
                                         >
                                           {point}
                                         </span>
@@ -3364,7 +3505,7 @@ export default function ContentEditorPage() {
                               <div className="min-w-0 flex-1">
                                 <h3
                                   className="font-display text-base sm:text-lg font-semibold text-teacher-ink truncate"
-                                  data-selection-path="quizContent.title"
+
                                 >
                                   {quizContent?.title || 'Assessment Quiz'}
                                 </h3>
@@ -3424,7 +3565,7 @@ export default function ContentEditorPage() {
                               <div className="min-w-0 flex-1">
                                 <h3
                                   className="font-display text-base sm:text-lg font-semibold text-teacher-ink truncate"
-                                  data-selection-path="flashcardContent.title"
+
                                 >
                                   {flashcardContent?.title || 'Flashcard Deck'}
                                 </h3>
@@ -3585,7 +3726,6 @@ export default function ContentEditorPage() {
           </div>
         </motion.div>
         </div>
-      </TeacherSelectionScope>
 
       {/* Generate Modal */}
       <AnimatePresence>
@@ -3812,13 +3952,6 @@ export default function ContentEditorPage() {
       />
 
       </div>
-      <TeacherSelectionControls
-        content={content}
-        setContent={setContent}
-        contentId={id}
-        showSuccessNotice={showSuccessNotice}
-      />
-    </TeacherSelectionProvider>
   );
 }
 

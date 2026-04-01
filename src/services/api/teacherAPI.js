@@ -1130,6 +1130,38 @@ export const teacherAPI = {
   },
 
   /**
+   * Get suggested standards for a subject + grade
+   */
+  getSuggestedStandards: async (subject, gradeLevel) => {
+    return teacherRequest(
+      `/content/standards/suggestions?subject=${encodeURIComponent(subject)}&gradeLevel=${encodeURIComponent(gradeLevel)}`,
+      { method: 'GET' }
+    );
+  },
+
+  /**
+   * Regenerate a single section of a lesson
+   */
+  regenerateSection: async (contentId, data) => {
+    return teacherRequest(`/content/${contentId}/regenerate-section`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+      timeout: GENERATION_TIMEOUT,
+    });
+  },
+
+  /**
+   * Add a new section to a lesson (blank or AI-generated)
+   */
+  addSection: async (contentId, data) => {
+    return teacherRequest(`/content/${contentId}/add-section`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+      timeout: GENERATION_TIMEOUT,
+    });
+  },
+
+  /**
    * Generate a quiz directly from topic or source text
    */
   generateQuizPreview: async (data) => {

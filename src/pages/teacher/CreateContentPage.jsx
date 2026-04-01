@@ -27,6 +27,9 @@ import {
   AlertCircle,
   FileEdit,
   RefreshCw,
+  Target,
+  Search,
+  ChevronDown as ChevronDownIcon,
 } from 'lucide-react';
 import GenerationLoadingModal from '../../components/teacher/GenerationLoadingModal';
 import TeacherCreditLimitModal from '../../components/teacher/TeacherCreditLimitModal';
@@ -240,6 +243,176 @@ const getLessonGenerateDisabledReason = ({
   return 'Use Describe above to tell Ollie what lesson you want to create.';
 };
 
+// ============================================
+// STANDARDS PICKER COMPONENT
+// ============================================
+
+const StandardsPicker = ({ subject, gradeLevel, selectedStandards, onStandardsChange }) => {
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState(null);
+  const [searchFilter, setSearchFilter] = useState('');
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    if (subject && gradeLevel) {
+      setLoading(true);
+      setData(null);
+      teacherAPI.getSuggestedStandards(subject, gradeLevel)
+        .then((res) => {
+          if (res?.success && res.data) {
+            setData(res.data);
+          }
+        })
+        .catch(() => {})
+        .finally(() => setLoading(false));
+    } else {
+      setData(null);
+    }
+  }, [subject, gradeLevel]);
+
+  if (!subject || !gradeLevel) return null;
+  if (loading) {
+    return (
+      <div className="mt-3 p-3 bg-teacher-cream/50 rounded-xl border border-teacher-ink/5">
+        <div className="flex items-center gap-2 text-xs text-teacher-inkLight">
+          <Loader2 className="w-3 h-3 animate-spin" />
+          Loading standards...
+        </div>
+      </div>
+    );
+  }
+  if (!data || !data.allStandardsForGrade?.length) return null;
+
+  const toggleStandard = (std) => {
+    const exists = selectedStandards.find((s) => s.notation === std.notation);
+    if (exists) {
+      onStandardsChange(selectedStandards.filter((s) => s.notation !== std.notation));
+    } else if (selectedStandards.length < 10) {
+      onStandardsChange([...selectedStandards, { notation: std.notation, description: std.description }]);
+    }
+  };
+
+  // Show prioritized suggestions when collapsed, all standards when expanded
+  // For new teachers with no suggestions, always show all standards
+  const sourceList = expanded || !data.standards?.length ? data.allStandardsForGrade : data.standards;
+  const filteredStandards = (sourceList)?.filter((std) => {
+    if (!searchFilter) return true;
+    const q = searchFilter.toLowerCase();
+    return std.notation?.toLowerCase().includes(q) || std.description?.toLowerCase().includes(q);
+  }) || [];
+
+  // Group by domain
+  const grouped = {};
+  for (const std of filteredStandards) {
+    const domain = std.domain || 'Other';
+    if (!grouped[domain]) grouped[domain] = [];
+    grouped[domain].push(std);
+  }
+
+  return (
+    <div className="mt-3 mb-4">
+      <button
+        type="button"
+        onClick={() => setExpanded(!expanded)}
+        className="flex items-center gap-2 text-xs sm:text-sm font-medium text-teacher-chalk hover:text-teacher-chalkLight transition-colors mb-2"
+      >
+        <Target className="w-3.5 h-3.5" />
+        <span>Target Standards</span>
+        {selectedStandards.length > 0 && (
+          <span className="px-1.5 py-0.5 bg-teacher-chalk/10 text-teacher-chalk rounded-full text-[10px] font-semibold">
+            {selectedStandards.length}
+          </span>
+        )}
+        <ChevronDownIcon className={`w-3 h-3 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+      </button>
+
+      {/* Selected pills */}
+      {selectedStandards.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 mb-2">
+          {selectedStandards.map((std) => (
+            <button
+              key={std.notation}
+              onClick={() => toggleStandard(std)}
+              className="flex items-center gap-1 px-2 py-1 bg-teacher-chalk/10 text-teacher-chalk rounded-full text-[10px] sm:text-xs font-medium hover:bg-teacher-chalk/20 transition-colors"
+              title={std.description}
+            >
+              {std.notation}
+              <X className="w-2.5 h-2.5" />
+            </button>
+          ))}
+        </div>
+      )}
+
+      {expanded && (
+        <div className="border border-teacher-ink/10 rounded-xl bg-white overflow-hidden">
+          {/* Search */}
+          <div className="p-2 border-b border-teacher-ink/5">
+            <div className="relative">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-teacher-inkLight" />
+              <input
+                type="text"
+                value={searchFilter}
+                onChange={(e) => setSearchFilter(e.target.value)}
+                placeholder="Search standards..."
+                className="w-full pl-8 pr-3 py-1.5 text-xs border border-teacher-ink/10 rounded-lg bg-teacher-cream/30 focus:outline-none focus:border-teacher-chalk"
+              />
+            </div>
+          </div>
+
+          {/* Standards list */}
+          <div className="max-h-48 overflow-y-auto p-2 space-y-3">
+            {Object.entries(grouped).map(([domain, standards]) => (
+              <div key={domain}>
+                <h4 className="text-[10px] font-semibold text-teacher-inkLight uppercase tracking-wide mb-1 px-1">{domain}</h4>
+                <div className="space-y-0.5">
+                  {standards.map((std) => {
+                    const isSelected = selectedStandards.some((s) => s.notation === std.notation);
+                    const reasonBadge = std.reason === 'gap' ? { label: 'Gap', cls: 'bg-amber-100 text-amber-700' }
+                      : std.reason === 'upcoming' ? { label: 'Upcoming', cls: 'bg-blue-100 text-blue-700' }
+                      : null;
+                    return (
+                      <label
+                        key={std.notation}
+                        className={`flex items-start gap-2 p-1.5 rounded-lg cursor-pointer transition-colors text-xs ${
+                          isSelected ? 'bg-teacher-chalk/5' : 'hover:bg-teacher-cream/50'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => toggleStandard(std)}
+                          className="mt-0.5 rounded border-teacher-ink/20 text-teacher-chalk focus:ring-teacher-chalk/20"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-mono font-semibold text-teacher-ink text-[10px]">{std.notation}</span>
+                            {reasonBadge && (
+                              <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${reasonBadge.cls}`}>
+                                {reasonBadge.label}
+                              </span>
+                            )}
+                            {std.status === 'complete' && (
+                              <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-green-100 text-green-700 font-medium">Done</span>
+                            )}
+                          </div>
+                          <p className="text-[10px] text-teacher-inkLight mt-0.5 line-clamp-2">{std.description}</p>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+            {filteredStandards.length === 0 && (
+              <p className="text-xs text-teacher-inkLight text-center py-3">No standards found</p>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 const CreateContentPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -296,6 +469,7 @@ const CreateContentPage = () => {
     includeInfographic: false,
     includeActivities: true,
     additionalNotes: '',
+    targetStandards: [], // Array of { notation, description }
   });
 
   // UI state
@@ -758,6 +932,7 @@ const CreateContentPage = () => {
             includeInfographic: lessonDetails.includeInfographic,
             quizQuestionCount: 10,
             flashcardCount: 15,
+            targetStandards: lessonDetails.targetStandards?.length > 0 ? lessonDetails.targetStandards : undefined,
             // Pass template structure if using a template
             templateStructure: selectedTemplate?.structure || undefined,
             templateId: selectedTemplate?.id || undefined,
@@ -833,6 +1008,7 @@ const CreateContentPage = () => {
           includeActivities: lessonDetails.includeActivities,
           includeAssessment: lessonDetails.includeQuiz,
           additionalContext: lessonDetails.additionalNotes,
+          targetStandards: lessonDetails.targetStandards?.length > 0 ? lessonDetails.targetStandards : undefined,
           // Pass template structure if using a template
           templateStructure: selectedTemplate?.structure || undefined,
           templateId: selectedTemplate?.id || undefined,
@@ -1358,6 +1534,14 @@ const CreateContentPage = () => {
                     </select>
                   </div>
                 </div>
+
+                {/* Standards Picker */}
+                <StandardsPicker
+                  subject={lessonDetails.subject}
+                  gradeLevel={lessonDetails.gradeLevel}
+                  selectedStandards={lessonDetails.targetStandards}
+                  onStandardsChange={(standards) => setLessonDetails(prev => ({ ...prev, targetStandards: standards }))}
+                />
 
                 {/* Duration */}
                 <div className="mb-4">

@@ -379,6 +379,30 @@
     <priority>0.7</priority>
   </url>
 
+  <!-- Blog Post: Science of Why Students Forget by Monday -->
+  <url>
+    <loc>https://orbitlearn.app/blog/science-why-students-forget-monday-spaced-repetition</loc>
+    <lastmod>2026-04-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: 37 Brain Breaks That Actually Work -->
+  <url>
+    <loc>https://orbitlearn.app/blog/37-brain-breaks-that-actually-work-by-grade-energy</loc>
+    <lastmod>2026-04-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Blog Post: Complete Guide to Online Teaching -->
+  <url>
+    <loc>https://orbitlearn.app/blog/complete-guide-online-teaching-virtual-classroom</loc>
+    <lastmod>2026-04-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
   <!-- ===== LEGAL PAGES ===== -->
 
   <url>

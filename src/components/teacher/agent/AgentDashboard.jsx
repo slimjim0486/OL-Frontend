@@ -22,6 +22,7 @@ import {
   ChevronRight,
   Send,
   FileText,
+  Shield,
 } from 'lucide-react';
 import { agentAPI } from '../../../services/api/agentAPI';
 import { teacherAPI } from '../../../services/api/teacherAPI';
@@ -469,6 +470,13 @@ const AgentDashboard = ({ teacher }) => {
           to: '/teacher/agent/chat',
           accent: 'teacher-sage',
           state: { initialMessage: 'Create a sub plan or IEP draft for my class with clear instructions and supports.' },
+        },
+        {
+          icon: Shield,
+          label: 'Classroom management',
+          to: '/teacher/agent/chat',
+          accent: 'teacher-plum',
+          state: { initialMessage: 'Help me with classroom management strategies for my class.' },
         },
       ],
     },

@@ -73,6 +73,10 @@ Disallow: /
 User-agent: CCBot
 Disallow: /
 
+# LLM context files
+# llms.txt: https://orbitlearn.app/llms.txt (summary)
+# llms-full.txt: https://orbitlearn.app/llms-full.txt (detailed)
+
 # Sitemap location
 Sitemap: https://orbitlearn.app/sitemap.xml
 

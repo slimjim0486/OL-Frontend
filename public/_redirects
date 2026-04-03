@@ -122,8 +122,61 @@
 /student-comments /report-card-comments 301
 /report-card-phrases /report-card-comments 301
 
+# Best AI Tools for Teachers - Primary SEO URL
+/best-ai-tools-for-teachers /best-ai-tools-for-teachers-landing.html 200
+
+# Best AI Tools URL variations
+/top-ai-tools-for-teachers /best-ai-tools-for-teachers 301
+/ai-tools-for-teachers /best-ai-tools-for-teachers 301
+
+# Best AI Lesson Plan Generators - Primary SEO URL
+/best-ai-lesson-plan-generators /best-ai-lesson-plan-generators-landing.html 200
+
+# Best AI Lesson Plan Generators URL variations
+/best-lesson-plan-generators /best-ai-lesson-plan-generators 301
+/top-lesson-plan-generators /best-ai-lesson-plan-generators 301
+
+# Best IEP Goal Generators - Primary SEO URL
+/best-iep-goal-generators /best-iep-goal-generators-landing.html 200
+
+# Best IEP Goal Generators URL variations
+/top-iep-goal-generators /best-iep-goal-generators 301
+/best-iep-tools /best-iep-goal-generators 301
+
+# Orbit Learn vs MagicSchool AI - Primary SEO URL
+/orbit-learn-vs-magicschool /orbit-learn-vs-magicschool-landing.html 200
+
+# Orbit Learn vs MagicSchool URL variations
+/orbitlearn-vs-magicschool /orbit-learn-vs-magicschool 301
+/vs-magicschool /orbit-learn-vs-magicschool 301
+
+# Orbit Learn vs ChatGPT for Lesson Planning - Primary SEO URL
+/orbit-learn-vs-chatgpt-lesson-planning /orbit-learn-vs-chatgpt-lesson-planning-landing.html 200
+
+# Orbit Learn vs ChatGPT URL variations
+/orbitlearn-vs-chatgpt /orbit-learn-vs-chatgpt-lesson-planning 301
+/vs-chatgpt /orbit-learn-vs-chatgpt-lesson-planning 301
+/orbit-learn-vs-chatgpt /orbit-learn-vs-chatgpt-lesson-planning 301
+
 # Legacy HTML file access - redirect to clean URLs
 /teacher-special-ed-landing.html /iep-goal-generator 301
+
+# ===== STATIC HTML VERSIONS OF SPA PAGES (for AI crawlers) =====
+
+# FAQ - static HTML version
+/faq /faq-static.html 200
+
+# About - static HTML version
+/about /about-static.html 200
+
+# Glossary - static HTML version
+/glossary /glossary-static.html 200
+
+# ===== AUTHOR PAGES (static HTML) =====
+
+/authors/sarah-chen /author-sarah-chen.html 200
+/authors/james-okafor /author-james-okafor.html 200
+/authors/patricia-mendez /author-patricia-mendez.html 200
 
 # ===== /en/* PUBLIC PAGE REDIRECTS (canonical URLs are non-prefixed) =====
 # These prevent "Alternate page with proper canonical tag" issues in Google Search Console

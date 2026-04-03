@@ -25,17 +25,43 @@ const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "EducationalOrganization",
   "name": "Orbit Learn",
+  "alternateName": "OrbitLearn",
   "url": "https://orbitlearn.app",
   "logo": "https://orbitlearn.app/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png",
-  "description": "AI-powered personalized tutoring platform for students. Meet Ollie, your child's friendly AI tutor that adapts lessons to their unique learning style.",
+  "description": "AI-powered personalized tutoring platform for K-8 students. Meet Ollie, your child's friendly AI tutor that adapts lessons to their unique learning style.",
   "sameAs": [
     "https://www.facebook.com/orbitlearn",
-    "https://www.instagram.com/orbitlearn",
-    "https://twitter.com/orbitlearn"
+    "https://www.instagram.com/orbitlearnai"
+  ],
+  "knowsAbout": [
+    "AI-powered education",
+    "K-8 personalized tutoring",
+    "AI lesson plan generation",
+    "differentiated instruction",
+    "IEP goal writing",
+    "substitute teacher plans",
+    "educational assessment",
+    "curriculum alignment",
+    "Common Core standards",
+    "British National Curriculum",
+    "IB Primary Years Programme",
+    "special education technology",
+    "teacher productivity tools",
+    "educational games for children",
+    "spaced repetition learning"
   ],
   "address": {
     "@type": "PostalAddress",
     "addressCountry": "AE"
+  },
+  "parentOrganization": {
+    "@type": "Organization",
+    "name": "Jasmine Entertainment FZE",
+    "address": {
+      "@type": "PostalAddress",
+      "addressRegion": "Sharjah",
+      "addressCountry": "AE"
+    }
   },
   "areaServed": ["US", "CA", "GB", "AE", "SA", "QA", "KW", "BH", "OM"],
   "contactPoint": {

@@ -268,6 +268,42 @@ Created detailed, conversational answers optimized for AI citation:
 | 2025-01 | LocalBusiness schema | / (HomePage) |
 | 2025-01 | FAQ schemas on About/Contact | /about, /contact |
 
+| 2026-04 | Comprehensive llms.txt rewrite | /llms.txt |
+| 2026-04 | Created llms-full.txt extended version | /llms-full.txt |
+| 2026-04 | Added `knowsAbout` to Organization schema | /, /teacher |
+| 2026-04 | Fixed `sameAs` URLs (Instagram @orbitlearnai, removed Twitter) | /, /teacher |
+| 2026-04 | Added `alternateName` for entity disambiguation | /, /teacher |
+| 2026-04 | Added `parentOrganization` to HomePage schema | / |
+| 2026-04 | Added `Course` schema (ItemList with 6 courses) | /teacher |
+| 2026-04 | Added `SpeakableSpecification` schema to 13 landing pages | All static landing pages |
+| 2026-04 | Updated sitemap.xml with current dates | /sitemap.xml |
+| 2026-04 | Expanded Organization `serviceType` list | /teacher |
+
 ---
 
-*Last Updated: January 2025*
+## Next Priority: High-Impact GEO Improvements (April 2026)
+
+Based on comprehensive GEO/AEO audit (April 2026), the following are the highest-impact next steps:
+
+### Critical (Must-Do)
+1. **Comparison/Listicle Content Pages** — Create static HTML pages: `/best-ai-tools-for-teachers`, `/orbit-learn-vs-magicschool`, `/best-ai-lesson-plan-generators` (74% of AI citations come from structured "Top N" content)
+2. **Third-Party Review Platform Presence** — List on G2, Capterra, Product Hunt, Common Sense Education (G2 is most cited review platform by ChatGPT/Perplexity/Google AI Overviews)
+3. **Convert FAQ/About/Glossary to Static HTML** — GPTBot, PerplexityBot, ClaudeBot can't render JavaScript; these SPA pages are invisible to AI crawlers
+4. **Named Author E-E-A-T Signals** — Create 2-3 author profiles with Person schema (96% of AI Overview citations come from strong E-E-A-T sources)
+
+### High Impact
+5. **Answer-First Blog Content Formatting** — Add question-format headers, 60-180 word citation blocks, specific citations with sources
+6. **Entity Disambiguation** — Create Wikidata entry, register Google Knowledge Panel, add `sameAs` links to review platforms once listed
+7. **Programmatic Long-Tail Pages** — Grade-specific (`/lesson-plans/4th-grade`), subject-specific (`/math-lesson-plans`), IEP category-specific (`/iep-goals-for-autism`)
+8. **Cloudflare www→non-www redirect rule** — Replace JavaScript redirect with server-side 301
+
+### Medium Impact
+9. **Monthly content freshness cadence** — Update top 5 blog posts monthly with new stats
+10. **External citations with specific sources** in all content
+11. **Demo videos + VideoObject schema** on landing pages
+12. **LinkedIn thought leadership** presence
+13. **Comprehensive static FAQ hub** (50+ questions covering teacher + parent + comparison queries)
+
+---
+
+*Last Updated: April 2026*

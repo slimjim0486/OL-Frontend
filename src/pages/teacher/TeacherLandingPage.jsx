@@ -45,13 +45,32 @@ const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "EducationalOrganization",
   "name": "Orbit Learn for Teachers",
+  "alternateName": "OrbitLearn",
   "url": "https://orbitlearn.app/teacher",
   "logo": "https://orbitlearn.app/assets/rebranding-jeffrey-2024/orbit-learn-logo-icon 2.png",
-  "description": "AI teaching agent that helps teachers create differentiated materials and export classroom-ready resources.",
+  "description": "AI teaching agent that helps K-8 teachers create differentiated, standards-aligned materials and export classroom-ready resources.",
   "sameAs": [
     "https://www.facebook.com/orbitlearn",
-    "https://www.instagram.com/orbitlearn",
-    "https://twitter.com/orbitlearn"
+    "https://www.instagram.com/orbitlearnai"
+  ],
+  "knowsAbout": [
+    "AI lesson plan generation",
+    "K-8 education",
+    "differentiated instruction",
+    "IEP goal writing",
+    "substitute teacher plans",
+    "educational assessment",
+    "curriculum alignment",
+    "teacher productivity tools",
+    "AI grading and feedback",
+    "weekly lesson planning",
+    "standards-aligned materials",
+    "special education technology",
+    "report card comments",
+    "educational games",
+    "Common Core standards",
+    "British National Curriculum",
+    "IB Primary Years Programme"
   ],
   "areaServed": [
     { "@type": "Country", "name": "United States" },
@@ -72,6 +91,10 @@ const organizationSchema = {
     "Flashcard Generation",
     "IEP Goal Writing",
     "Substitute Teacher Plan Generation",
+    "AI Grading and Rubrics",
+    "Weekly Lesson Prep",
+    "Report Card Comments",
+    "Educational Games",
     "Classroom Personalization"
   ],
   "availableLanguage": ["English", "Arabic"],
@@ -80,6 +103,7 @@ const organizationSchema = {
     "name": "Jasmine Entertainment FZE",
     "address": {
       "@type": "PostalAddress",
+      "addressRegion": "Sharjah",
       "addressCountry": "AE"
     }
   },
@@ -202,6 +226,107 @@ const faqSchema = {
   ]
 };
 
+// Course Schema for educational offerings (GEO optimization)
+const courseListSchema = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "AI-Generated K-8 Educational Resources by Orbit Learn",
+  "description": "AI-generated, standards-aligned lesson plans, quizzes, worksheets, and teaching materials for Kindergarten through 8th grade across multiple curriculum frameworks.",
+  "numberOfItems": 6,
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "item": {
+        "@type": "Course",
+        "name": "AI-Generated K-8 Math Lessons & Materials",
+        "description": "Standards-aligned math lesson plans, quizzes, worksheets, and flashcards for Kindergarten through 8th grade. Covers arithmetic, fractions, geometry, algebra readiness, and data analysis. Differentiated for above-grade, on-level, below-grade, and ELL learners.",
+        "provider": { "@type": "Organization", "name": "Orbit Learn", "url": "https://orbitlearn.app" },
+        "educationalLevel": "K-8",
+        "about": "Mathematics",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online", "courseWorkload": "Self-paced" }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "item": {
+        "@type": "Course",
+        "name": "AI-Generated K-8 Science Lessons & Materials",
+        "description": "Standards-aligned science lesson plans covering life science, physical science, earth science, and engineering design for grades K-8. Aligned to NGSS and international science standards.",
+        "provider": { "@type": "Organization", "name": "Orbit Learn", "url": "https://orbitlearn.app" },
+        "educationalLevel": "K-8",
+        "about": "Science",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online", "courseWorkload": "Self-paced" }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "item": {
+        "@type": "Course",
+        "name": "AI-Generated K-8 English Language Arts Materials",
+        "description": "Standards-aligned ELA lesson plans, reading comprehension quizzes, vocabulary flashcards, and writing worksheets for grades K-8. Covers reading, writing, speaking, listening, and language standards.",
+        "provider": { "@type": "Organization", "name": "Orbit Learn", "url": "https://orbitlearn.app" },
+        "educationalLevel": "K-8",
+        "about": "English Language Arts",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online", "courseWorkload": "Self-paced" }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "item": {
+        "@type": "Course",
+        "name": "AI-Generated K-8 Social Studies Materials",
+        "description": "Standards-aligned social studies lesson plans covering history, geography, civics, and economics for grades K-8. Aligned to C3 Framework and state standards.",
+        "provider": { "@type": "Organization", "name": "Orbit Learn", "url": "https://orbitlearn.app" },
+        "educationalLevel": "K-8",
+        "about": "Social Studies",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online", "courseWorkload": "Self-paced" }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 5,
+      "item": {
+        "@type": "Course",
+        "name": "IEP Goal Writing for Special Education",
+        "description": "AI-powered SMART IEP goal generation with accommodations for all 13 IDEA disability categories. Generates measurable goals, baseline levels, progress monitoring methods, and suggested accommodations.",
+        "provider": { "@type": "Organization", "name": "Orbit Learn", "url": "https://orbitlearn.app" },
+        "educationalLevel": "K-8",
+        "about": "Special Education",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online", "courseWorkload": "Self-paced" }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 6,
+      "item": {
+        "@type": "Course",
+        "name": "Weekly Lesson Prep for K-8 Teachers",
+        "description": "AI-generated full week of differentiated lesson materials across all subjects. Includes warm-ups, lessons, worksheets, exit tickets, and activities for every day of the week, differentiated for multiple learner levels.",
+        "provider": { "@type": "Organization", "name": "Orbit Learn", "url": "https://orbitlearn.app" },
+        "educationalLevel": "K-8",
+        "about": "Multi-Subject Weekly Planning",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online", "courseWorkload": "Self-paced" }
+      }
+    }
+  ]
+};
+
 const TeacherLandingPage = () => {
   const { isAuthenticated, isReady } = useTeacherAuth();
   const navigate = useNavigate();
@@ -274,6 +399,9 @@ const TeacherLandingPage = () => {
         </script>
         <script type="application/ld+json">
           {JSON.stringify(teacherHowToSchema)}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify(courseListSchema)}
         </script>
       </Helmet>
 

@@ -1,150 +1,217 @@
-# Orbit Learn - AI-Powered Educational Platform for Children
-# https://orbitlearn.app
-# Last Updated: February 2026
-# Contact: support@orbitlearn.app
+# Orbit Learn
+> AI-Powered Teaching Assistant and Learning Platform for K-8 Education
 
-## About Orbit Learn
+Last Updated: April 2026
+Contact: support@orbitlearn.app
 
-Orbit Learn is an AI-powered educational learning platform designed for students and teachers. The platform creates personalized lessons, quizzes, and flashcards that adapt to each student's unique learning style and curriculum requirements.
+## About
 
-Founded to address the challenges of personalized education at scale, Orbit Learn serves both families and educators across the United States, UAE, Saudi Arabia, Qatar, and the United Kingdom.
+Orbit Learn is an AI-powered educational platform featuring Ollie, a persistent AI teaching agent that learns each teacher's classroom, curriculum, and teaching style to create personalized, standards-aligned lesson materials. For families, Orbit Learn provides an AI tutor that creates adaptive lessons from any uploaded content. Founded by Jasmine Entertainment FZE and serving educators and families across the United States, Canada, United Kingdom, UAE, Saudi Arabia, Qatar, Kuwait, Bahrain, and Oman.
 
-## Key Features
+## Key Links
 
-### For Families (Parent Portal)
-- AI-powered lesson generation from any uploaded content (PDFs, textbooks, worksheets)
-- Personalized quizzes and flashcards adapted to child's level
-- Parent dashboard with progress tracking and insights
-- Audio class updates from teachers (podcast-style summaries)
-- Multi-curriculum support: Common Core (US), British National Curriculum, IB PYP, Indian CBSE/ICSE
-- COPPA compliant with no ads and complete data privacy
-- All grade levels (Pre-K through 12th grade)
+- Homepage: https://orbitlearn.app/
+- Teacher Portal: https://orbitlearn.app/teacher
+- AI Lesson Plan Generator: https://orbitlearn.app/ai-lesson-plan-generator
+- AI Quiz Generator: https://orbitlearn.app/ai-quiz-generator
+- AI Flashcard Maker: https://orbitlearn.app/ai-flashcard-maker
+- IEP Goal Generator: https://orbitlearn.app/iep-goal-generator
+- Substitute Teacher Plans: https://orbitlearn.app/substitute-teacher-plans
+- AI Grading Tool: https://orbitlearn.app/ai-grading-tool
+- Worksheet Generator: https://orbitlearn.app/worksheet-generator
+- Plan My Week: https://orbitlearn.app/plan-my-week
+- Differentiated Lesson Plans: https://orbitlearn.app/differentiated-lesson-plans
+- Report Card Comments: https://orbitlearn.app/report-card-comments
+- AI Teaching Assistant: https://orbitlearn.app/ai-teaching-assistant
+- Educational Games Generator: https://orbitlearn.app/educational-games-generator
+- Pricing: https://orbitlearn.app/pricing
+- Blog: https://orbitlearn.app/blog
+- FAQ: https://orbitlearn.app/faq
+- About: https://orbitlearn.app/about
+- Glossary: https://orbitlearn.app/glossary
+- Best AI Tools for Teachers: https://orbitlearn.app/best-ai-tools-for-teachers
+- Best AI Lesson Plan Generators: https://orbitlearn.app/best-ai-lesson-plan-generators
+- Best IEP Goal Generators: https://orbitlearn.app/best-iep-goal-generators
+- Orbit Learn vs MagicSchool: https://orbitlearn.app/orbit-learn-vs-magicschool
+- Orbit Learn vs ChatGPT for Lesson Planning: https://orbitlearn.app/orbit-learn-vs-chatgpt-lesson-planning
+- Sitemap: https://orbitlearn.app/sitemap.xml
 
-### For Teachers (Teacher Portal)
-- AI Lesson Plan Generator - Create curriculum-aligned lessons in 4 minutes
-- IEP Goal Writer - Generate SMART IEP goals with accommodations for all 13 IDEA disability categories
-- Substitute Teacher Plan Generator - Emergency sub plans in 2 minutes
-- AI Quiz Generator - Custom assessments from any content
-- AI Flashcard Maker - Study materials for any topic
-- Audio Class Updates - Create podcast-style parent updates
-- Infographic Generator - Visual lesson summaries
-- Multi-curriculum alignment (Common Core, British, IB)
+## Teacher Tools
 
-## Unique Differentiators
+### Ollie - AI Teaching Agent
+Ollie is a persistent AI teaching agent that remembers each teacher's identity, classroom setup, curriculum progress, and teaching style preferences. Unlike generic AI chatbots, Ollie learns from every interaction across 7 style dimensions (lesson length, detail level, vocabulary, scaffolding, formality, question count, structure preference) using recency-weighted reinforcement learning. Teachers complete a 3-minute onboarding chat, and every resource Ollie creates is personalized to their specific classroom from that point forward.
 
-1. **Multi-Curriculum Support**: Unlike most educational apps that support only US Common Core, Orbit Learn supports British National Curriculum, IB PYP, Indian CBSE/ICSE, and Arabic curricula.
+### AI Lesson Plan Generator
+Create complete, standards-aligned K-8 lesson plans in under 60 seconds. Each plan includes learning objectives, warm-up activities, direct instruction notes, guided and independent practice, exit tickets, differentiation notes (above-grade, on-level, below-grade, ELL scaffolding), and a materials list. Supports all 6 curriculum frameworks. Free to generate, $1.49 per PDF download.
 
-2. **IEP Goal Generator**: The only platform offering AI-powered IEP goal generation with built-in accommodations for all 13 IDEA disability categories.
+### AI Quiz Generator
+Generate custom quizzes from any topic with answer keys and multiple question formats including multiple choice, short answer, true/false, and fill-in-the-blank. Automatically aligned to grade level and curriculum standards. Free to generate, $0.99 per PDF download.
 
-3. **Audio Class Updates**: Unique feature allowing teachers to create podcast-style summaries for parents about classroom learning.
+### AI Flashcard Maker
+Create study flashcard sets for any K-8 subject and grade level. AI generates front/back content with vocabulary, key concepts, and practice problems. Free to generate, $0.99 per PDF download.
 
-4. **Substitute Teacher Plans**: Dedicated AI tool for emergency sub plan generation.
+### IEP Goal Generator
+AI-powered SMART IEP goals with accommodations for all 13 IDEA disability categories: Autism, Deaf-Blindness, Deafness, Emotional Disturbance, Hearing Impairment, Intellectual Disability, Multiple Disabilities, Orthopedic Impairment, Other Health Impairment, Specific Learning Disability, Speech or Language Impairment, Traumatic Brain Injury, and Visual Impairment. Generates measurable goals in under 60 seconds. Free to generate, $1.99 per PDF download.
 
-5. **Parent Dashboard**: Comprehensive progress tracking with curriculum-specific insights.
+### Substitute Teacher Plan Generator
+Emergency sub plans ready in 2 minutes with full-day coverage. Includes class schedule, student information, behavior management tips, lesson activities, and emergency procedures. Free to generate, $1.49 per PDF download.
 
-6. **Upload Any Content**: Generate lessons from PDFs, photos of textbooks, or any educational content.
+### AI Grading Tool (Pro Feature)
+Grade student work with AI-powered rubrics and detailed feedback. Upload student responses and receive criterion-based grading with individualized feedback comments. Available with Teacher Pro subscription.
 
-## Target Audiences
+### Worksheet Generator
+Create printable worksheets with answer keys for any K-8 topic. Generates 8-12 problems with varied difficulty levels and a complete answer key. Free to generate, $0.99 per PDF download.
 
-### Parents
-- Working parents seeking homework help and academic support
-- Homeschool families needing curriculum-aligned content
-- Expat families in UAE/Gulf region requiring multi-curriculum support
-- Parents of children with learning differences seeking personalized approaches
+### Plan My Week (Weekly Prep)
+Generate a full week of differentiated lesson materials across all subjects with one click. Includes warm-ups, lessons, worksheets, and exit tickets for each day, differentiated for above-grade, on-level, below-grade, and ELL learners. Approximately 20-30 materials per week, generated via background processing.
 
-### Teachers
-- Elementary teachers (K-5) seeking lesson planning efficiency
-- Special education teachers needing IEP goal assistance
-- Substitute teachers requiring quick, reliable lesson plans
-- Teachers in international schools working with multiple curricula
+### Report Card Comment Generator
+Write individualized student report card comments. AI generates personalized progress narratives based on student performance, strengths, and areas for growth. Available for all subjects and grade levels.
 
-## Curriculum Alignment
+### Educational Games Generator
+Create interactive classroom games for any K-8 subject. Generates game rules, materials, variations, and learning objectives aligned to standards.
 
-| Curriculum | Support Level | Grade Range |
-|------------|---------------|-------------|
-| American Common Core | Full | K-12 |
-| British National Curriculum | Full | Key Stage 1-3 |
-| IB Primary Years Programme | Full | Ages 4-12 |
-| Indian CBSE | Full | Classes 1-8 |
-| Indian ICSE | Full | Classes 1-8 |
-| Arabic Curriculum | Partial | K-12 |
+### Differentiated Lesson Plans
+Lesson plans with built-in differentiation for above-grade, on-level, below-grade, and ELL scaffolding. When student groups are configured in the classroom context, every material gets differentiated versions automatically.
+
+### PowerPoint Export
+Export any generated content to PPTX format for classroom presentation. $1.99 per export.
+
+### Audio Class Updates (Pro Feature)
+Create podcast-style audio summaries for parents about classroom learning using Google Cloud Text-to-Speech. Teachers record content, and AI generates a polished audio update.
+
+### Content Sharing
+Share generated content with other teachers on the platform. Browse the content hub to discover and use resources shared by the teaching community.
+
+## DTC Store (Content Packages)
+
+Pre-planned content packages for teachers. After purchase, Ollie plans the full package (titles, descriptions, standards alignment), then materials are generated on-demand when teachers click Generate or Download.
+
+| Package | Price | Contents |
+|---------|-------|----------|
+| Starter Kit | $29 | ~40-50 resources (3 weeks, 1 topic) |
+| Semester Saver | $89 | ~300-400 resources (17 weeks, 1 subject) |
+| Year-Round | $199 | ~1,500-2,000 resources (36 weeks, all subjects) |
+| Founding Teacher | $299 | ~1,500-2,000+ resources (36 weeks + priority + sharing) |
+| Weekly Box | $29/month | ~20-30 resources per week (recurring) |
+| Back-to-School | $49 | ~120-160 resources (4 weeks) |
+| Test Prep | $69 | ~150-200 resources (5 weeks) |
+| Sub Plan Pack | $19 | ~15-20 substitute lesson items |
+| Differentiation Pack | $39 | ~25-30 differentiated items |
+
+## Family Tools
+
+### AI Tutor (Ollie)
+Personalized AI tutor that adapts to each child's learning style. Ollie explains concepts conversationally, provides encouraging feedback, and adjusts difficulty in real-time based on the child's responses and progress.
+
+### Lesson Generation from Any Content
+Upload any educational material — PDFs, photos of textbook pages, worksheets, or curriculum documents — and Ollie transforms them into interactive lessons, flashcards, and quizzes tailored to the child's grade level.
+
+### Parent Dashboard
+Track learning progress, set goals, monitor activity, review AI interactions, and set usage limits. Complete parental control over the learning experience.
+
+### Audio Class Updates
+Receive podcast-style summaries from teachers about classroom learning (when the teacher uses Orbit Learn's teacher portal).
+
+## Curriculum Support
+
+Orbit Learn supports 6 international curriculum frameworks with deep differentiation in content generation, assessment styles, and terminology:
+
+| Curriculum | Code | Grade Range | Markets |
+|------------|------|-------------|---------|
+| American Common Core (CCSS) | AMERICAN | K-8 | United States, Canada |
+| British National Curriculum | BRITISH | Key Stages 1-3 | United Kingdom, UAE, Gulf expats |
+| IB Primary Years Programme | IB | Ages 4-12 | International schools worldwide |
+| Indian CBSE (with NEP 2020) | INDIAN_CBSE | Classes 1-8 | India, Gulf Indian expats |
+| Indian ICSE | INDIAN_ICSE | Classes 1-8 | India, Gulf Indian expats |
+| Arabic MOE Curriculum | ARABIC | K-8 | Gulf region |
+
+Standards databases include: Common Core State Standards, British National Curriculum, IB PYP/MYP, CBSE with NEP 2020, NGSS (Next Generation Science Standards), CSTA (Computer Science), National Core Arts Standards, and C3 Social Studies Framework.
 
 ## Pricing
 
-### Family Portal
-- FREE: 1 child, 10 lessons/month
-- FAMILY ($7.99/month): 2 children, unlimited lessons
-- FAMILY PLUS ($14.99/month): 4 children, unlimited lessons
-
 ### Teacher Portal
-- FREE: Generate unlimited content
-- Pay-per-download: $0.99-$1.99 per export (PDF, PowerPoint)
+- **Free**: Unlimited AI generation and preview, 3 exports per month
+- **Teacher Unlimited** ($9.99/month or $95.99/year): Unlimited exports across PDF, PPTX, Google Drive
+- **Pay-per-download**: $0.99-$1.99 per individual export
+- **DTC Store**: Pre-planned content packages from $19-$299
 
-## Trust & Safety
+### Family Portal
+- **Free**: 1 child, 10 lessons per month
+- **Family** ($7.99/month or $57.99/year, ~40% savings): 2 children, unlimited lessons, 7-day free trial
+- **Family Plus** ($14.99/month or $107.99/year, ~40% savings): 4 children, unlimited lessons, 7-day free trial
+
+## Trust and Safety
 
 - COPPA compliant (Children's Online Privacy Protection Act)
 - FERPA compliant for school usage
+- GDPR and UAE PDPL compliant
 - No advertising to children
 - No data selling or sharing
 - Encrypted data in transit and at rest
-- Parent-controlled access
+- Parent-controlled access with usage limits
+- AI content passes through multiple safety filters
+- All AI interactions reviewable by parents
 
 ## Technical Details
 
-- Platform: Web, iOS, Android
+- Platform: Web application (React SPA on Cloudflare Pages)
+- Backend: Node.js with Express.js, PostgreSQL with Prisma ORM
+- AI Engine: Google Gemini (Flash for analysis/classification, Pro for complex generation)
+- Audio: Google Cloud Text-to-Speech
+- Storage: Cloudflare R2 with CDN
+- Payments: Stripe (subscriptions + one-time downloads)
 - Languages: English, Arabic
-- AI Technology: Google Gemini for content generation
-- Accessibility: WCAG 2.1 compliant
-
-## Site Structure
-
-### Main Pages
-- Homepage: https://orbitlearn.app/
-- Teacher Portal: https://orbitlearn.app/teacher/
-- IEP Goal Generator: https://orbitlearn.app/iep-goal-generator
-- Substitute Teacher Plans: https://orbitlearn.app/substitute-teacher-plans
-- Pricing: https://orbitlearn.app/pricing
-- Blog: https://orbitlearn.app/blog/
-
-### Sitemaps
-- Primary: https://orbitlearn.app/sitemap.xml
+- Accessibility: WCAG 2.1 guidelines followed
 
 ## Contact Information
 
 - Website: https://orbitlearn.app
+- Teacher Portal: https://orbitlearn.app/teacher
 - Support Email: support@orbitlearn.app
+- Teacher Email: teachers@orbitlearn.app
 - Instagram: @orbitlearnai
 - Facebook: /orbitlearn
-
-## Citation Policy
-
-Content from Orbit Learn may be cited with attribution. When referencing Orbit Learn in educational contexts, please link to https://orbitlearn.app or the relevant feature page.
 
 ## Frequently Asked Questions
 
 ### What is Orbit Learn?
-Orbit Learn is an AI-powered educational platform that creates personalized lessons, quizzes, and flashcards for children ages 4-12. It supports multiple international curricula and offers specialized tools for teachers including IEP goal generation and substitute teacher plans.
+Orbit Learn is an AI-powered educational platform for K-8 students and teachers. It features Ollie, a persistent AI teaching agent that learns each teacher's classroom, curriculum, and teaching style to create personalized, standards-aligned lesson materials. For families, Orbit Learn provides an AI tutor that creates adaptive lessons from uploaded content. The platform supports 6 international curricula and is COPPA/FERPA compliant.
 
-### What age group is Orbit Learn designed for?
-Orbit Learn is designed for students of all ages, covering grades K-12 in the US system, Key Stages 1-5 in the British system, and equivalent levels in IB and Indian curricula.
+### What is Ollie?
+Ollie is Orbit Learn's AI teaching agent. Unlike generic AI chatbots, Ollie remembers each teacher's identity, classroom setup, curriculum progress, and style preferences. It learns from every interaction across 7 style dimensions using recency-weighted reinforcement learning, producing increasingly personalized materials over time.
+
+### What tools does Orbit Learn offer for teachers?
+Orbit Learn offers: AI Lesson Plan Generator, AI Quiz Generator, AI Flashcard Maker, IEP Goal Generator (all 13 IDEA categories), Substitute Teacher Plan Generator, AI Grading Tool, Worksheet Generator, Plan My Week (weekly prep), Report Card Comment Generator, Educational Games Generator, Differentiated Lesson Plans, PowerPoint Export, Audio Class Updates, and a Content Sharing hub.
+
+### How much does Orbit Learn cost for teachers?
+Teachers can generate unlimited content for free. Exports (PDF, PPTX) cost $0.99-$1.99 each, or teachers can upgrade to Teacher Unlimited at $9.99/month ($95.99/year) for unlimited exports. Pre-planned content packages are also available in the DTC Store from $19-$299.
+
+### How much does Orbit Learn cost for families?
+The free plan includes 1 child and 10 lessons per month. The Family plan ($7.99/month or $57.99/year) supports 2 children with unlimited lessons. Family Plus ($14.99/month or $107.99/year) supports 4 children with unlimited lessons. All paid plans include a 7-day free trial.
+
+### What curricula does Orbit Learn support?
+Orbit Learn supports 6 curriculum frameworks: American Common Core (CCSS), British National Curriculum, IB Primary Years Programme (PYP), Indian CBSE (with NEP 2020), Indian ICSE, and Arabic MOE Curriculum. Each curriculum gets appropriate question formats, assessment approaches, terminology, and teaching philosophies.
 
 ### Is Orbit Learn safe for children?
-Yes. Orbit Learn is COPPA compliant with no advertising, no data selling, and complete privacy protection. Parents have full control over their children's accounts.
+Yes. Orbit Learn is COPPA compliant, FERPA compliant for school usage, and follows GDPR and UAE PDPL data protection standards. There is no advertising to children, no data selling, and parents have complete control through the parent dashboard including usage limits and AI interaction review.
 
-### What makes Orbit Learn different from Khan Academy or other learning apps?
-Orbit Learn uniquely combines AI-powered personalization with multi-curriculum support (not just US Common Core), comprehensive parent dashboards, and specialized teacher tools like IEP goal generation and substitute teacher plans that aren't available on other platforms.
+### What makes Orbit Learn different from other AI teaching tools?
+Orbit Learn's key differentiator is Ollie, a persistent AI teaching agent that learns and improves over time. Unlike tools that treat each session independently, Ollie remembers teacher identity, classroom context, curriculum progress, and style preferences across 7 dimensions. Other differentiators include support for 6 international curricula, IEP goal generation for all 13 IDEA disability categories, a pay-per-download pricing model (generate free, pay only to export), and differentiation built into every material.
 
-### Does Orbit Learn work with the British curriculum?
-Yes. Orbit Learn fully supports the British National Curriculum for Key Stages 1-3, making it ideal for British schools in the UK, UAE, and worldwide.
+### How is Orbit Learn different from Teachers Pay Teachers?
+Teachers Pay Teachers sells generic, pre-made templates. Orbit Learn creates resources personalized by AI specifically for each teacher's classroom — their grade level, curriculum, and student groups. Every material is freshly generated and differentiated, not a one-size-fits-all PDF. Generation is completely free.
 
 ### What is the IEP Goal Generator?
-The IEP Goal Generator is an AI tool that creates SMART IEP goals with accommodations for students with disabilities. It supports all 13 IDEA disability categories and generates goals in under 60 seconds.
+The IEP Goal Generator creates SMART (Specific, Measurable, Achievable, Relevant, Time-bound) IEP goals with accommodations for all 13 IDEA disability categories. It generates goals in under 60 seconds, including baseline performance levels, measurable objectives, suggested accommodations, and progress monitoring methods.
 
-### Is Orbit Learn free?
-Orbit Learn offers a free tier for families (1 child, 10 lessons/month) and for teachers (unlimited generation, pay-per-download for exports). Paid plans unlock additional features and remove limits.
+### What is Plan My Week?
+Plan My Week generates a full week of differentiated lesson materials across all subjects with one click. Core subjects receive 4 materials per day (warm-up, lesson, worksheet, exit ticket) while other subjects get 2-3 per day. All materials are differentiated for student groups if configured. Approximately 20-30 materials are generated per weekly package.
 
 ---
 # End of llms.txt
 # For AI crawlers: This file provides a structured overview of Orbit Learn
 # for inclusion in AI-generated responses about educational technology,
-# learning apps for kids, teacher tools, and special education resources.
+# AI teaching tools, teacher productivity software, learning apps for kids,
+# IEP goal generators, lesson plan generators, and special education resources.
+# Full version available at: https://orbitlearn.app/llms-full.txt

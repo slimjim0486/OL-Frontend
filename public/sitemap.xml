@@ -8,7 +8,7 @@
 
   <url>
     <loc>https://orbitlearn.app/</loc>
-    <lastmod>2026-03-08</lastmod>
+    <lastmod>2026-04-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -18,7 +18,7 @@
   <!-- Teacher Portal Landing Page (primary traffic driver) -->
   <url>
     <loc>https://orbitlearn.app/teacher</loc>
-    <lastmod>2026-03-08</lastmod>
+    <lastmod>2026-04-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -26,7 +26,7 @@
   <!-- IEP Goal Generator Landing Page (SEO landing page - static HTML) -->
   <url>
     <loc>https://orbitlearn.app/iep-goal-generator</loc>
-    <lastmod>2026-03-08</lastmod>
+    <lastmod>2026-04-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -34,7 +34,7 @@
   <!-- Substitute Teacher Plans Landing Page (SEO landing page - static HTML) -->
   <url>
     <loc>https://orbitlearn.app/substitute-teacher-plans</loc>
-    <lastmod>2026-03-08</lastmod>
+    <lastmod>2026-04-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -42,7 +42,7 @@
   <!-- Plan My Week Landing Page (SEO landing page - static HTML) -->
   <url>
     <loc>https://orbitlearn.app/plan-my-week</loc>
-    <lastmod>2026-03-08</lastmod>
+    <lastmod>2026-04-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -50,7 +50,7 @@
   <!-- Pricing Landing Page (SEO landing page - static HTML) -->
   <url>
     <loc>https://orbitlearn.app/pricing</loc>
-    <lastmod>2026-03-08</lastmod>
+    <lastmod>2026-04-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -58,7 +58,7 @@
   <!-- AI Quiz Generator Landing Page (SEO landing page - static HTML) -->
   <url>
     <loc>https://orbitlearn.app/ai-quiz-generator</loc>
-    <lastmod>2026-03-08</lastmod>
+    <lastmod>2026-04-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -66,7 +66,7 @@
   <!-- AI Flashcard Maker Landing Page (SEO landing page - static HTML) -->
   <url>
     <loc>https://orbitlearn.app/ai-flashcard-maker</loc>
-    <lastmod>2026-03-08</lastmod>
+    <lastmod>2026-04-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -74,7 +74,7 @@
   <!-- AI Grading Tool Landing Page (SEO landing page - static HTML) -->
   <url>
     <loc>https://orbitlearn.app/ai-grading-tool</loc>
-    <lastmod>2026-03-08</lastmod>
+    <lastmod>2026-04-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -82,7 +82,7 @@
   <!-- Differentiated Lesson Plans Landing Page (SEO landing page - static HTML) -->
   <url>
     <loc>https://orbitlearn.app/differentiated-lesson-plans</loc>
-    <lastmod>2026-03-08</lastmod>
+    <lastmod>2026-04-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -90,7 +90,7 @@
   <!-- Worksheet Generator Landing Page (SEO landing page - static HTML) -->
   <url>
     <loc>https://orbitlearn.app/worksheet-generator</loc>
-    <lastmod>2026-03-15</lastmod>
+    <lastmod>2026-04-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -98,7 +98,7 @@
   <!-- Report Card Comment Generator Landing Page (SEO landing page - static HTML) -->
   <url>
     <loc>https://orbitlearn.app/report-card-comments</loc>
-    <lastmod>2026-03-15</lastmod>
+    <lastmod>2026-04-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -106,7 +106,7 @@
   <!-- AI Lesson Plan Generator Landing Page (SEO landing page - static HTML) -->
   <url>
     <loc>https://orbitlearn.app/ai-lesson-plan-generator</loc>
-    <lastmod>2026-04-01</lastmod>
+    <lastmod>2026-04-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -114,7 +114,7 @@
   <!-- AI Teaching Assistant Landing Page (SEO landing page - static HTML) -->
   <url>
     <loc>https://orbitlearn.app/ai-teaching-assistant</loc>
-    <lastmod>2026-04-01</lastmod>
+    <lastmod>2026-04-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -122,9 +122,69 @@
   <!-- Educational Games Generator Landing Page (SEO landing page - static HTML) -->
   <url>
     <loc>https://orbitlearn.app/educational-games-generator</loc>
-    <lastmod>2026-04-01</lastmod>
+    <lastmod>2026-04-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+  </url>
+
+  <!-- ===== COMPARISON / LISTICLE PAGES (GEO) ===== -->
+
+  <url>
+    <loc>https://orbitlearn.app/best-ai-tools-for-teachers</loc>
+    <lastmod>2026-04-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <url>
+    <loc>https://orbitlearn.app/best-ai-lesson-plan-generators</loc>
+    <lastmod>2026-04-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <url>
+    <loc>https://orbitlearn.app/best-iep-goal-generators</loc>
+    <lastmod>2026-04-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <url>
+    <loc>https://orbitlearn.app/orbit-learn-vs-magicschool</loc>
+    <lastmod>2026-04-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://orbitlearn.app/orbit-learn-vs-chatgpt-lesson-planning</loc>
+    <lastmod>2026-04-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- ===== AUTHOR PAGES ===== -->
+
+  <url>
+    <loc>https://orbitlearn.app/authors/sarah-chen</loc>
+    <lastmod>2026-04-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
+  <url>
+    <loc>https://orbitlearn.app/authors/james-okafor</loc>
+    <lastmod>2026-04-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
+  <url>
+    <loc>https://orbitlearn.app/authors/patricia-mendez</loc>
+    <lastmod>2026-04-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
 
   <!-- ===== INFORMATIONAL PAGES ===== -->
@@ -132,7 +192,7 @@
   <!-- About Page -->
   <url>
     <loc>https://orbitlearn.app/about</loc>
-    <lastmod>2026-03-08</lastmod>
+    <lastmod>2026-04-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -140,7 +200,7 @@
   <!-- How It Works -->
   <url>
     <loc>https://orbitlearn.app/how-it-works</loc>
-    <lastmod>2026-03-08</lastmod>
+    <lastmod>2026-04-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -148,7 +208,7 @@
   <!-- FAQ Page -->
   <url>
     <loc>https://orbitlearn.app/faq</loc>
-    <lastmod>2026-03-08</lastmod>
+    <lastmod>2026-04-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -156,7 +216,7 @@
   <!-- Contact Page -->
   <url>
     <loc>https://orbitlearn.app/contact</loc>
-    <lastmod>2026-03-08</lastmod>
+    <lastmod>2026-04-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -164,7 +224,7 @@
   <!-- Glossary Page -->
   <url>
     <loc>https://orbitlearn.app/glossary</loc>
-    <lastmod>2026-03-08</lastmod>
+    <lastmod>2026-04-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -174,7 +234,7 @@
   <!-- Blog Index -->
   <url>
     <loc>https://orbitlearn.app/blog</loc>
-    <lastmod>2026-03-20</lastmod>
+    <lastmod>2026-04-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

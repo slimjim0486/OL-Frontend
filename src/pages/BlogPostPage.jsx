@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
+import { getAuthorByName } from '../data/authors';
 import {
   ArrowLeft,
   ArrowRight,
@@ -645,16 +646,21 @@ const BlogPostPage = () => {
               </div>
 
               {/* Author */}
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full flex items-center justify-center font-editorial text-lg"
-                     style={{ background: 'linear-gradient(135deg, var(--color-teal), var(--color-sage))', color: 'white' }}>
-                  OL
-                </div>
-                <div>
-                  <p className="font-medium" style={{ color: 'var(--color-charcoal)' }}>{post.author}</p>
-                  <p className="text-sm" style={{ color: 'var(--color-teal)', opacity: 0.7 }}>Orbit Learn Team</p>
-                </div>
-              </div>
+              {(() => {
+                const authorData = getAuthorByName(post.author);
+                return (
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-full flex items-center justify-center font-editorial text-lg"
+                         style={{ background: authorData.avatarGradient, color: 'white' }}>
+                      {authorData.initials}
+                    </div>
+                    <div>
+                      <p className="font-medium" style={{ color: 'var(--color-charcoal)' }}>{authorData.name}</p>
+                      <p className="text-sm" style={{ color: 'var(--color-teal)', opacity: 0.7 }}>{authorData.title}</p>
+                    </div>
+                  </div>
+                );
+              })()}
             </motion.div>
           </div>
         </section>
@@ -764,36 +770,39 @@ const BlogPostPage = () => {
         </section>
 
         {/* Author Box */}
-        <section className="py-12">
-          <div className="max-w-3xl mx-auto px-6">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="flex flex-col md:flex-row items-start gap-6 p-8 rounded-2xl"
-              style={{ backgroundColor: 'var(--color-cream-dark)' }}
-            >
-              <div className="w-20 h-20 rounded-2xl flex-shrink-0 flex items-center justify-center font-editorial text-2xl"
-                   style={{ background: 'linear-gradient(135deg, var(--color-teal), var(--color-sage))', color: 'white' }}>
-                OL
+        {(() => {
+          const authorData = getAuthorByName(post.author);
+          return (
+            <section className="py-12">
+              <div className="max-w-3xl mx-auto px-6">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.6 }}
+                  className="flex flex-col md:flex-row items-start gap-6 p-8 rounded-2xl"
+                  style={{ backgroundColor: 'var(--color-cream-dark)' }}
+                >
+                  <div className="w-20 h-20 rounded-2xl flex-shrink-0 flex items-center justify-center font-editorial text-2xl"
+                       style={{ background: authorData.avatarGradient, color: 'white' }}>
+                    {authorData.initials}
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium tracking-wider uppercase mb-2" style={{ color: 'var(--color-terracotta)' }}>
+                      About the Author
+                    </p>
+                    <h4 className="font-editorial text-2xl mb-3" style={{ color: 'var(--color-charcoal)' }}>
+                      {authorData.name}
+                    </h4>
+                    <p className="leading-relaxed" style={{ color: 'var(--color-charcoal)', opacity: 0.7 }}>
+                      {authorData.bio}
+                    </p>
+                  </div>
+                </motion.div>
               </div>
-              <div>
-                <p className="text-sm font-medium tracking-wider uppercase mb-2" style={{ color: 'var(--color-terracotta)' }}>
-                  About the Author
-                </p>
-                <h4 className="font-editorial text-2xl mb-3" style={{ color: 'var(--color-charcoal)' }}>
-                  {post.author}
-                </h4>
-                <p className="leading-relaxed" style={{ color: 'var(--color-charcoal)', opacity: 0.7 }}>
-                  The Orbit Learn team is dedicated to making AI-powered education safe, engaging, and effective
-                  for students. We're parents and educators who believe every child deserves
-                  personalized learning that adapts to their unique way of understanding the world.
-                </p>
-              </div>
-            </motion.div>
-          </div>
-        </section>
+            </section>
+          );
+        })()}
 
         {/* Related Posts */}
         {relatedPosts.length > 0 && (

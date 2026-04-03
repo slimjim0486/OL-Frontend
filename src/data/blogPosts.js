@@ -1,5 +1,12 @@
 // Blog posts data with SEO metadata
 import { teacherBlogPost } from './teacherBlogPost';
+import { getAuthorSchema } from './authors';
+
+// Author schema helpers
+const sarahSchema = getAuthorSchema('sarah-chen');
+const jamesSchema = getAuthorSchema('james-okafor');
+const patriciaSchema = getAuthorSchema('patricia-mendez');
+const teamSchema = getAuthorSchema('orbit-learn-team');
 
 export const blogPosts = [
   {
@@ -201,7 +208,7 @@ You are going to be okay. And so is your child.
     metaTitle: 'Teacher-Parent Communication That Works | Orbit Learn',
     metaDescription: 'Teachers spend hours on parent communication that goes unread. Discover proven strategies to connect with busy parents—including audio updates they can listen to anywhere.',
     excerpt: 'It is 7:43 PM on a Thursday, and Ms. Rodriguez is still at her desk. The classroom is dark except for the glow of her laptop. She is crafting this week\'s parent newsletter—the same newsletter she has been sending for three years, the same newsletter that approximately four parents actually read.',
-    author: 'Orbit Learn Team',
+    author: 'Sarah Chen',
     publishedAt: '2025-01-20',
     updatedAt: '2025-01-20',
     readingTime: '10 min read',
@@ -348,11 +355,7 @@ It took her three years to find the format that worked. You don't have to wait t
       '@type': 'BlogPosting',
       headline: '"Parents Never Read My Updates" — How to Build Communication That Actually Gets Through',
       description: 'Teachers spend hours on parent communication that goes unread. Discover proven strategies to connect with busy parents—including audio updates they can listen to anywhere.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.app'
-      },
+      author: sarahSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -617,11 +620,7 @@ They thrive.
       '@type': 'BlogPosting',
       headline: 'The Summer Slide: How to Keep Kids Learning Without Ruining Their Vacation',
       description: 'Kids lose 2-3 months of learning over summer. Discover proven strategies to prevent summer learning loss while keeping vacation fun. No workbooks required.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.com'
-      },
+      author: teamSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -855,11 +854,7 @@ It's a gift to unwrap.
       '@type': 'BlogPosting',
       headline: 'Every Brain is Different: A Parent\'s Guide to Supporting Neurodiverse Learners',
       description: '1 in 5 children has a learning difference. Discover how personalized AI learning celebrates neurodiversity and helps every child thrive at their own pace.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.com'
-      },
+      author: teamSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -1119,11 +1114,7 @@ The reluctant learner isn't a problem to be solved. They're a mystery to be unde
       '@type': 'BlogPosting',
       headline: 'When Your Child Says "I Hate Learning": A Parent\'s Guide to Reigniting the Spark',
       description: 'Struggling with a child who refuses to learn? Discover proven strategies to reignite your reluctant learner\'s curiosity and transform homework battles into breakthroughs.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.com'
-      },
+      author: teamSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -1147,7 +1138,7 @@ The reluctant learner isn't a problem to be solved. They're a mystery to be unde
     metaTitle: 'Educational Screen Time: A Guilt-Free Parent Guide | Orbit Learn',
     metaDescription: 'Stop feeling guilty about screen time. Learn how to transform your child\'s screen time into meaningful learning with research-backed strategies that work.',
     excerpt: 'It\'s 5:47 PM. Dinner isn\'t started. Your four-year-old is melting down because the red cup is in the dishwasher. And your seven-year-old needs help with homework. So you do what you swore you wouldn\'t.',
-    author: 'Orbit Learn Team',
+    author: 'Dr. James Okafor',
     publishedAt: '2024-12-28',
     updatedAt: '2024-12-28',
     readingTime: '12 min read',
@@ -1454,11 +1445,7 @@ You have more influence over that relationship than any headline or study. Use i
       '@type': 'BlogPosting',
       headline: 'How to Make Screen Time Educational (Without the Guilt)',
       description: 'Stop feeling guilty about screen time. Learn how to transform your child\'s screen time into meaningful learning with research-backed strategies that work.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.com'
-      },
+      author: jamesSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -1482,7 +1469,7 @@ You have more influence over that relationship than any headline or study. Use i
     metaTitle: 'Child Safety & AI Learning: A Parent\'s Complete Guide | Orbit Learn',
     metaDescription: 'Discover how AI-powered learning can be safe for students. Learn about data privacy, content filtering, and how Orbit Learn protects your child.',
     excerpt: 'When you hand your child a tablet with an AI-powered learning app, a question lingers in the back of your mind: Is this actually safe? You are not alone.',
-    author: 'Orbit Learn Team',
+    author: 'Dr. James Okafor',
     publishedAt: '2024-12-28',
     updatedAt: '2024-12-28',
     readingTime: '8 min read',
@@ -1704,11 +1691,7 @@ Your child's safety and education are too important for anything less than compl
       '@type': 'BlogPosting',
       headline: 'Child Safety and AI Learning: What Every Parent Needs to Know',
       description: 'Discover how AI-powered learning can be safe for students. Learn about data privacy, content filtering, and how Orbit Learn protects your child.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.com'
-      },
+      author: jamesSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -1951,11 +1934,7 @@ And you, dear parent, are the keeper of that flame.
       '@type': 'BlogPosting',
       headline: 'Why Early Childhood Learning Should Feel Like Play, Not Work',
       description: 'Discover why children who love learning outperform those who are forced. Learn science-backed ways to nurture your child\'s natural curiosity from ages 0-7.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.com'
-      },
+      author: teamSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -2273,11 +2252,7 @@ The only question is whether you'll be present enough to witness it.
       '@type': 'BlogPosting',
       headline: '"My Child is Behind": The Comparison Trap That\'s Stealing Your Joy',
       description: 'Worried your child is behind? Discover why comparison anxiety harms you and your child, and how personalized learning celebrates every unique journey.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.com'
-      },
+      author: teamSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -2301,7 +2276,7 @@ The only question is whether you'll be present enough to witness it.
     metaTitle: 'Teacher Burnout Solutions: One Educator\'s Journey Back | Orbit Learn',
     metaDescription: 'Discover how one burned-out teacher reclaimed her calling. Real strategies for teacher time management, AI tools for educators, and finding joy in teaching again.',
     excerpt: 'It was 2:47 AM on March 14th. Nadia sat at her kitchen table, laptop open, cursor blinking in an empty email. The house was silent except for the hum of the refrigerator. She began to type: "I am writing to inform you that I will not be returning next year..." She didn\'t send it. But that night changed everything.',
-    author: 'Orbit Learn Team',
+    author: 'Sarah Chen',
     publishedAt: '2025-01-10',
     updatedAt: '2025-01-10',
     readingTime: '13 min read',
@@ -2704,11 +2679,7 @@ And you can start today.
       '@type': 'BlogPosting',
       headline: 'The Question That Changed Everything: What One Teacher\'s Burnout Revealed',
       description: 'Discover how one burned-out teacher reclaimed her calling. Real strategies for teacher time management, AI tools for educators, and finding joy in teaching again.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.com'
-      },
+      author: sarahSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -3119,11 +3090,7 @@ And you will know that the struggle was worth it.
       '@type': 'BlogPosting',
       headline: 'Two Languages, One Child: The Hidden Struggle (and Superpower) of Raising Bilingual Learners in the Gulf',
       description: 'Discover the hidden struggles and superpowers of bilingual children. Learn why Arabic-English learners often appear "behind" but develop remarkable cognitive advantages.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.com'
-      },
+      author: teamSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -3347,11 +3314,7 @@ Your child deserves that same transformation. Not to become neurotypical—that 
       '@type': 'BlogPosting',
       headline: '"They Just Need to Try Harder": Why Your Child\'s Learning Difference Isn\'t a Character Flaw',
       description: 'Discover why "try harder" doesn\'t work for neurodiverse children. Learn research-backed strategies for dyslexia, ADHD, and learning differences that actually help.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.com'
-      },
+      author: teamSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -3375,7 +3338,7 @@ Your child deserves that same transformation. Not to become neurotypical—that 
     metaTitle: 'Emergency Substitute Plans That Actually Work | Teacher Guide | Orbit Learn',
     metaDescription: 'Woke up sick with no sub plans ready? One teacher shares how the panic of a 5:47 AM fever transformed into a system that creates comprehensive substitute plans in minutes.',
     excerpt: 'The thermometer read 102.3 degrees. Marcus Chen stared at the number on the small digital screen, his head pounding, his body aching from whatever virus his seven-year-old had brought home. He knew this was coming. He had told himself every night: I should prepare sub plans, just in case. He never did.',
-    author: 'Orbit Learn Teacher Team',
+    author: 'Sarah Chen',
     publishedAt: '2026-01-22',
     updatedAt: '2026-01-22',
     readingTime: '11 min read',
@@ -3587,11 +3550,7 @@ Take it.
       '@type': 'BlogPosting',
       headline: 'The 6 AM Text That Changed How I Think About Substitute Plans Forever',
       description: 'Woke up sick with no sub plans ready? One teacher shares how the panic of a 5:47 AM fever transformed into a system that creates comprehensive substitute plans in minutes.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.app'
-      },
+      author: sarahSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -3866,10 +3825,7 @@ And if you are ready, it can give them back to you too.
       '@type': 'BlogPosting',
       headline: 'Confessions of a Teacher Who Hated AI (Until It Gave Me Back My Sundays)',
       description: 'A 24-year veteran teacher shares her honest journey from AI skeptic to advocate. Discover how AI tools can handle the tedious work so you can focus on what matters.',
-      author: {
-        '@type': 'Person',
-        name: 'Patricia Mendez'
-      },
+      author: patriciaSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -3893,7 +3849,7 @@ And if you are ready, it can give them back to you too.
     metaTitle: 'Teacher Grading Strategies: The Real Cost of Weekend Grading | Orbit Learn',
     metaDescription: 'After 15 years of teaching, David calculated his lifetime grading hours. The number changed everything about how he thinks about feedback.',
     excerpt: 'David Chen did something dangerous last Tuesday. He did math. Not the kind he teaches to his seventh-graders. This was personal math. Career math. The kind of calculation that, once completed, cannot be uncompleted. He started with a simple question: How many hours have I spent grading in my fifteen years of teaching?',
-    author: 'Orbit Learn Team',
+    author: 'Patricia Mendez',
     publishedAt: '2026-01-22',
     updatedAt: '2026-01-22',
     readingTime: '14 min read',
@@ -4099,11 +4055,7 @@ And for the first time in a long time, David is excited about what they might co
       '@type': 'BlogPosting',
       headline: 'The Hidden Cost of "I\'ll Just Grade It This Weekend" (A Teacher\'s Reckoning)',
       description: 'After 15 years of teaching, David calculated his lifetime grading hours. The number changed everything about how he thinks about feedback.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.app'
-      },
+      author: patriciaSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -4127,7 +4079,7 @@ And for the first time in a long time, David is excited about what they might co
     metaTitle: 'The Differentiation Impossible Standard | Teacher Reality | Orbit Learn',
     metaDescription: 'A third-grade teacher reveals why differentiated instruction feels impossible and discovers the shift that changed everything about meeting diverse learner needs.',
     excerpt: 'It was 11:23 PM on a Tuesday when Marcus finally admitted defeat. He stared at the stack of lesson plans on his kitchen table—three versions of the same fraction lesson—and realized he\'d been working on them since his daughter went to bed at 7:30. Four hours. For one lesson.',
-    author: 'Orbit Learn Team',
+    author: 'Patricia Mendez',
     publishedAt: '2026-01-29',
     updatedAt: '2026-01-29',
     readingTime: '14 min read',
@@ -4432,11 +4384,7 @@ She nodded slowly. "Okay. One lesson."
       '@type': 'BlogPosting',
       headline: '"I Have 27 Students and 27 Different Needs": The Differentiation Impossible Standard',
       description: 'A third-grade teacher reveals why differentiated instruction feels impossible and discovers the shift that changed everything about meeting diverse learner needs.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.app'
-      },
+      author: patriciaSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -4461,7 +4409,7 @@ She nodded slowly. "Okay. One lesson."
     metaTitle: 'Teacher Isolation: Surviving the Loneliest Profession | Orbit Learn',
     metaDescription: 'Teacher isolation is real. One educator\'s journey from silent struggle to finding connection reveals what we never talk about in the staff room.',
     excerpt: 'Rachel closed her classroom door at 3:45 PM, pressed her back against it, and let herself cry for exactly ninety seconds. She had timed it. That was how long she had before her "planning period" officially ended and she needed to look like a functioning adult again.',
-    author: 'Orbit Learn Team',
+    author: 'Patricia Mendez',
     publishedAt: '2026-01-29',
     updatedAt: '2026-01-29',
     readingTime: '14 min read',
@@ -4760,11 +4708,7 @@ You deserve the same liberation. Teaching is the loneliest profession. But it do
       '@type': 'BlogPosting',
       headline: '"Why Does Everyone Else Make Teaching Look So Easy?": Surviving the Loneliest Profession',
       description: 'Teacher isolation is real. One educator\'s journey from silent struggle to finding connection reveals what we never talk about in the staff room.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.app'
-      },
+      author: patriciaSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -4789,7 +4733,7 @@ You deserve the same liberation. Teaching is the loneliest profession. But it do
     metaTitle: 'I Spent My Weekend Writing IEP Goals - There Has to Be a Better Way | Orbit Learn',
     metaDescription: 'A SPED teacher\'s honest account of IEP season burnout and how an AI IEP goal generator transformed her workflow. SMART IEP goals in seconds, not hours.',
     excerpt: 'The kitchen table has become a crime scene. Present level statements fanned out like evidence. Progress monitoring data in three overlapping stacks. A laptop open to a compliance checklist that Janelle Torres has memorized so thoroughly she could recite it under anesthesia. It is 11:47 PM on a Sunday in January.',
-    author: 'Orbit Learn Team',
+    author: 'Sarah Chen',
     publishedAt: '2026-02-05',
     updatedAt: '2026-02-05',
     readingTime: '15 min read',
@@ -5001,11 +4945,7 @@ You have earned your Sunday night back.
       '@type': 'BlogPosting',
       headline: 'I Spent My Entire Weekend Writing IEP Goals. There Has to Be a Better Way.',
       description: 'A SPED teacher\'s honest account of IEP season burnout and how an AI IEP goal generator transformed her workflow. SMART IEP goals in seconds, not hours.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.app'
-      },
+      author: sarahSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -5030,7 +4970,7 @@ You have earned your Sunday night back.
     metaTitle: 'I Tracked My Lesson Planning Time for a Month - The Results Broke Me | Orbit Learn',
     metaDescription: 'One teacher tracked every minute of lesson planning for 30 days. The data revealed 127 hours of hidden labor, and an AI experiment that cut it nearly in half.',
     excerpt: 'The timer on my phone reads 00:00:00. It is Sunday, September 1st, and I have just made a decision that will ruin the next thirty days of my life. I am going to track every single minute I spend on lesson planning. Every minute.',
-    author: 'Orbit Learn Team',
+    author: 'Patricia Mendez',
     publishedAt: '2026-02-05',
     updatedAt: '2026-02-05',
     readingTime: '14 min read',
@@ -5258,11 +5198,7 @@ The stopwatch is waiting. The question is whether you are ready to see what it r
       '@type': 'BlogPosting',
       headline: 'I Tracked Every Minute I Spent Lesson Planning for a Month. The Results Broke Me.',
       description: 'One teacher tracked every minute of lesson planning for 30 days. The data revealed 127 hours of hidden labor, and an AI experiment that cut it nearly in half.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.app'
-      },
+      author: patriciaSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -5287,7 +5223,7 @@ The stopwatch is waiting. The question is whether you are ready to see what it r
     metaTitle: 'I Used ChatGPT for Lesson Plans - What I Was Missing | Orbit Learn',
     metaDescription: 'A 3rd-grade teacher spent months copy-pasting prompts into ChatGPT. The output was decent but generic. Then she discovered what happens when AI actually remembers who you are.',
     excerpt: 'Nadia Reeves had the prompt memorized. She could type it in her sleep. One hundred and twelve words. She typed some version of this paragraph into ChatGPT every time she needed a lesson plan. Then she discovered what she was missing.',
-    author: 'Orbit Learn Team',
+    author: 'Sarah Chen',
     publishedAt: '2026-02-12',
     updatedAt: '2026-02-12',
     readingTime: '11 min read',
@@ -5469,11 +5405,7 @@ You deserve that too. You deserve an AI that knows your name.
       headline: 'I Used ChatGPT to Write My Lesson Plans for a Semester. Then I Found Out What I Was Missing.',
       image: 'https://orbitlearn.app/images/blog/chatgpt-lesson-plans-missing.jpg',
       description: 'A 3rd-grade teacher spent months copy-pasting prompts into ChatGPT. The output was decent but generic. Then she discovered what happens when AI actually remembers who you are.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.app'
-      },
+      author: sarahSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -5498,7 +5430,7 @@ You deserve that too. You deserve an AI that knows your name.
     metaTitle: 'What If You Never Had to Plan Monday Through Friday Again? | Orbit Learn',
     metaDescription: 'A 2nd-grade teacher discovers AI that plans her entire week of differentiated materials across every subject. Warm-ups, lessons, worksheets, exit tickets -- already adjusted for her student groups.',
     excerpt: 'Danielle Kowalski was doing the math in her head again. Five days. Four core subjects. Sixteen pieces of material per day. Eighty per week. If she truly differentiated every material for every group, eighty became three hundred and twenty. Per week. For one teacher.',
-    author: 'Orbit Learn Team',
+    author: 'Sarah Chen',
     publishedAt: '2026-02-12',
     updatedAt: '2026-02-12',
     readingTime: '12 min read',
@@ -5720,11 +5652,7 @@ Yours do not have to be either.
       headline: 'What If You Never Had to Plan Monday Through Friday Again? Inside the Weekly Prep Revolution.',
       image: 'https://orbitlearn.app/images/blog/weekly-prep-revolution.jpg',
       description: 'A 2nd-grade teacher discovers AI that plans her entire week of differentiated materials across every subject. Warm-ups, lessons, worksheets, exit tickets -- already adjusted for her student groups.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.app'
-      },
+      author: sarahSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -5749,7 +5677,7 @@ Yours do not have to be either.
     metaTitle: 'The 200 Report Card Comments That Almost Made Me Quit Teaching | Orbit Learn',
     metaDescription: 'A 4th-grade teacher reveals how writing parent emails, newsletters, and 200 individualized report card comments every quarter nearly drove her out of education -- and what finally changed.',
     excerpt: 'Rachel Torres kept a document on her desktop called "Comment Bank." It was fifty-seven pages long. She had been building it for nine years, one carefully crafted sentence at a time, and it was the most important file on her computer. Because without that document, report card season would have destroyed her years ago.',
-    author: 'Orbit Learn Team',
+    author: 'Sarah Chen',
     publishedAt: '2026-03-08',
     updatedAt: '2026-03-08',
     readingTime: '11 min read',
@@ -5916,11 +5844,7 @@ The fifty-seven-page comment bank sits unopened on Rachel's desktop. She should 
       headline: 'The 200 Report Card Comments That Almost Made Me Quit Teaching',
       image: 'https://orbitlearn.app/images/blog/parent-communication-burnout.jpg',
       description: 'A 4th-grade teacher reveals how writing parent emails, newsletters, and 200 individualized report card comments every quarter nearly drove her out of education -- and what finally changed.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.app'
-      },
+      author: sarahSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -5945,7 +5869,7 @@ The fifty-seven-page comment bank sits unopened on Rachel's desktop. She should 
     metaTitle: 'I Woke Up at 3 AM Wondering If I Had Taught Standard 4.NBT.5. I Had Not. | Orbit Learn',
     metaDescription: 'A 4th-grade teacher\'s honest reckoning with standards coverage anxiety -- the gnawing fear that students are heading to state testing with gaps she cannot see. And how she finally got a clear picture.',
     excerpt: 'The thought arrived at 3:17 AM on a Tuesday in February, the way the worst thoughts always do -- fully formed, sharp as a paper cut, impossible to ignore. Jenna Okafor was lying in bed with her eyes open, and the thought was this: Did I ever teach multi-digit multiplication using the standard algorithm?',
-    author: 'Orbit Learn Team',
+    author: 'Sarah Chen',
     publishedAt: '2026-03-08',
     updatedAt: '2026-03-08',
     readingTime: '13 min read',
@@ -6119,11 +6043,7 @@ It is 3:17 AM on a Tuesday in March. Jenna Okafor is asleep.
       headline: 'I Woke Up at 3 AM Wondering If I Had Taught Standard 4.NBT.5. I Had Not.',
       image: 'https://orbitlearn.app/images/blog/standards-coverage-anxiety.jpg',
       description: 'A 4th-grade teacher\'s honest reckoning with standards coverage anxiety -- the gnawing fear that students are heading to state testing with gaps she cannot see. And how she finally got a clear picture.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.app'
-      },
+      author: sarahSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -6148,7 +6068,7 @@ It is 3:17 AM on a Tuesday in March. Jenna Okafor is asleep.
     metaTitle: 'What Gets Lost When Teachers Don\'t Have Student Handover Data | Orbit Learn',
     metaDescription: 'A teacher receives 26 students with no learning notes, no progress data, no context. The cost of starting over every September -- and the system that finally fixes the handover.',
     excerpt: 'The folder was manila. Standard issue. It had been sitting on the corner of her new desk since August, left there by someone in the front office with a Post-it that said "Your class." Inside were twenty-six names, printed in alphabetical order on a single sheet of paper. That was it.',
-    author: 'Orbit Learn Team',
+    author: 'Sarah Chen',
     publishedAt: '2026-03-20',
     updatedAt: '2026-03-20',
     readingTime: '14 min read',
@@ -6350,11 +6270,7 @@ It should be written down. Automatically. Accurately. And handed to the next per
       headline: '"She Handed Me a Folder With 26 Names and Nothing Else": What Gets Lost When Teachers Don\'t Have Handover Data',
       image: 'https://orbitlearn.app/images/blog/end-of-year-handover-data-lost.jpg',
       description: 'A teacher receives 26 students with no learning notes, no progress data, no context. The cost of starting over every September -- and the system that finally fixes the handover.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.app'
-      },
+      author: sarahSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -6379,7 +6295,7 @@ It should be written down. Automatically. Accurately. And handed to the next per
     metaTitle: 'I Spent $487 on Teaching Materials Last Year - My Students Deserved Better | Orbit Learn',
     metaDescription: 'One teacher tracked her annual spending on TPT and resource sites. The total was $487. The materials rarely fit. Then she discovered she could generate better ones for free.',
     excerpt: 'The spreadsheet started as a joke. Dana Whitfield\'s husband, Kevin, had made an offhand comment in October about the number of PayPal receipts from something called "Teachers Pay Teachers" appearing in their joint email. She told him it was a professional expense. He asked how much. She did not know. So she started tracking.',
-    author: 'Orbit Learn Team',
+    author: 'Sarah Chen',
     publishedAt: '2026-03-20',
     updatedAt: '2026-03-20',
     readingTime: '13 min read',
@@ -6632,11 +6548,7 @@ The spreadsheet is still on her computer. She keeps it the way some people keep 
       headline: 'I Spent $487 on Teaching Materials Last Year. My Students Deserved Better Than Generic Downloads.',
       image: 'https://orbitlearn.app/images/blog/teachers-pay-teachers-spending.jpg',
       description: 'One teacher tracked her annual spending on TPT and resource sites. The total was $487. The materials rarely fit. Then she discovered she could generate better ones for free.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.app'
-      },
+      author: sarahSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -6661,7 +6573,7 @@ The spreadsheet is still on her computer. She keeps it the way some people keep 
     metaTitle: 'Why Students Forget by Monday & What Works | Orbit Learn',
     metaDescription: 'Discover the science behind why students forget Friday lessons by Monday. Learn how spaced repetition, retrieval practice, and interleaving dramatically boost retention.',
     excerpt: 'Here is a number that should unsettle every teacher who has ever poured their heart into a Friday lesson: within 24 hours of learning something new, students forget up to 70% of it. Within a week, that number climbs past 80%. This is not a failure of teaching. It is not a failure of attention, motivation, or effort.',
-    author: 'Orbit Learn Team',
+    author: 'Dr. James Okafor',
     publishedAt: '2026-04-01',
     updatedAt: '2026-04-01',
     readingTime: '14 min read',
@@ -6916,11 +6828,7 @@ The science is settled. The tools are here. The only question left is whether we
       headline: 'The Science of Why Students Forget Everything by Monday (And What Actually Works)',
       image: 'https://orbitlearn.app/images/blog/science-of-forgetting.jpg',
       description: 'Discover the science behind why students forget Friday lessons by Monday. Learn how spaced repetition, retrieval practice, and interleaving dramatically boost retention.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.app'
-      },
+      author: jamesSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',
@@ -6945,7 +6853,7 @@ The science is settled. The tools are here. The only question left is whether we
     metaTitle: '37 Brain Breaks for K-8 Students by Grade & Energy | Orbit Learn',
     metaDescription: 'The ultimate teacher-tested brain break list for K-8 classrooms. 37 activities sorted by grade band, energy level, and weirdness factor. Bookmark this one.',
     excerpt: 'Somewhere around minute seventeen of your fraction lesson, you see it happen. The thousand-yard stare. The pencil spinning. The kid in the back row who has slowly, imperceptibly slumped until his forehead is resting on his desk like a deflating balloon.',
-    author: 'Orbit Learn Team',
+    author: 'Sarah Chen',
     publishedAt: '2026-04-01',
     updatedAt: '2026-04-01',
     readingTime: '14 min read',
@@ -7301,7 +7209,7 @@ Now go try Slow-Motion Ninja. Report back. We want to hear everything.
       '@type': 'Article',
       headline: '37 Brain Breaks That Actually Work (Sorted by Grade, Energy Level, and How Weird Your Students Will Think You Are)',
       description: 'The ultimate teacher-tested brain break list for K-8 classrooms. 37 activities sorted by grade band, energy level, and weirdness factor. Bookmark this one.',
-      author: { '@type': 'Organization', name: 'Orbit Learn', url: 'https://orbitlearn.app' },
+      author: sarahSchema,
       publisher: { '@type': 'Organization', name: 'Orbit Learn', url: 'https://orbitlearn.app', logo: { '@type': 'ImageObject', url: 'https://orbitlearn.app/assets/images/og-image-home.png' } },
       datePublished: '2026-04-01',
       dateModified: '2026-04-01',
@@ -7316,7 +7224,7 @@ Now go try Slow-Motion Ninja. Report back. We want to hear everything.
     metaTitle: 'Complete Guide to Online Teaching for K-8 | Orbit Learn',
     metaDescription: 'A comprehensive, practical guide to virtual teaching for K-8 educators. Platform setup, engagement strategies, trauma-informed practices, and assessment tools.',
     excerpt: 'Fatima did not choose to teach online. Nobody asked her preference. On a Sunday evening in October, a voice note arrived in the school WhatsApp group: "Due to the current security situation, all classes will move to virtual learning effective tomorrow." Tomorrow. Not next week. Not after training. Tomorrow.',
-    author: 'Orbit Learn Team',
+    author: 'Dr. James Okafor',
     publishedAt: '2026-04-01',
     updatedAt: '2026-04-01',
     readingTime: '28 min read',
@@ -7941,11 +7849,7 @@ We all did.
       headline: 'The Complete Guide to Online Teaching: Everything You Need to Know When Your Classroom Goes Virtual',
       image: 'https://orbitlearn.app/images/blog/online-teaching-guide.jpg',
       description: 'A comprehensive, practical guide to virtual teaching for K-8 educators. Platform setup, engagement strategies, trauma-informed practices, and assessment tools.',
-      author: {
-        '@type': 'Organization',
-        name: 'Orbit Learn',
-        url: 'https://orbitlearn.app'
-      },
+      author: jamesSchema,
       publisher: {
         '@type': 'Organization',
         name: 'Orbit Learn',

@@ -1,5 +1,7 @@
 // Teacher-focused blog post for Orbit Learn Teacher Portal
 // SEO-optimized for teacher searches related to time management and lesson planning
+import { getAuthorSchema } from './authors';
+const sarahSchema = getAuthorSchema('sarah-chen');
 
 export const teacherBlogPost = {
   id: 5,
@@ -8,7 +10,7 @@ export const teacherBlogPost = {
   metaTitle: 'Teacher Time Crisis: Reclaim Hours Lost to Lesson Planning | Orbit Learn',
   metaDescription: 'Teachers spend 7+ hours weekly on lesson planning alone. Discover how AI-powered tools can cut prep time in half while improving content quality.',
   excerpt: 'It\'s 10:47 PM on a Sunday night. The coffee has gone cold. Your laptop screen glows in the darkness of your kitchen, and you\'re still not done with Monday\'s lesson plans. This isn\'t dedication. This is a crisis.',
-  author: 'Orbit Learn Team',
+  author: 'Sarah Chen',
   publishedAt: '2025-01-06',
   updatedAt: '2025-01-06',
   readingTime: '11 min read',
@@ -377,11 +379,7 @@ For most teachers who try it, the answer is yes.
     '@type': 'BlogPosting',
     headline: 'The Teacher Time Crisis: How to Reclaim the Hours You Lose to Lesson Planning',
     description: 'Teachers spend 7+ hours weekly on lesson planning alone. Discover how AI-powered tools can cut prep time in half while improving content quality.',
-    author: {
-      '@type': 'Organization',
-      name: 'Orbit Learn',
-      url: 'https://orbitlearn.com'
-    },
+    author: sarahSchema,
     publisher: {
       '@type': 'Organization',
       name: 'Orbit Learn',

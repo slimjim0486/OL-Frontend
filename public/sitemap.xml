@@ -463,6 +463,54 @@
     <priority>0.7</priority>
   </url>
 
+  <!-- IEP Goals Content Cluster (April 2026) -->
+  <url>
+    <loc>https://orbitlearn.app/blog/iep-goals-reading-examples</loc>
+    <lastmod>2026-04-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://orbitlearn.app/blog/iep-goals-math-examples</loc>
+    <lastmod>2026-04-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://orbitlearn.app/blog/iep-goals-behavior-examples</loc>
+    <lastmod>2026-04-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://orbitlearn.app/blog/how-to-write-measurable-iep-goals</loc>
+    <lastmod>2026-04-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Report Card & Sub Plan Cluster (April 2026) -->
+  <url>
+    <loc>https://orbitlearn.app/blog/report-card-comments-examples-by-subject</loc>
+    <lastmod>2026-04-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://orbitlearn.app/blog/emergency-sub-plan-template</loc>
+    <lastmod>2026-04-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Grade-Specific Lesson Plans (April 2026) -->
+  <url>
+    <loc>https://orbitlearn.app/blog/ai-lesson-plans-3rd-grade-math</loc>
+    <lastmod>2026-04-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
   <!-- ===== LEGAL PAGES ===== -->
 
   <url>
